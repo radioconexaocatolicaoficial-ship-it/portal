@@ -4955,3 +4955,234 @@ details[open] > summary.el-bloco-cab::after {
   background: rgb(255 255 255 / 0.06);
   color: rgb(255 255 255 / 0.82);
 }
+
+/* =====================================================================
+   Filmes da fé: fileira de capas (6 por tela no computador)
+   ===================================================================== */
+.ff {
+  margin-top: 2.5rem;
+}
+.ff-cab {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-left: 0.85rem;
+  border-left: 4px solid var(--ouro-2);
+}
+.ff-trilho {
+  position: relative;
+  margin-top: 1rem;
+}
+.ff-fileira {
+  --ff-gap: 0.75rem;
+  --ff-por-tela: 2.3;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--ff-gap) * (var(--ff-por-tela) - 1)) / var(--ff-por-tela));
+  gap: var(--ff-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: 0.4rem;
+}
+.ff-fileira::-webkit-scrollbar {
+  display: none;
+}
+.ff-fileira > li {
+  scroll-snap-align: start;
+}
+@media (width >= 40rem) {
+  .ff-fileira {
+    --ff-por-tela: 4;
+  }
+}
+@media (width >= 64rem) {
+  .ff-fileira {
+    --ff-gap: 1rem;
+    --ff-por-tela: 6;
+  }
+}
+/* A capa: vertical, com o título por cima de um degradê azul do portal */
+.ff-capa {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  text-align: left;
+  color: #fff;
+  background: var(--noite);
+  box-shadow: 0 6px 18px rgb(11 38 104 / 0.18);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.ff-capa img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+/* As capas menores do YouTube têm faixas pretas em cima e embaixo: amplia para escondê-las */
+.ff-capa img.ff-hq {
+  transform: scale(1.36);
+}
+.ff-capa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(11 38 104 / 0) 35%, rgb(11 38 104 / 0.72) 66%, rgb(8 26 74 / 0.96) 100%);
+}
+.ff-capa:hover,
+.ff-capa:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgb(11 38 104 / 0.3);
+}
+.ff-capa:hover img {
+  transform: scale(1.05);
+}
+.ff-capa:hover img.ff-hq {
+  transform: scale(1.42);
+}
+.ff-tema {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 1;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--noite);
+  background: var(--ouro);
+}
+.ff-info {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.8rem 0.75rem 0.85rem;
+}
+.ff-titulo {
+  font-family: var(--font-archivo);
+  font-size: 1.02rem;
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.ff-ano {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.85);
+}
+/* Setas nas laterais, por cima das capas */
+.ff-seta {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: var(--noite);
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(11 38 104 / 0.3);
+  translate: 0 -50%;
+}
+.ff-seta svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.ff-seta:hover {
+  color: var(--noite);
+  background: var(--ouro);
+}
+.ff-seta-esq {
+  left: -1.1rem;
+}
+.ff-seta-dir {
+  right: -1.1rem;
+}
+@media (width >= 40rem) {
+  .ff-seta {
+    display: grid;
+  }
+}
+@media (width < 84rem) and (width >= 40rem) {
+  .ff-seta-esq {
+    left: 0.35rem;
+  }
+  .ff-seta-dir {
+    right: 0.35rem;
+  }
+}
+:root[data-movimento] .ff-capa,
+:root[data-movimento] .ff-capa img {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-capa,
+  .ff-capa img {
+    transition: none;
+  }
+}
+/* Janela do filme */
+.ff-trailer {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--noite);
+}
+.ff-trailer img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  opacity: 0.85;
+}
+.ff-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+.ff-play svg {
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 0.9rem;
+  border-radius: 999px;
+  color: var(--noite);
+  background: var(--ouro);
+}
+.ff-ficha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+}
+.ff-ficha dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--tinta-2);
+}
+.ff-ficha dd {
+  margin: 0;
+  font-weight: 700;
+}

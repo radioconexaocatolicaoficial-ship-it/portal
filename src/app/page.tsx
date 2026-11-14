@@ -10,6 +10,8 @@ import { Carrossel } from "@/components/destaques/Carrossel";
 import { ShopShowcase } from "@/components/loja/ShopShowcase";
 import { RequestBand } from "@/components/Mascot";
 import { SintoniaBanner } from "@/components/SintoniaBanner";
+import { CatalogoFilmes } from "@/components/filmes/CatalogoFilmes";
+import { FILMES } from "@/lib/filmes";
 import { PromoBanner, PROMOS } from "@/components/PromoBanner";
 import { FitToColumn } from "@/components/news/FitToColumn";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
@@ -157,6 +159,9 @@ export default async function Home() {
 
       {/* Banner "a sintonia de vida no ar": depois do 5º card, largura total, foto de fundo fixa */}
       <SintoniaBanner />
+
+      {/* Filmes da fé: catálogo de filmes e séries sobre Jesus, Maria, os apóstolos e os santos */}
+      <CatalogoFilmes filmes={FILMES} />
 
       <div className="max-w-site">
       {/* Corpo, parte 2: continuação das notícias + liturgia, programação e patrocinadores */}
