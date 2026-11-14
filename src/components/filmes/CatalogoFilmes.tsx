@@ -6,14 +6,18 @@ import type { Filme } from "@/lib/filmes";
 
 /**
  * Filmes da fé: uma fileira de capas que rola de 6 em 6 (no computador), com setas nas laterais.
- * Tocar numa capa abre a janela do filme, com o trailer, a sinopse e a ficha.
+ * Tocar numa capa abre a janela do filme: os que têm versão completa oficial no YouTube
+ * podem ser assistidos ali mesmo, em tela cheia; os outros mostram o trailer.
  */
 const capa = (f: Filme) => `https://i.ytimg.com/vi/${f.yt}/${f.max ? "maxresdefault" : "hqdefault"}.jpg`;
 
+type Tocando = { yt: string; titulo: string };
+
 export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
   const fileira = useRef<HTMLUListElement>(null);
+  const palco = useRef<HTMLDivElement>(null);
   const [aberto, setAberto] = useState<Filme | null>(null);
-  const [tocando, setTocando] = useState(false);
+  const [tocando, setTocando] = useState<Tocando | null>(null);
 
   const rolar = (lado: 1 | -1) => {
     const el = fileira.current;
@@ -26,7 +30,7 @@ export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
     if (lado === 1 && el.scrollLeft >= fim - 4) alvo = 0;
     else if (lado === -1 && el.scrollLeft <= 4) alvo = fim;
     else alvo = Math.min(fim, Math.max(0, Math.round(el.scrollLeft / passo + lado) * passo));
-    // O encaixe das capas (scroll-snap) cancela a rolagem suave no Chrome: desliga durante a rolagem e religa no fim
+    // O encaixe das capas (scroll-snap) atrapalha a rolagem suave: desliga durante a rolagem e religa no fim
     el.style.scrollSnapType = "none";
     el.scrollTo({ left: alvo, behavior: "smooth" });
     const religar = () => {
@@ -38,8 +42,21 @@ export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
   };
 
   const abrir = (f: Filme) => {
-    setTocando(false);
+    setTocando(null);
     setAberto(f);
+  };
+
+  const tocar = (t: Tocando) => {
+    // A rádio para, para o som do filme não se misturar com ela.
+    document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((m) => m.pause());
+    setTocando(t);
+  };
+
+  const telaCheia = () => {
+    const el = palco.current;
+    if (!el) return;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else (el.requestFullscreen?.() ?? Promise.resolve()).catch(() => {});
   };
 
   return (
@@ -49,7 +66,7 @@ export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
           <h2 id="ff-t" className="headline text-[1.7rem] font-extrabold leading-tight">
             Filmes da fé
           </h2>
-          <p className="text-[0.95rem] text-[var(--tinta-2)]">Jesus, Maria, os apóstolos e os santos da Igreja no cinema</p>
+          <p className="text-[0.95rem] text-[var(--tinta-2)]">Jesus, Maria, os apóstolos e os santos da Igreja no cinema. Os marcados com “Completo” passam inteiros aqui.</p>
         </div>
       </div>
 
@@ -62,9 +79,15 @@ export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
         <ul ref={fileira} className="ff-fileira" aria-label="Catálogo de filmes">
           {filmes.map((f) => (
             <li key={f.id}>
-              <button type="button" className="ff-capa" onClick={() => abrir(f)} aria-label={`${f.titulo} (${f.ano}), ${f.formato.toLowerCase()} sobre ${f.tema === "Igreja" ? "a Igreja" : f.tema}. Ver trailer e sinopse`}>
+              <button
+                type="button"
+                className="ff-capa"
+                onClick={() => abrir(f)}
+                aria-label={`${f.titulo} (${f.ano}), ${f.formato.toLowerCase()} sobre ${f.tema === "Igreja" ? "a Igreja" : f.tema}. ${f.completo ? "Completo: assista aqui" : "Ver trailer e sinopse"}`}
+              >
                 <img src={capa(f)} alt="" loading="lazy" className={f.max ? "" : "ff-hq"} />
                 <span className="ff-tema">{f.tema}</span>
+                {f.completo && <span className="ff-completo">Completo</span>}
                 <span className="ff-info">
                   <span className="ff-titulo">{f.titulo}</span>
                   <span className="ff-ano">
@@ -82,37 +105,88 @@ export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
         </button>
       </div>
 
-      <Janela aberta={Boolean(aberto)} onFechar={() => setAberto(null)} titulo={aberto?.titulo ?? "Filme"} subtitulo={aberto && `${aberto.ano}, ${aberto.formato.toLowerCase()}`}>
+      <Janela
+        aberta={Boolean(aberto)}
+        onFechar={() => {
+          setAberto(null);
+          setTocando(null);
+        }}
+        titulo={aberto?.titulo ?? "Filme"}
+        subtitulo={aberto && `${aberto.ano}, ${aberto.formato.toLowerCase()}`}
+        className="ff-janela-dialogo"
+      >
         {aberto && (
           <div className="ff-janela">
             {tocando ? (
-              <iframe
-                className="aspect-video w-full rounded-xl"
-                src={`https://www.youtube-nocookie.com/embed/${aberto.yt}?autoplay=1`}
-                title={`Trailer de ${aberto.titulo}`}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-              />
+              <>
+                <div ref={palco} className="ff-palco">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${tocando.yt}?autoplay=1&rel=0&playsinline=1`}
+                    title={tocando.titulo}
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                    allowFullScreen
+                  />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button type="button" className="pill-btn pill-gold" onClick={telaCheia}>
+                    <svg viewBox="0 0 24 24" className="mr-1.5 size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                    </svg>
+                    Tela cheia
+                  </button>
+                  <span className="text-sm text-[var(--tinta-2)]">{tocando.titulo}</span>
+                </div>
+              </>
             ) : (
               <button
                 type="button"
                 className="ff-trailer"
-                onClick={() => {
-                  // A rádio para, para o som do trailer não se misturar com ela.
-                  document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((m) => m.pause());
-                  setTocando(true);
-                }}
-                aria-label={`Assistir ao trailer de ${aberto.titulo}`}
+                onClick={() => (aberto.completo ? tocar({ yt: aberto.completo[0].yt, titulo: `${aberto.titulo}: ${aberto.completo[0].rotulo}` }) : tocar({ yt: aberto.yt, titulo: `Trailer de ${aberto.titulo}` }))}
+                aria-label={aberto.completo ? `Assistir: ${aberto.titulo}, ${aberto.completo[0].rotulo}` : `Assistir ao trailer de ${aberto.titulo}`}
               >
                 <img src={capa(aberto)} alt="" />
                 <span className="ff-play" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="currentColor">
                     <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.04-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
                   </svg>
-                  Assistir ao trailer
+                  {aberto.completo ? "Assistir agora" : "Assistir ao trailer"}
                 </span>
               </button>
             )}
+
+            {/* Partes do filme completo (episódios) e o trailer */}
+            {aberto.completo && (
+              <ul className="ff-partes" aria-label="O que assistir">
+                {aberto.completo.map((c) => (
+                  <li key={c.yt}>
+                    <button
+                      type="button"
+                      aria-pressed={tocando?.yt === c.yt}
+                      onClick={() => tocar({ yt: c.yt, titulo: `${aberto.titulo}: ${c.rotulo}` })}
+                    >
+                      <span className="ff-partes-play" aria-hidden="true">
+                        ▶
+                      </span>
+                      <span>
+                        <strong>{c.rotulo}</strong>
+                        <span className="block text-xs text-[var(--tinta-2)]">{c.canal}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+                {aberto.yt !== aberto.completo[0].yt && (
+                  <li>
+                    <button type="button" aria-pressed={tocando?.yt === aberto.yt} onClick={() => tocar({ yt: aberto.yt, titulo: `Trailer de ${aberto.titulo}` })}>
+                      <span className="ff-partes-play" aria-hidden="true">
+                        ▶
+                      </span>
+                      <strong>Trailer</strong>
+                    </button>
+                  </li>
+                )}
+              </ul>
+            )}
+
             <p className="mt-4 text-[1.05rem] leading-relaxed">{aberto.sinopse}</p>
             <dl className="ff-ficha">
               <div>
@@ -132,7 +206,11 @@ export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
                 <dd>{aberto.tema}</dd>
               </div>
             </dl>
-            <p className="mt-4 text-xs text-[var(--tinta-2)]">Trailer exibido pelo YouTube. Ao tocar o trailer, a rádio é pausada.</p>
+            <p className="mt-4 text-xs text-[var(--tinta-2)]">
+              {aberto.completo
+                ? "Exibido pelo YouTube, do canal oficial de quem tem os direitos. Ao começar o vídeo, a rádio é pausada."
+                : "Trailer exibido pelo YouTube. Este filme não tem versão completa oficial no YouTube. Ao tocar o trailer, a rádio é pausada."}
+            </p>
           </div>
         )}
       </Janela>

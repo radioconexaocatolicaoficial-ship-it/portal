@@ -5186,3 +5186,74 @@ details[open] > summary.el-bloco-cab::after {
   margin: 0;
   font-weight: 700;
 }
+
+/* Filmes da fé: selo "Completo", player com tela cheia e partes (episódios) */
+.ff-completo {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 1;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--vivo);
+}
+.cc-janela.ff-janela-dialogo {
+  width: min(58rem, calc(100vw - 2rem));
+}
+.ff-palco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #000;
+}
+.ff-palco iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* Em tela cheia, o vídeo ocupa a tela toda */
+.ff-palco:fullscreen {
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+.ff-partes {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.ff-partes button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--linha);
+  border-radius: 0.8rem;
+  text-align: left;
+}
+.ff-partes button:hover {
+  border-color: var(--acento);
+}
+.ff-partes button[aria-pressed="true"] {
+  border-color: var(--acento);
+  background: color-mix(in srgb, var(--radio) 10%, var(--papel));
+}
+.ff-partes-play {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--noite);
+  background: var(--ouro);
+}

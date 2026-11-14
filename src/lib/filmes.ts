@@ -1,7 +1,10 @@
 /**
  * Catálogo "Filmes da fé": filmes e séries sobre Jesus, Maria, os apóstolos e os santos da Igreja.
  * A capa e o trailer vêm do YouTube (trailers conferidos em 13/11/2026). "max" indica se o vídeo tem capa em alta resolução.
+ * "completo": o filme inteiro, dublado, publicado no YouTube por quem tem os direitos (canal oficial).
+ * Cópias postadas por terceiros não entram.
  */
+export type Completo = { yt: string; rotulo: string; canal: string };
 export type Filme = {
   id: string;
   titulo: string;
@@ -12,9 +15,22 @@ export type Filme = {
   sinopse: string;
   yt: string;
   max: boolean;
+  completo?: Completo[];
 };
 
 export const FILMES: Filme[] = [
+  {
+    id: "jesus-1979",
+    titulo: "JESUS",
+    ano: "1979",
+    direcao: "Peter Sykes e John Krish",
+    formato: "Filme",
+    tema: "Jesus",
+    sinopse: "A vida de Jesus contada a partir do Evangelho de Lucas, do nascimento à ressurreição. É o filme mais traduzido da história, levado a milhares de idiomas.",
+    yt: "6NyTOEA349M",
+    max: false,
+    completo: [{ yt: "6NyTOEA349M", rotulo: "Filme completo, dublado", canal: "Jesus Film Project (canal oficial)" }],
+  },
   {
     id: "a-paixao-de-cristo",
     titulo: "A Paixão de Cristo",
@@ -36,6 +52,22 @@ export const FILMES: Filme[] = [
     sinopse: "A vida pública de Jesus vista por quem caminhou com Ele: Pedro, André, Mateus, Maria Madalena e os outros discípulos.",
     yt: "2Y9Wc_waDNs",
     max: true,
+    completo: [
+      { yt: "IeYSxHrUv9E", rotulo: "1ª temporada, episódios 1 e 2, dublados", canal: "The Chosen Brasil (canal oficial)" },
+      { yt: "oIYw5_06kTU", rotulo: "1ª temporada, episódios 3 e 4, dublados", canal: "The Chosen Brasil (canal oficial)" },
+    ],
+  },
+  {
+    id: "a-vida-de-jesus",
+    titulo: "A Vida de Jesus",
+    ano: "2017",
+    direcao: "Jesus.net (produção)",
+    formato: "Filme",
+    tema: "Jesus",
+    sinopse: "A história de Jesus contada por quem conviveu com Ele, a partir do Evangelho de João: os sinais, os ensinamentos, a cruz e a ressurreição.",
+    yt: "XOZ8Zw9a718",
+    max: true,
+    completo: [{ yt: "XOZ8Zw9a718", rotulo: "Filme completo, em português", canal: "Jesus.net (canal oficial)" }],
   },
   {
     id: "fatima",
