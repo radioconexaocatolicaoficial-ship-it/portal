@@ -5223,6 +5223,12 @@ details[open] > summary.el-bloco-cab::after {
   border-radius: 0;
   aspect-ratio: auto;
 }
+/* Player do site oficial de uma série: a página tem cabeçalho e lista de episódios, então o palco é mais alto */
+.ff-palco-site {
+  aspect-ratio: auto;
+  height: min(78vh, 720px);
+  min-height: 420px;
+}
 .ff-partes {
   display: grid;
   gap: 0.4rem;

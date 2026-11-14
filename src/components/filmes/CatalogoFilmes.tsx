@@ -11,7 +11,15 @@ import type { Filme } from "@/lib/filmes";
  */
 const capa = (f: Filme) => `https://i.ytimg.com/vi/${f.yt}/${f.max ? "maxresdefault" : "hqdefault"}.jpg`;
 
-type Tocando = { yt: string; titulo: string };
+/** O que está passando: um vídeo do YouTube (yt) ou a página do player oficial de uma série (site). */
+type Tocando = { yt?: string; site?: string; titulo: string };
+
+/** O 1º episódio da 1ª temporada, para o botão principal de uma série. */
+const primeiroEpisodio = (f: Filme): Tocando | null => {
+  const t = f.temporadas?.[0];
+  const e = t?.episodios[0];
+  return t && e ? { site: e.link, titulo: `${f.titulo}: ${t.n}ª temporada, episódio ${e.n}` } : null;
+};
 
 export function CatalogoFilmes({
   filmes,
@@ -129,9 +137,10 @@ export function CatalogoFilmes({
           <div className="ff-janela">
             {tocando ? (
               <>
-                <div ref={palco} className="ff-palco">
+                <div ref={palco} className={`ff-palco${tocando.site ? " ff-palco-site" : ""}`}>
                   <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${tocando.yt}?autoplay=1&rel=0&playsinline=1`}
+                    key={tocando.site ?? tocando.yt}
+                    src={tocando.site ?? `https://www.youtube-nocookie.com/embed/${tocando.yt}?autoplay=1&rel=0&playsinline=1`}
                     title={tocando.titulo}
                     allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                     allowFullScreen
@@ -151,8 +160,8 @@ export function CatalogoFilmes({
               <button
                 type="button"
                 className="ff-trailer"
-                onClick={() => (aberto.completo ? tocar({ yt: aberto.completo[0].yt, titulo: `${aberto.titulo}: ${aberto.completo[0].rotulo}` }) : tocar({ yt: aberto.yt, titulo: `Trailer de ${aberto.titulo}` }))}
-                aria-label={aberto.completo ? `Assistir: ${aberto.titulo}, ${aberto.completo[0].rotulo}` : `Assistir ao trailer de ${aberto.titulo}`}
+                onClick={() => (primeiroEpisodio(aberto) ? tocar(primeiroEpisodio(aberto)!) : aberto.completo ? tocar({ yt: aberto.completo[0].yt, titulo: `${aberto.titulo}: ${aberto.completo[0].rotulo}` }) : tocar({ yt: aberto.yt, titulo: `Trailer de ${aberto.titulo}` }))}
+                aria-label={aberto.temporadas ? `Assistir: ${aberto.titulo}, 1ª temporada, episódio 1` : aberto.completo ? `Assistir: ${aberto.titulo}, ${aberto.completo[0].rotulo}` : `Assistir ao trailer de ${aberto.titulo}`}
               >
                 <img src={capa(aberto)} alt="" />
                 <span className="ff-play" aria-hidden="true">
@@ -223,7 +232,7 @@ export function CatalogoFilmes({
             </dl>
             <p className="mt-4 text-xs text-[var(--tinta-2)]">
               {aberto.temporadas
-                ? "Os episódios marcados “Assistir aqui” vêm do canal oficial no YouTube. Os outros abrem no site oficial e gratuito da série, que se mantém com doações. Ao começar o vídeo aqui, a rádio é pausada."
+                ? "Os episódios passam aqui pelo player do site oficial e gratuito da série, que se mantém com doações. Se um episódio não abrir, use “Site oficial”. Ao começar o vídeo, a rádio é pausada."
                 : aberto.completo
                 ? "Exibido pelo YouTube, do canal oficial de quem tem os direitos. Ao começar o vídeo, a rádio é pausada."
                 : "Trailer exibido pelo YouTube. Este filme não tem versão completa oficial no YouTube. Ao tocar o trailer, a rádio é pausada."}
@@ -264,17 +273,18 @@ function Temporadas({ filme, tocando, onTocar }: { filme: Filme; tocando: Tocand
               </span>
             </span>
             <span className="ff-ep-acoes">
-              {e.yt && (
-                <button
-                  type="button"
-                  className="ff-ep-aqui"
-                  aria-pressed={tocando?.yt === e.yt}
-                  onClick={() => onTocar({ yt: e.yt!, titulo: `${filme.titulo}: ${atual.n}ª temporada, episódio ${e.n}` })}
-                  aria-label={`Assistir aqui: episódio ${e.n}, ${e.titulo}`}
-                >
-                  Assistir aqui
-                </button>
-              )}
+              <button
+                type="button"
+                className="ff-ep-aqui"
+                aria-pressed={tocando?.site === e.link}
+                onClick={() => {
+                  onTocar({ site: e.link, titulo: `${filme.titulo}: ${atual.n}ª temporada, episódio ${e.n}` });
+                  document.querySelector(".ff-janela")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                aria-label={`Assistir aqui: episódio ${e.n}, ${e.titulo}`}
+              >
+                Assistir aqui
+              </button>
               <a href={e.link} target="_blank" rel="noopener noreferrer" className="ff-ep-site" aria-label={`Assistir no site oficial: episódio ${e.n}, ${e.titulo} (abre em nova aba)`}>
                 Site oficial
                 <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
