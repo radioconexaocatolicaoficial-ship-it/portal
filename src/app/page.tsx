@@ -161,7 +161,7 @@ export default async function Home() {
       <SintoniaBanner />
 
       {/* Filmes da fé: catálogo de filmes e séries sobre Jesus, Maria, os apóstolos e os santos */}
-      <CatalogoFilmes filmes={FILMES} />
+      {FILMES.length > 0 && <CatalogoFilmes filmes={FILMES} />}
 
       <div className="max-w-site">
       {/* Corpo, parte 2: continuação das notícias + liturgia, programação e patrocinadores */}

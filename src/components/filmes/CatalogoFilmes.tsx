@@ -13,7 +13,17 @@ const capa = (f: Filme) => `https://i.ytimg.com/vi/${f.yt}/${f.max ? "maxresdefa
 
 type Tocando = { yt: string; titulo: string };
 
-export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
+export function CatalogoFilmes({
+  filmes,
+  id = "ff",
+  titulo = "Filmes da fé",
+  subtitulo = "Filmes sobre Jesus, Maria, os apóstolos e os santos da Igreja, para assistir completos aqui.",
+}: {
+  filmes: Filme[];
+  id?: string;
+  titulo?: string;
+  subtitulo?: string;
+}) {
   const fileira = useRef<HTMLUListElement>(null);
   const palco = useRef<HTMLDivElement>(null);
   const [aberto, setAberto] = useState<Filme | null>(null);
@@ -60,23 +70,23 @@ export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
   };
 
   return (
-    <section className="ff max-w-site" aria-labelledby="ff-t">
+    <section className="ff max-w-site" aria-labelledby={`${id}-t`}>
       <div className="ff-cab">
         <div>
-          <h2 id="ff-t" className="headline text-[1.7rem] font-extrabold leading-tight">
-            Filmes da fé
+          <h2 id={`${id}-t`} className="headline text-[1.7rem] font-extrabold leading-tight">
+            {titulo}
           </h2>
-          <p className="text-[0.95rem] text-[var(--tinta-2)]">Jesus, Maria, os apóstolos e os santos da Igreja no cinema. Os marcados com “Completo” passam inteiros aqui.</p>
+          <p className="text-[0.95rem] text-[var(--tinta-2)]">{subtitulo}</p>
         </div>
       </div>
 
-      <div className="ff-trilho">
-        <button type="button" className="ff-seta ff-seta-esq" onClick={() => rolar(-1)} aria-label="Filmes anteriores">
+      <div className={`ff-trilho${filmes.length <= 6 ? " ff-poucos" : ""}${filmes.length <= 2 ? " ff-pouquissimos" : ""}`}>
+        <button type="button" className="ff-seta ff-seta-esq" onClick={() => rolar(-1)} aria-label={`${titulo}: anteriores`}>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <ul ref={fileira} className="ff-fileira" aria-label="Catálogo de filmes">
+        <ul ref={fileira} className="ff-fileira" aria-label={titulo}>
           {filmes.map((f) => (
             <li key={f.id}>
               <button
@@ -98,7 +108,7 @@ export function CatalogoFilmes({ filmes }: { filmes: Filme[] }) {
             </li>
           ))}
         </ul>
-        <button type="button" className="ff-seta ff-seta-dir" onClick={() => rolar(1)} aria-label="Mais filmes">
+        <button type="button" className="ff-seta ff-seta-dir" onClick={() => rolar(1)} aria-label={`${titulo}: mais`}>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 5l7 7-7 7" />
           </svg>

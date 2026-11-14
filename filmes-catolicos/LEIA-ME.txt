@@ -1,0 +1,49 @@
+FILMES CATÓLICOS — como colocar um filme no site
+================================================
+
+Cada filme é um arquivo nesta pasta, com o LINK do YouTube.
+Não coloque o arquivo de vídeo aqui: vídeos são grandes demais para o
+GitHub e para a Vercel. Coloque o link.
+
+JEITO MAIS FÁCIL
+----------------
+Abra o filme no YouTube, clique no endereço do navegador e arraste o
+link para dentro desta pasta. O Windows cria um atalho (.url).
+Renomeie o atalho com o nome do filme. Pronto.
+
+JEITO COMPLETO (com sinopse, ano e tema)
+----------------------------------------
+Crie um arquivo de texto (.txt) com o nome do filme e escreva assim,
+uma informação por linha (só "youtube" é obrigatório):
+
+    titulo: A Vida de Jesus
+    youtube: https://www.youtube.com/watch?v=XOZ8Zw9a718
+    ano: 2017
+    tema: Jesus
+    formato: Filme
+    direcao: Jesus.net
+    canal: Jesus.net (canal oficial)
+    sinopse: Um resumo curto do filme, em uma linha.
+
+  tema:     Jesus, Maria, Apóstolos, Santos ou Igreja
+  formato:  Filme, Série, Minissérie, Animação ou Documentário
+
+ORDEM NO SITE
+-------------
+Os filmes aparecem na ordem do nome dos arquivos. Para mudar a ordem,
+comece o nome com um número: "01 A Vida de Jesus.txt",
+"02 Outro filme.txt". O número não aparece no site.
+
+PARA TIRAR UM FILME DO SITE
+---------------------------
+Apague o arquivo dele desta pasta.
+
+QUANDO APARECE NO SITE
+----------------------
+Na próxima publicação do portal (envio para o GitHub ou deploy na Vercel).
+
+IMPORTANTE
+----------
+Use só filmes publicados no YouTube por quem tem os direitos (canal oficial
+da produtora, distribuidora, TV ou santuário). Cópias postadas por terceiros
+costumam sair do ar e são pirataria.

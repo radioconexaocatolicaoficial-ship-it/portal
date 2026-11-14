@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "filmes": "node scripts/filmes-catolicos.mjs",
+    "prebuild": "node scripts/filmes-catolicos.mjs",
+    "predev": "node scripts/filmes-catolicos.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

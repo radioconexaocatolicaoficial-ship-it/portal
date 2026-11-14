@@ -1,0 +1,8 @@
+titulo: A Vida de Jesus
+youtube: https://www.youtube.com/watch?v=XOZ8Zw9a718
+ano: 2017
+tema: Jesus
+formato: Filme
+direcao: Jesus.net
+canal: Jesus.net (canal oficial)
+sinopse: A história de Jesus contada por quem conviveu com Ele, a partir do Evangelho de João: os sinais, os ensinamentos, a cruz e a ressurreição.

@@ -5257,3 +5257,13 @@ details[open] > summary.el-bloco-cab::after {
   color: var(--noite);
   background: var(--ouro);
 }
+
+/* Filmes da fé: sem setas quando todas as capas cabem na tela */
+.ff-pouquissimos .ff-seta {
+  display: none;
+}
+@media (width >= 64rem) {
+  .ff-poucos .ff-seta {
+    display: none;
+  }
+}

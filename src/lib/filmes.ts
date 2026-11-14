@@ -1,248 +1,32 @@
+import lista from "./filmes-catolicos.json";
+
 /**
- * Catálogo "Filmes da fé": filmes e séries sobre Jesus, Maria, os apóstolos e os santos da Igreja.
- * A capa e o trailer vêm do YouTube (trailers conferidos em 13/11/2026). "max" indica se o vídeo tem capa em alta resolução.
- * "completo": o filme inteiro, dublado, publicado no YouTube por quem tem os direitos (canal oficial).
- * Cópias postadas por terceiros não entram.
+ * Catálogo "Filmes da fé": vem da pasta filmes-catolicos/ do repositório (um arquivo por filme,
+ * com o link do YouTube). O script scripts/filmes-catolicos.mjs lê a pasta antes de cada build
+ * e gera filmes-catolicos.json. Para pôr ou tirar um filme, basta mexer na pasta (veja o LEIA-ME.txt de lá).
  */
 export type Completo = { yt: string; rotulo: string; canal: string };
+
 export type Filme = {
   id: string;
   titulo: string;
   ano: string;
   direcao: string;
-  formato: "Filme" | "Série" | "Minissérie" | "Animação";
+  formato: "Filme" | "Série" | "Minissérie" | "Animação" | "Documentário";
   tema: "Jesus" | "Maria" | "Apóstolos" | "Santos" | "Igreja";
   sinopse: string;
+  /** Vídeo usado para a capa */
   yt: string;
+  /** A capa do YouTube em alta resolução existe? Nem todo vídeo tem; sem ela usamos a menor. */
   max: boolean;
   completo?: Completo[];
 };
 
-export const FILMES: Filme[] = [
-  {
-    id: "jesus-1979",
-    titulo: "JESUS",
-    ano: "1979",
-    direcao: "Peter Sykes e John Krish",
-    formato: "Filme",
-    tema: "Jesus",
-    sinopse: "A vida de Jesus contada a partir do Evangelho de Lucas, do nascimento à ressurreição. É o filme mais traduzido da história, levado a milhares de idiomas.",
-    yt: "6NyTOEA349M",
-    max: false,
-    completo: [{ yt: "6NyTOEA349M", rotulo: "Filme completo, dublado", canal: "Jesus Film Project (canal oficial)" }],
-  },
-  {
-    id: "a-paixao-de-cristo",
-    titulo: "A Paixão de Cristo",
-    ano: "2004",
-    direcao: "Mel Gibson",
-    formato: "Filme",
-    tema: "Jesus",
-    sinopse: "As últimas doze horas de Jesus, da agonia no Horto das Oliveiras à crucificação, com a presença de Maria ao pé da cruz.",
-    yt: "AvFuN6--RtE",
-    max: true,
-  },
-  {
-    id: "the-chosen",
-    titulo: "The Chosen: Os Escolhidos",
-    ano: "2019",
-    direcao: "Dallas Jenkins",
-    formato: "Série",
-    tema: "Apóstolos",
-    sinopse: "A vida pública de Jesus vista por quem caminhou com Ele: Pedro, André, Mateus, Maria Madalena e os outros discípulos.",
-    yt: "2Y9Wc_waDNs",
-    max: true,
-    completo: [
-      { yt: "IeYSxHrUv9E", rotulo: "1ª temporada, episódios 1 e 2, dublados", canal: "The Chosen Brasil (canal oficial)" },
-      { yt: "oIYw5_06kTU", rotulo: "1ª temporada, episódios 3 e 4, dublados", canal: "The Chosen Brasil (canal oficial)" },
-    ],
-  },
-  {
-    id: "a-vida-de-jesus",
-    titulo: "A Vida de Jesus",
-    ano: "2017",
-    direcao: "Jesus.net (produção)",
-    formato: "Filme",
-    tema: "Jesus",
-    sinopse: "A história de Jesus contada por quem conviveu com Ele, a partir do Evangelho de João: os sinais, os ensinamentos, a cruz e a ressurreição.",
-    yt: "XOZ8Zw9a718",
-    max: true,
-    completo: [{ yt: "XOZ8Zw9a718", rotulo: "Filme completo, em português", canal: "Jesus.net (canal oficial)" }],
-  },
-  {
-    id: "fatima",
-    titulo: "Fátima",
-    ano: "2020",
-    direcao: "Marco Pontecorvo",
-    formato: "Filme",
-    tema: "Maria",
-    sinopse: "Em 1917, três crianças pastoras de Portugal dizem ter visto Nossa Senhora, e a fé delas enfrenta a desconfiança da Igreja e do governo.",
-    yt: "ORJmI_mvACE",
-    max: true,
-  },
-  {
-    id: "paulo-apostolo-de-cristo",
-    titulo: "Paulo, Apóstolo de Cristo",
-    ano: "2018",
-    direcao: "Andrew Hyatt",
-    formato: "Filme",
-    tema: "Apóstolos",
-    sinopse: "Preso em Roma à espera da execução, Paulo recebe Lucas, que arrisca a vida para registrar a história dos primeiros cristãos.",
-    yt: "URJ-_Qa4GRY",
-    max: true,
-  },
-  {
-    id: "jesus-de-nazare",
-    titulo: "Jesus de Nazaré",
-    ano: "1977",
-    direcao: "Franco Zeffirelli",
-    formato: "Minissérie",
-    tema: "Jesus",
-    sinopse: "Clássico da televisão que acompanha Jesus do nascimento à ressurreição, fiel aos Evangelhos e com Robert Powell no papel principal.",
-    yt: "KEtemZhK1z0",
-    max: true,
-  },
-  {
-    id: "irma-dulce",
-    titulo: "Irmã Dulce",
-    ano: "2014",
-    direcao: "Vicente Amorim",
-    formato: "Filme",
-    tema: "Santos",
-    sinopse: "A vida da freira baiana que dedicou tudo aos pobres e doentes de Salvador e se tornou Santa Dulce dos Pobres, a primeira mulher nascida no Brasil a ser canonizada.",
-    yt: "Ux1fXrFxMKA",
-    max: true,
-  },
-  {
-    id: "o-rei-dos-reis",
-    titulo: "O Rei dos Reis",
-    ano: "2025",
-    direcao: "Seong-ho Jang",
-    formato: "Animação",
-    tema: "Jesus",
-    sinopse: "Inspirado em Charles Dickens, um pai conta ao filho a história de Jesus, e o menino passa a imaginar-se entre os discípulos.",
-    yt: "Hu5F1CEoTk4",
-    max: true,
-  },
-  {
-    id: "maria-de-nazare",
-    titulo: "Maria de Nazaré",
-    ano: "2012",
-    direcao: "Giacomo Campiotti",
-    formato: "Minissérie",
-    tema: "Maria",
-    sinopse: "A vida da Virgem Maria, da infância em Nazaré à Anunciação, à vida com Jesus e José, até a cruz e a Ressurreição.",
-    yt: "1zPAq45g2nk",
-    max: true,
-  },
-  {
-    id: "o-filho-de-deus",
-    titulo: "O Filho de Deus",
-    ano: "2014",
-    direcao: "Christopher Spencer",
-    formato: "Filme",
-    tema: "Jesus",
-    sinopse: "A vida de Jesus contada pelo apóstolo João, do chamado dos discípulos à paixão, morte e ressurreição.",
-    yt: "xYZxvlBE9H0",
-    max: true,
-  },
-  {
-    id: "karol",
-    titulo: "Karol: O Homem que se Tornou Papa",
-    ano: "2005",
-    direcao: "Giacomo Battiato",
-    formato: "Minissérie",
-    tema: "Santos",
-    sinopse: "A juventude de Karol Wojtyła na Polônia ocupada, a vocação ao sacerdócio e o caminho até a eleição como o Papa São João Paulo II.",
-    yt: "yYCqUPEyVYE",
-    max: false,
-  },
-  {
-    id: "aparecida-o-milagre",
-    titulo: "Aparecida: O Milagre",
-    ano: "2010",
-    direcao: "Tizuka Yamasaki",
-    formato: "Filme",
-    tema: "Maria",
-    sinopse: "Um pai afastado da fé enfrenta um drama com o filho e reencontra a devoção a Nossa Senhora Aparecida, a imagem achada no rio Paraíba.",
-    yt: "QW8_TYZdJ6A",
-    max: false,
-  },
-  {
-    id: "ressurreicao",
-    titulo: "Ressurreição",
-    ano: "2016",
-    direcao: "Kevin Reynolds",
-    formato: "Filme",
-    tema: "Jesus",
-    sinopse: "Um tribuno romano recebe a missão de achar o corpo de Jesus desaparecido do sepulcro e acaba diante do mistério da Ressurreição.",
-    yt: "WdPdjvt6hOg",
-    max: false,
-  },
-  {
-    id: "madre-teresa",
-    titulo: "Madre Teresa",
-    ano: "2003",
-    direcao: "Fabrizio Costa",
-    formato: "Filme",
-    tema: "Santos",
-    sinopse: "Olivia Hussey vive a religiosa que deixou o convento para servir os mais pobres de Calcutá e fundou as Missionárias da Caridade.",
-    yt: "VBFx5m-wKUo",
-    max: true,
-  },
-  {
-    id: "irmao-sol-irma-lua",
-    titulo: "Irmão Sol, Irmã Lua",
-    ano: "1972",
-    direcao: "Franco Zeffirelli",
-    formato: "Filme",
-    tema: "Santos",
-    sinopse: "O jovem Francisco de Assis troca a riqueza da família pela pobreza do Evangelho e reúne os primeiros irmãos para reconstruir a Igreja.",
-    yt: "iVT8q0Ga-BQ",
-    max: false,
-  },
-  {
-    id: "a-cancao-de-bernadette",
-    titulo: "A Canção de Bernadette",
-    ano: "1943",
-    direcao: "Henry King",
-    formato: "Filme",
-    tema: "Maria",
-    sinopse: "Bernadette Soubirous, jovem pobre de Lourdes, vê uma Senhora na gruta de Massabielle e mantém o testemunho mesmo desacreditada.",
-    yt: "aDrn0AmWqoA",
-    max: true,
-  },
-  {
-    id: "bakhita",
-    titulo: "Bakhita",
-    ano: "2009",
-    direcao: "Giacomo Campiotti",
-    formato: "Minissérie",
-    tema: "Santos",
-    sinopse: "Sequestrada no Sudão e vendida como escrava, Josefina Bakhita encontra a fé na Itália e se torna religiosa e santa.",
-    yt: "Su0Kbj-OU4Y",
-    max: true,
-  },
-  {
-    id: "cristiada",
-    titulo: "Cristiada",
-    ano: "2012",
-    direcao: "Dean Wright",
-    formato: "Filme",
-    tema: "Igreja",
-    sinopse: "No México dos anos 1920, católicos resistem à perseguição religiosa; entre eles, o jovem São José Sánchez del Río.",
-    yt: "1tdXpMtNMXo",
-    max: true,
-  },
-  {
-    id: "o-grande-milagre",
-    titulo: "O Grande Milagre",
-    ano: "2011",
-    direcao: "Bruce Morris",
-    formato: "Animação",
-    tema: "Igreja",
-    sinopse: "Três pessoas com dores diferentes vão à missa e descobrem, com a ajuda dos anjos, o que acontece de verdade em cada momento da celebração.",
-    yt: "RE2i2djOyZc",
-    max: true,
-  },
-];
+type DaPasta = Omit<Filme, "max" | "completo"> & { canal: string };
+
+// Cada arquivo da pasta é um filme para assistir inteiro no site
+export const FILMES: Filme[] = (lista as DaPasta[]).map(({ canal, ...f }) => ({
+  ...f,
+  max: false,
+  completo: [{ yt: f.yt, rotulo: f.formato === "Filme" ? "Filme completo" : `${f.formato} completo`, canal: canal || "YouTube" }],
+}));
