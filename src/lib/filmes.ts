@@ -1,4 +1,5 @@
 import lista from "./filmes-catolicos.json";
+import { THE_CHOSEN } from "./the-chosen";
 
 /**
  * Catálogo "Filmes da fé": vem da pasta filmes-catolicos/ do repositório (um arquivo por filme,
@@ -20,13 +21,22 @@ export type Filme = {
   /** A capa do YouTube em alta resolução existe? Nem todo vídeo tem; sem ela usamos a menor. */
   max: boolean;
   completo?: Completo[];
+  /** Séries: temporadas com os episódios (assistidos no site oficial ou, quando houver, no YouTube oficial) */
+  temporadas?: Temporada[];
+  /** Site oficial para assistir */
+  site?: string;
 };
+
+export type Episodio = { n: number; titulo: string; duracao: string; link: string; yt?: string };
+export type Temporada = { n: number; episodios: Episodio[]; aviso?: string };
 
 type DaPasta = Omit<Filme, "max" | "completo"> & { canal: string };
 
-// Cada arquivo da pasta é um filme para assistir inteiro no site
-export const FILMES: Filme[] = (lista as DaPasta[]).map(({ canal, ...f }) => ({
+// Cada arquivo da pasta é um filme para assistir inteiro no site; The Chosen vem logo depois do primeiro
+const DA_PASTA: Filme[] = (lista as DaPasta[]).map(({ canal, ...f }) => ({
   ...f,
   max: false,
   completo: [{ yt: f.yt, rotulo: f.formato === "Filme" ? "Filme completo" : `${f.formato} completo`, canal: canal || "YouTube" }],
 }));
+
+export const FILMES: Filme[] = [...DA_PASTA.slice(0, 1), THE_CHOSEN, ...DA_PASTA.slice(1)];

@@ -164,8 +164,13 @@ export function CatalogoFilmes({
               </button>
             )}
 
+            {/* Série com temporadas: abas e lista de episódios */}
+            {aberto.temporadas && (
+              <Temporadas filme={aberto} tocando={tocando} onTocar={tocar} />
+            )}
+
             {/* Partes do filme completo (episódios) e o trailer */}
-            {aberto.completo && (
+            {aberto.completo && !aberto.temporadas && (
               <ul className="ff-partes" aria-label="O que assistir">
                 {aberto.completo.map((c) => (
                   <li key={c.yt}>
@@ -217,13 +222,74 @@ export function CatalogoFilmes({
               </div>
             </dl>
             <p className="mt-4 text-xs text-[var(--tinta-2)]">
-              {aberto.completo
+              {aberto.temporadas
+                ? "Os episódios marcados “Assistir aqui” vêm do canal oficial no YouTube. Os outros abrem no site oficial e gratuito da série, que se mantém com doações. Ao começar o vídeo aqui, a rádio é pausada."
+                : aberto.completo
                 ? "Exibido pelo YouTube, do canal oficial de quem tem os direitos. Ao começar o vídeo, a rádio é pausada."
                 : "Trailer exibido pelo YouTube. Este filme não tem versão completa oficial no YouTube. Ao tocar o trailer, a rádio é pausada."}
             </p>
           </div>
         )}
       </Janela>
+    </section>
+  );
+}
+
+/** Temporadas de uma série: abas com o número da temporada e a lista de episódios. */
+function Temporadas({ filme, tocando, onTocar }: { filme: Filme; tocando: Tocando | null; onTocar: (t: Tocando) => void }) {
+  const temporadas = filme.temporadas ?? [];
+  const [n, setN] = useState(temporadas[0]?.n ?? 1);
+  const atual = temporadas.find((t) => t.n === n) ?? temporadas[0];
+  if (!atual) return null;
+  return (
+    <section className="ff-temporadas" aria-label="Temporadas e episódios">
+      <div className="mp-grupo ff-abas-temp" role="radiogroup" aria-label="Temporada">
+        {temporadas.map((t) => (
+          <button key={t.n} type="button" role="radio" aria-checked={t.n === atual.n} className="mp-opcao" onClick={() => setN(t.n)}>
+            {t.n}ª temporada
+          </button>
+        ))}
+      </div>
+      {atual.aviso && <p className="mt-2 text-sm text-[var(--tinta-2)]">{atual.aviso}</p>}
+      <ol className="ff-episodios">
+        {atual.episodios.map((e) => (
+          <li key={e.n}>
+            <span className="ff-ep-num" aria-hidden="true">
+              {e.n}
+            </span>
+            <span className="ff-ep-info">
+              <strong>{e.titulo}</strong>
+              <span className="text-xs text-[var(--tinta-2)]">
+                Episódio {e.n}, {e.duracao}
+              </span>
+            </span>
+            <span className="ff-ep-acoes">
+              {e.yt && (
+                <button
+                  type="button"
+                  className="ff-ep-aqui"
+                  aria-pressed={tocando?.yt === e.yt}
+                  onClick={() => onTocar({ yt: e.yt!, titulo: `${filme.titulo}: ${atual.n}ª temporada, episódio ${e.n}` })}
+                  aria-label={`Assistir aqui: episódio ${e.n}, ${e.titulo}`}
+                >
+                  Assistir aqui
+                </button>
+              )}
+              <a href={e.link} target="_blank" rel="noopener noreferrer" className="ff-ep-site" aria-label={`Assistir no site oficial: episódio ${e.n}, ${e.titulo} (abre em nova aba)`}>
+                Site oficial
+                <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+                </svg>
+              </a>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {filme.site && (
+        <a href={filme.site} target="_blank" rel="noopener noreferrer" className="pill-btn mt-3">
+          Ver todas as temporadas no site oficial
+        </a>
+      )}
     </section>
   );
 }
