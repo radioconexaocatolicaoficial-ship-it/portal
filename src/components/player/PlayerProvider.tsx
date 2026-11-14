@@ -1,0 +1,238 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { installMediaCoordinator, registerPortalAudio } from "@/lib/media-coordinator";
+import { liveTrack, nowPlayingApiOf, type StationSlug, STATIONS, streamOf } from "@/lib/site";
+import { setStationPref, useStationPref } from "@/lib/station-pref";
+
+export type LiveTrack = { kind: "live"; station: StationSlug };
+export type EpisodeTrack = {
+  kind: "episode";
+  id: string;
+  src: string;
+  title: string;
+  show: string;
+  artwork: string;
+  href: string;
+};
+export type Track = LiveTrack | EpisodeTrack;
+
+export type NowPlaying = {
+  title: string;
+  artist: string;
+  cover: string | null;
+  listeners: number;
+  history: { title: string; artist: string; at: number }[];
+};
+
+type Status = "idle" | "loading" | "playing" | "paused" | "error";
+
+type Ctx = {
+  track: Track | null;
+  status: Status;
+  nowPlaying: NowPlaying | null;
+  progress: { current: number; duration: number };
+  volume: number;
+  /** Rádio escolhida no seletor (São Paulo ou Litoral). */
+  station: StationSlug;
+  /** Faixa "ao vivo" da rádio escolhida. */
+  live: LiveTrack;
+  play: (t: Track) => void;
+  toggle: (t?: Track) => void;
+  stop: () => void;
+  seek: (s: number) => void;
+  setVolume: (v: number) => void;
+  /** Troca de rádio; se uma rádio estiver tocando, passa a tocar a outra na hora. */
+  switchStation: (s: StationSlug) => void;
+  isCurrent: (t: Track) => boolean;
+  isPlaying: (t: Track) => boolean;
+};
+
+const PlayerContext = createContext<Ctx | null>(null);
+
+export function usePlayer() {
+  const ctx = useContext(PlayerContext);
+  if (!ctx) throw new Error("usePlayer precisa estar dentro de <PlayerProvider>");
+  return ctx;
+}
+
+
+const sameTrack = (a: Track | null, b: Track) => {
+  if (!a || a.kind !== b.kind) return false;
+  if (a.kind === "live" && b.kind === "live") return a.station === b.station;
+  return a.kind === "episode" && b.kind === "episode" && a.id === b.id;
+};
+
+function isTimeAnnounce(title: string) {
+  return /hora certa|^vh[-_ ]|vinheta|\.mp3$/i.test(title);
+}
+
+export function PlayerProvider({ children }: { children: React.ReactNode }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const station = useStationPref();
+  const [track, setTrack] = useState<Track | null>(null);
+  const [status, setStatus] = useState<Status>("idle");
+  const [nowPlaying, setNowPlaying] = useState<NowPlaying | null>(null);
+  const [progress, setProgress] = useState({ current: 0, duration: 0 });
+  const [volume, setVolumeState] = useState(1);
+
+  useEffect(() => installMediaCoordinator(), []);
+
+  // "Tocando agora" da rádio escolhida (o Litoral usa o de São Paulo enquanto retransmite).
+  const api = nowPlayingApiOf(station);
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+    const load = async () => {
+      try {
+        const r = await fetch(api, { cache: "no-store" });
+        if (!r.ok) return;
+        const d = await r.json();
+        const song = d?.now_playing?.song ?? {};
+        const history = ((d?.history ?? []) as { title?: string; artist?: string; played_ts?: number }[])
+          .filter((h) => h.title && h.artist && !isTimeAnnounce(h.title))
+          .slice(0, 6)
+          .map((h) => ({ title: h.title!, artist: h.artist!, at: (h.played_ts ?? 0) * 1000 }));
+        const raw = String(song.title ?? "");
+        if (alive)
+          setNowPlaying({
+            title: raw && !isTimeAnnounce(raw) ? raw : "Mensagem de fé",
+            artist: song.artist || "Conexão Católica",
+            cover: song.cover ?? null,
+            listeners: Number(d?.listeners?.current ?? 0),
+            history,
+          });
+      } catch {
+        /* rede instável: mantém o último valor */
+      }
+    };
+    load();
+    const id = setInterval(load, 20000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [api]);
+
+  const ensureAudio = useCallback(() => {
+    if (audioRef.current) return audioRef.current;
+    const a = new Audio();
+    a.preload = "none";
+    a.addEventListener("playing", () => setStatus("playing"));
+    a.addEventListener("waiting", () => setStatus("loading"));
+    a.addEventListener("pause", () => setStatus((s) => (s === "error" ? s : "paused")));
+    a.addEventListener("error", () => a.src && setStatus("error"));
+    a.addEventListener("timeupdate", () =>
+      setProgress({ current: a.currentTime, duration: Number.isFinite(a.duration) ? a.duration : 0 }),
+    );
+    a.addEventListener("ended", () => setStatus("paused"));
+    registerPortalAudio(a);
+    audioRef.current = a;
+    return a;
+  }, []);
+
+  const play = useCallback(
+    (t: Track) => {
+      const a = ensureAudio();
+      if (t.kind === "live") {
+        if (t.station !== station) setStationPref(t.station);
+        a.src = `${streamOf(t.station)}?t=${Date.now()}`;
+        setProgress({ current: 0, duration: 0 });
+      } else if (!sameTrack(track, t)) {
+        a.src = t.src;
+        setProgress({ current: 0, duration: 0 });
+      }
+      setTrack(t);
+      setStatus("loading");
+      a.play().catch(() => setStatus("error"));
+    },
+    [ensureAudio, track, station],
+  );
+
+  const stop = useCallback(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    a.pause();
+    // Ao pausar a rádio, desconecta o stream para não acumular atraso.
+    if (track?.kind === "live") {
+      a.removeAttribute("src");
+      a.load();
+    }
+    setStatus("paused");
+  }, [track]);
+
+  const toggle = useCallback(
+    (t?: Track) => {
+      const target = t ?? track ?? liveTrack(station);
+      const active = sameTrack(track, target) && (status === "playing" || status === "loading");
+      if (active) stop();
+      else play(target);
+    },
+    [track, status, station, play, stop],
+  );
+
+  const switchStation = useCallback(
+    (s: StationSlug) => {
+      setStationPref(s);
+      const liveActive = track?.kind === "live" && (status === "playing" || status === "loading");
+      if (liveActive && track.station !== s) play(liveTrack(s));
+      else if (track?.kind === "live") setTrack(liveTrack(s));
+    },
+    [track, status, play],
+  );
+
+  const seek = useCallback((s: number) => {
+    const a = audioRef.current;
+    if (a && Number.isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration, s));
+  }, []);
+
+  const setVolume = useCallback((v: number) => {
+    setVolumeState(v);
+    if (audioRef.current) audioRef.current.volume = v;
+  }, []);
+
+  // Controles na tela de bloqueio / central de mídia do celular.
+  useEffect(() => {
+    if (!("mediaSession" in navigator) || !track) return;
+    const st = track.kind === "live" ? STATIONS[track.station] : null;
+    const meta = st
+      ? {
+          title: nowPlaying?.title ?? "Ao vivo",
+          artist: nowPlaying?.artist ?? st.name,
+          album: st.name,
+          artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }],
+        }
+      : {
+          title: (track as EpisodeTrack).title,
+          artist: (track as EpisodeTrack).show,
+          album: "Podcasts Conexão Católica",
+          artwork: [{ src: (track as EpisodeTrack).artwork, sizes: "600x600", type: "image/jpeg" }],
+        };
+    navigator.mediaSession.metadata = new MediaMetadata(meta);
+    navigator.mediaSession.setActionHandler("play", () => play(track));
+    navigator.mediaSession.setActionHandler("pause", () => stop());
+  }, [track, nowPlaying, play, stop]);
+
+  const value = useMemo<Ctx>(() => {
+    const isCurrent = (t: Track) => sameTrack(track, t);
+    return {
+      track,
+      status,
+      nowPlaying,
+      progress,
+      volume,
+      station,
+      live: liveTrack(station),
+      play,
+      toggle,
+      stop,
+      seek,
+      setVolume,
+      switchStation,
+      isCurrent,
+      isPlaying: (t: Track) => isCurrent(t) && (status === "playing" || status === "loading"),
+    };
+  }, [track, status, nowPlaying, progress, volume, station, play, toggle, stop, seek, setVolume, switchStation]);
+
+  return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
+}

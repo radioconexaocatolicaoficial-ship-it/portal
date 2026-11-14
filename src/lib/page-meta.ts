@@ -1,0 +1,150 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { decodeEntities } from "./text";
+
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36";
+
+/**
+ * O Google Notícias entrega links de redirecionamento (news.google.com/rss/articles/...).
+ * Este passo pede ao próprio Google o endereço real da matéria.
+ * Só o SUCESSO fica guardado (30 dias): se der erro, a função lança exceção, nada é
+ * guardado e a próxima atualização tenta de novo.
+ */
+/** Sucesso fica guardado 30 dias; falha só 5 minutos (para tentar de novo logo). */
+const KEEP_LONG = { stale: 86400, revalidate: 86400 * 30, expire: 86400 * 60 };
+const KEEP_SHORT = { stale: 60, revalidate: 300, expire: 900 };
+
+type Resolved = { url: string | null; limited: boolean };
+
+async function resolveGoogleNewsUrlCached(id: string): Promise<Resolved> {
+  "use cache";
+  cacheTag("page-meta");
+  try {
+    const url = await resolveGoogleNewsUrlRaw(id);
+    cacheLife(KEEP_LONG);
+    return { url, limited: false };
+  } catch (e) {
+    cacheLife(KEEP_SHORT);
+    return { url: null, limited: e instanceof RateLimited };
+  }
+}
+
+async function resolveGoogleNewsUrlRaw(id: string): Promise<string> {
+  const page = await fetch(`https://news.google.com/articles/${id}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(6000) });
+  if (page.status === 429) throw new RateLimited();
+  const html = await page.text();
+  const sg = html.match(/data-n-a-sg="([^"]+)"/)?.[1];
+  const ts = html.match(/data-n-a-ts="([^"]+)"/)?.[1];
+  if (!sg || !ts) throw new Error("sem assinatura");
+  const inner = JSON.stringify([
+    "garturlreq",
+    [["X", "X", ["X", "X"], null, null, 1, 1, "US:en", null, 1, null, null, null, null, null, 0, 1], "X", "X", 1, [1, 1, 1], 1, 1, null, 0, 0, null, 0],
+    id,
+    Number(ts),
+    sg,
+  ]);
+  const res = await fetch("https://news.google.com/_/DotsSplashUi/data/batchexecute", {
+    method: "POST",
+    headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+    body: "f.req=" + encodeURIComponent(JSON.stringify([[["Fbv4je", inner]]])),
+    signal: AbortSignal.timeout(6000),
+  });
+  if (res.status === 429) throw new RateLimited();
+  const payload = JSON.parse((await res.text()).split("\n\n")[1]);
+  const url = JSON.parse(payload[0][2])[1] as string;
+  if (!url?.startsWith("http")) throw new Error("sem endereço");
+  return url;
+}
+
+class RateLimited extends Error {}
+
+/** Freio: se o Google responder "muitas requisições", para de consultá-lo por 15 minutos. */
+let googleBlockedUntil = 0;
+
+export async function resolveGoogleNewsUrl(link: string): Promise<string | null> {
+  const id = link.split("/articles/")[1]?.split("?")[0];
+  if (!id || Date.now() < googleBlockedUntil) return null;
+  const r = await resolveGoogleNewsUrlCached(id);
+  if (r.limited) googleBlockedUntil = Date.now() + 15 * 60_000;
+  return r.url;
+}
+
+export type PageMeta = { image: string | null; description: string | null; imageAlt?: string | null };
+
+function metaContent(html: string, names: string[]): string | null {
+  for (const name of names) {
+    const a = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]+content=["']([^"']+)["']`, "i"));
+    const b = html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${name}["']`, "i"));
+    const v = a?.[1] ?? b?.[1];
+    if (v) return decodeEntities(v).trim();
+  }
+  return null;
+}
+
+/**
+ * Imagem oficial (og:image / twitter:image) e resumo da matéria, lidos do site de origem.
+ * Guardado por 7 dias por endereço. Erros de rede ou do site não são guardados.
+ */
+async function getPageMetaCached(url: string): Promise<PageMeta> {
+  "use cache";
+  cacheTag("page-meta");
+  try {
+    const meta = await readPageMeta(url);
+    cacheLife({ stale: 86400, revalidate: 86400 * 7, expire: 86400 * 30 });
+    return meta;
+  } catch {
+    cacheLife(KEEP_SHORT);
+    return { image: null, description: null };
+  }
+}
+
+async function readPageMeta(url: string): Promise<PageMeta> {
+  const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/html" }, signal: AbortSignal.timeout(6000), redirect: "follow" });
+  if (res.status === 404 || res.status === 410) return { image: null, description: null };
+  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+  // As metatags ficam no <head>: lê só o começo da página.
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let html = "";
+  while (html.length < 250_000) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    html += decoder.decode(value, { stream: true });
+    if (html.includes("</head>")) break;
+  }
+  reader.cancel().catch(() => {});
+  let image = metaContent(html, ["og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"]);
+  if (image && !/^https?:/.test(image)) image = new URL(image, url).toString();
+  // Ignora logos e imagens genéricas usadas quando a matéria não tem foto própria.
+  if (image && /logo|default|placeholder|favicon|sem-imagem|Destaque-Home/i.test(image)) image = null;
+  const description = metaContent(html, ["og:description", "description", "twitter:description"]);
+  const imageAlt = image ? metaContent(html, ["og:image:alt", "twitter:image:alt"]) : null;
+  return { image, description, imageAlt };
+}
+
+export function getPageMeta(url: string): Promise<PageMeta> {
+  return getPageMetaCached(url);
+}
+
+/** Miniaturas (imagem + título) de uma página de listagem WordPress. Atualizado a cada hora. */
+export async function getListingThumbs(url: string): Promise<{ image: string; title: string }[]> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+  cacheTag("page-meta");
+  try {
+    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const out: { image: string; title: string }[] = [];
+    for (const m of html.matchAll(/<img[^>]+>/gi)) {
+      const tag = m[0];
+      if (!/wp-post-image/.test(tag)) continue;
+      const src = tag.match(/\ssrc="([^"]+)"/)?.[1];
+      const alt = tag.match(/\salt="([^"]*)"/)?.[1];
+      if (src && alt) out.push({ image: src, title: decodeEntities(alt) });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}

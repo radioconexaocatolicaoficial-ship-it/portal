@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { type Article, articleHref, editoriaOf, fotoAlt } from "@/lib/news";
+import { TimeAgo } from "../TimeAgo";
+import { OuvirSecao } from "@/components/a11y/Acessibilidade";
+
+function Img({ src, alt = "", className = "" }: { src: string | null; alt?: string; className?: string }) {
+  if (!src)
+    return (
+      <div className={`img-fallback ${className}`} aria-hidden="true">
+        <img src="/icon-192.png" alt="" className="size-16 rounded-xl opacity-50" />
+      </div>
+    );
+  return <img src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" className={`object-cover ${className}`} />;
+}
+
+export function Kicker({ article }: { article: Article }) {
+  const ed = editoriaOf(article.editoria);
+  return (
+    <span className="kicker" style={{ "--ed": ed.color } as React.CSSProperties}>
+      {ed.name}
+    </span>
+  );
+}
+
+function Meta({ article, light = false }: { article: Article; light?: boolean }) {
+  return (
+    <p className={`mt-2 text-xs ${light ? "text-white/75" : "text-[var(--tinta-3)]"}`}>
+      <TimeAgo iso={article.date} />, em {article.source}
+    </p>
+  );
+}
+
+/** Manchete principal: imagem grande com título sobreposto. */
+export function LeadCard({ article }: { article: Article }) {
+  return (
+    <Link href={articleHref(article)} className="card-link group relative block overflow-hidden bg-[var(--noite)] max-sm:-mx-4 sm:rounded-lg lg:min-h-[540px] 2xl:min-h-[600px]">
+      <Img src={article.image} alt={fotoAlt(article)} className="aspect-[4/5] w-full sm:aspect-[16/10] transition-transform duration-500 group-hover:scale-[1.02] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full" />
+      <div className="lead-shade absolute inset-0" />
+      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+        <Kicker article={article} />
+        <h2 className="headline mt-2 text-[1.75rem] font-extrabold leading-[1.02] text-white text-balance sm:text-[2.6rem]">
+          {article.title}
+        </h2>
+        <p className="mt-3 hidden max-w-[60ch] text-[0.95rem] text-white/85 sm:block">{article.summary}</p>
+        <Meta article={article} light />
+      </div>
+    </Link>
+  );
+}
+
+/** Card de destaque com imagem em cima. */
+export function TopCard({ article, size = "md" }: { article: Article; size?: "md" | "lg" }) {
+  return (
+    <Link href={articleHref(article)} className="card-link group block">
+      <Img src={article.image} alt={fotoAlt(article)} className="aspect-[16/9] w-full rounded-lg" />
+      <div className="pt-3">
+        <Kicker article={article} />
+        <h3
+          className={`headline mt-1.5 font-bold leading-[1.1] text-[var(--tinta)] text-balance group-hover:text-[var(--acento)] ${
+            size === "lg" ? "text-[1.45rem]" : "text-[1.15rem]"
+          }`}
+        >
+          {article.title}
+        </h3>
+        {size === "lg" && <p className="mt-2 line-clamp-3 text-sm text-[var(--tinta-2)]">{article.summary}</p>}
+        <Meta article={article} />
+      </div>
+    </Link>
+  );
+}
+
+/** Linha de lista: miniatura à esquerda. */
+export function RowCard({ article, showKicker = true }: { article: Article; showKicker?: boolean }) {
+  return (
+    <Link href={articleHref(article)} className="card-link group flex gap-4 py-4">
+      <Img src={article.image} alt={fotoAlt(article)} className="aspect-[4/3] w-28 shrink-0 rounded-md sm:w-40" />
+      <div className="min-w-0">
+        {showKicker && <Kicker article={article} />}
+        <h3 className="headline mt-1 text-[1.05rem] font-bold leading-[1.15] text-[var(--tinta)] group-hover:text-[var(--acento)] sm:text-[1.15rem]">
+          {article.title}
+        </h3>
+        <p className="mt-1 line-clamp-2 hidden text-sm text-[var(--tinta-2)] sm:block">{article.summary}</p>
+        <Meta article={article} />
+      </div>
+    </Link>
+  );
+}
+
+/** Só o título, para listas compactas. */
+export function TitleCard({ article, index }: { article: Article; index?: number }) {
+  return (
+    <Link href={articleHref(article)} className="card-link group flex gap-3 py-3">
+      {index !== undefined && <span className="headline w-7 shrink-0 text-2xl font-extrabold text-[var(--lit-texto)]">{index}</span>}
+      <div>
+        <h3 className="text-[0.95rem] font-semibold leading-snug text-[var(--tinta)] group-hover:text-[var(--acento)]">{article.title}</h3>
+        <p className="mt-1 text-xs text-[var(--tinta-3)]">
+          <TimeAgo iso={article.date} />
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+export function SectionTitle({ title, href, color, action = "Ver tudo" }: { title: string; href?: string; color?: string; action?: string }) {
+  return (
+    <div className="section-title" style={color ? ({ "--ed": color } as React.CSSProperties) : undefined}>
+      <h2 className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">{title}</h2>
+      <OuvirSecao />
+      {href && (
+        <Link href={href} className="text-sm font-semibold text-[var(--acento)] hover:underline">
+          {action}
+        </Link>
+      )}
+    </div>
+  );
+}
