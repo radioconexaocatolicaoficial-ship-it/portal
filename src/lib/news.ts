@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { XMLParser } from "fast-xml-parser";
 import { getListingThumbs, getPageMeta, resolveGoogleNewsUrl } from "./page-meta";
 import { cleanSummary, decodeEntities, hashId, slugify, stripHtml, truncate } from "./text";
+import { MATERIAS } from "./materias";
 
 /* ------------------------------------------------------------------ */
 /* Editorias                                                           */
@@ -151,6 +152,8 @@ export type Article = {
   isEvent: boolean;
   date: string;
   author: string | null;
+  /** Matérias da rádio com vídeo: id do vídeo no YouTube */
+  youtube?: string;
 };
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", parseTagValue: false, trimValues: true });
@@ -340,7 +343,9 @@ export async function getAllNews(): Promise<Article[]> {
   const sorted = [...byTitle.values()]
     .filter((a) => new Date(a.date).getTime() <= now + 3600_000)
     .sort((a, b) => b.date.localeCompare(a.date));
-  return enrich(sorted);
+  // As matérias da própria rádio entram na lista pela data (já vêm completas, não precisam de enriquecimento)
+  const enriquecidas = await enrich(sorted);
+  return [...MATERIAS, ...enriquecidas].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
 /** Executa tarefas assíncronas com no máximo `limit` ao mesmo tempo. */

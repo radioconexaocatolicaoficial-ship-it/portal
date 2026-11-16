@@ -10,6 +10,7 @@ import { articleLd, JsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { ReadAloudButton } from "@/components/a11y/Acessibilidade";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
+import { VideoDestaque } from "@/components/destaques/VideoDestaque";
 
 export async function generateStaticParams() {
   return (await getAllNews()).map((a) => ({ id: a.id, slug: a.slug }));
@@ -52,8 +53,10 @@ export default async function ArticlePage({ params }: PageProps<"/noticia/[id]/[
           </p>
           <ReadAloudButton label="Ouvir a notícia" className="mt-4" />
 
-          {article.image && (
-            <img src={article.image} alt={fotoAlt(article)} referrerPolicy="no-referrer" className="mt-6 aspect-[16/9] w-full rounded-lg object-cover" />
+          {article.youtube ? (
+            <VideoDestaque id={article.youtube} titulo={article.title} capa={article.image} className="mt-6 rounded-lg" />
+          ) : (
+            article.image && <img src={article.image} alt={fotoAlt(article)} referrerPolicy="no-referrer" className="mt-6 aspect-[16/9] w-full rounded-lg object-cover" />
           )}
 
           <div className="reading mt-8 max-w-[68ch] space-y-5">
@@ -68,7 +71,7 @@ export default async function ArticlePage({ params }: PageProps<"/noticia/[id]/[
             rel="noopener"
             className="mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--manto)] px-5 py-3 font-semibold text-white hover:bg-[var(--manto-2)]"
           >
-            Ler a matéria completa em {article.source} <ExternalIcon />
+            {article.youtube ? "Assistir no YouTube" : `Ler a matéria completa em ${article.source}`} <ExternalIcon />
           </a>
 
           <div className="mt-10 flex flex-wrap items-center gap-4 rounded-lg bg-[var(--nevoa)] p-5">

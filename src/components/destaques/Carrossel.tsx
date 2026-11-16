@@ -14,15 +14,22 @@ export function Carrossel({ rotulos, children }: { rotulos: string[]; children: 
   const n = slides.length;
   const [atual, setAtual] = useState(0);
   const [emFoco, setEmFoco] = useState(false);
+  // Um vídeo começou a tocar num destaque: o carrossel para de girar de vez
+  const [travado, setTravado] = useState(false);
+  useEffect(() => {
+    const travar = () => setTravado(true);
+    window.addEventListener("destaque:travar", travar);
+    return () => window.removeEventListener("destaque:travar", travar);
+  }, []);
 
   useEffect(() => {
-    if (emFoco || n < 2) return;
+    if (emFoco || travado || n < 2) return;
     const t = setInterval(() => {
       const semMovimento = document.documentElement.dataset.movimento || matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!semMovimento) setAtual((x) => (x + 1) % n);
     }, 8000);
     return () => clearInterval(t);
-  }, [emFoco, n]);
+  }, [emFoco, travado, n]);
 
   if (n < 2) return <>{slides}</>;
   const ir = (k: number) => setAtual(((k % n) + n) % n);

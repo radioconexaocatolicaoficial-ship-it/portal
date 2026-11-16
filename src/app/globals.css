@@ -5348,3 +5348,185 @@ details[open] > summary.el-bloco-cab::after {
   border-color: var(--acento);
   color: var(--acento);
 }
+
+/* Vídeo de destaque (matérias da rádio): botão de play sobre a capa */
+.video-destaque-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  padding-left: 0.3rem;
+  border-radius: 999px;
+  background: var(--ouro);
+  color: var(--noite);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  transition: transform 0.15s ease;
+}
+.video-destaque button:hover .video-destaque-play,
+.video-destaque button:focus-visible .video-destaque-play {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* Eventos: busca por lugar e mapa do Brasil */
+.be-campo {
+  background-image: none;
+  padding-right: 0.9rem;
+}
+.be-campo::placeholder {
+  color: rgb(255 255 255 / 0.55);
+}
+.be-sugestoes {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.3rem);
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 12px 30px rgb(5 12 30 / 0.3);
+}
+.be-sugestoes button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  font-weight: 600;
+}
+.be-sugestoes button span {
+  color: var(--tinta-2);
+  font-size: 0.8rem;
+}
+.be-sugestoes button:hover,
+.be-sugestoes button:focus-visible {
+  background: var(--nevoa);
+}
+.be-achados {
+  display: grid;
+  gap: 0.5rem;
+}
+@media (width >= 40rem) {
+  .be-achados:not(.be-achados-claro) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.be-achados a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  height: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 0.1);
+  line-height: 1.25;
+}
+.be-achados a:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.be-achados a span {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+.be-achados-claro a {
+  background: var(--nevoa);
+}
+.be-achados-claro a:hover {
+  background: var(--linha);
+}
+.be-mapa svg {
+  display: block;
+  width: 100%;
+  max-width: 25rem;
+  margin-inline: auto;
+  overflow: visible;
+}
+.be-mapa path {
+  fill: rgb(255 255 255 / 0.16);
+  stroke: var(--manto);
+  stroke-width: 900;
+  cursor: pointer;
+  transition: fill 0.15s ease;
+}
+.be-mapa path.be-tem {
+  fill: var(--ouro);
+}
+.be-mapa path:hover,
+.be-mapa path.be-sel {
+  fill: #fff;
+}
+.be-mapa path:focus-visible {
+  outline: none;
+  fill: #fff;
+  stroke: var(--ouro);
+  stroke-width: 2500;
+}
+.be-leg {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 0.2rem;
+  background: rgb(255 255 255 / 0.16);
+}
+.be-leg-tem {
+  background: var(--ouro);
+}
+.be-janela {
+  width: min(46rem, calc(100vw - 2rem));
+}
+.be-campo-claro {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--linha);
+  border-radius: 0.75rem;
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 600;
+}
+.mp-opcao[aria-selected="true"] {
+  color: #fff;
+  background: var(--manto);
+}
+.be-mapa-g {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--nevoa);
+}
+.be-mapa-g iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.be-locais {
+  display: grid;
+  gap: 0.5rem;
+}
+.be-locais li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  background: var(--nevoa);
+  line-height: 1.25;
+}
+.be-ver-mapa {
+  flex-shrink: 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--manto);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+}

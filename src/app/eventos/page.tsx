@@ -7,6 +7,7 @@ import { MascotAvatar } from "@/components/Mascot";
 import { SITE } from "@/lib/site";
 import { PageHeader } from "@/components/PageHeader";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
+import { BuscaEventos } from "@/components/eventos/BuscaEventos";
 
 export const metadata: Metadata = {
   title: "Eventos católicos",
@@ -59,6 +60,20 @@ export default async function EventosPage() {
         title="Eventos católicos"
         intro="Retiros, encontros, festas, romarias e celebrações divulgados pela Canção Nova São Paulo, RCC Brasil, Vatican News e pelas dioceses de São Miguel Paulista e de Santos."
         color="var(--lit)"
+      />
+
+      <BuscaEventos
+        eventos={events.map((a) => ({
+          id: a.id,
+          href: articleHref(a),
+          titulo: a.title,
+          resumo: a.summary,
+          texto: a.body.join(" ").slice(0, 1500),
+          imagem: a.image,
+          data: a.date,
+          fonte: a.source,
+          tags: a.tags,
+        }))}
       />
 
       <nav aria-label="Regiões" className="scroll-x mt-6 flex gap-2">

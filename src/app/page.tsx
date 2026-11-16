@@ -5,6 +5,8 @@ import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard"
 import { MusicasCard } from "@/components/musicas/MusicasCard";
 import { getCalendario } from "@/lib/musicas";
 import { EnfFeature } from "@/components/destaques/EnfFeature";
+import { MateriaVideoFeature } from "@/components/destaques/MateriaVideoFeature";
+import { MATERIA_DESTAQUE } from "@/lib/materias";
 import { CnbbBanner } from "@/components/destaques/CnbbBanner";
 import { Carrossel } from "@/components/destaques/Carrossel";
 import { ShopShowcase } from "@/components/loja/ShopShowcase";
@@ -35,7 +37,8 @@ export default async function Home() {
   // Carrossel de destaque: o ENF 2027 e as três notícias mais recentes da CNBB com foto.
   const cnbb = news.filter((a) => a.source === "CNBB" && a.image).slice(0, 3);
   const cnbbIds = new Set(cnbb.map((a) => a.id));
-  const withImage = news.filter((a) => a.image && !cnbbIds.has(a.id));
+  // A matéria do banner de vídeo não se repete nas manchetes do topo (continua nas listas de notícias)
+  const withImage = news.filter((a) => a.image && !cnbbIds.has(a.id) && a.id !== MATERIA_DESTAQUE.id);
 
   // Capa: manchetes de editorias diferentes, para a primeira tela ser variada.
   const seenEd = new Set<string>();
@@ -105,12 +108,14 @@ export default async function Home() {
       <section className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1.9fr_1fr]">
         <Carrossel
           rotulos={[
+            `Rádio Conexão Católica: ${MATERIA_DESTAQUE.title}`,
             "ENF 2027",
             ...cnbb.slice(0, 1).map((a) => `CNBB: ${a.title}`),
             ...destaquesDioceses.map((d) => `${d.selo}: ${d.a.title}`),
             ...cnbb.slice(1).map((a) => `CNBB: ${a.title}`),
           ]}
         >
+          <MateriaVideoFeature article={MATERIA_DESTAQUE} />
           <EnfFeature />
           {cnbb.slice(0, 1).map((a) => (
             <CnbbBanner key={a.id} article={a} />
