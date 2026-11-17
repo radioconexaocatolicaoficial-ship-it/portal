@@ -5,6 +5,7 @@ import type { SituacaoMetro } from "@/lib/transporte";
 import type { TransitoCet } from "@/lib/transito";
 import { TransitoPainel } from "./Transito";
 import { ConteudoCambio, ConteudoLiturgia, ConteudoTempo, Janela } from "./InfoModais";
+import { ConteudoAeroportos, ConteudoRodoviarias, resumoAeroporto, useAeroportoProximo } from "./Viagens";
 
 /**
  * Barra de serviços abaixo do menu, conforme o local do aparelho:
@@ -32,12 +33,14 @@ function clima(code: number): { tipo: TipoTempo; texto: string } {
 }
 
 /** Ícones simples, de traço, na cor do portal (mais leves que emojis coloridos). */
-const TRACOS: Record<TipoTempo | "carro" | "trem", string> = {
+const TRACOS: Record<TipoTempo | "carro" | "trem" | "aviao" | "onibus", string> = {
   sol: "M12 4V2M12 22v-2M4.9 4.9 6.3 6.3M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
   nuvem: "M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 11 3.5 3.5 0 0 0 7 18Z",
   chuva: "M7 15h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 8 3.5 3.5 0 0 0 7 15ZM9 18l-1 3M13 18l-1 3M17 18l-1 3",
   tempestade: "M7 14h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 7 3.5 3.5 0 0 0 7 14ZM13 15l-2.5 4h3L11 23",
   carro: "M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2.5M19 16v2.5M3.5 11h17M8 13.5h.01M16 13.5h.01",
+  aviao: "M10.5 21v-2l2-1.5V13l-8 2.5V13l8-5V4.5a1.5 1.5 0 0 1 3 0V8l8 5v2.5l-8-2.5v4.5l2 1.5v2l-3.5-1z",
+  onibus: "M6 3h12a2 2 0 0 1 2 2v12H4V5a2 2 0 0 1 2-2ZM4 11h16M4 7h16M7 17v3M17 17v3M7.5 14h.01M16.5 14h.01",
   trem: "M7 3h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2ZM5 10h14M9 14h.01M15 14h.01M8 21l2-4M16 21l-2-4",
 };
 function Traco({ nome }: { nome: keyof typeof TRACOS }) {
@@ -141,7 +144,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
   const [erroGps, setErroGps] = useState<string | null>(null);
   // As velocidades do trânsito só são buscadas quando a janela de trânsito é aberta pela primeira vez.
   const [transitoAberto, setTransitoAberto] = useState(false);
-  const [janela, setJanela] = useState<null | "tempo" | "liturgia" | "cambio" | "transito" | "transporte">(null);
+  const [janela, setJanela] = useState<null | "tempo" | "liturgia" | "cambio" | "transito" | "transporte" | "aeroportos" | "rodoviarias">(null);
 
   // Local: o salvo pelo GPS ou o aproximado pela rede.
   useEffect(() => {
@@ -267,6 +270,8 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
   }, []);
 
   const l = local ?? PADRAO;
+  const aeroportos = useAeroportoProximo(l.lat, l.lon, Boolean(local));
+  const aero = resumoAeroporto(aeroportos);
   const c = tempo ? clima(tempo.code) : null;
   const comAlteracao = metro?.linhas.filter((x) => x.alerta) ?? [];
   const resumoTransporte =
@@ -289,7 +294,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
   const localTexto = `${l.bairro ? `${l.bairro}, ` : ""}${l.cidade}${l.origem === "gps" ? "" : " (localização aproximada)"}`;
 
   return (
-    <div className="cc-info" role="region" aria-label="Tempo, liturgia, câmbio, trânsito e transporte">
+    <div className="cc-info" role="region" aria-label="Tempo, liturgia, câmbio, trânsito, transporte, aeroportos e rodoviárias">
       <ul className="cc-info-lista scroll-x max-w-site">
         {/* Tempo */}
         <li>
@@ -401,6 +406,31 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
             <Seta />
           </button>
         </li>
+
+        {/* Aeroportos */}
+        <li>
+          <button type="button" onClick={() => abrir("aeroportos")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
+            <Traco nome="aviao" />
+            <span className="ib-texto">
+              <span className="ib-rotulo">{aero ? `Aeroporto ${aero.sigla}` : "Aeroportos"}</span>
+              <span className="ib-valor">{aero ? aero.texto : "Voos e atrasos"}</span>
+            </span>
+            {aero?.alerta && <span className="cc-alerta" aria-hidden="true" />}
+            <Seta />
+          </button>
+        </li>
+
+        {/* Rodoviárias */}
+        <li>
+          <button type="button" onClick={() => abrir("rodoviarias")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
+            <Traco nome="onibus" />
+            <span className="ib-texto">
+              <span className="ib-rotulo">Rodoviárias</span>
+              <span className="ib-valor">Perto de você</span>
+            </span>
+            <Seta />
+          </button>
+        </li>
       </ul>
 
       <Janela aberta={janela === "tempo"} onFechar={fechar} titulo="Previsão do tempo" subtitulo={localTexto}>
@@ -431,6 +461,14 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
           cet={cet}
           uf={l.uf}
         />
+      </Janela>
+
+      <Janela aberta={janela === "aeroportos"} onFechar={fechar} titulo="Aeroportos perto de você" subtitulo={`Situação agora, perto de ${localTexto}`}>
+        <ConteudoAeroportos lista={aeroportos} exato={l.origem === "gps"} buscando={buscando} onGps={() => usarGps()} />
+      </Janela>
+
+      <Janela aberta={janela === "rodoviarias"} onFechar={fechar} titulo="Rodoviárias perto de você" subtitulo={`Perto de ${localTexto}`}>
+        <ConteudoRodoviarias lat={l.lat} lon={l.lon} aberto={janela === "rodoviarias"} exato={l.origem === "gps"} buscando={buscando} onGps={() => usarGps()} />
       </Janela>
 
       <Janela aberta={janela === "transporte"} onFechar={fechar} titulo="Transporte público" subtitulo={`Perto de ${localTexto}`}>
