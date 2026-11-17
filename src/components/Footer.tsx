@@ -1,7 +1,6 @@
 import { EDITORIAS } from "@/lib/news";
 import { SITE } from "@/lib/site";
 import { BannersRodape } from "./BannersRodape";
-import { MASCOTS } from "./Mascot";
 import { type GrupoLinks, RodapeVivo } from "./rodape/RodapeVivo";
 
 const RADIO = "https://radio.conexaocatolica.com";
@@ -43,13 +42,11 @@ export function Footer() {
       <RodapeVivo
         grupos={GRUPOS}
         logo="/brand/logo.png"
-        mascotes={[MASCOTS.fone.portrait, MASCOTS.sorriso.portrait]}
         site={{
           nome: "conexaocatolica.com",
           url: "https://conexaocatolica.com",
           email: SITE.email,
           whatsapp: SITE.whatsapp,
-          whatsappTexto: SITE.whatsappLabel,
           app: SITE.app,
           radio: RADIO,
         }}
