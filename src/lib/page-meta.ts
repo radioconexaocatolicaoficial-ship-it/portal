@@ -98,8 +98,40 @@ async function getPageMetaCached(url: string): Promise<PageMeta> {
   }
 }
 
+/**
+ * No máximo 2 páginas abertas ao mesmo tempo por site. Sites com Cloudflare (ex.: Diocese de Santos)
+ * recusam rajadas de acessos vindas do servidor e a foto da matéria não chega.
+ */
+const porSite = new Map<string, { ativos: number; fila: (() => void)[] }>();
+async function naVez<T>(url: string, fn: () => Promise<T>): Promise<T> {
+  const host = new URL(url).hostname;
+  const s = porSite.get(host) ?? { ativos: 0, fila: [] };
+  porSite.set(host, s);
+  if (s.ativos >= 2) await new Promise<void>((ok) => s.fila.push(ok));
+  s.ativos++;
+  try {
+    return await fn();
+  } finally {
+    s.ativos--;
+    s.fila.shift()?.();
+  }
+}
+
+async function buscarPagina(url: string): Promise<Response> {
+  const pedir = () => fetch(url, { headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "pt-BR,pt;q=0.9" }, signal: AbortSignal.timeout(8000), redirect: "follow" });
+  return naVez(url, async () => {
+    let res = await pedir();
+    // Recusa momentânea (limite de acessos): espera um pouco e tenta mais uma vez.
+    if (res.status === 429 || res.status === 403 || res.status === 503) {
+      await new Promise((ok) => setTimeout(ok, 1500));
+      res = await pedir();
+    }
+    return res;
+  });
+}
+
 async function readPageMeta(url: string): Promise<PageMeta> {
-  const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/html" }, signal: AbortSignal.timeout(6000), redirect: "follow" });
+  const res = await buscarPagina(url);
   if (res.status === 404 || res.status === 410) return { image: null, description: null };
   if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
   // As metatags ficam no <head>: lê só o começo da página.
