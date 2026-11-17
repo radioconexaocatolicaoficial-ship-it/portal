@@ -6,7 +6,7 @@ import { RedesRodape } from "./RedesFaixa";
 
 export function Footer() {
   return (
-    <footer className="mt-16 bg-[var(--noite)] pb-44 text-white/80 md:pb-28">
+    <footer className="mt-16 bg-[var(--noite)] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] text-white/80 md:pb-0">
       <RedesRodape />
       <div className="grid max-w-site gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))]">
         <div>
@@ -57,12 +57,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="max-w-site py-5 text-xs text-white/55">
-          As notícias são resumos com link para os veículos de origem, como Vatican News, Canção Nova, CNBB, Aleteia, RCC Brasil, Arquidiocese de São Paulo e as dioceses de São Miguel Paulista e de Santos. Liturgia diária conforme o calendário litúrgico da CNBB.
-        </p>
-      </div>
-      <div className="border-t border-white/10">
-        <div className="max-w-site flex flex-col gap-2 py-5 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
+        <div className="max-w-site flex flex-col gap-2 py-5 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between sm:pr-20">
           <p>© conexaocatolica.com. Todos os direitos reservados.</p>
           <p>
             Desenvolvido por{" "}
