@@ -7349,14 +7349,24 @@ details[open] > summary.el-bloco-cab::after {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-/* Banner do Roberto Pires ao lado da Bíblia: mesma altura do card da Bíblia */
-@media (width >= 48rem) {
-  .dupla-capa .banner-rp {
-    aspect-ratio: auto;
-    height: 100%;
-    min-height: 16rem;
-  }
-  .dupla-capa .banner-rp .banner-rp-foto {
-    height: 88%;
-  }
+
+/* Versão compacta da grade de 4, ao lado da coluna da direita */
+.grade-4-compacta {
+  gap: 1.5rem 1rem;
+}
+.grade-4-compacta h3 {
+  font-size: 0.98rem !important;
+  line-height: 1.18;
+}
+.grade-4-compacta .kicker {
+  font-size: 0.68rem;
+}
+.grade-4-compacta .pt-3 {
+  padding-top: 0.6rem;
+}
+.grade-4-compacta h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
 }

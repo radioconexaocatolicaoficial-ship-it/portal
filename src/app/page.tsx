@@ -170,28 +170,30 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Últimas notícias: grade de 4 por linha; a 1ª linha com as dioceses, o Vaticano e a RCC */}
-      <section className="mt-12" aria-label="Últimas notícias">
-        <SectionTitle title="Últimas notícias" href="/noticias" />
-        <p className="-mt-1 mb-1 text-sm text-[var(--tinta-3)]">Das nossas dioceses, do Vaticano, da RCC e de todo o mundo católico.</p>
-        <ul className="grade-4">
-          {ultimasDestaque.map(({ a, rotulo }) => (
-            <li key={a.id}>
-              <TopCard article={a} rotulo={rotulo} />
-            </li>
-          ))}
-          {gradeUltimas.map((a) => (
-            <li key={a.id}>
-              <TopCard article={a} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Últimas notícias (grade de 4 cards por linha, a 1ª com as dioceses, o Vaticano e a RCC) + Roberto Pires e Bíblia */}
+      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[1fr_340px] 2xl:grid-cols-[1fr_380px]">
+        <section aria-label="Últimas notícias">
+          <SectionTitle title="Últimas notícias" href="/noticias" />
+          <p className="-mt-1 mb-1 text-sm text-[var(--tinta-3)]">Das nossas dioceses, do Vaticano, da RCC e de todo o mundo católico.</p>
+          <ul className="grade-4 grade-4-compacta">
+            {ultimasDestaque.map(({ a, rotulo }) => (
+              <li key={a.id}>
+                <TopCard article={a} rotulo={rotulo} />
+              </li>
+            ))}
+            {gradeUltimas.map((a) => (
+              <li key={a.id}>
+                <TopCard article={a} />
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <aside className="dupla-capa mt-12 grid gap-8 md:grid-cols-2" aria-label="Roberto Pires e Bíblia">
-        <BannerRobertoPires className="banner-rp-card" />
-        <BibleCard />
-      </aside>
+        <aside className="space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 lg:block lg:space-y-10" aria-label="Roberto Pires e Bíblia">
+          <BannerRobertoPires className="banner-rp-card" />
+          <BibleCard />
+        </aside>
+      </div>
       </div>
 
       {/* Banner "a sintonia de vida no ar": depois do 5º card, largura total, foto de fundo fixa */}
