@@ -20,7 +20,8 @@ import { PromoBanner, PROMOS } from "@/components/PromoBanner";
 import { FitToColumn } from "@/components/news/FitToColumn";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
 import { EpisodeTile } from "@/components/podcasts/EpisodeCard";
-import { LiturgiaCard, MobileRadioCard, RadiosCard, ScheduleCard } from "@/components/Rail";
+import { LiturgiaCard, MobileRadioCard, ScheduleCard } from "@/components/Rail";
+import { BannerRobertoPires } from "@/components/BannersRodape";
 import { getLiturgia } from "@/lib/liturgia";
 import { type Article, articleHref, editoriaOf, getAllNews } from "@/lib/news";
 import { getLatestEpisodes } from "@/lib/podcasts";
@@ -163,8 +164,8 @@ export default async function Home() {
           </div>
         </section>
 
-        <aside className="space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 lg:block lg:space-y-10" aria-label="Rádios e Bíblia">
-          <RadiosCard />
+        <aside className="space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 lg:block lg:space-y-10" aria-label="Roberto Pires e Bíblia">
+          <BannerRobertoPires className="banner-rp-card" />
           <BibleCard />
         </aside>
       </div>

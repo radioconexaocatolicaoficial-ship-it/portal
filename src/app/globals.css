@@ -6517,3 +6517,16 @@ details[open] > summary.el-bloco-cab::after {
     height: 1.2rem;
   }
 }
+
+/* Na coluna da direita da página inicial, no formato do antigo card "Rádios ao vivo" */
+.banner-rp.banner-rp-card {
+  aspect-ratio: 1.9;
+  border-radius: 1rem;
+}
+.banner-rp-card .banner-rp-foto {
+  right: 2%;
+  height: 88%;
+}
+.banner-rp-card .banner-rp-texto {
+  width: 62%;
+}

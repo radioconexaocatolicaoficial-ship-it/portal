@@ -1,9 +1,9 @@
 import { PromoBanner, PROMOS } from "./PromoBanner";
 
 /** Banner do diretor executivo da rádio, com link para o site dele. */
-export function BannerRobertoPires({ foto = "/banners/roberto-pires.webp" }: { foto?: string }) {
+export function BannerRobertoPires({ foto = "/banners/roberto-pires.webp", className = "" }: { foto?: string; className?: string }) {
   return (
-    <a href="https://robertopires.com.br" target="_blank" rel="noopener" className="banner-rp" aria-label="Roberto Pires, diretor executivo da Rádio Conexão Católica: conheça o site">
+    <a href="https://robertopires.com.br" target="_blank" rel="noopener" className={`banner-rp ${className}`} aria-label="Roberto Pires, diretor executivo da Rádio Conexão Católica: conheça o site">
       <span className="banner-rp-texto">
         <span className="banner-rp-cargo">Diretor executivo da Rádio Conexão Católica</span>
         <span className="banner-rp-nome">Roberto Pires</span>
