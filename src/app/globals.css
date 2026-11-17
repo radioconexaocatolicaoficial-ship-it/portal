@@ -7377,3 +7377,17 @@ details[open] > summary.el-bloco-cab::after {
 .grade-4-compacta h3 + p {
   display: none;
 }
+
+/* Capa: o card da Bíblia estica (ou encolhe a faixa da citação) para terminar junto com a grade de notícias */
+@media (width >= 64rem) {
+  .bible-card-esticado {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .bible-card-esticado > div:last-child {
+    flex: 1;
+    height: auto;
+    min-height: 8rem;
+  }
+}

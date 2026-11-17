@@ -192,9 +192,9 @@ export default async function Home() {
           </ul>
         </section>
 
-        <aside className="space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 lg:block lg:space-y-10" aria-label="Roberto Pires e Bíblia">
+        <aside className="space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 lg:flex lg:flex-col lg:gap-10" aria-label="Roberto Pires e Bíblia">
           <BannerRobertoPires className="banner-rp-card" />
-          <BibleCard />
+          <BibleCard className="bible-card-esticado" />
         </aside>
       </div>
       </div>
