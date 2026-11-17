@@ -6104,3 +6104,467 @@ details[open] > summary.el-bloco-cab::after {
     transition: none;
   }
 }
+
+/* =====================================================================
+   RODAPÉ VIVO: equalizador, player "no ar", ações de um toque e mapa do site
+   ===================================================================== */
+.rf {
+  position: relative;
+  margin-top: 5rem;
+  background: #0b2668;
+  color: rgb(255 255 255 / 0.82);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+.rf a {
+  color: inherit;
+}
+
+/* Silhueta de equalizador no topo: dança só com a rádio tocando */
+.rf-eq {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 3.25rem;
+  padding-inline: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rf-eq span {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to top, #0a63d8, #3f8cf0);
+  opacity: 0.9;
+  transform-origin: bottom;
+  transform: scaleY(0.55);
+  transition: transform 0.6s ease;
+}
+.rf-eq[data-tocando] span {
+  animation-name: rf-eq-danca;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-timing-function: ease-in-out;
+}
+@keyframes rf-eq-danca {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.rf-corpo {
+  display: grid;
+  gap: 2rem;
+  padding-block: 2.5rem 2rem;
+}
+
+/* Player "No ar agora" */
+.rf-noar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem 1.25rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+  border: 1px solid rgb(255 255 255 / 0.12);
+  padding: 1.25rem;
+}
+.rf-noar-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  background: var(--ouro);
+  color: #0b2668;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.3);
+  transition: transform 0.15s, background-color 0.15s;
+}
+.rf-noar-play:hover {
+  background: #ffd23f;
+  transform: scale(1.05);
+}
+.rf-noar[data-tocando] .rf-noar-play::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+  border: 3px solid var(--ouro);
+  animation: flutuante-pulso 1.8s ease-out infinite;
+}
+.rf-girando {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 4px solid currentColor;
+  border-top-color: transparent;
+  animation: rf-gira 0.8s linear infinite;
+}
+@keyframes rf-gira {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.rf-noar-selo {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ouro);
+}
+.rf-ponto {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #ff4d4d;
+  box-shadow: 0 0 0 4px rgb(255 77 77 / 0.25);
+}
+.rf-noar-programa {
+  margin-top: 0.15rem;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #fff;
+}
+.rf-noar-musica {
+  margin-top: 0.3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.92rem;
+}
+.rf-noar-musica strong {
+  color: #fff;
+}
+.rf-noar-ouvintes {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: rgb(255 255 255 / 0.6);
+}
+.rf-noar-links {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.rf-noar-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  transition: background-color 0.15s;
+}
+.rf-noar-links a:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+/* Ações de um toque */
+.rf-acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.rf-acao {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 4.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 1.1rem;
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  padding: 0.8rem 0.9rem;
+  text-align: left;
+  font-weight: 700;
+  color: #fff;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.rf-acao:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.rf-acao:active {
+  transform: scale(0.97);
+}
+.rf-acao svg {
+  flex-shrink: 0;
+  color: var(--ouro);
+}
+.rf-acao-zap svg {
+  color: #25d366;
+}
+.rf-acao span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.rf-acao small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.62);
+}
+
+/* Marca */
+.rf-marca p {
+  margin-top: 1rem;
+  max-width: 38ch;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.rf-logo {
+  display: inline-flex;
+  height: 3.5rem;
+  align-items: center;
+  border-radius: 0.9rem;
+  background: #fff;
+  padding: 0.35rem 0.75rem;
+}
+.rf-logo img {
+  height: 100%;
+  width: auto;
+}
+.rf-mascotes {
+  display: flex;
+  align-items: center;
+  margin-top: 1rem;
+}
+.rf-mascotes img {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px #0b2668;
+}
+.rf-mascotes img + img {
+  margin-left: -0.7rem;
+}
+.rf-mascotes span {
+  margin-left: 0.75rem;
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 0.7);
+}
+
+/* Mapa do site: sanfona no celular, colunas no computador */
+.rf-grupos {
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+.rf-grupo {
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+.rf-grupo-btn {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+}
+.rf-grupo-seta {
+  transition: transform 0.25s ease;
+}
+.rf-grupo[data-aberto] .rf-grupo-seta {
+  transform: rotate(180deg);
+}
+.rf-grupo-lista {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.15rem 1rem;
+  padding-bottom: 1rem;
+}
+.rf-grupo[data-aberto] .rf-grupo-lista {
+  display: grid;
+}
+.rf-grupo-lista a {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  font-size: 0.95rem;
+  transition: color 0.15s;
+}
+.rf-grupo-lista a:hover {
+  color: var(--ouro);
+}
+
+/* Linha final */
+.rf-base {
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(0 0 0 / 0.18);
+}
+.rf-base-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.1rem;
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 0.65);
+}
+.rf-base-inner a {
+  font-weight: 700;
+  color: #fff;
+}
+.rf-base-inner a:hover {
+  text-decoration: underline;
+}
+.rf-topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  padding-inline: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+.rf-topo:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* Aviso de "copiado" */
+.rf-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  z-index: 60;
+  translate: -50% 1rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b2668;
+  padding: 0.6rem 1.2rem;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, translate 0.2s;
+}
+.rf-aviso[data-visivel] {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* Celular: espaço para a barra fixa de baixo do portal */
+/* No celular, espaço para a barra fixa de baixo e para a bolinha da rádio */
+.rf-com-barra .rf-base {
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 4.5rem);
+}
+@media (width >= 48rem) {
+  .rf-com-barra .rf-base {
+    padding-bottom: 0;
+  }
+  .rf-base-inner {
+    padding-right: 5rem;
+  }
+}
+@media (width < 48rem) {
+  .rf:not(.rf-com-barra) .rf-base {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+  }
+  .rf-base-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .rf-topo {
+    align-self: stretch;
+    justify-content: center;
+  }
+  .rf-eq {
+    height: 2.25rem;
+  }
+}
+
+/* Tablet: player e ações lado a lado */
+@media (width >= 48rem) {
+  .rf-corpo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-block: 3rem 2.5rem;
+  }
+  .rf-acoes {
+    align-content: center;
+  }
+  .rf-marca {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Computador: marca à esquerda e o mapa do site em colunas */
+@media (width >= 64rem) {
+  .rf-corpo {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2.5rem 3rem;
+  }
+  .rf-marca {
+    grid-column: auto;
+  }
+  .rf-grupos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    border-top: 0;
+  }
+  .rf-grupo {
+    border-bottom: 0;
+  }
+  .rf-grupo-btn {
+    min-height: 0;
+    margin-bottom: 0.75rem;
+    pointer-events: none;
+    cursor: default;
+  }
+  .rf-grupo-seta {
+    display: none;
+  }
+  .rf-grupo-lista,
+  .rf-grupo[data-aberto] .rf-grupo-lista {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding-bottom: 0;
+  }
+  .rf-grupo-lista a {
+    min-height: 2rem;
+  }
+  .rf-noar-links {
+    grid-column: 2;
+    grid-template-columns: auto auto;
+    justify-content: start;
+  }
+  .rf-noar-links a {
+    padding-inline: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-eq[data-tocando] span,
+  .rf-noar[data-tocando] .rf-noar-play::after,
+  .rf-girando {
+    animation: none !important;
+  }
+  .rf-eq[data-tocando] span {
+    transform: scaleY(0.8);
+  }
+  .rf-acao,
+  .rf-aviso {
+    transition: none;
+  }
+}
