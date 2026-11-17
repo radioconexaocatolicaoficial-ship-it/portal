@@ -376,17 +376,37 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
 const ENRICH_BUDGET_MS = 20_000;
 const ENRICH_MAX_ITEMS = 400;
 
+/**
+ * Ordem de busca das fotos: as mais recentes de cada fonte primeiro, intercalando as fontes.
+ * Em servidor lento o prazo acaba antes do fim da lista; assim nenhuma editoria fica sem foto.
+ */
+function ordemDeBusca(list: Article[]): Article[] {
+  const porFonte = new Map<string, Article[]>();
+  for (const a of list) {
+    const fila = porFonte.get(a.source) ?? [];
+    fila.push(a);
+    porFonte.set(a.source, fila);
+  }
+  const filas = [...porFonte.values()];
+  const ordem: Article[] = [];
+  for (let i = 0; ordem.length < list.length; i++) for (const f of filas) if (f[i]) ordem.push(f[i]);
+  return ordem;
+}
+
 async function enrich(list: Article[]): Promise<Article[]> {
   const deadline = Date.now() + ENRICH_BUDGET_MS;
-  const head = list.slice(0, ENRICH_MAX_ITEMS);
-  const enriched = await mapLimit(head, 10, async (a) => {
+  const head = ordemDeBusca(list).slice(0, ENRICH_MAX_ITEMS);
+  const prontas = new Map<string, Article>();
+  await mapLimit(head, 12, async (a) => {
     const remaining = deadline - Date.now();
     if (remaining <= 0) return a;
     // Cada busca continua em segundo plano e fica no cache; aqui só esperamos até o prazo.
     const timeout = new Promise<Article>((r) => setTimeout(() => r(a), remaining));
-    return Promise.race([enrichOne(a), timeout]);
+    const r = await Promise.race([enrichOne(a), timeout]);
+    prontas.set(a.id, r);
+    return r;
   });
-  return [...enriched, ...list.slice(ENRICH_MAX_ITEMS)];
+  return list.map((a) => prontas.get(a.id) ?? a);
 }
 
 async function enrichOne(a: Article): Promise<Article> {

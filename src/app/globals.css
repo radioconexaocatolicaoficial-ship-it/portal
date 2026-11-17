@@ -6065,3 +6065,42 @@ details[open] > summary.el-bloco-cab::after {
     animation: none !important;
   }
 }
+
+/* Dois banners lado a lado antes do rodapé */
+.banners-rodape {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 4rem;
+}
+@media (width >= 48rem) {
+  .banners-rodape {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+}
+.banners-rodape .promo-banner {
+  border-radius: 1.5rem;
+  box-shadow: 0 14px 32px rgb(11 38 104 / 0.18);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.banners-rodape .promo-banner:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgb(11 38 104 / 0.24);
+}
+.banners-rodape .promo-banner img {
+  aspect-ratio: 1024 / 360;
+  object-fit: cover;
+}
+.banners-rodape .promo-label {
+  right: 1rem;
+  top: 1rem;
+  background: rgb(20 20 20 / 0.72);
+  padding: 0.3rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .banners-rodape .promo-banner {
+    transition: none;
+  }
+}

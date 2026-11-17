@@ -22,7 +22,7 @@ import { NewsUpdates } from "@/components/news/NewsUpdates";
 import { EpisodeTile } from "@/components/podcasts/EpisodeCard";
 import { LiturgiaCard, MobileRadioCard, RadiosCard, ScheduleCard } from "@/components/Rail";
 import { getLiturgia } from "@/lib/liturgia";
-import { type Article, articleHref, EDITORIAS, editoriaOf, getAllNews } from "@/lib/news";
+import { type Article, articleHref, editoriaOf, getAllNews } from "@/lib/news";
 import { getLatestEpisodes } from "@/lib/podcasts";
 import { getLatestVideos } from "@/lib/youtube";
 import { YouTubeSection } from "@/components/YouTubeSection";
@@ -269,12 +269,6 @@ export default async function Home() {
       {/* Vídeos do YouTube da rádio: 4 vídeos na largura do site */}
       <YouTubeSection videos={videos} />
 
-      {/* Menu final das editorias: os botões se esticam para ocupar toda a largura do conteúdo */}
-      <nav aria-label="Todas as editorias" className="mt-14 flex flex-wrap gap-2 border-t border-[var(--linha)] pt-6">
-        {EDITORIAS.map((e) => (
-          <Link key={e.slug} href={`/noticias/${e.slug}`} className="chip flex-auto text-center">{e.name}</Link>
-        ))}
-      </nav>
       </div>
     </main>
   );

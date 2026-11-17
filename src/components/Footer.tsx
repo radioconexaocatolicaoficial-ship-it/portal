@@ -3,9 +3,12 @@ import { EDITORIAS } from "@/lib/news";
 import { SITE } from "@/lib/site";
 import { MascotAvatar } from "./Mascot";
 import { RedesRodape } from "./RedesFaixa";
+import { BannersRodape } from "./BannersRodape";
 
 export function Footer() {
   return (
+    <>
+    <BannersRodape />
     <footer className="mt-16 bg-[var(--noite)] pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] text-white/80 md:pb-0">
       <RedesRodape />
       <div className="grid max-w-site gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))]">
@@ -68,5 +71,6 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
