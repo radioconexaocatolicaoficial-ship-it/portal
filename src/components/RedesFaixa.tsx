@@ -62,12 +62,11 @@ const REDES: Rede[] = [
   },
 ];
 
-export function RedesFaixa() {
-  return (
-    <div className="max-w-site">
-      <section aria-labelledby="redes-faixa-titulo" className="redes-faixa">
+export function RedesFaixa({ id = "redes-faixa-titulo", dentroDoSite = false }: { id?: string; dentroDoSite?: boolean }) {
+  const faixa = (
+      <section aria-labelledby={id} className="redes-faixa">
         <div className="min-w-0">
-          <h2 id="redes-faixa-titulo" className="text-[1.6rem] font-extrabold leading-tight tracking-tight text-white">
+          <h2 id={id} className="text-[1.6rem] font-extrabold leading-tight tracking-tight text-white">
             Siga a Rádio Conexão Católica
           </h2>
           <p className="mt-1 text-white/80">
@@ -89,8 +88,9 @@ export function RedesFaixa() {
           ))}
         </ul>
       </section>
-    </div>
   );
+  // Dentro de um bloco que já tem a largura do site, não repete a margem lateral.
+  return dentroDoSite ? faixa : <div className="max-w-site">{faixa}</div>;
 }
 
 /** Faixa azul de largura total no topo do rodapé: ícones redondos com o nome embaixo. */

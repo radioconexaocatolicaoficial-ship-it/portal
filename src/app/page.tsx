@@ -10,6 +10,7 @@ import { MateriaVideoFeature } from "@/components/destaques/MateriaVideoFeature"
 import { MATERIA_DESTAQUE } from "@/lib/materias";
 import { CnbbBanner } from "@/components/destaques/CnbbBanner";
 import { Carrossel } from "@/components/destaques/Carrossel";
+import { RedesFaixa } from "@/components/RedesFaixa";
 import { ShopShowcase } from "@/components/loja/ShopShowcase";
 import { RequestBand } from "@/components/Mascot";
 import { SintoniaBanner } from "@/components/SintoniaBanner";
@@ -136,6 +137,10 @@ export default async function Home() {
           <EspacoLiturgicoCard lit={lit} />
         </div>
       </section>
+
+      <div className="mt-8">
+        <RedesFaixa id="redes-capa-titulo" dentroDoSite />
+      </div>
 
       {/* A manchete principal abre a fileira de baixo enquanto o ENF ocupa o banner grande */}
       {topRow.length > 0 && (
