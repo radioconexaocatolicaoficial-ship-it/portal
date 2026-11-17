@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RowCard, SectionTitle, TitleCard, TopCard } from "@/components/news/Cards";
+import { SectionTitle, TitleCard, TopCard } from "@/components/news/Cards";
 import { BibleCard } from "@/components/biblia/BibleCard";
 import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard";
 import { MusicasCard } from "@/components/musicas/MusicasCard";
@@ -111,6 +111,9 @@ export default async function Home() {
   const gradeUltimas = demais.filter((a) => a.image).slice(0, 8);
   const idsGrade = new Set(gradeUltimas.map((a) => a.id));
   const listaAbaixo = demais.filter((a) => !idsGrade.has(a.id));
+  // Grade da parte 2: as notícias com foto que ainda não apareceram, das mais recentes para as mais antigas.
+  const jaNaCapa = new Set([...idsUltimas, ...idsGrade]);
+  const gradeParte2 = [...listaAbaixo, ...latest.filter((a) => !taken.has(a.id))].filter((a, i, l) => a.image && !jaNaCapa.has(a.id) && l.findIndex((b) => b.id === a.id) === i).slice(0, 40);
   const events = news.filter((a) => a.isEvent).slice(0, 4);
 
   if (!lead) {
@@ -210,9 +213,9 @@ export default async function Home() {
       <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[1fr_340px] 2xl:grid-cols-[1fr_380px]">
         <section aria-label="Mais notícias">
           {/* No computador, a lista vai até o fim do banner da Pousada, na coluna ao lado */}
-          <FitToColumn siblingSelector="#home-aside .promo-pousada" mobileCount={3} className="divide-y divide-[var(--linha)]">
-            {listaAbaixo.map((a) => (
-              <RowCard key={a.id} article={a} />
+          <FitToColumn siblingSelector="#home-aside .promo-pousada" mobileCount={4} grade className="grade-4 grade-4-compacta !mt-0">
+            {gradeParte2.map((a) => (
+              <TopCard key={a.id} article={a} />
             ))}
           </FitToColumn>
         </section>
