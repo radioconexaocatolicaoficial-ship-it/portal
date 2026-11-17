@@ -16,7 +16,8 @@ const REDES = [
 ];
 
 /** Banner da rádio ao vivo: logo e redes à esquerda; play grande, programa no ar e música tocando à direita. */
-export function RadioAoVivo({ className = "" }: { className?: string }) {
+/** `larguraTotal`: o fundo ocupa a tela toda e o conteúdo fica na largura do site (como no site da rádio). */
+export function RadioAoVivo({ className = "", larguraTotal = false }: { className?: string; larguraTotal?: boolean }) {
   const { toggle, isPlaying, isCurrent, status, live, nowPlaying } = usePlayer();
   const [programa, setPrograma] = useState<{ nome: string; desc: string }>(MUSICAL);
   useEffect(() => {
@@ -29,9 +30,9 @@ export function RadioAoVivo({ className = "" }: { className?: string }) {
   const carregando = isCurrent(live) && status === "loading";
 
   return (
-    <section aria-label="Rádio Conexão Católica ao vivo" className={`radio-aovivo ${className}`}>
+    <section aria-label="Rádio Conexão Católica ao vivo" className={`radio-aovivo ${larguraTotal ? "radio-aovivo-total" : ""} ${className}`}>
       <img src="/destaques/radio-igreja.webp" alt="" loading="lazy" className="radio-aovivo-fundo" />
-      <div className="radio-aovivo-grade">
+      <div className={`radio-aovivo-grade ${larguraTotal ? "max-w-site" : ""}`}>
         <div className="flex flex-col items-center text-center md:items-start md:text-left">
           <img src="/destaques/radio-logo.png" alt="Rádio Conexão Católica" loading="lazy" className="w-60 max-w-full md:w-72" />
           <p className="mt-3 text-lg font-bold text-[#123c9c]">A sintonia de vida no ar</p>

@@ -7035,3 +7035,68 @@ details[open] > summary.el-bloco-cab::after {
     animation: none;
   }
 }
+
+/* Banner da rádio de ponta a ponta, com o conteúdo na largura do site */
+.radio-aovivo.radio-aovivo-total {
+  border-radius: 0;
+  border-bottom: 1px solid var(--linha);
+}
+.radio-aovivo-total .radio-aovivo-grade {
+  padding-block: 2.5rem;
+}
+@media (width >= 48rem) {
+  .radio-aovivo-total .radio-aovivo-grade {
+    padding-block: 3.25rem;
+  }
+}
+.radio-aovivo-total + .dio-sub {
+  margin-top: 0;
+}
+
+/* Sua diocese: duas colunas da mesma altura */
+@media (width >= 64rem) {
+  .dio-sua {
+    align-items: stretch;
+  }
+  .dio-sua-principal {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .dio-sua > div:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .dio-sua > div:last-child .dio-grade {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+}
+.dio-sua-principal {
+  position: relative;
+  overflow: hidden;
+}
+.dio-sua-principal > * {
+  position: relative;
+}
+.dio-sua-principal .dio-links {
+  margin-top: 1.25rem;
+}
+.dio-sua-principal::after {
+  content: "";
+  position: absolute;
+  right: -2.5rem;
+  bottom: -2.5rem;
+  width: 14rem;
+  height: 14rem;
+  background: linear-gradient(transparent 42%, rgb(255 255 255 / 0.07) 42% 58%, transparent 58%), linear-gradient(90deg, transparent 42%, rgb(255 255 255 / 0.07) 42% 58%, transparent 58%);
+  pointer-events: none;
+}
+@media (width >= 64rem) {
+  .dio-sua-principal {
+    padding: 2rem 2.25rem;
+  }
+  .dio-sua-principal h3 {
+    font-size: 2.6rem;
+  }
+}

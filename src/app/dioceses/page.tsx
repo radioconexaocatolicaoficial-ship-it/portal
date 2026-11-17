@@ -34,10 +34,8 @@ export default async function DiocesesPage() {
   const totalPaises = paises().length;
 
   return (
-    <main className="pt-4 sm:pt-6">
-      <div className="max-w-site">
-        <RadioAoVivo />
-      </div>
+    <main>
+      <RadioAoVivo larguraTotal />
 
       <DiocesesMundo
         destaques={destaques}
