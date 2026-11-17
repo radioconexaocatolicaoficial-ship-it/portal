@@ -2,15 +2,11 @@ import Link from "next/link";
 import { EDITORIAS } from "@/lib/news";
 import { SITE } from "@/lib/site";
 import { MascotAvatar } from "./Mascot";
-import { RedesFaixa, RedesRodape } from "./RedesFaixa";
+import { RedesRodape } from "./RedesFaixa";
 
 export function Footer() {
   return (
-    <>
-    <div className="mt-16 pb-10">
-      <RedesFaixa />
-    </div>
-    <footer className="bg-[var(--noite)] pb-44 text-white/80 md:pb-28">
+    <footer className="mt-16 bg-[var(--noite)] pb-44 text-white/80 md:pb-28">
       <RedesRodape />
       <div className="grid max-w-site gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))]">
         <div>
@@ -66,6 +62,5 @@ export function Footer() {
         </p>
       </div>
     </footer>
-    </>
   );
 }

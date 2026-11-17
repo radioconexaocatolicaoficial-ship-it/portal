@@ -5974,6 +5974,22 @@ details[open] > summary.el-bloco-cab::after {
   width: 1.5rem;
   height: 1.5rem;
 }
+/* Telas largas: título, frase e ícones numa linha só */
+@media (width >= 64rem) {
+  .redes-rodape-inner {
+    flex-wrap: nowrap;
+  }
+  .redes-rodape-titulo,
+  .redes-rodape-lista {
+    flex-shrink: 0;
+  }
+  .redes-rodape-texto {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 @media (width < 40rem) {
   .redes-rodape-icone {
     width: 2.9rem;

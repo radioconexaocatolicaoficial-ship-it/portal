@@ -102,7 +102,7 @@ export function RedesRodape() {
           Siga a Rádio.
         </h2>
         <p className="redes-rodape-texto">
-          Música, oração e novidades. Siga <strong>@radioconexaocatolicaoficial</strong> e acompanhe de perto.
+          Música, oração e novidades: siga <strong>@radioconexaocatolicaoficial</strong>
         </p>
         <ul className="redes-rodape-lista">
           {REDES.map((r) => (
