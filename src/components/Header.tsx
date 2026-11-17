@@ -17,7 +17,6 @@ const LINKS = [
   { href: "/catequese", label: "Catequese", cor: "#b45309" },
   { href: "/pastorais", label: "Pastorais", cor: "#be185d" },
   { href: "/radio/sao-paulo", label: "Rádio São Paulo", cor: "#123c9c" },
-  { href: "/radio/litoral", label: "Rádio Litoral", cor: "#1670c4" },
   { href: "/podcasts", label: "Podcasts", cor: "#7c3aed" },
   { href: "/liturgia", label: "Liturgia", cor: "#0e7490" },
   { href: "/dioceses", label: "Dioceses", cor: "#92400e" },
@@ -204,6 +203,11 @@ export function Header({ editorias, liturgyLabel }: { editorias: NavEditoria[]; 
         </div>
         <nav aria-label="Principal" className="cc-links">
           <ul className="scroll-x max-w-site flex md:justify-between">
+            <li className="shrink-0">
+              <Link href="/" aria-current={path === "/" ? "page" : undefined} className="cc-link">
+                Início
+              </Link>
+            </li>
             {LINKS.map((l) => (
               <li key={l.href} className="shrink-0">
                 <Link href={l.href} aria-current={ativo(l.href) ? "page" : undefined} className="cc-link">
