@@ -5676,3 +5676,36 @@ details[open] > summary.el-bloco-cab::after {
     display: none;
   }
 }
+
+/* Card da liturgia curto ("Liturgia" + data), do mesmo tamanho dos outros */
+@media (width >= 80rem) {
+  .cc-info-lista li:has(.ib-lit) {
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+  .cc-info-lista li:has(.ib-lit) .ib-rotulo,
+  .cc-info-lista li:has(.ib-lit) .ib-valor {
+    overflow: visible;
+  }
+}
+
+/* Notebooks (1280 a 1535 px): cards mais justos para os sete caberem sem rolar */
+@media (80rem <= width < 96rem) {
+  .cc-info-lista {
+    gap: 0.4rem;
+  }
+  .cc-info-lista .cc-info-plain {
+    gap: 0.45rem;
+    padding-inline: 0.6rem;
+  }
+  .cc-info-lista .ib-valor {
+    font-size: 0.88rem;
+  }
+  .cc-moeda + .cc-moeda {
+    margin-left: 0.45rem;
+    padding-left: 0.45rem;
+  }
+  .cc-info-lista > li:first-child {
+    gap: 0.25rem;
+  }
+}

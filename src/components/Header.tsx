@@ -20,14 +20,13 @@ const ATALHOS = [
 
 /** Páginas do portal na faixa de abas (a cor de cada uma aparece no menu lateral). */
 const LINKS = [
-  { href: "/radio/sao-paulo", label: "Web Rádio", cor: "#d61f1f", destaque: true },
-  { href: "/eventos", label: "Eventos", cor: "#0f7a52" },
+  { href: "/dioceses", label: "Dioceses", cor: "#92400e" },
   { href: "/missas", label: "Missas", cor: "#8a6a14" },
   { href: "/catequese", label: "Catequese", cor: "#b45309" },
+  { href: "/eventos", label: "Eventos", cor: "#0f7a52" },
+  { href: "/radio/sao-paulo", label: "Web Rádio", cor: "#d61f1f", destaque: true },
   { href: "/pastorais", label: "Pastorais", cor: "#be185d" },
-  { href: "/podcasts", label: "Podcasts", cor: "#7c3aed" },
   { href: "/liturgia", label: "Liturgia", cor: "#0e7490" },
-  { href: "/dioceses", label: "Dioceses", cor: "#92400e" },
   { href: "/loja", label: "Loja", cor: "#c2410c" },
 ];
 
@@ -96,6 +95,12 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/podcasts" className="cc-menu-link">
+                  <span className="size-2.5 rounded-full bg-[#7c3aed]" aria-hidden="true" />
+                  Podcasts
+                </Link>
+              </li>
               <li>
                 <Link href="/musicas" className="cc-menu-link">
                   <span className="size-2.5 rounded-full bg-[#1e5fd8]" aria-hidden="true" />

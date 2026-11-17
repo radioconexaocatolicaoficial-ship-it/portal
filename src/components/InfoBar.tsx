@@ -133,9 +133,10 @@ function Seta() {
 export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
   // "5ª feira da 31ª Semana do Tempo Comum, cor litúrgica verde" -> celebração e cor
   const [liturgiaNome, liturgiaCor] = liturgyLabel.split(", cor litúrgica ");
-  // "6ª feira da 32ª Semana do Tempo Comum" -> "32ª Semana do Tempo Comum" (mais curto e fácil de ler)
-  const liturgiaCurta = (liturgiaNome ?? "").replace(/^\s*(\d+ª\s*feira|sábado|domingo)\s+(da|do)\s+/i, "").replace(/^./, (x) => x.toUpperCase());
   const [local, setLocal] = useState<Local | null>(null);
+  // A data é lida no aparelho (o topo da página fica em cache e não pode trazer a data fixa).
+  const [hoje, setHoje] = useState("");
+  useEffect(() => setHoje(new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long", timeZone: "America/Sao_Paulo" })), []);
   const [tempo, setTempo] = useState<Tempo | null>(null);
   const [moedas, setMoedas] = useState<{ usd: Moeda; eur: Moeda } | null>(null);
   const [metro, setMetro] = useState<SituacaoMetro | null>(null);
@@ -343,9 +344,9 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
           <button type="button" onClick={() => abrir("liturgia")} className="cc-info-plain cc-info-drop" title={liturgyLabel} aria-haspopup="dialog">
             <span className="ib-lit" aria-hidden="true" />
             <span className="ib-texto min-w-0">
-              <span className="ib-rotulo">Liturgia de hoje</span>
-              <span className="ib-valor ib-corta">{liturgiaCurta}</span>
-              {liturgiaCor && <span className="sr-only">, cor litúrgica {liturgiaCor}</span>}
+              <span className="ib-rotulo">Liturgia</span>
+              <span className="ib-valor">{hoje || "Hoje"}</span>
+              <span className="sr-only">: {liturgiaNome}{liturgiaCor ? `, cor litúrgica ${liturgiaCor}` : ""}</span>
             </span>
             <Seta />
           </button>
