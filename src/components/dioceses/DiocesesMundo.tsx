@@ -129,24 +129,113 @@ function SubMenu({ atual, aba, irPara }: { atual: string; aba: Aba; irPara: (alv
   );
 }
 
-/* ---------- A diocese de onde o aparelho está ---------- */
-function SuaDiocese() {
-  const [estado, setEstado] = useState<"procurando" | "pronto" | "negado" | "sem-suporte">("procurando");
-  const [local, setLocal] = useState<LocalSalvo | null>(null);
-  const [perto, setPerto] = useState<DioceseComDistancia[]>([]);
+/* ---------- A diocese de onde a pessoa está ---------- */
+const CHAVE_ESCOLHA = "cc-diocese-local";
 
-  const carregar = useCallback(async (l: LocalSalvo) => {
+function lerLocal(): (LocalSalvo & { escolhido?: boolean }) | null {
+  try {
+    const escolha = JSON.parse(localStorage.getItem(CHAVE_ESCOLHA) || "null");
+    if (escolha && typeof escolha.lat === "number") return { ...escolha, escolhido: true };
+    const s = JSON.parse(localStorage.getItem("cc-local") || "null");
+    if (s && typeof s.lat === "number" && Date.now() - (s.em ?? 0) < 1000 * 60 * 60 * 24 * 7) return s;
+  } catch {
+    /* sem armazenamento */
+  }
+  return null;
+}
+
+function EscolherMunicipio({ aoEscolher, carregando }: { aoEscolher: (municipio: string, uf: string) => void; carregando: boolean }) {
+  const [uf, setUf] = useState("SP");
+  const [municipios, setMunicipios] = useState<string[]>([]);
+  const [nome, setNome] = useState("");
+  useEffect(() => {
+    let vivo = true;
+    setMunicipios([]);
+    fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios`)
+      .then((r) => r.json())
+      .then((l: { nome: string }[]) => vivo && setMunicipios(l.map((m) => m.nome).sort((a, b) => a.localeCompare(b, "pt"))))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [uf]);
+  return (
+    <form
+      className="dio-escolher"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (nome.trim()) aoEscolher(nome.trim(), uf);
+      }}
+    >
+      <div className="dio-form">
+        <label className="dio-select">
+          <span className="sr-only">Estado</span>
+          <select value={uf} onChange={(e) => setUf(e.target.value)}>
+            {UFS.map((u) => (
+              <option key={u}>{u}</option>
+            ))}
+          </select>
+        </label>
+        <label className="dio-campo">
+          <Icone d={I.pin} className="size-5 text-[var(--tinta-3)]" />
+          <span className="sr-only">Seu município</span>
+          <input list="dio-meu-municipio" value={nome} onChange={(e) => setNome(e.target.value)} placeholder={municipios.length ? "Seu município" : "Carregando municípios…"} autoComplete="address-level2" />
+          <datalist id="dio-meu-municipio">
+            {municipios.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
+        </label>
+      </div>
+      <button type="submit" className="dio-btn mt-2 w-full" disabled={carregando}>
+        {carregando ? "Procurando…" : "Ver a minha diocese"}
+      </button>
+    </form>
+  );
+}
+
+function SuaDiocese({ totalDioceses, totalPaises }: { totalDioceses: number; totalPaises: number }) {
+  const [estado, setEstado] = useState<"inicio" | "procurando" | "pronto" | "negado" | "sem-suporte">("inicio");
+  const [local, setLocal] = useState<(LocalSalvo & { escolhido?: boolean }) | null>(null);
+  const [perto, setPerto] = useState<DioceseComDistancia[]>([]);
+  const [trocando, setTrocando] = useState(false);
+  const [convite, setConvite] = useState(false);
+
+  const carregar = useCallback(async (entrada: LocalSalvo & { escolhido?: boolean }) => {
+    let l = entrada;
+    setEstado("procurando");
+    // Sem a cidade e a UF não dá para usar a lista de municípios: completa pelas coordenadas.
+    if (!l.uf || !l.cidade || l.cidade === "sua região") {
+      try {
+        const c = (await (await fetch(`/api/cidade?lat=${l.lat}&lon=${l.lon}`)).json()) as { cidade: string | null; uf: string | null };
+        if (c.cidade) {
+          l = { ...l, cidade: c.cidade, uf: c.uf ?? undefined };
+          if (!l.escolhido) localStorage.setItem("cc-local", JSON.stringify({ ...l, em: Date.now() }));
+        }
+      } catch {
+        /* segue só com as coordenadas */
+      }
+    }
     setLocal(l);
     try {
-      const d = await api<{ dioceses: DioceseComDistancia[] }>({ lat: String(l.lat), lon: String(l.lon), n: "4", ...(l.cidade ? { cidade: l.cidade } : {}) });
+      const d = await api<{ dioceses: DioceseComDistancia[] }>({
+        lat: String(l.lat),
+        lon: String(l.lon),
+        n: "4",
+        ...(l.cidade ? { cidade: l.cidade } : {}),
+        ...(l.uf ? { uf: l.uf, iso: "BR" } : {}),
+      });
       setPerto(d.dioceses);
       setEstado("pronto");
+      setTrocando(false);
+      setConvite(false);
     } catch {
       setEstado("negado");
     }
   }, []);
 
-  const pedirGps = useCallback(() => {
+  const ativarGps = useCallback(() => {
+    setConvite(false);
     if (!("geolocation" in navigator)) return setEstado("sem-suporte");
     setEstado("procurando");
     navigator.geolocation.getCurrentPosition(
@@ -156,8 +245,7 @@ function SuaDiocese() {
         let cidade: string | undefined;
         let uf: string | undefined;
         try {
-          const r = await fetch(`/api/cidade?lat=${lat}&lon=${lon}`);
-          const c = (await r.json()) as { cidade: string | null; uf: string | null };
+          const c = (await (await fetch(`/api/cidade?lat=${lat}&lon=${lon}`)).json()) as { cidade: string | null; uf: string | null };
           cidade = c.cidade ?? undefined;
           uf = c.uf ?? undefined;
         } catch {
@@ -165,6 +253,7 @@ function SuaDiocese() {
         }
         const l = { cidade, uf, lat, lon };
         try {
+          localStorage.removeItem(CHAVE_ESCOLHA);
           localStorage.setItem("cc-local", JSON.stringify({ ...l, cidade: cidade ?? "sua região", em: Date.now() }));
         } catch {
           /* navegação privada */
@@ -172,83 +261,164 @@ function SuaDiocese() {
         carregar(l);
       },
       () => setEstado("negado"),
-      { enableHighAccuracy: false, timeout: 12000, maximumAge: 10 * 60 * 1000 },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 5 * 60 * 1000 },
     );
   }, [carregar]);
 
-  useEffect(() => {
-    try {
-      const s = JSON.parse(localStorage.getItem("cc-local") || "null");
-      if (s && typeof s.lat === "number" && Date.now() - (s.em ?? 0) < 1000 * 60 * 60 * 24 * 7) {
-        carregar(s);
-        return;
+  const escolherMunicipio = useCallback(
+    async (municipio: string, uf: string) => {
+      setEstado("procurando");
+      try {
+        const d = await api<{ lugares: Lugar[]; dioceses: DioceseComDistancia[] }>({ local: `${municipio}, ${uf}, Brasil` });
+        const lugar = d.lugares[0];
+        if (!lugar || !d.dioceses.length) return setEstado("negado");
+        const l = { cidade: municipio, uf, lat: lugar.lat, lon: lugar.lon, escolhido: true };
+        try {
+          localStorage.setItem(CHAVE_ESCOLHA, JSON.stringify(l));
+        } catch {
+          /* navegação privada */
+        }
+        setLocal(l);
+        setPerto(d.dioceses.slice(0, 4));
+        setEstado("pronto");
+        setTrocando(false);
+        setConvite(false);
+      } catch {
+        setEstado("negado");
       }
+    },
+    [],
+  );
+
+  // Ao abrir a página: usa o local já salvo; se não houver, convida a ativar a localização (sem pedir sozinho).
+  useEffect(() => {
+    const salvo = lerLocal();
+    if (salvo) carregar(salvo);
+    else {
+      let dispensado = false;
+      try {
+        dispensado = sessionStorage.getItem("cc-diocese-convite") === "0";
+      } catch {
+        /* sem armazenamento */
+      }
+      if (!dispensado) setConvite(true);
+    }
+  }, [carregar]);
+
+  const dispensar = () => {
+    setConvite(false);
+    try {
+      sessionStorage.setItem("cc-diocese-convite", "0");
     } catch {
       /* sem armazenamento */
     }
-    pedirGps();
-  }, [carregar, pedirGps]);
+  };
 
   const [principal, ...outras] = perto;
+  const pronto = estado === "pronto" && principal;
+  const ondeEsta = local?.cidade ? `${local.cidade}${local.uf ? `, ${local.uf}` : ""}` : "sua região";
+
   return (
-    <section id="sua-diocese" className="dio-secao" aria-labelledby="sua-diocese-t">
-      <div className="dio-cabeca">
-        <h2 id="sua-diocese-t" className="dio-titulo">
-          Sua diocese
-        </h2>
-        {estado === "pronto" && (
-          <button type="button" onClick={pedirGps} className="dio-btn-leve">
-            <Icone d={I.alvo} /> Atualizar localização
-          </button>
-        )}
-      </div>
+    <section id="sua-diocese" className="dio-secao dio-secao-topo" aria-labelledby="dio-mundo-t">
+      <div className="dio-sua">
+        <div className="dio-sua-principal">
+          <h1 id="dio-mundo-t" className="dio-mundo-titulo">
+            Dioceses do mundo
+          </h1>
+          <p className="dio-mundo-texto">
+            As <strong>{totalDioceses.toLocaleString("pt-BR")}</strong> dioceses e arquidioceses da Igreja Católica Apostólica Romana, em <strong>{totalPaises}</strong> países. Encontre a sua pela localização, pela cidade, pelo município, pelo estado ou pelo país.
+          </p>
+          <hr className="dio-sua-divisor" />
 
-      {estado === "procurando" && <p className="dio-carregando">Procurando a diocese de onde você está…</p>}
-
-      {(estado === "negado" || estado === "sem-suporte") && (
-        <div className="dio-aviso">
-          <p>Para mostrar a diocese de onde você está, o portal precisa da localização do aparelho. Ela é usada só para encontrar a diocese e não é enviada a ninguém.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {estado === "negado" && (
-              <button type="button" onClick={pedirGps} className="dio-btn">
-                <Icone d={I.alvo} /> Usar minha localização
-              </button>
-            )}
-            <a href="#cidade" className="dio-btn-leve">
-              Buscar pela cidade
-            </a>
-          </div>
-        </div>
-      )}
-
-      {estado === "pronto" && principal && (
-        <div className="dio-sua">
-          <div className="dio-sua-principal">
-            <p className="dio-sua-rotulo">
-              <span className="dio-pulso" aria-hidden="true" /> Você está em {local?.cidade ? `${local.cidade}${local.uf ? `, ${local.uf}` : ""}` : "uma região"} · diocese mais próxima
-            </p>
-            <h3>{principal.nome}</h3>
-            <p className="dio-sua-onde">
-              {onde(principal)} · catedral a {fmtKm(principal.km)}
-            </p>
-            <p className="dio-links dio-links-claro">
-              {principal.site && (
-                <a href={principal.site} target="_blank" rel="noopener">
-                  <Icone d={I.site} className="size-3.5" /> Site oficial
+          {pronto ? (
+            <>
+              <p className="dio-sua-rotulo">
+                <span className="dio-pulso" aria-hidden="true" /> {local?.escolhido ? "Seu município" : "Você está em"}: {ondeEsta}
+              </p>
+              <h2 className="dio-sua-nome">{principal.nome}</h2>
+              <p className="dio-sua-onde">
+                {onde(principal)}
+                {principal.catedral ? ` · ${principal.catedral}` : ""}
+              </p>
+              <p className="dio-links dio-links-claro">
+                {principal.site && (
+                  <a href={principal.site} target="_blank" rel="noopener">
+                    <Icone d={I.site} className="size-3.5" /> Site oficial
+                  </a>
+                )}
+                <a href={mapa(principal)} target="_blank" rel="noopener">
+                  <Icone d={I.pin} className="size-3.5" /> Catedral no mapa
                 </a>
-              )}
-              <a href={mapa(principal)} target="_blank" rel="noopener">
-                <Icone d={I.pin} className="size-3.5" /> Ver a catedral no mapa
-              </a>
-            </p>
-            <p className="dio-nota">Calculado pela catedral mais próxima. Nas divisas entre dioceses, confirme na sua paróquia.</p>
-          </div>
-          {outras.length > 0 && (
-            <div>
-              <p className="dio-sub-titulo">Também perto de você</p>
+                <button type="button" onClick={() => setTrocando(true)}>
+                  Não é aqui? Trocar
+                </button>
+              </p>
+              <p className="dio-nota">
+                {principal.pelaLista
+                  ? "Encontrada pela lista de municípios de cada diocese. Confirme na sua paróquia se tiver dúvida."
+                  : "Calculado pela catedral mais próxima. Nas divisas entre dioceses, confirme na sua paróquia."}
+              </p>
+            </>
+          ) : estado === "procurando" ? (
+            <p className="dio-sua-rotulo">Procurando a sua diocese…</p>
+          ) : (
+            <>
+              <h2 className="dio-sua-nome">Qual é a sua diocese?</h2>
+              <p className="dio-sua-onde">
+                {estado === "negado"
+                  ? "Não conseguimos a localização do aparelho. Ative a localização no navegador ou escolha o seu município ao lado."
+                  : estado === "sem-suporte"
+                    ? "Este navegador não informa a localização. Escolha o seu município ao lado."
+                    : "Ative a localização e o portal mostra a diocese de onde você está. Ela é usada só para encontrar a diocese e não é enviada a ninguém."}
+              </p>
+              <button type="button" onClick={ativarGps} className="dio-btn-ouro">
+                <Icone d={I.alvo} className="size-5" /> Ativar minha localização
+              </button>
+            </>
+          )}
+        </div>
+
+        <div className="dio-sua-lado">
+          {pronto && !trocando ? (
+            <>
+              <div className="dio-cabeca">
+                <p className="dio-sub-titulo !mb-0">Também perto de você</p>
+                <button type="button" onClick={ativarGps} className="dio-btn-leve">
+                  <Icone d={I.alvo} /> Atualizar localização
+                </button>
+              </div>
               <Lista dioceses={outras} destacarPrimeira={false} />
+            </>
+          ) : (
+            <div className="dio-escolha">
+              <p className="dio-sub-titulo">Escolha o seu município</p>
+              <p className="dio-nota !mt-0 mb-3">Para quem não quer usar a localização ou quando ela não acerta a cidade (comum no computador). A escolha fica salva neste aparelho.</p>
+              <EscolherMunicipio aoEscolher={escolherMunicipio} carregando={estado === "procurando"} />
+              <p className="dio-nota">
+                Fora do Brasil? Use a busca <a href="#cidade">por cidade</a>.
+              </p>
+              {pronto && (
+                <button type="button" onClick={() => setTrocando(false)} className="dio-btn-leve mt-3">
+                  Voltar
+                </button>
+              )}
             </div>
           )}
+        </div>
+      </div>
+
+      {convite && (
+        <div className="dio-convite" role="dialog" aria-label="Encontrar a sua diocese">
+          <span className="dio-convite-icone" aria-hidden="true">
+            <Icone d={I.alvo} className="size-5" />
+          </span>
+          <p>Quer ver a diocese de onde você está?</p>
+          <button type="button" onClick={ativarGps} className="dio-btn-ouro dio-btn-pequeno">
+            Ativar localização
+          </button>
+          <button type="button" onClick={dispensar} className="dio-convite-fechar" aria-label="Agora não">
+            Agora não
+          </button>
         </div>
       )}
     </section>
@@ -585,7 +755,19 @@ function Destaques({ itens }: { itens: Destaque[] }) {
   );
 }
 
-export function DiocesesMundo({ destaques, banner, cabecalho, children }: { destaques: Destaque[]; banner?: React.ReactNode; cabecalho?: React.ReactNode; children?: React.ReactNode }) {
+export function DiocesesMundo({
+  destaques,
+  banner,
+  totalDioceses,
+  totalPaises,
+  children,
+}: {
+  destaques: Destaque[];
+  banner?: React.ReactNode;
+  totalDioceses: number;
+  totalPaises: number;
+  children?: React.ReactNode;
+}) {
   const [aba, setAba] = useState<Aba>("cidade");
   const [atual, setAtual] = useState("sua-diocese");
 
@@ -642,8 +824,7 @@ export function DiocesesMundo({ destaques, banner, cabecalho, children }: { dest
       <SubMenu atual={atual} aba={aba} irPara={irPara} />
       {banner}
       <div className="max-w-site">
-        {cabecalho}
-        <SuaDiocese />
+        <SuaDiocese totalDioceses={totalDioceses} totalPaises={totalPaises} />
         <Destaques itens={destaques} />
 
         <section id="buscar" className="dio-secao" aria-labelledby="buscar-t">

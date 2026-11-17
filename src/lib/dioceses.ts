@@ -1,4 +1,5 @@
 import bruto from "./dioceses-mundo.json";
+import municipiosBr from "./dioceses-municipios-br.json";
 
 /**
  * Dioceses e arquidioceses da Igreja Católica Apostólica Romana no mundo.
@@ -21,7 +22,8 @@ export type Diocese = {
   site: string | null;
   catedral: string | null;
 };
-export type DioceseComDistancia = Diocese & { km: number };
+/** `pelaLista`: a diocese veio da lista de municípios de cada diocese (não só da catedral mais próxima). */
+export type DioceseComDistancia = Diocese & { km: number; pelaLista?: boolean };
 
 type Linha = [string, string, "a" | "d" | "p", string, string, string | null, string | null, string | null, number | null, number | null, string | null, string | null];
 
@@ -58,24 +60,49 @@ export function distanciaKm(a: { lat: number; lon: number }, b: { lat: number; l
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/**
- * Dioceses mais próximas de um ponto, pela catedral (ou pela cidade-sede, quando falta a catedral).
- * Se a cidade buscada é sede de uma diocese, ela vem primeiro.
- */
 // A Diocese de Roma está registrada no Vaticano, mas serve a cidade de Roma (Itália).
 const MESMA_IGREJA: Record<string, string[]> = { IT: ["IT", "VA", "SM"], VA: ["IT", "VA"], SM: ["IT", "SM"] };
 
-export function maisProximas(lat: number, lon: number, n = 8, iso?: string, cidade?: string): DioceseComDistancia[] {
+export const UF_POR_ESTADO: Record<string, string> = {
+  acre: "AC", alagoas: "AL", amapa: "AP", amazonas: "AM", bahia: "BA", ceara: "CE", "distrito federal": "DF", "espirito santo": "ES",
+  goias: "GO", maranhao: "MA", "mato grosso": "MT", "mato grosso do sul": "MS", "minas gerais": "MG", para: "PA", paraiba: "PB",
+  parana: "PR", pernambuco: "PE", piaui: "PI", "rio de janeiro": "RJ", "rio grande do norte": "RN", "rio grande do sul": "RS",
+  rondonia: "RO", roraima: "RR", "santa catarina": "SC", "sao paulo": "SP", sergipe: "SE", tocantins: "TO",
+};
+const MUNICIPIOS = municipiosBr as Record<string, Record<string, string>>;
+const chave = (s: string) => semAcento(s).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).join(" ");
+
+/**
+ * Dioceses mais próximas de um ponto.
+ * No Brasil, com o município e a UF, a primeira é a diocese a que o município pertence
+ * (lista de municípios de cada diocese; nas cidades divididas, a catedral mais próxima entre as que têm sede ali).
+ * Fora disso, ordena pela catedral mais próxima (ou pela cidade-sede, quando falta a catedral).
+ */
+export function maisProximas(lat: number, lon: number, n = 8, iso?: string, cidade?: string, uf?: string): DioceseComDistancia[] {
   const paises = iso ? (MESMA_IGREJA[iso] ?? [iso]) : null;
-  const lista = DIOCESES.filter((d) => d.lat !== null && d.lon !== null && (!paises || paises.includes(d.iso)))
+  const lista: DioceseComDistancia[] = DIOCESES.filter((d) => d.lat !== null && d.lon !== null && (!paises || paises.includes(d.iso)))
     .map((d) => ({ ...d, km: distanciaKm({ lat, lon }, { lat: d.lat!, lon: d.lon! }) }))
     .sort((a, b) => a.km - b.km);
-  if (cidade) {
-    const c = semAcento(cidade);
-    const i = lista.findIndex((d) => d.km < 60 && d.sede && semAcento(d.sede) === c);
-    if (i > 0) lista.unshift(...lista.splice(i, 1));
+  if (!cidade) return lista.slice(0, n);
+
+  const c = chave(cidade);
+  const sigla = uf?.toUpperCase();
+  const sedes = lista.filter((d) => d.sede && chave(d.sede) === c && (!sigla || d.sigla === sigla) && d.km < 80);
+  let primeira: DioceseComDistancia | undefined;
+  let pelaLista = false;
+  if (sedes.length > 1) {
+    primeira = sedes[0];
+    pelaLista = true;
+  } else if (sigla && MUNICIPIOS[sigla]?.[c]) {
+    const id = MUNICIPIOS[sigla][c];
+    primeira = lista.find((d) => d.id === id);
+    pelaLista = !!primeira;
+  } else if (sedes.length === 1) {
+    primeira = sedes[0];
+    pelaLista = true;
   }
-  return lista.slice(0, n);
+  if (!primeira) return lista.slice(0, n);
+  return [{ ...primeira, pelaLista }, ...lista.filter((d) => d.id !== primeira!.id)].slice(0, n);
 }
 
 const porNome = (a: Diocese, b: Diocese) => Number(b.arquidiocese) - Number(a.arquidiocese) || a.nome.localeCompare(b.nome, "pt");

@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import { buscar, doPais, estados, maisProximas, paises } from "@/lib/dioceses";
+import { buscar, doPais, estados, maisProximas, paises, UF_POR_ESTADO } from "@/lib/dioceses";
 
-type Lugar = { nome: string; detalhe: string; lat: number; lon: number; iso: string | null };
+type Lugar = { nome: string; detalhe: string; lat: number; lon: number; iso: string | null; uf: string | null };
 
 /** Cidades e municípios do mundo pelo nome (OpenStreetMap, via Photon). */
 const TIPOS_LUGAR = new Set(["city", "town", "village", "municipality", "hamlet", "suburb", "borough", "quarter", "province", "state", "county", "district", "administrative", "region"]);
@@ -22,7 +22,9 @@ async function geocodificar(texto: string): Promise<Lugar[]> {
     const chave = `${nome}|${detalhe}`;
     if (vistos.has(chave)) continue;
     vistos.add(chave);
-    lugares.push({ nome, detalhe, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], iso: p.countrycode?.toUpperCase() ?? null });
+    const iso = p.countrycode?.toUpperCase() ?? null;
+    const estado = (p.state ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    lugares.push({ nome, detalhe, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], iso, uf: iso === "BR" ? (UF_POR_ESTADO[estado] ?? null) : null });
   }
   return lugares.slice(0, 6);
 }
@@ -36,7 +38,7 @@ export async function GET(request: NextRequest) {
   const lon = Number(p.get("lon"));
   if (p.has("lat") && Number.isFinite(lat) && Number.isFinite(lon)) {
     const n = Math.min(24, Math.max(1, Number(p.get("n")) || 8));
-    return json({ dioceses: maisProximas(lat, lon, n, p.get("iso") ?? undefined, p.get("cidade") ?? undefined) }, "public, max-age=600");
+    return json({ dioceses: maisProximas(lat, lon, n, p.get("iso") ?? undefined, p.get("cidade") ?? undefined, p.get("uf") ?? undefined) }, "public, max-age=600");
   }
 
   const local = p.get("local")?.trim();
@@ -45,7 +47,7 @@ export async function GET(request: NextRequest) {
       const lugares = await geocodificar(local.slice(0, 120));
       const l = lugares[0];
       // As dioceses não atravessam fronteiras: procura só no país do lugar encontrado.
-      const dioceses = l ? maisProximas(l.lat, l.lon, 8, l.iso ?? undefined, l.nome) : [];
+      const dioceses = l ? maisProximas(l.lat, l.lon, 8, l.iso ?? undefined, l.nome, l.uf ?? undefined) : [];
       return json({ lugares, dioceses });
     } catch {
       return json({ lugares: [], dioceses: [], erro: "A busca de cidades não respondeu agora. Tente de novo em instantes." }, "no-store");

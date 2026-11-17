@@ -38,15 +38,8 @@ export default async function DiocesesPage() {
       <DiocesesMundo
         destaques={destaques}
         banner={<RadioAoVivo larguraTotal />}
-        cabecalho={
-          <header className="dio-topo">
-            <h1 className="headline">Dioceses do mundo</h1>
-            <p>
-              As <strong>{DIOCESES.length.toLocaleString("pt-BR")}</strong> dioceses e arquidioceses da Igreja Católica Apostólica Romana, em{" "}
-              <strong>{totalPaises}</strong> países. Encontre a sua pela localização, pela cidade, pelo município, pelo estado ou pelo país.
-            </p>
-          </header>
-        }
+        totalDioceses={DIOCESES.length}
+        totalPaises={totalPaises}
       >
         <section id="noticias" className="dio-secao" aria-labelledby="noticias-t">
           <h2 id="noticias-t" className="dio-titulo">
