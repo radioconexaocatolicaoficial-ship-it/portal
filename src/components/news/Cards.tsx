@@ -9,11 +9,12 @@ function Img({ src, alt = "", className = "" }: { src: string | null; alt?: stri
   return <img src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" className={`object-cover ${className}`} />;
 }
 
-export function Kicker({ article }: { article: Article }) {
+/** Rótulo colorido do card; `rotulo` troca o nome da editoria por um destaque (ex.: "Baixada Santista"). */
+export function Kicker({ article, rotulo }: { article: Article; rotulo?: { nome: string; cor: string } }) {
   const ed = editoriaOf(article.editoria);
   return (
-    <span className="kicker" style={{ "--ed": ed.color } as React.CSSProperties}>
-      {ed.name}
+    <span className="kicker" style={{ "--ed": rotulo?.cor ?? ed.color } as React.CSSProperties}>
+      {rotulo?.nome ?? ed.name}
     </span>
   );
 }
@@ -45,12 +46,12 @@ export function LeadCard({ article }: { article: Article }) {
 }
 
 /** Card de destaque com imagem em cima. */
-export function TopCard({ article, size = "md" }: { article: Article; size?: "md" | "lg" }) {
+export function TopCard({ article, size = "md", rotulo }: { article: Article; size?: "md" | "lg"; rotulo?: { nome: string; cor: string } }) {
   return (
     <Link href={articleHref(article)} className="card-link group block">
       <Img src={article.image} alt={fotoAlt(article)} className="aspect-[16/9] w-full rounded-lg" />
       <div className="pt-3">
-        <Kicker article={article} />
+        <Kicker article={article} rotulo={rotulo} />
         <h3
           className={`headline mt-1.5 font-bold leading-[1.1] text-[var(--tinta)] text-balance group-hover:text-[var(--acento)] ${
             size === "lg" ? "text-[1.45rem]" : "text-[1.15rem]"

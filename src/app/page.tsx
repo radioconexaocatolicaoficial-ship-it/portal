@@ -64,7 +64,11 @@ export default async function Home() {
   ].filter((x): x is { a: Article; selo: string } => Boolean(x));
   // Manchetes exibidas no topo: o líder e as três seguintes (fileira de baixo), sem repetir as das dioceses.
   const idsDioceses = new Set(destaquesDioceses.map((d) => d.a.id));
-  const topRow = [MATERIA_DESTAQUE, ...[lead, ...side].filter((a) => a && !idsDioceses.has(a.id))].slice(0, 4);
+  // Card de destaque da Diocese de Santos (Baixada Santista), sem repetir a notícia do carrossel.
+  const cardSantos = proximaDe("Diocese de Santos", destaqueSantos) ?? destaqueSantos;
+  const topRow = [MATERIA_DESTAQUE, cardSantos, ...[lead, ...side].filter((a) => a && !idsDioceses.has(a.id) && a.id !== cardSantos?.id)]
+    .filter((a): a is Article => Boolean(a))
+    .slice(0, 4);
   const used = new Set([...topRow, ...cnbb, ...destaquesDioceses.map((d) => d.a)].filter((a): a is Article => Boolean(a)).map((a) => a.id));
   const latest = news.filter((a) => !used.has(a.id));
 
@@ -147,7 +151,7 @@ export default async function Home() {
       {topRow.length > 0 && (
         <section className="snap-row mt-8 border-t border-[var(--linha)] pt-6 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           {topRow.map((a) => (
-            <TopCard key={a.id} article={a} />
+            <TopCard key={a.id} article={a} rotulo={a.id === cardSantos?.id ? { nome: "Baixada Santista", cor: "#0e7490" } : undefined} />
           ))}
         </section>
       )}
