@@ -62,7 +62,7 @@ export default async function Home() {
   ].filter((x): x is { a: Article; selo: string } => Boolean(x));
   // Manchetes exibidas no topo: o líder e as três seguintes (fileira de baixo), sem repetir as das dioceses.
   const idsDioceses = new Set(destaquesDioceses.map((d) => d.a.id));
-  const topRow = [lead, ...side].filter((a) => a && !idsDioceses.has(a.id)).slice(0, 4);
+  const topRow = [MATERIA_DESTAQUE, ...[lead, ...side].filter((a) => a && !idsDioceses.has(a.id))].slice(0, 4);
   const used = new Set([...topRow, ...cnbb, ...destaquesDioceses.map((d) => d.a)].filter((a): a is Article => Boolean(a)).map((a) => a.id));
   const latest = news.filter((a) => !used.has(a.id));
 

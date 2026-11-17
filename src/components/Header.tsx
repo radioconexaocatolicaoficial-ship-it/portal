@@ -215,9 +215,6 @@ export function Header({ editorias, liturgyLabel }: { editorias: NavEditoria[]; 
                 </a>
               ))}
             </nav>
-            <span className="max-md:hidden">
-              <PlayButton variant="pill" label="Ao vivo" className="cc-top-play" />
-            </span>
           </div>
         </div>
         <nav aria-label="Principal" className="cc-links">

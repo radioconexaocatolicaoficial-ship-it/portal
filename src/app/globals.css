@@ -5531,11 +5531,11 @@ details[open] > summary.el-bloco-cab::after {
   font-weight: 700;
 }
 
-/* Atalhos do topo (App, Rádio, TV, Loja), ao lado do play */
+/* Atalhos do topo (App, Rádio, TV, Loja), no lugar do play */
 .cc-atalhos {
   display: none;
   align-items: center;
-  gap: 0.15rem;
+  gap: 0.4rem;
 }
 @media (width >= 48rem) {
   .cc-atalhos {
@@ -5544,47 +5544,48 @@ details[open] > summary.el-bloco-cab::after {
 }
 .cc-atalho {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.15rem;
-  min-width: 2.9rem;
-  padding: 0.3rem 0.4rem;
-  border-radius: 0.6rem;
-  color: var(--tinta);
-  font-size: 0.68rem;
-  font-weight: 700;
+  gap: 0.4rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 999px;
+  background: var(--manto);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.cc-atalho:first-child {
+  background: var(--ouro);
+  color: var(--noite);
 }
 .cc-atalho:hover {
-  background: var(--nevoa);
-  color: var(--manto);
+  background: color-mix(in srgb, var(--manto) 82%, #000);
+  transform: translateY(-1px);
 }
-:root[data-topo-compacto] .cc-atalho span {
-  display: none;
+.cc-atalho:first-child:hover {
+  background: color-mix(in srgb, var(--ouro) 85%, #000);
+}
+@media (48rem <= width < 80rem) {
+  .cc-atalho {
+    padding: 0.6rem 0.7rem;
+  }
+}
+@media (48rem <= width < 64rem) {
+  .cc-atalho span {
+    display: none;
+  }
 }
 
-/* Banner principal da rádio na capa */
-.radio-banner {
-  background:
-    radial-gradient(120% 90% at 85% 10%, color-mix(in srgb, var(--ouro) 28%, transparent), transparent 55%),
-    linear-gradient(135deg, #0a2a6e 0%, #123c9c 55%, #1a4fc4 100%);
+/* Banner da rádio: foto do estúdio no fundo, texto à esquerda */
+.radio-banner-sombra {
+  background: linear-gradient(90deg, rgb(8 27 78 / 0.96) 0%, rgb(10 36 102 / 0.85) 42%, rgb(10 36 102 / 0.25) 75%, transparent 100%);
 }
-.radio-banner-ondas span {
-  display: block;
-  width: 0.32rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--ouro);
-  animation: radio-onda 1.1s ease-in-out infinite;
-}
-.radio-banner-ondas span:nth-child(2) { animation-delay: 0.15s; }
-.radio-banner-ondas span:nth-child(3) { animation-delay: 0.3s; }
-.radio-banner-ondas span:nth-child(4) { animation-delay: 0.45s; }
-.radio-banner-ondas span:nth-child(5) { animation-delay: 0.6s; }
-@keyframes radio-onda {
-  0%, 100% { height: 0.5rem; }
-  50% { height: 1.6rem; }
+@media (width < 64rem) {
+  .radio-banner-sombra {
+    background: linear-gradient(180deg, rgb(8 27 78 / 0.55) 0%, rgb(8 27 78 / 0.92) 55%);
+  }
 }
 .radio-banner-play.pill-btn {
   font-size: 1.05rem;
@@ -5597,6 +5598,20 @@ details[open] > summary.el-bloco-cab::after {
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .radio-banner-ondas span { animation: none; height: 1rem; }
   .radio-banner-play.pill-btn { animation: none; }
+}
+
+/* Vídeo de fundo cobrindo o banner inteiro (corta as sobras como object-fit: cover) */
+.video-fundo {
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+}
+.video-fundo iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, calc(100cqh * 16 / 9));
+  height: max(100%, calc(100cqw * 9 / 16));
+  transform: translate(-50%, -50%) scale(1.02);
 }
