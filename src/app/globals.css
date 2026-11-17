@@ -154,12 +154,6 @@ body {
   border-top: 4px solid var(--ed, var(--manto));
 }
 
-.img-fallback {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--manto), var(--noite));
-}
-
 .card-link:hover h2,
 .card-link:hover h3 {
   text-decoration: underline;

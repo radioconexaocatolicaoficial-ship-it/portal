@@ -32,8 +32,7 @@ export function Footer() {
         <div>
           <h2 className="font-bold text-white">Ouça</h2>
           <ul className="mt-3 space-y-2 text-sm">
-            <li><Link href="/radio/sao-paulo" className="hover:text-white">Rádio Conexão Católica São Paulo</Link></li>
-            <li><Link href="/radio/litoral" className="hover:text-white">Rádio Conexão Católica Litoral</Link></li>
+            <li><Link href="/radio/sao-paulo" className="hover:text-white">Web Rádio Conexão Católica</Link></li>
             <li><Link href="/eventos" className="hover:text-white">Eventos católicos</Link></li>
             <li><Link href="/biblia" className="hover:text-white">Bíblia Sagrada</Link></li>
             <li><Link href="/loja" className="hover:text-white">Loja da rádio</Link></li>

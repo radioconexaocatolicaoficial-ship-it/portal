@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { type Article, EDITORIAS } from "@/lib/news";
-import { LitoralCard, ScheduleCard } from "../Rail";
+import { ScheduleCard } from "../Rail";
 import { RowCard } from "./Cards";
 import { NewsUpdates } from "./NewsUpdates";
 import { PageHeader } from "../PageHeader";
@@ -46,7 +46,6 @@ export function NewsList({
         </section>
         <aside className="space-y-10">
           <ScheduleCard />
-          <LitoralCard />
         </aside>
       </div>
     </main>

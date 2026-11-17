@@ -101,6 +101,9 @@ const gnews = (terms: string, window: string) =>
 const SOURCES: Source[] = [
   { name: "Vatican News", url: "https://www.vaticannews.va/pt.rss.xml", editoria: "igreja" },
   { name: "Vatican News", url: "https://www.vaticannews.va/pt/mundo.rss.xml", editoria: "mundo" },
+  { name: "Vatican News", url: "https://www.vaticannews.va/pt/papa.rss.xml", editoria: "igreja" },
+  { name: "Vatican News", url: "https://www.vaticannews.va/pt/vaticano.rss.xml", editoria: "igreja" },
+  { name: "Vatican News", url: "https://www.vaticannews.va/pt/igreja.rss.xml", editoria: "igreja" },
   { name: "CNBB", url: "https://www.cnbb.org.br/feed/", editoria: "igreja", alsoIn: ["brasil"] },
   { name: "RCC Brasil", url: "https://rccbrasil.org.br/feed/", editoria: "igreja" },
   { name: "Aleteia", url: "https://pt.aleteia.org/feed/", editoria: "igreja" },
@@ -371,7 +374,7 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
  */
 /** Tempo máximo que a lista de notícias espera pelas imagens. O resto chega na próxima atualização. */
 const ENRICH_BUDGET_MS = 20_000;
-const ENRICH_MAX_ITEMS = 120;
+const ENRICH_MAX_ITEMS = 400;
 
 async function enrich(list: Article[]): Promise<Article[]> {
   const deadline = Date.now() + ENRICH_BUDGET_MS;

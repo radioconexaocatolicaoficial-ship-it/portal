@@ -106,20 +106,69 @@ async function readPageMeta(url: string): Promise<PageMeta> {
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let html = "";
+  let fim = false;
   while (html.length < 250_000) {
     const { done, value } = await reader.read();
-    if (done) break;
+    if (done) {
+      fim = true;
+      break;
+    }
     html += decoder.decode(value, { stream: true });
     if (html.includes("</head>")) break;
   }
-  reader.cancel().catch(() => {});
   let image = metaContent(html, ["og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"]);
   if (image && !/^https?:/.test(image)) image = new URL(image, url).toString();
   // Ignora logos e imagens genéricas usadas quando a matéria não tem foto própria.
-  if (image && /logo|default|placeholder|favicon|sem-imagem|Destaque-Home/i.test(image)) image = null;
+  if (image && GENERICA.test(image)) image = null;
+  // Sem imagem de prévia: lê o corpo da matéria e usa a primeira foto real dela.
+  if (!image) {
+    while (!fim && html.length < 600_000) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      html += decoder.decode(value, { stream: true });
+    }
+    image = imagemDoConteudo(html, url);
+  }
+  reader.cancel().catch(() => {});
   const description = metaContent(html, ["og:description", "description", "twitter:description"]);
   const imageAlt = image ? metaContent(html, ["og:image:alt", "twitter:image:alt"]) : null;
   return { image, description, imageAlt };
+}
+
+const GENERICA = /logo|default|placeholder|favicon|sem-imagem|Destaque-Home|avatar|gravatar|icon|emoji|sprite|spinner|loading|pixel|blank|banner-topo|\.svg(\?|$)/i;
+
+function absoluta(src: string, base: string): string | null {
+  const v = decodeEntities(src).trim();
+  if (!v || v.startsWith("data:")) return null;
+  try {
+    const u = new URL(v, base);
+    return /^https?:$/.test(u.protocol) ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Foto real da matéria quando a página não declara imagem de prévia. */
+function imagemDoConteudo(html: string, base: string): string | null {
+  // 1) Miniatura declarada nos dados estruturados (JSON-LD) da matéria.
+  const thumb = html.match(/"thumbnailUrl"\s*:\s*"([^"]+)"/)?.[1] ?? html.match(/"primaryImageOfPage"[^}]*?"url"\s*:\s*"([^"]+)"/)?.[1];
+  const t = thumb && absoluta(thumb.replaceAll("\\/", "/"), base);
+  if (t && !GENERICA.test(t)) return t;
+  // 2) Primeira foto do corpo do texto (depois do <article> ou do conteúdo do post).
+  const corpo = html.search(/<article[\s>]|class=["'][^"']*(entry-content|post-content|article-body|content-body|materia)/i);
+  const trecho = corpo >= 0 ? html.slice(corpo) : html.slice(Math.max(0, html.indexOf("</head>")));
+  for (const m of trecho.matchAll(/<img[^>]*>/gi)) {
+    const tag = m[0];
+    const src = tag.match(/\s(?:data-lazy-src|data-src|data-original|src)=["']([^"']+)["']/i)?.[1];
+    const largura = Number(tag.match(/\swidth=["']?(\d+)/i)?.[1] ?? 0);
+    if (!src || (largura && largura < 200)) continue;
+    const a = absoluta(src, base);
+    if (a && !GENERICA.test(a) && /\.(jpe?g|png|webp|avif)(\?|$)/i.test(a)) return a;
+  }
+  // 3) Foto do autor do artigo (colunas e artigos de opinião).
+  const autor = html.match(/"@type"\s*:\s*"Person"[^}]*?"image"\s*:\s*\{[^}]*?"url"\s*:\s*"([^"]+)"/)?.[1];
+  const au = autor && absoluta(autor.replaceAll("\\/", "/"), base);
+  return au && !/gravatar|avatar/i.test(au) ? au : null;
 }
 
 export function getPageMeta(url: string): Promise<PageMeta> {

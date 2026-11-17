@@ -56,19 +56,6 @@ export function ScheduleCard() {
   );
 }
 
-export function LitoralCard() {
-  return (
-    <Link href="/radio/litoral" className="group relative block overflow-hidden rounded-lg bg-[var(--noite)] text-white">
-      <img src="/brand/litoral-banner.jpg" alt="Pôr do sol sobre a orla de Santos, com uma cruz em primeiro plano" className="h-40 w-full object-cover opacity-60 transition-opacity group-hover:opacity-75" />
-      <div className="absolute inset-0 flex flex-col justify-end p-5">
-        <span className="w-fit rounded bg-[var(--ouro)] px-2 py-0.5 text-xs font-bold text-[var(--noite)]">Rádio Litoral</span>
-        <p className="headline mt-2 text-2xl font-extrabold leading-tight">Conexão Católica na Baixada Santista</p>
-        <p className="text-sm text-white/85">Notícias da Diocese de Santos, eventos e a rádio do litoral.</p>
-      </div>
-    </Link>
-  );
-}
-
 /** Rádios na coluna lateral (tablet, notebook e desktop). */
 export function RadiosCard() {
   return (
