@@ -7370,3 +7370,10 @@ details[open] > summary.el-bloco-cab::after {
   -webkit-line-clamp: 4;
   overflow: hidden;
 }
+/* Cards da grade compacta com pouco texto: título em até 2 linhas, sem a linha de data e fonte */
+.grade-4-compacta h3 {
+  -webkit-line-clamp: 2;
+}
+.grade-4-compacta h3 + p {
+  display: none;
+}

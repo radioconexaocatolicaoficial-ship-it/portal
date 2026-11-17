@@ -107,7 +107,10 @@ export default async function Home() {
   }).filter((x): x is { a: Article; rotulo: { nome: string; cor: string } } => Boolean(x));
   const idsUltimas = new Set(ultimasDestaque.map((x) => x.a.id));
   const demais = mixed.filter((a) => !idsUltimas.has(a.id));
-  const gradeUltimas = demais.slice(0, 8);
+  // Na grade só entram notícias com foto (as linhas ficam alinhadas); as outras seguem na lista de baixo.
+  const gradeUltimas = demais.filter((a) => a.image).slice(0, 8);
+  const idsGrade = new Set(gradeUltimas.map((a) => a.id));
+  const listaAbaixo = demais.filter((a) => !idsGrade.has(a.id));
   const events = news.filter((a) => a.isEvent).slice(0, 4);
 
   if (!lead) {
@@ -208,7 +211,7 @@ export default async function Home() {
         <section aria-label="Mais notícias">
           {/* No computador, a lista vai até o fim do banner da Pousada, na coluna ao lado */}
           <FitToColumn siblingSelector="#home-aside .promo-pousada" mobileCount={3} className="divide-y divide-[var(--linha)]">
-            {demais.slice(8).map((a) => (
+            {listaAbaixo.map((a) => (
               <RowCard key={a.id} article={a} />
             ))}
           </FitToColumn>
