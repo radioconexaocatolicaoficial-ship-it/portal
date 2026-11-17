@@ -92,3 +92,31 @@ export function RedesFaixa() {
     </div>
   );
 }
+
+/** Faixa azul de largura total no topo do rodapé: ícones redondos com o nome embaixo. */
+export function RedesRodape() {
+  return (
+    <section aria-labelledby="redes-rodape-titulo" className="redes-rodape">
+      <div className="redes-rodape-inner max-w-site">
+        <h2 id="redes-rodape-titulo" className="redes-rodape-titulo">
+          Siga a Rádio.
+        </h2>
+        <p className="redes-rodape-texto">
+          Música, oração e novidades. Siga <strong>@radioconexaocatolicaoficial</strong> e acompanhe de perto.
+        </p>
+        <ul className="redes-rodape-lista">
+          {REDES.map((r) => (
+            <li key={r.nome}>
+              <a href={r.href} target="_blank" rel="noopener" className="redes-rodape-btn">
+                <span className="redes-rodape-icone" aria-hidden="true">
+                  {r.icone}
+                </span>
+                {r.nome}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

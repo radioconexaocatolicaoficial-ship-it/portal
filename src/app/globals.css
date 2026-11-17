@@ -5915,3 +5915,71 @@ details[open] > summary.el-bloco-cab::after {
     font-size: 0.95rem;
   }
 }
+
+/* Faixa das redes no topo do rodapé, de ponta a ponta */
+.redes-rodape {
+  background: linear-gradient(100deg, #0a63d8 0%, #0b47b0 60%, #0a2f86 100%);
+  color: #fff;
+}
+.redes-rodape-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2.5rem;
+  padding-block: 1.5rem;
+}
+.redes-rodape-titulo {
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.redes-rodape-texto {
+  flex: 1;
+  min-width: 16rem;
+  font-size: 1.1rem;
+  color: rgb(255 255 255 / 0.85);
+}
+.redes-rodape-texto strong {
+  color: #fff;
+}
+.redes-rodape-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+.redes-rodape-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+}
+.redes-rodape-icone {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgb(4 20 70 / 0.3);
+  transition: transform 0.15s;
+}
+.redes-rodape-btn:hover .redes-rodape-icone {
+  transform: translateY(-2px) scale(1.05);
+}
+.redes-rodape-icone svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+@media (width < 40rem) {
+  .redes-rodape-icone {
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+  .redes-rodape-lista {
+    gap: 0.6rem 0.7rem;
+  }
+}
