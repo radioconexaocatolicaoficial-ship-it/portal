@@ -46,6 +46,8 @@ type Ctx = {
   switchStation: (s: StationSlug) => void;
   isCurrent: (t: Track) => boolean;
   isPlaying: (t: Track) => boolean;
+  /** O navegador bloqueou o som automático: a rádio volta no primeiro toque do visitante. */
+  pedindoToque: boolean;
 };
 
 const PlayerContext = createContext<Ctx | null>(null);
@@ -75,6 +77,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [nowPlaying, setNowPlaying] = useState<NowPlaying | null>(null);
   const [progress, setProgress] = useState({ current: 0, duration: 0 });
   const [volume, setVolumeState] = useState(1);
+  const [pedindoToque, setPedindoToque] = useState(false);
 
   useEffect(() => installMediaCoordinator(), []);
 
@@ -118,7 +121,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (audioRef.current) return audioRef.current;
     const a = new Audio();
     a.preload = "none";
-    a.addEventListener("playing", () => setStatus("playing"));
+    a.addEventListener("playing", () => {
+      setStatus("playing");
+      setPedindoToque(false);
+    });
     a.addEventListener("waiting", () => setStatus("loading"));
     a.addEventListener("pause", () => setStatus((s) => (s === "error" ? s : "paused")));
     a.addEventListener("error", () => a.src && setStatus("error"));
@@ -144,7 +150,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       }
       setTrack(t);
       setStatus("loading");
-      a.play().catch(() => setStatus("error"));
+      a.play().catch((e: DOMException) => {
+        if (e?.name === "NotAllowedError") {
+          setStatus("paused");
+          setPedindoToque(true);
+        } else setStatus("error");
+      });
     },
     [ensureAudio, track, station],
   );
@@ -191,6 +202,43 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (audioRef.current) audioRef.current.volume = v;
   }, []);
 
+  // Quem vem do site da rádio com ela tocando (?play=1) continua ouvindo aqui.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("play") !== "1") return;
+    url.searchParams.delete("play");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    play(liveTrack(station));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!pedindoToque) return;
+    const primeiroToque = (e: Event) => {
+      if ((e.target as HTMLElement).closest("[aria-pressed], .app-tab-live")) return;
+      play(liveTrack(station));
+    };
+    window.addEventListener("pointerdown", primeiroToque, { once: true });
+    return () => window.removeEventListener("pointerdown", primeiroToque);
+  }, [pedindoToque, play, station]);
+
+  // Links para o site da rádio abrem na mesma aba e, com a rádio tocando, ela continua tocando lá.
+  const tocandoAoVivo = track?.kind === "live" && (status === "playing" || status === "loading");
+  useEffect(() => {
+    const aoClicar = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
+      if (!a) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.hostname !== "radio.conexaocatolica.com") return;
+      e.preventDefault();
+      if (tocandoAoVivo) url.searchParams.set("play", "1");
+      window.location.href = url.toString();
+    };
+    document.addEventListener("click", aoClicar);
+    return () => document.removeEventListener("click", aoClicar);
+  }, [tocandoAoVivo]);
+
   // Controles na tela de bloqueio / central de mídia do celular.
   useEffect(() => {
     if (!("mediaSession" in navigator) || !track) return;
@@ -231,8 +279,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       switchStation,
       isCurrent,
       isPlaying: (t: Track) => isCurrent(t) && (status === "playing" || status === "loading"),
+      pedindoToque,
     };
-  }, [track, status, nowPlaying, progress, volume, station, play, toggle, stop, seek, setVolume, switchStation]);
+  }, [track, status, nowPlaying, progress, volume, station, play, toggle, stop, seek, setVolume, switchStation, pedindoToque]);
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
 }

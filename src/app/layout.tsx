@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
 import { PlayerBar } from "@/components/player/PlayerBar";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
+import { RadioBolha } from "@/components/player/RadioBolha";
 import { A11Y_BOOT } from "@/components/a11y/prefs";
 import { SecoesAcessiveis } from "@/components/a11y/SecoesAcessiveis";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div id="conteudo">{children}</div>
           <Footer />
           <PlayerBar />
+          <RadioBolha />
           <BottomNav />
           <SecoesAcessiveis />
         </PlayerProvider>

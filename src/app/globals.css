@@ -5709,3 +5709,88 @@ details[open] > summary.el-bloco-cab::after {
     gap: 0.25rem;
   }
 }
+
+/* Bolinha da rádio: fixa no canto, toca e pausa sem parar ao trocar de página */
+.radio-bolha {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.radio-bolha-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 999px;
+  background: var(--ouro);
+  color: #0b2668;
+  box-shadow: 0 10px 26px rgb(7 31 92 / 0.35);
+  transition: transform 0.15s, background-color 0.15s;
+}
+.radio-bolha-btn:hover {
+  transform: scale(1.06);
+  background: #ffd23f;
+}
+.radio-bolha[data-tocando] .radio-bolha-btn::after,
+.radio-bolha[data-pedindo] .radio-bolha-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 3px solid var(--ouro);
+  animation: bolha-pulso 1.8s ease-out infinite;
+}
+@keyframes bolha-pulso {
+  from {
+    opacity: 0.8;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.radio-bolha-dica {
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #0b2668;
+  color: #fff;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgb(7 31 92 / 0.25);
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.radio-bolha:hover .radio-bolha-dica,
+.radio-bolha:focus-within .radio-bolha-dica,
+.radio-bolha[data-pedindo] .radio-bolha-dica {
+  opacity: 1;
+  transform: none;
+}
+/* No celular o play fica no meio da barra de baixo; a bolinha só aparece para pedir o toque. */
+@media (width < 48rem) {
+  .radio-bolha {
+    display: none;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 0.75rem);
+    right: 0.75rem;
+  }
+  .radio-bolha[data-pedindo] {
+    display: flex;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radio-bolha-btn::after {
+    animation: none !important;
+  }
+}

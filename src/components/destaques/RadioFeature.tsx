@@ -29,8 +29,8 @@ export function RadioFeature() {
             Baixar o app grátis
           </a>
         </div>
-        <a href={PAGINA_RADIO} target="_blank" rel="noopener" className="mt-3 w-fit text-sm font-semibold text-[var(--ouro)] underline underline-offset-4 hover:text-white">
-          Visite a página da rádio: programação, locutores e pedidos
+        <a href={PAGINA_RADIO} className="mt-3 w-fit text-sm font-semibold text-[var(--ouro)] underline underline-offset-4 hover:text-white">
+          Acesse a seção da rádio: programação, locutores e pedidos
         </a>
       </div>
     </section>
