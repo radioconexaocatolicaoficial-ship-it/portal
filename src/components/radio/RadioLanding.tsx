@@ -4,7 +4,6 @@ import { liveTrack, SCHEDULE_GROUPS, SITE, type Station } from "@/lib/site";
 import { RowCard } from "../news/Cards";
 import { HoostRadio } from "../player/HoostRadio";
 import { PlayButton } from "../player/PlayButton";
-import { StationSwitch } from "../player/StationSwitch";
 import { MascotAvatar, MascotFigure, type MascotId, RequestBand } from "../Mascot";
 import { PromoBanner, PROMOS } from "../PromoBanner";
 import { RadioNow } from "../RadioNow";
@@ -82,11 +81,6 @@ export function RadioLanding(props: Props) {
             <p className="mt-6 text-sm font-semibold text-[var(--ouro)]">{station.region}</p>
             <h1 className="headline mt-1 text-balance break-words text-[2.3rem] font-extrabold leading-[0.98] sm:text-[3.2rem] xl:text-[3.6rem]">{station.name}</h1>
             <p className="mt-3 max-w-[50ch] text-lg text-white/85">{station.tagline}</p>
-
-            <div className="mt-5">
-              <p className="mb-2 text-sm text-white/75">Trocar de rádio</p>
-              <StationSwitch />
-            </div>
 
             <div className="mt-6 max-w-md">
               <p className="mb-2 flex items-center gap-2 text-sm font-bold">

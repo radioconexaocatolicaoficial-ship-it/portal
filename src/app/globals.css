@@ -5615,3 +5615,27 @@ details[open] > summary.el-bloco-cab::after {
   height: max(100%, calc(100cqw * 9 / 16));
   transform: translate(-50%, -50%) scale(1.02);
 }
+
+/* Aba "Web Rádio": destaque vermelho de "ao vivo" na faixa de abas */
+.cc-links li:has(.cc-link-destaque) {
+  display: flex;
+  align-items: center;
+}
+.cc-links .cc-link.cc-link-destaque {
+  display: inline-flex;
+  height: auto;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: #d61f1f;
+  color: #fff;
+  font-weight: 800;
+}
+.cc-links .cc-link.cc-link-destaque:hover {
+  background: #b81414;
+  color: #fff;
+}
+.cc-link.cc-link-destaque .live-dot {
+  background: #fff;
+}

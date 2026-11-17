@@ -6,7 +6,6 @@ import { MascotAvatar } from "../Mascot";
 import { HoostRadio } from "../player/HoostRadio";
 import { PlayButton } from "../player/PlayButton";
 import { usePlayer } from "../player/PlayerProvider";
-import { StationSwitch } from "../player/StationSwitch";
 
 /**
  * Cartão "Rádios Conexão": abas São Paulo | Litoral.
@@ -23,7 +22,6 @@ export function RadiosCard({ media, compact = false }: { media: string; compact?
           <MascotAvatar who={station === "sao-paulo" ? "fone" : "sorriso"} className="size-9" />
           <span className="live-dot" /> {compact ? "Ao vivo" : "Rádios ao vivo"}
         </p>
-        <StationSwitch tone="onColor" />
       </div>
 
       {station === "sao-paulo" ? (

@@ -6,7 +6,6 @@ import { useEffect, useRef } from "react";
 import { A11yButton, ThemeToggle } from "./a11y/Acessibilidade";
 import { SearchIcon } from "./icons";
 import { PlayButton } from "./player/PlayButton";
-import { StationSwitch } from "./player/StationSwitch";
 import { InfoBar } from "./InfoBar";
 import { NomeMarca } from "./Marca";
 import { SITE } from "@/lib/site";
@@ -21,11 +20,11 @@ const ATALHOS = [
 
 /** Páginas do portal na faixa de abas (a cor de cada uma aparece no menu lateral). */
 const LINKS = [
+  { href: "/radio/sao-paulo", label: "Web Rádio", cor: "#d61f1f", destaque: true },
   { href: "/eventos", label: "Eventos", cor: "#0f7a52" },
   { href: "/missas", label: "Missas", cor: "#8a6a14" },
   { href: "/catequese", label: "Catequese", cor: "#b45309" },
   { href: "/pastorais", label: "Pastorais", cor: "#be185d" },
-  { href: "/radio/sao-paulo", label: "Rádio São Paulo", cor: "#123c9c" },
   { href: "/podcasts", label: "Podcasts", cor: "#7c3aed" },
   { href: "/liturgia", label: "Liturgia", cor: "#0e7490" },
   { href: "/dioceses", label: "Dioceses", cor: "#92400e" },
@@ -67,7 +66,6 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
 
           <div className="mt-6 rounded-xl bg-[var(--nevoa)] p-4">
             <p className="text-sm font-bold">Ouça ao vivo</p>
-            <StationSwitch tone="light" className="mt-2 w-full [&>button]:flex-1" />
             <PlayButton variant="pill" label="Ouvir agora" className="mt-3 w-full justify-center" />
           </div>
 
@@ -226,8 +224,10 @@ export function Header({ editorias, liturgyLabel }: { editorias: NavEditoria[]; 
             </li>
             {LINKS.map((l) => (
               <li key={l.href} className="shrink-0">
-                <Link href={l.href} aria-current={ativo(l.href) ? "page" : undefined} className="cc-link">
+                <Link href={l.href} aria-current={ativo(l.href) ? "page" : undefined} className={l.destaque ? "cc-link cc-link-destaque" : "cc-link"}>
+                  {l.destaque && <span className="live-dot" aria-hidden="true" />}
                   {l.label}
+                  {l.destaque && <span className="sr-only">, ao vivo</span>}
                 </Link>
               </li>
             ))}
