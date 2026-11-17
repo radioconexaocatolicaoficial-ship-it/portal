@@ -5719,12 +5719,30 @@ details[open] > summary.el-bloco-cab::after {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  width: min(24rem, calc(100vw - 1.5rem));
+  /* Fechado fica só a bolinha do play; abre ao passar o mouse (ou ao focar pelo teclado) */
+  width: 3.75rem;
+  overflow: hidden;
   border-radius: 999px;
   background: #0b2668;
   color: #fff;
-  padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+  padding: 0.5rem;
   box-shadow: 0 14px 34px rgb(7 31 92 / 0.38);
+  transition: width 0.3s ease;
+}
+.radio-flutuante > :not(.radio-flutuante-play) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0s 0.2s;
+}
+.radio-flutuante:hover,
+.radio-flutuante:has(:focus-visible) {
+  width: min(24rem, calc(100vw - 1.5rem));
+}
+.radio-flutuante:hover > *,
+.radio-flutuante:has(:focus-visible) > * {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease 0.1s, visibility 0s;
 }
 .radio-flutuante-play {
   position: relative;
@@ -5829,9 +5847,7 @@ details[open] > summary.el-bloco-cab::after {
 /* No celular fica logo acima da barra de baixo do portal */
 @media (width < 48rem) {
   .radio-flutuante {
-    left: 0.75rem;
     right: 0.75rem;
-    width: auto;
     bottom: calc(var(--tabbar-h, 0px) + env(safe-area-inset-bottom) + 1.5rem);
   }
 }
@@ -5839,5 +5855,8 @@ details[open] > summary.el-bloco-cab::after {
   .radio-flutuante-play::after,
   .radio-flutuante-ondas.tocando i {
     animation: none !important;
+  }
+  .radio-flutuante {
+    transition: none;
   }
 }
