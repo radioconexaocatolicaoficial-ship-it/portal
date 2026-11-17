@@ -23,7 +23,7 @@ const LINKS = [
   { href: "/dioceses", label: "Dioceses", cor: "#92400e" },
   { href: "/missas", label: "Missas", cor: "#8a6a14" },
   { href: "/catequese", label: "Catequese", cor: "#b45309" },
-  { href: "https://radio.conexaocatolica.com", label: "Web Rádio", cor: "#d61f1f", destaque: true },
+  { href: "https://radio.conexaocatolica.com/?play=1", label: "Web Rádio", cor: "#d61f1f", destaque: true },
   { href: "/eventos", label: "Eventos", cor: "#0f7a52" },
   { href: "/pastorais", label: "Pastorais", cor: "#be185d" },
   { href: "/liturgia", label: "Liturgia", cor: "#0e7490" },
