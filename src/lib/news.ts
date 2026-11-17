@@ -387,9 +387,13 @@ function ordemDeBusca(list: Article[]): Article[] {
     fila.push(a);
     porFonte.set(a.source, fila);
   }
+  // As dioceses aparecem em destaque (página Dioceses, Litoral, São Paulo): todas as fotos delas primeiro.
+  const prioridade = ["Diocese de Santos", "Diocese de São Miguel Paulista"];
+  const ordem: Article[] = prioridade.flatMap((f) => porFonte.get(f) ?? []);
+  prioridade.forEach((f) => porFonte.delete(f));
   const filas = [...porFonte.values()];
-  const ordem: Article[] = [];
-  for (let i = 0; ordem.length < list.length; i++) for (const f of filas) if (f[i]) ordem.push(f[i]);
+  const maior = Math.max(0, ...filas.map((f) => f.length));
+  for (let i = 0; i < maior; i++) for (const f of filas) if (f[i]) ordem.push(f[i]);
   return ordem;
 }
 
