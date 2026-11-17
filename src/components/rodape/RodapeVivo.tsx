@@ -27,6 +27,7 @@ const ICONES = {
   partilhar: "M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6",
   app: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",
   seta: "m6 9 6 6 6-6",
+  topo: "M12 19V5M5 12l7-7 7 7",
 };
 
 function Grupo({ grupo, aberto, alternar }: { grupo: GrupoLinks; aberto: boolean; alternar: () => void }) {
@@ -93,6 +94,11 @@ export function RodapeVivo({ grupos, logo, site, comBarraInferior = false }: Pro
     }
   };
 
+  const voltarAoTopo = () => {
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: suave ? "smooth" : "auto" });
+  };
+
   return (
     <footer className={`rf ${comBarraInferior ? "rf-com-barra" : ""}`}>
       <RedesRodape />
@@ -135,12 +141,17 @@ export function RodapeVivo({ grupos, logo, site, comBarraInferior = false }: Pro
       <div className="rf-base">
         <div className="rf-base-inner max-w-site">
           <p>© conexaocatolica.com. Todos os direitos reservados.</p>
-          <p className="rf-legal">
-            Desenvolvido por{" "}
-            <a href="https://mktcenter.com.br" target="_blank" rel="noopener">
-              Mktcenter Marketing Digital
-            </a>
-          </p>
+          <div className="rf-legal">
+            <p>
+              Desenvolvido por{" "}
+              <a href="https://mktcenter.com.br" target="_blank" rel="noopener">
+                Mktcenter Marketing Digital
+              </a>
+            </p>
+            <button type="button" onClick={voltarAoTopo} className="rf-topo" aria-label="Voltar ao topo da página" title="Voltar ao topo">
+              <Icone d={ICONES.topo} className="size-4" />
+            </button>
+          </div>
         </div>
       </div>
 

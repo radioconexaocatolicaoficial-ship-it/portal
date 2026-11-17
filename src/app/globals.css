@@ -6216,6 +6216,27 @@ details[open] > summary.el-bloco-cab::after {
   padding-block: 1.1rem;
   font-size: 0.85rem;
 }
+.rf-legal {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.rf-topo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  color: rgb(255 255 255 / 0.7);
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+.rf-topo:hover {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.06);
+}
 .rf-legal a {
   color: #fff;
   font-weight: 700;
