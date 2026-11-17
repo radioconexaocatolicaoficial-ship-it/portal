@@ -7332,3 +7332,31 @@ details[open] > summary.el-bloco-cab::after {
     column-gap: clamp(3rem, 5vw, 5.5rem);
   }
 }
+
+/* Grade de notícias em linhas de 4 cards (Últimas notícias da capa) */
+.grade-4 {
+  display: grid;
+  gap: 1.75rem 1.5rem;
+  margin-top: 1.25rem;
+}
+@media (width >= 40rem) {
+  .grade-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 64rem) {
+  .grade-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Banner do Roberto Pires ao lado da Bíblia: mesma altura do card da Bíblia */
+@media (width >= 48rem) {
+  .dupla-capa .banner-rp {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 16rem;
+  }
+  .dupla-capa .banner-rp .banner-rp-foto {
+    height: 88%;
+  }
+}

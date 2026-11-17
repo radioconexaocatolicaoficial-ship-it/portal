@@ -94,6 +94,20 @@ export default async function Home() {
       mixed.push(a);
     }
   }
+  // "Últimas notícias" em grade de 4: a 1ª linha traz São Miguel, Santos, Vaticano e RCC Brasil, nesta ordem.
+  const FONTES_DESTAQUE = [
+    { fonte: "Diocese de São Miguel Paulista", rotulo: { nome: "Diocese de São Miguel", cor: "#0b2668" } },
+    { fonte: "Diocese de Santos", rotulo: { nome: "Baixada Santista", cor: "#0e7490" } },
+    { fonte: "Vatican News", rotulo: { nome: "Vaticano", cor: "#a37b1c" } },
+    { fonte: "RCC Brasil", rotulo: { nome: "RCC Brasil", cor: "#c2410c" } },
+  ];
+  const ultimasDestaque = FONTES_DESTAQUE.map(({ fonte, rotulo }) => {
+    const a = latest.find((x) => x.source === fonte && x.image) ?? latest.find((x) => x.source === fonte);
+    return a ? { a, rotulo } : null;
+  }).filter((x): x is { a: Article; rotulo: { nome: string; cor: string } } => Boolean(x));
+  const idsUltimas = new Set(ultimasDestaque.map((x) => x.a.id));
+  const demais = mixed.filter((a) => !idsUltimas.has(a.id));
+  const gradeUltimas = demais.slice(0, 8);
   const events = news.filter((a) => a.isEvent).slice(0, 4);
 
   if (!lead) {
@@ -156,23 +170,28 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Corpo, parte 1: as 5 primeiras notícias + rádios e Bíblia */}
-      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[1fr_340px] 2xl:grid-cols-[1fr_380px]">
-        <section>
-          <SectionTitle title="Últimas notícias" href="/noticias" />
-          <p className="-mt-1 mb-1 text-sm text-[var(--tinta-3)]">Entretenimento, esporte, cinema e saúde pelo olhar da fé.</p>
-          <div className="divide-y divide-[var(--linha)]">
-            {mixed.slice(0, 5).map((a) => (
-              <RowCard key={a.id} article={a} />
-            ))}
-          </div>
-        </section>
+      {/* Últimas notícias: grade de 4 por linha; a 1ª linha com as dioceses, o Vaticano e a RCC */}
+      <section className="mt-12" aria-label="Últimas notícias">
+        <SectionTitle title="Últimas notícias" href="/noticias" />
+        <p className="-mt-1 mb-1 text-sm text-[var(--tinta-3)]">Das nossas dioceses, do Vaticano, da RCC e de todo o mundo católico.</p>
+        <ul className="grade-4">
+          {ultimasDestaque.map(({ a, rotulo }) => (
+            <li key={a.id}>
+              <TopCard article={a} rotulo={rotulo} />
+            </li>
+          ))}
+          {gradeUltimas.map((a) => (
+            <li key={a.id}>
+              <TopCard article={a} />
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <aside className="space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 lg:block lg:space-y-10" aria-label="Roberto Pires e Bíblia">
-          <BannerRobertoPires className="banner-rp-card" />
-          <BibleCard />
-        </aside>
-      </div>
+      <aside className="dupla-capa mt-12 grid gap-8 md:grid-cols-2" aria-label="Roberto Pires e Bíblia">
+        <BannerRobertoPires className="banner-rp-card" />
+        <BibleCard />
+      </aside>
       </div>
 
       {/* Banner "a sintonia de vida no ar": depois do 5º card, largura total, foto de fundo fixa */}
@@ -187,7 +206,7 @@ export default async function Home() {
         <section aria-label="Mais notícias">
           {/* No computador, a lista vai até o fim do banner da Pousada, na coluna ao lado */}
           <FitToColumn siblingSelector="#home-aside .promo-pousada" mobileCount={3} className="divide-y divide-[var(--linha)]">
-            {mixed.slice(5).map((a) => (
+            {demais.slice(8).map((a) => (
               <RowCard key={a.id} article={a} />
             ))}
           </FitToColumn>
