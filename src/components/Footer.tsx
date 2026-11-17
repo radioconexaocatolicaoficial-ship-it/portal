@@ -58,8 +58,19 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <p className="max-w-site py-5 text-xs text-white/55">
-          © Rádio Conexão Católica. As notícias são resumos com link para os veículos de origem, como Vatican News, Canção Nova, CNBB, Aleteia, RCC Brasil, Arquidiocese de São Paulo e as dioceses de São Miguel Paulista e de Santos. Liturgia diária conforme o calendário litúrgico da CNBB.
+          As notícias são resumos com link para os veículos de origem, como Vatican News, Canção Nova, CNBB, Aleteia, RCC Brasil, Arquidiocese de São Paulo e as dioceses de São Miguel Paulista e de Santos. Liturgia diária conforme o calendário litúrgico da CNBB.
         </p>
+      </div>
+      <div className="border-t border-white/10">
+        <div className="max-w-site flex flex-col gap-2 py-5 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
+          <p>© conexaocatolica.com. Todos os direitos reservados.</p>
+          <p>
+            Desenvolvido por{" "}
+            <a href="https://mktcenter.com.br" target="_blank" rel="noopener" className="font-bold text-white hover:underline">
+              Mktcenter Marketing Digital
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
