@@ -12,7 +12,7 @@ import { CnbbBanner } from "@/components/destaques/CnbbBanner";
 import { Carrossel } from "@/components/destaques/Carrossel";
 import { RedesFaixa } from "@/components/RedesFaixa";
 import { ShopShowcase } from "@/components/loja/ShopShowcase";
-import { RequestBand } from "@/components/Mascot";
+import { RadioAoVivo } from "@/components/radio/RadioAoVivo";
 import { SintoniaBanner } from "@/components/SintoniaBanner";
 import { CatalogoFilmes } from "@/components/filmes/CatalogoFilmes";
 import { FILMES } from "@/lib/filmes";
@@ -29,7 +29,7 @@ import { YouTubeSection } from "@/components/YouTubeSection";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
 /** Editorias em destaque na capa, na ordem em que aparecem. */
-const HOME_BLOCKS = ["igreja", "brasil", "mundo", "sao-paulo", "litoral", "esporte", "entretenimento", "cinema", "saude", "educacao"];
+const HOME_BLOCKS = ["igreja", "brasil", "mundo", "sao-paulo", "litoral", "esporte", "entretenimento", "saude", "educacao"];
 
 /** Assuntos intercalados em "Últimas notícias", nesta ordem. */
 const LATEST_TOPICS = ["entretenimento", "esporte", "cinema", "saude"];
@@ -196,7 +196,7 @@ export default async function Home() {
         </aside>
       </div>
 
-      <RequestBand className="mt-14" />
+      <RadioAoVivo className="mt-14" />
 
       {/* Eventos */}
       {events.length > 0 && (
