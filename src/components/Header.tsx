@@ -9,6 +9,15 @@ import { PlayButton } from "./player/PlayButton";
 import { StationSwitch } from "./player/StationSwitch";
 import { InfoBar } from "./InfoBar";
 import { NomeMarca } from "./Marca";
+import { SITE } from "@/lib/site";
+
+/** Atalhos ao lado do play: app, página da rádio, canal do YouTube e loja. */
+const ATALHOS = [
+  { href: SITE.app, label: "App", d: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2M12 8v6M9.5 11.5 12 14l2.5-2.5" },
+  { href: "https://radio.conexaocatolica.com", label: "Rádio", d: "M4 9h16v11H4zM8 9l9-5M8 15a1.5 1.5 0 1 0 0-.01M14 13h3M14 16h3" },
+  { href: SITE.social.youtube, label: "TV", d: "M3 6h18v11H3zM8 21h8M10 9.5v4l3.5-2z" },
+  { href: "https://loja.conexaocatolica.com", label: "Loja", d: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" },
+];
 
 /** Páginas do portal na faixa de abas (a cor de cada uma aparece no menu lateral). */
 const LINKS = [
@@ -196,6 +205,16 @@ export function Header({ editorias, liturgyLabel }: { editorias: NavEditoria[]; 
               <ThemeToggle />
             </span>
             <A11yButton compact className="cc-icone" />
+            <nav aria-label="Atalhos da rádio" className="cc-atalhos">
+              {ATALHOS.map((a) => (
+                <a key={a.label} href={a.href} target="_blank" rel="noopener" className="cc-atalho">
+                  <svg viewBox="0 0 24 24" className="size-[1.15rem]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={a.d} />
+                  </svg>
+                  <span>{a.label}</span>
+                </a>
+              ))}
+            </nav>
             <span className="max-md:hidden">
               <PlayButton variant="pill" label="Ao vivo" className="cc-top-play" />
             </span>

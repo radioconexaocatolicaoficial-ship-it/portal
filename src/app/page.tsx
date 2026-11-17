@@ -5,6 +5,7 @@ import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard"
 import { MusicasCard } from "@/components/musicas/MusicasCard";
 import { getCalendario } from "@/lib/musicas";
 import { EnfFeature } from "@/components/destaques/EnfFeature";
+import { RadioFeature } from "@/components/destaques/RadioFeature";
 import { MateriaVideoFeature } from "@/components/destaques/MateriaVideoFeature";
 import { MATERIA_DESTAQUE } from "@/lib/materias";
 import { CnbbBanner } from "@/components/destaques/CnbbBanner";
@@ -108,6 +109,7 @@ export default async function Home() {
       <section className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1.9fr_1fr]">
         <Carrossel
           rotulos={[
+            "Rádio Conexão Católica ao vivo",
             `Rádio Conexão Católica: ${MATERIA_DESTAQUE.title}`,
             "ENF 2027",
             ...cnbb.slice(0, 1).map((a) => `CNBB: ${a.title}`),
@@ -115,6 +117,7 @@ export default async function Home() {
             ...cnbb.slice(1).map((a) => `CNBB: ${a.title}`),
           ]}
         >
+          <RadioFeature />
           <MateriaVideoFeature article={MATERIA_DESTAQUE} />
           <EnfFeature />
           {cnbb.slice(0, 1).map((a) => (
