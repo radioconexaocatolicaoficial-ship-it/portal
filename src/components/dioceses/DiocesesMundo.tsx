@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Diocese, DioceseComDistancia } from "@/lib/dioceses";
+import { PauseIcon, PlayIcon } from "../icons";
+import { usePlayer } from "../player/PlayerProvider";
 
 type Aba = "cidade" | "municipio" | "estado" | "pais";
 const ABAS: { id: Aba; label: string }[] = [
@@ -89,6 +91,8 @@ function SubMenu({ atual, aba, irPara }: { atual: string; aba: Aba; irPara: (alv
   const itens = [...SECOES, ...ABAS.map((a) => ({ id: a.id, label: a.label })), { id: "noticias", label: "Notícias" }];
   const ativo = atual === "buscar" ? aba : atual;
   const lista = useRef<HTMLUListElement>(null);
+  const { toggle, isPlaying, isCurrent, status, live } = usePlayer();
+  const tocando = isPlaying(live);
   useEffect(() => {
     const ul = lista.current;
     const el = ul?.querySelector<HTMLElement>('[aria-current="true"]');
@@ -117,6 +121,9 @@ function SubMenu({ atual, aba, irPara }: { atual: string; aba: Aba; irPara: (alv
             </li>
           ))}
         </ul>
+        <button type="button" onClick={() => toggle(live)} className="dio-sub-play" aria-pressed={tocando} aria-label={tocando ? "Pausar a rádio" : "Ouvir a rádio ao vivo"}>
+          {isCurrent(live) && status === "loading" ? <span className="spinner" /> : tocando ? <PauseIcon className="size-4" /> : <PlayIcon className="ml-0.5 size-4" />}
+        </button>
       </div>
     </nav>
   );
@@ -578,7 +585,7 @@ function Destaques({ itens }: { itens: Destaque[] }) {
   );
 }
 
-export function DiocesesMundo({ destaques, cabecalho, children }: { destaques: Destaque[]; cabecalho?: React.ReactNode; children?: React.ReactNode }) {
+export function DiocesesMundo({ destaques, banner, cabecalho, children }: { destaques: Destaque[]; banner?: React.ReactNode; cabecalho?: React.ReactNode; children?: React.ReactNode }) {
   const [aba, setAba] = useState<Aba>("cidade");
   const [atual, setAtual] = useState("sua-diocese");
 
@@ -633,6 +640,7 @@ export function DiocesesMundo({ destaques, cabecalho, children }: { destaques: D
   return (
     <>
       <SubMenu atual={atual} aba={aba} irPara={irPara} />
+      {banner}
       <div className="max-w-site">
         {cabecalho}
         <SuaDiocese />

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { DiocesesMundo } from "@/components/dioceses/DiocesesMundo";
-import { RowCard, TopCard } from "@/components/news/Cards";
+import { TopCard } from "@/components/news/Cards";
 import { RadioAoVivo } from "@/components/radio/RadioAoVivo";
 import { DESTAQUES, DIOCESES, paises, porId } from "@/lib/dioceses";
 import { getAllNews } from "@/lib/news";
@@ -35,10 +35,9 @@ export default async function DiocesesPage() {
 
   return (
     <main>
-      <RadioAoVivo larguraTotal />
-
       <DiocesesMundo
         destaques={destaques}
+        banner={<RadioAoVivo larguraTotal />}
         cabecalho={
           <header className="dio-topo">
             <h1 className="headline">Dioceses do mundo</h1>
@@ -53,49 +52,49 @@ export default async function DiocesesPage() {
           <h2 id="noticias-t" className="dio-titulo">
             Notícias das nossas dioceses
           </h2>
-          <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-2">
-            {NOTICIAS.map((d) => {
-              const itens = news.filter((a) => a.source === d.nome);
-              const [top, ...rest] = [...itens.filter((a) => a.image), ...itens.filter((a) => !a.image)];
-              return (
-                <section key={d.id} id={d.id} className="scroll-mt-48" aria-labelledby={`${d.id}-t`}>
-                  <div className="section-title" style={{ "--ed": d.cor } as React.CSSProperties}>
-                    <h3 id={`${d.id}-t`} className="headline text-[1.6rem] font-extrabold leading-none">
+          {NOTICIAS.map((d) => {
+            const itens = news.filter((a) => a.source === d.nome);
+            const ordenadas = [...itens.filter((a) => a.image), ...itens.filter((a) => !a.image)];
+            // Sempre linhas completas de 4 cards.
+            const cards = ordenadas.slice(0, ordenadas.length >= 8 ? 8 : ordenadas.length >= 4 ? 4 : ordenadas.length);
+            return (
+              <section key={d.id} id={d.id} className="dio-noticias" aria-labelledby={`${d.id}-t`}>
+                <div className="dio-noticias-cabeca">
+                  <div className="section-title !mb-0" style={{ "--ed": d.cor } as React.CSSProperties}>
+                    <h3 id={`${d.id}-t`} className="headline text-[1.5rem] font-extrabold leading-none">
                       {d.nome}
                     </h3>
                     <OuvirSecao />
                   </div>
-                  <p className="text-sm font-semibold text-[var(--tinta-2)]">{d.regiao}</p>
-                  <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+                  <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
                     <a href={d.site} target="_blank" rel="noopener" className="text-[var(--acento)] underline underline-offset-2">
-                      Site oficial da diocese
+                      Site oficial
                     </a>
                     <Link href={d.regional} className="text-[var(--acento)] underline underline-offset-2">
-                      Notícias da região
+                      Mais notícias da região
                     </Link>
                   </p>
-                  {top ? (
-                    <div className="mt-5">
-                      <TopCard article={top} />
-                      <div className="mt-2 divide-y divide-[var(--linha)]">
-                        {rest.slice(0, 4).map((a) => (
-                          <RowCard key={a.id} article={a} showKicker={false} />
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="mt-5 rounded-lg bg-[var(--nevoa)] p-5 text-[var(--tinta-2)]">
-                      As notícias desta diocese não carregaram agora. Veja direto no{" "}
-                      <a href={d.site} target="_blank" rel="noopener" className="font-semibold text-[var(--acento)] underline">
-                        site oficial
-                      </a>
-                      .
-                    </p>
-                  )}
-                </section>
-              );
-            })}
-          </div>
+                </div>
+                {cards.length ? (
+                  <ul className="dio-noticias-grade">
+                    {cards.map((a) => (
+                      <li key={a.id}>
+                        <TopCard article={a} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-4 rounded-lg bg-[var(--nevoa)] p-5 text-[var(--tinta-2)]">
+                    As notícias desta diocese não carregaram agora. Veja direto no{" "}
+                    <a href={d.site} target="_blank" rel="noopener" className="font-semibold text-[var(--acento)] underline">
+                      site oficial
+                    </a>
+                    .
+                  </p>
+                )}
+              </section>
+            );
+          })}
         </section>
       </DiocesesMundo>
     </main>

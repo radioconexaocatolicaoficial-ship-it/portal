@@ -7049,8 +7049,53 @@ details[open] > summary.el-bloco-cab::after {
     padding-block: 3.25rem;
   }
 }
-.radio-aovivo-total + .dio-sub {
+.dio-sub {
   margin-top: 0;
+}
+.dio-sub-play {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--ouro);
+  color: #0b2668;
+  transition: background-color 0.15s;
+}
+.dio-sub-play:hover {
+  background: #ffd23f;
+}
+
+/* Notícias das dioceses: cards em linhas de 4 */
+.dio-noticias {
+  margin-top: 1.75rem;
+  scroll-margin-top: calc(var(--topo-h) + var(--links-h) + 48px + 1.5rem);
+}
+.dio-noticias + .dio-noticias {
+  margin-top: 3rem;
+}
+.dio-noticias-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.dio-noticias-grade {
+  display: grid;
+  gap: 1.75rem 1.5rem;
+  margin-top: 1.25rem;
+}
+@media (width >= 40rem) {
+  .dio-noticias-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 64rem) {
+  .dio-noticias-grade {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* Sua diocese: duas colunas da mesma altura */
