@@ -134,6 +134,8 @@ export default async function Home() {
       {/* Capa: destaque do ENF 2027 no banner grande da esquerda, duas manchetes à direita */}
       <section className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1.9fr_1fr]">
         <Carrossel
+          // O banner da rádio (o primeiro) fica 7 minutos; os outros trocam a cada 8 segundos.
+          tempos={{ 0: 7 * 60_000 }}
           rotulos={[
             "Rádio Conexão Católica ao vivo",
             `Rádio Conexão Católica: ${MATERIA_DESTAQUE.title}`,

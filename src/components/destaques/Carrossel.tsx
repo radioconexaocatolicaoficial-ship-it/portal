@@ -4,12 +4,12 @@ import { Children, useEffect, useState } from "react";
 
 /**
  * Carrossel dos banners de destaque da capa.
- * - passa sozinho a cada 8 segundos;
+ * - passa sozinho a cada 8 segundos (ou no tempo próprio de cada destaque, em `tempos`, em milissegundos);
  * - pausa com o mouse ou o foco do teclado em cima; setas nas laterais, por dentro do banner;
  * - não gira para quem pediu "Sem movimento" (ou tem "reduzir movimento" no aparelho);
  * - os destaques escondidos ficam inertes: leitores de tela e o Tab só alcançam o que está à vista.
  */
-export function Carrossel({ rotulos, children }: { rotulos: string[]; children: React.ReactNode }) {
+export function Carrossel({ rotulos, tempos = {}, children }: { rotulos: string[]; tempos?: Record<number, number>; children: React.ReactNode }) {
   const slides = Children.toArray(children);
   const n = slides.length;
   const [atual, setAtual] = useState(0);
@@ -22,14 +22,16 @@ export function Carrossel({ rotulos, children }: { rotulos: string[]; children: 
     return () => window.removeEventListener("destaque:travar", travar);
   }, []);
 
+  const tempoAtual = tempos[atual] ?? 8000;
   useEffect(() => {
     if (emFoco || travado || n < 2) return;
-    const t = setInterval(() => {
+    // Cada destaque tem o seu tempo; ao trocar (sozinho ou pela pessoa), o tempo do novo começa do zero.
+    const t = setTimeout(() => {
       const semMovimento = document.documentElement.dataset.movimento || matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!semMovimento) setAtual((x) => (x + 1) % n);
-    }, 8000);
-    return () => clearInterval(t);
-  }, [emFoco, travado, n]);
+    }, tempoAtual);
+    return () => clearTimeout(t);
+  }, [emFoco, travado, n, atual, tempoAtual]);
 
   if (n < 2) return <>{slides}</>;
   const ir = (k: number) => setAtual(((k % n) + n) % n);
