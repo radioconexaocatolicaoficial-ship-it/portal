@@ -6211,76 +6211,10 @@ details[open] > summary.el-bloco-cab::after {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding-block: 0.9rem;
-  font-size: 0.8rem;
-}
-.rf-status {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  gap: 0.6rem;
-}
-.rf-status p {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #fff;
-}
-.rf-status-rotulo {
-  color: var(--ouro);
-  font-weight: 700;
-}
-.rf-status-musica {
-  color: rgb(255 255 255 / 0.6);
-}
-.rf-status-play {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 999px;
-  background: var(--ouro);
-  color: #0b2668;
-}
-.rf-barras {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 0.75rem;
-}
-.rf-barras i {
-  display: block;
-  width: 3px;
-  height: 45%;
-  border-radius: 1px;
-  background: currentColor;
-}
-.rf-barras i:nth-child(2) {
-  height: 100%;
-}
-.rf-barras i:nth-child(3) {
-  height: 70%;
-}
-.rf-status[data-tocando] .rf-barras i {
-  animation: rf-barra 0.8s ease-in-out infinite alternate;
-}
-.rf-status[data-tocando] .rf-barras i:nth-child(2) {
-  animation-delay: -0.3s;
-}
-.rf-status[data-tocando] .rf-barras i:nth-child(3) {
-  animation-delay: -0.55s;
-}
-@keyframes rf-barra {
-  from {
-    height: 25%;
-  }
-  to {
-    height: 100%;
-  }
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.1rem;
+  font-size: 0.85rem;
 }
 .rf-legal a {
   color: #fff;
@@ -6289,21 +6223,6 @@ details[open] > summary.el-bloco-cab::after {
 .rf-legal a:hover {
   text-decoration: underline;
 }
-.rf-topo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: 2.25rem;
-  border-radius: 999px;
-  padding-inline: 0.8rem;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  font-weight: 700;
-  color: #fff;
-}
-.rf-topo:hover {
-  background: rgb(255 255 255 / 0.08);
-}
-
 .rf-aviso {
   position: fixed;
   left: 50%;
@@ -6333,11 +6252,9 @@ details[open] > summary.el-bloco-cab::after {
   .rf:not(.rf-com-barra) .rf-base {
     padding-bottom: calc(env(safe-area-inset-bottom) + 4.5rem);
   }
-  .rf-status {
-    flex-basis: 100%;
-  }
-  .rf-legal {
-    flex: 1;
+  .rf-base-inner {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -6383,9 +6300,6 @@ details[open] > summary.el-bloco-cab::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rf-status[data-tocando] .rf-barras i {
-    animation: none;
-  }
   .rf-aviso {
     transition: none;
   }

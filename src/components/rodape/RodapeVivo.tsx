@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RedesRodape } from "../RedesFaixa";
-import { useRadioRodape } from "./useRadioRodape";
 
 export type GrupoLinks = { titulo: string; links: { nome: string; href: string }[] };
 
@@ -27,7 +26,6 @@ const ICONES = {
   email: "M3 6h18v12H3zM3 7l9 6 9-6",
   partilhar: "M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6",
   app: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",
-  topo: "M12 19V5M5 12l7-7 7 7",
   seta: "m6 9 6 6 6-6",
 };
 
@@ -53,7 +51,6 @@ function Grupo({ grupo, aberto, alternar }: { grupo: GrupoLinks; aberto: boolean
 }
 
 export function RodapeVivo({ grupos, logo, site, comBarraInferior = false }: Props) {
-  const radio = useRadioRodape();
   const [aviso, setAviso] = useState("");
   const [aberto, setAberto] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -94,11 +91,6 @@ export function RodapeVivo({ grupos, logo, site, comBarraInferior = false }: Pro
     } catch {
       avisar(site.url);
     }
-  };
-
-  const voltarAoTopo = () => {
-    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: suave ? "smooth" : "auto" });
   };
 
   return (
@@ -142,29 +134,13 @@ export function RodapeVivo({ grupos, logo, site, comBarraInferior = false }: Pro
 
       <div className="rf-base">
         <div className="rf-base-inner max-w-site">
-          {/* Linha de status: o que está no ar agora, com um play discreto */}
-          <div className="rf-status" data-tocando={radio.tocando || undefined}>
-            <button type="button" onClick={radio.alternar} className="rf-status-play" aria-pressed={radio.tocando} aria-label={radio.tocando ? "Pausar a rádio" : "Ouvir a rádio ao vivo"}>
-              <span className="rf-barras" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-            </button>
-            <p aria-live="polite">
-              <span className="rf-status-rotulo">{radio.tocando ? "Tocando" : "No ar"}</span> {radio.programa.nome}
-              {radio.musica && <span className="rf-status-musica"> · {radio.musica.titulo}</span>}
-            </p>
-          </div>
+          <p>© conexaocatolica.com. Todos os direitos reservados.</p>
           <p className="rf-legal">
-            © conexaocatolica.com. Todos os direitos reservados · Desenvolvido por{" "}
+            Desenvolvido por{" "}
             <a href="https://mktcenter.com.br" target="_blank" rel="noopener">
               Mktcenter Marketing Digital
             </a>
           </p>
-          <button type="button" onClick={voltarAoTopo} className="rf-topo" aria-label="Voltar ao topo da página">
-            <Icone d={ICONES.topo} className="size-4" /> Topo
-          </button>
         </div>
       </div>
 
