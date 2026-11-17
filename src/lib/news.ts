@@ -315,8 +315,8 @@ async function fetchSource(src: Source): Promise<Article[]> {
 
 export async function getAllNews(): Promise<Article[]> {
   "use cache";
-  // Relê as fontes a cada 5 minutos; quem abre o portal nunca vê algo com mais de ~5 min de atraso.
-  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
+  // Relê as fontes a cada 2 minutos: uma notícia nova no site de origem aparece no portal em poucos minutos.
+  cacheLife({ stale: 30, revalidate: 120, expire: 3600 });
   cacheTag("news");
 
   const lists = await Promise.all(SOURCES.map(fetchSource));
@@ -347,8 +347,18 @@ export async function getAllNews(): Promise<Article[]> {
     .filter((a) => new Date(a.date).getTime() <= now + 3600_000)
     .sort((a, b) => b.date.localeCompare(a.date));
   // As matérias da própria rádio entram na lista pela data (já vêm completas, não precisam de enriquecimento)
-  const enriquecidas = await enrich(sorted);
+  const enriquecidas = semImagemPadrao(await enrich(sorted));
   return [...MATERIAS, ...enriquecidas].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
+/**
+ * Só fotos reais nas prévias: a mesma imagem em 3 ou mais matérias da mesma fonte é a imagem padrão
+ * do site (logo, selo da coluna, imagem de compartilhamento) e não a foto da notícia. Essas ficam sem foto.
+ */
+function semImagemPadrao(list: Article[]): Article[] {
+  const usos = new Map<string, number>();
+  for (const a of list) if (a.image) usos.set(`${a.source}|${a.image}`, (usos.get(`${a.source}|${a.image}`) ?? 0) + 1);
+  return list.map((a) => (a.image && (usos.get(`${a.source}|${a.image}`) ?? 0) >= 3 ? { ...a, image: null, imageAlt: null } : a));
 }
 
 /** Executa tarefas assíncronas com no máximo `limit` ao mesmo tempo. */
