@@ -2,10 +2,12 @@ import Link from "next/link";
 import { EDITORIAS } from "@/lib/news";
 import { SITE } from "@/lib/site";
 import { MascotAvatar } from "./Mascot";
+import { RedesFaixa } from "./RedesFaixa";
 
 export function Footer() {
   return (
-    <footer className="mt-16 bg-[var(--noite)] pb-44 text-white/80 md:pb-28">
+    <footer className="mt-16 bg-[var(--noite)] pb-44 pt-8 text-white/80 md:pb-28">
+      <RedesFaixa />
       <div className="grid max-w-site gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))]">
         <div>
           <div className="flex items-center gap-3">
@@ -51,18 +53,6 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-sm">
             <li><a href={SITE.whatsapp} className="hover:text-white">WhatsApp: (11) 96160-5164</a></li>
             <li><a href={`mailto:${SITE.email}`} className="break-all hover:text-white">{SITE.email}</a></li>
-          </ul>
-          <ul className="mt-5 flex flex-wrap gap-2 text-sm">
-            {[
-              ["Instagram", SITE.social.instagram],
-              ["Facebook", SITE.social.facebook],
-              ["YouTube", SITE.social.youtube],
-              ["TikTok", SITE.social.tiktok],
-            ].map(([n, h]) => (
-              <li key={n}>
-                <a href={h} className="inline-block rounded-full border border-white/20 px-3 py-1 hover:bg-white/10" rel="noopener" target="_blank">{n}</a>
-              </li>
-            ))}
           </ul>
         </div>
       </div>
