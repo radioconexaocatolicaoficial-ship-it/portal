@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { IgrejaProxima } from "@/app/api/igrejas/route";
+import { ConteudoRotas, ConteudoTransporte, type Destino, MapaPrevia, type Origem } from "@/components/missas/ComoChegar";
 import { hojeEmSaoPaulo } from "@/components/musicas/festas";
 import { type HorarioMissa, horaTexto, NOMES_DIA } from "@/lib/missas-horarios";
 
@@ -58,13 +59,13 @@ function ModalParoquia({
   item,
   diaAlvo,
   agora,
-  ponto,
+  origem,
   onClose,
 }: {
   item: ItemResultado | (ItemIgreja & { semHorario: true }) | null;
   diaAlvo: number | undefined;
   agora: { dia: number; min: number } | null;
-  ponto: { lat: number; lon: number } | null;
+  origem: Origem | null;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -72,7 +73,7 @@ function ModalParoquia({
   const subRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (item) { ref.current?.showModal(); setSub(null); }
+    if (item) ref.current?.showModal();
     else ref.current?.close();
   }, [item]);
 
@@ -82,6 +83,12 @@ function ModalParoquia({
   }, [sub]);
 
   if (!item) return null;
+
+  // Ao fechar a paróquia, fecha também a janela de rotas/transporte.
+  const fechar = () => {
+    setSub(null);
+    onClose();
+  };
 
   const isIgreja = "semHorario" in item;
   const nome = isIgreja ? item.nome : item.p.nome;
@@ -100,21 +107,14 @@ function ModalParoquia({
   const porDia = new Map<number, HorarioMissa[]>();
   for (const h of horarios) porDia.set(h.dia, [...(porDia.get(h.dia) ?? []), h]);
 
-  const destStr = lat && lon ? `${lat},${lon}` : encodeURIComponent(nome);
-  const origemStr = ponto ? `${ponto.lat},${ponto.lon}` : "";
-  const gmapsCarro = origemStr
-    ? `https://www.google.com/maps/dir/?api=1&origin=${origemStr}&destination=${destStr}&travelmode=driving`
-    : `https://www.google.com/maps/search/?api=1&query=${destStr}`;
-  const waze = lat && lon ? `https://waze.com/ul?ll=${lat},${lon}&navigate=yes` : null;
-  const gmapsTransito = origemStr
-    ? `https://www.google.com/maps/dir/?api=1&origin=${origemStr}&destination=${destStr}&travelmode=transit`
-    : `https://www.google.com/maps/dir/?api=1&destination=${destStr}&travelmode=transit`;
+  const destino: Destino = { nome, lat, lon, cidade: isIgreja ? item.cidade : item.p.cidade, endereco: isIgreja ? item.rua : item.p.endereco };
 
   return (
     <>
-      <dialog ref={ref} className="mp-modal" onClick={(e) => e.target === ref.current && onClose()} onClose={onClose}>
+      <dialog ref={ref} className="mp-modal" onClick={(e) => e.target === ref.current && fechar()} onClose={fechar}>
         {foto && <img src={foto} alt="" className="mp-modal-foto" loading="lazy" />}
-        {!foto && (
+        {!foto && lat !== null && lon !== null && <MapaPrevia lat={lat} lon={lon} className="mp-modal-foto" />}
+        {!foto && (lat === null || lon === null) && (
           <div className="mp-modal-foto mp-modal-foto-fallback" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="size-16 opacity-30">
               <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
@@ -122,7 +122,7 @@ function ModalParoquia({
           </div>
         )}
         <div className="mp-modal-corpo">
-          <button type="button" className="mp-modal-fechar" onClick={onClose} aria-label="Fechar">
+          <button type="button" className="mp-modal-fechar" onClick={fechar} aria-label="Fechar">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
@@ -194,58 +194,8 @@ function ModalParoquia({
       <dialog ref={subRef} className="mp-sub-modal" onClick={(e) => e.target === subRef.current && setSub(null)} onClose={() => setSub(null)}>
         <div className="mp-sub-corpo">
           <p className="mp-sub-titulo">{sub === "rotas" ? "Como chegar" : "Transporte público"}</p>
-          {sub === "rotas" && (
-            <ul className="mp-sub-lista">
-              <li>
-                <a href={gmapsCarro} target="_blank" rel="noopener" className="mp-sub-btn">
-                  <img src="/icons/google-maps.svg" alt="" className="size-5" onError={(e) => (e.currentTarget.style.display = "none")} />
-                  <span>Google Maps</span>
-                  <span className="mp-sub-desc">Carro ou moto</span>
-                </a>
-              </li>
-              {waze && (
-                <li>
-                  <a href={waze} target="_blank" rel="noopener" className="mp-sub-btn">
-                    <img src="/icons/waze.svg" alt="" className="size-5" onError={(e) => (e.currentTarget.style.display = "none")} />
-                    <span>Waze</span>
-                    <span className="mp-sub-desc">Rota com trânsito em tempo real</span>
-                  </a>
-                </li>
-              )}
-            </ul>
-          )}
-          {sub === "transporte" && (
-            <ul className="mp-sub-lista">
-              <li>
-                <a href={gmapsTransito} target="_blank" rel="noopener" className="mp-sub-btn">
-                  <img src="/icons/google-maps.svg" alt="" className="size-5" onError={(e) => (e.currentTarget.style.display = "none")} />
-                  <span>Google Maps</span>
-                  <span className="mp-sub-desc">Ônibus, metrô e trem</span>
-                </a>
-              </li>
-              <li>
-                <a href="https://www.sptrans.com.br/itinerarios/" target="_blank" rel="noopener" className="mp-sub-btn">
-                  <span className="mp-sub-icone-txt">SP</span>
-                  <span>SPTrans</span>
-                  <span className="mp-sub-desc">Ônibus municipais de São Paulo</span>
-                </a>
-              </li>
-              <li>
-                <a href="https://www.emtu.sp.gov.br/emtu/itinerarios-de-linhas.fss" target="_blank" rel="noopener" className="mp-sub-btn">
-                  <span className="mp-sub-icone-txt">EM</span>
-                  <span>EMTU</span>
-                  <span className="mp-sub-desc">Ônibus intermunicipais da Grande SP</span>
-                </a>
-              </li>
-              <li>
-                <a href="https://www.grupocct.com.br/linhas" target="_blank" rel="noopener" className="mp-sub-btn">
-                  <span className="mp-sub-icone-txt">BS</span>
-                  <span>7Mares / CCT</span>
-                  <span className="mp-sub-desc">Ônibus da Baixada Santista</span>
-                </a>
-              </li>
-            </ul>
-          )}
+          {sub === "rotas" && <ConteudoRotas origem={origem} destino={destino} />}
+          {sub === "transporte" && <ConteudoTransporte origem={origem} destino={destino} />}
           <button type="button" className="pill-btn mt-4 w-full justify-center" onClick={() => setSub(null)}>
             Fechar
           </button>
@@ -258,12 +208,10 @@ function ModalParoquia({
 /* ── Card de paróquia ───────────────────────────────────────────────────── */
 function CardParoquia({
   item,
-  diaAlvo,
   agora,
   onClick,
 }: {
   item: ItemResultado;
-  diaAlvo: number | undefined;
   agora: { dia: number; min: number } | null;
   onClick: () => void;
 }) {
@@ -278,6 +226,8 @@ function CardParoquia({
       <button type="button" className="mp-card" onClick={onClick}>
         {p.foto ? (
           <img src={p.foto} alt="" className="mp-card-foto" loading="lazy" />
+        ) : p.lat !== null && p.lng !== null ? (
+          <MapaPrevia lat={p.lat} lon={p.lng} className="mp-card-foto" />
         ) : (
           <div className="mp-card-foto mp-card-foto-fallback" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="size-10 opacity-20">
@@ -312,15 +262,7 @@ function CardIgreja({ item, onClick }: { item: ItemIgreja; onClick: () => void }
   return (
     <li>
       <button type="button" className="mp-card" onClick={onClick}>
-        {item.foto ? (
-          <img src={item.foto} alt="" className="mp-card-foto" loading="lazy" />
-        ) : (
-          <div className="mp-card-foto mp-card-foto-fallback" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="size-10 opacity-20">
-              <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
-            </svg>
-          </div>
-        )}
+        {item.foto ? <img src={item.foto} alt="" className="mp-card-foto" loading="lazy" /> : <MapaPrevia lat={item.lat} lon={item.lon} className="mp-card-foto" />}
         <div className="mp-card-corpo">
           <p className="mp-card-nome">{item.nome}</p>
           <p className="mp-card-onde">
@@ -340,7 +282,7 @@ export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
   const [busca, setBusca] = useState("");
   const [dia, setDia] = useState<number | "todos" | "hoje" | "amanha">("hoje");
   const [periodo, setPeriodo] = useState<(typeof PERIODOS)[number]["id"]>("todos");
-  const [ponto, setPonto] = useState<{ lat: number; lon: number; nome: string } | null>(null);
+  const [ponto, setPonto] = useState<Origem | null>(null);
   const [dioceses, setDioceses] = useState<Diocese[]>([]);
   const [igrejas, setIgrejas] = useState<IgrejaProxima[]>([]);
   const [estado, setEstado] = useState<"" | "buscando" | "localizando" | "erro" | "negado">("");
@@ -401,7 +343,7 @@ export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
       const l = d.lugares?.find(pertoDasParoquias) ?? d.lugares?.[0];
       let lista = d.dioceses ?? [];
       if (l) {
-        setPonto({ lat: l.lat, lon: l.lon, nome: `${l.nome}${l.detalhe ? `, ${l.detalhe}` : ""}` });
+        setPonto({ lat: l.lat, lon: l.lon, nome: `${l.nome}${l.detalhe ? `, ${l.detalhe}` : ""}`, gps: false });
         if (l !== d.lugares?.[0]) {
           const outro = await procurarDioceses({ lat: String(l.lat), lon: String(l.lon), n: "1", cidade: l.nome, ...(l.iso ? { iso: l.iso } : {}), ...(l.uf ? { uf: l.uf } : {}) });
           lista = outro.dioceses ?? lista;
@@ -425,7 +367,7 @@ export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
             carregarIgrejas(coords.latitude, coords.longitude),
           ]);
           const nome = [c.bairro, c.cidade].filter(Boolean).join(", ") || "você";
-          setPonto({ lat: coords.latitude, lon: coords.longitude, nome });
+          setPonto({ lat: coords.latitude, lon: coords.longitude, nome, gps: true });
           setTexto(nome === "você" ? "" : nome); setBusca(""); setMostrar(8); setEstado("");
           const d = await procurarDioceses({ lat: String(coords.latitude), lon: String(coords.longitude), n: "1", ...(c.cidade ? { cidade: c.cidade } : {}), ...(c.uf ? { uf: c.uf, iso: "BR" } : {}) });
           setDioceses(d.dioceses ?? []);
@@ -434,7 +376,6 @@ export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
       () => setEstado("negado"),
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 },
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -448,7 +389,6 @@ export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
 
   const lugarNome = ponto?.nome ?? busca;
   const quando = dia === "todos" ? "" : diaAlvo !== undefined ? (dia === "hoje" ? " hoje" : dia === "amanha" ? " amanhã" : ` no ${NOMES_DIA[diaAlvo].toLowerCase()}`) : "";
-  const pontoNav = ponto ? { lat: ponto.lat, lon: ponto.lon } : null;
 
   return (
     <div className="mp-perto">
@@ -496,7 +436,7 @@ export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
           <p className="mp-perto-sub">Com horário de missa{quando} · {resultados.length} paróquia{resultados.length > 1 ? "s" : ""}</p>
           <ul className="mp-grade">
             {resultados.slice(0, mostrar).map((item) => (
-              <CardParoquia key={item.p.nome + item.p.cidade} item={item} diaAlvo={diaAlvo} agora={agora} onClick={() => setModalItem(item)} />
+              <CardParoquia key={item.p.nome + item.p.cidade} item={item} agora={agora} onClick={() => setModalItem(item)} />
             ))}
           </ul>
           {resultados.length > mostrar && (
@@ -539,7 +479,7 @@ export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
         </div>
       )}
 
-      <ModalParoquia item={modalItem} diaAlvo={diaAlvo} agora={agora} ponto={pontoNav} onClose={() => setModalItem(null)} />
+      <ModalParoquia item={modalItem} diaAlvo={diaAlvo} agora={agora} origem={ponto} onClose={() => setModalItem(null)} />
     </div>
   );
 }
