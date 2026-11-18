@@ -14,7 +14,155 @@ export type Paroquia = {
   clero: string[];
   missas: string[];
   link: string;
+  lat?: number;
+  lng?: number;
 };
+
+type OpcaoTransporte = {
+  nome: string;
+  tarifa: string;
+  detalhe?: string;
+  icone: "onibus" | "trem" | "barco" | "moto";
+};
+type InfoTransporte = {
+  opcoes: OpcaoTransporte[];
+  pagamento: string;
+  nota?: string;
+  atualizado: string;
+};
+
+const TRANSPORTE: Record<string, InfoTransporte> = {
+  Santos: {
+    opcoes: [
+      { nome: "Ônibus municipal (Rodocat)", tarifa: "R$ 5,25", detalhe: "Dinheiro ou BR Card", icone: "onibus" },
+      { nome: "VLT Linha 1 – Valongo↔Barreiros", tarifa: "R$ 5,60", detalhe: "BR Card", icone: "trem" },
+      { nome: "VLT Linha 2 – Valongo↔Chico de Paulo", tarifa: "R$ 5,60", detalhe: "BR Card", icone: "trem" },
+      { nome: "Integração ônibus + VLT (até 60 min)", tarifa: "R$ 6,00", detalhe: "Somente BR Card", icone: "trem" },
+    ],
+    pagamento: "Dinheiro, BR Card (Bilhete Único Metropolitano)",
+    nota: "O segundo trecho do VLT (Conselheiro Nébias–Valongo) pode ter tarifa gratuita — confirme no momento do embarque.",
+    atualizado: "jan/2026",
+  },
+  "São Vicente": {
+    opcoes: [
+      { nome: "Ônibus municipal (Sancetur)", tarifa: "R$ 4,95", icone: "onibus" },
+    ],
+    pagamento: "Dinheiro ou cartão transporte",
+    atualizado: "jan/2025",
+  },
+  Cubatão: {
+    opcoes: [
+      { nome: "Ônibus municipal", tarifa: "~R$ 5,25", icone: "onibus" },
+      { nome: "Intermunicipal EMTU (p/ Santos)", tarifa: "A partir de R$ 6,00", detalhe: "Varia pelo trecho", icone: "onibus" },
+    ],
+    pagamento: "Dinheiro ou Bilhete Único Metropolitano",
+    atualizado: "jan/2026",
+  },
+  Guarujá: {
+    opcoes: [
+      { nome: "Ônibus municipal (Guatransporte)", tarifa: "R$ 5,30", icone: "onibus" },
+      { nome: "Balsa Santos–Guarujá (pedestres)", tarifa: "~R$ 7,00", detalhe: "Embarque no cais do Paquetá (Santos)", icone: "barco" },
+    ],
+    pagamento: "Dinheiro ou cartão transporte",
+    atualizado: "fev/2026",
+  },
+  "Praia Grande": {
+    opcoes: [
+      { nome: "Ônibus municipal (Via. Piracicabana)", tarifa: "R$ 5,25", icone: "onibus" },
+    ],
+    pagamento: "Dinheiro ou cartão transporte",
+    atualizado: "fev/2025",
+  },
+  Itanhaém: {
+    opcoes: [
+      { nome: "Ônibus municipal", tarifa: "R$ 4,20 (dinheiro) / R$ 4,00 (cartão)", icone: "onibus" },
+    ],
+    pagamento: "Dinheiro ou cartão transporte",
+    atualizado: "jan/2025",
+  },
+  Peruíbe: {
+    opcoes: [
+      { nome: "Ônibus municipal", tarifa: "~R$ 4,50", icone: "onibus" },
+    ],
+    pagamento: "Dinheiro ou cartão transporte",
+    atualizado: "2025",
+  },
+  Bertioga: {
+    opcoes: [
+      { nome: "Ônibus municipal", tarifa: "~R$ 5,50", icone: "onibus" },
+    ],
+    pagamento: "Dinheiro ou cartão transporte",
+    atualizado: "2025",
+  },
+  Mongaguá: {
+    opcoes: [
+      { nome: "Ônibus municipal", tarifa: "R$ 4,30", icone: "onibus" },
+    ],
+    pagamento: "Dinheiro ou cartão transporte",
+    atualizado: "nov/2025",
+  },
+};
+
+const ICONE_TRANSPORTE: Record<OpcaoTransporte["icone"], string> = {
+  onibus: "M4 16V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9M4 16h16M4 16v2.5M20 16v2.5M4 11h16M4 7h16M7 18.5h.01M17 18.5h.01",
+  trem: "M6 3h12a2 2 0 0 1 2 2v12H4V5a2 2 0 0 1 2-2ZM4 11h16M4 7h16M7 17v3M17 17v3M7.5 14h.01M16.5 14h.01",
+  barco: "M12 3v4M6 7h12l2 9H4L6 7ZM4 16h16M2 20h20",
+  moto: "M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2.5M19 16v2.5M3.5 11h17M8 13.5h.01M16 13.5h.01",
+};
+
+function ModalTransito({ cidade, destino, onFechar }: { cidade: string; destino: string; onFechar: () => void }) {
+  const info = TRANSPORTE[cidade];
+  const urlMaps = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}&travelmode=transit`;
+  return (
+    <div className="bs-transit-backdrop" onClick={onFechar} role="presentation">
+      <div className="bs-transit-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Transporte público">
+        <div className="bs-transit-cabecalho">
+          <h3>🚌 Transporte público</h3>
+          <button type="button" onClick={onFechar} className="bs-transit-fechar" aria-label="Fechar">
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <p className="bs-transit-cidade">{cidade} · Diocese de Santos</p>
+        {info ? (
+          <>
+            <ul className="bs-transit-lista">
+              {info.opcoes.map((o, i) => (
+                <li key={i} className="bs-transit-item">
+                  <svg viewBox="0 0 24 24" className="bs-transit-ico" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={ICONE_TRANSPORTE[o.icone]} />
+                  </svg>
+                  <div>
+                    <span className="bs-transit-nome">{o.nome}</span>
+                    {o.detalhe && <span className="bs-transit-det"> — {o.detalhe}</span>}
+                    <strong className="bs-transit-tarifa">{o.tarifa}</strong>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="bs-transit-pagamento">
+              <svg viewBox="0 0 24 24" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" />
+              </svg>
+              {info.pagamento}
+            </p>
+            {info.nota && <p className="bs-transit-nota">ℹ️ {info.nota}</p>}
+            <p className="bs-transit-atualizacao">Tarifas atualizadas em {info.atualizado}. Sujeito a alteração.</p>
+          </>
+        ) : (
+          <p className="bs-transit-nota">Consulte a prefeitura local para tarifas de ônibus em {cidade}.</p>
+        )}
+        <a href={urlMaps} target="_blank" rel="noopener" className="bs-transit-btn">
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+          </svg>
+          Ver rota de transporte público no Google Maps
+        </a>
+      </div>
+    </div>
+  );
+}
 
 const SECOES = [
   { id: "eventos", label: "Eventos" },
@@ -107,11 +255,24 @@ export function SubMenuBaixada({ extras = [] }: { extras?: { id: string; label: 
 
 /** Janela com tudo da paróquia: foto, endereço, telefone, mapa, missas e clero. */
 function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => void }) {
+  const [transitoAberto, setTransitoAberto] = useState(false);
+  // Fecha o modal de trânsito quando a paróquia muda
+  const prevNome = useRef<string | null>(null);
+  if (p?.nome !== prevNome.current) {
+    prevNome.current = p?.nome ?? null;
+    if (transitoAberto) setTransitoAberto(false);
+  }
   const lugar = p ? `${p.nome}, ${(p.endereco ?? p.cidade).replace(/\s*\|\s*/g, ", ")}` : "";
+  // Destino GPS: coordenadas quando disponíveis (mais preciso), endereço como fallback
+  const destGps = p ? (p.lat && p.lng ? `${p.lat},${p.lng}` : encodeURIComponent(lugar)) : "";
+  const urlCarro = `https://www.google.com/maps/dir/?api=1&destination=${destGps}&travelmode=driving&dir_action=navigate`;
   return (
     <Janela aberta={Boolean(p)} onFechar={onFechar} titulo={p?.nome ?? "Paróquia"} subtitulo={p ? `${p.cidade}, Diocese de Santos` : undefined} className="bs-janela">
       {p && (
-        <div className="bs-janela-corpo">
+        <div className="bs-janela-corpo bs-janela-corpo-rel">
+          {transitoAberto && (
+            <ModalTransito cidade={p.cidade} destino={lugar} onFechar={() => setTransitoAberto(false)} />
+          )}
           {p.foto && <img src={p.foto} alt={`Fachada da ${p.nome}`} className="bs-janela-foto" referrerPolicy="no-referrer" />}
           <div className="bs-janela-grade">
             <div>
@@ -154,27 +315,27 @@ function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => v
             </div>
             {p.endereco && (
               <div>
-              <iframe
-                className="bs-janela-mapa"
-                title={`Mapa: ${p.nome}`}
-                src={`https://www.google.com/maps?q=${encodeURIComponent(lugar)}&output=embed`}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            <div className="bs-rotas">
-              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lugar)}&travelmode=driving`} target="_blank" rel="noopener" className="bs-rota bs-rota-carro">
-                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2.5M19 16v2.5M3.5 11h17M8 13.5h.01M16 13.5h.01" />
-                </svg>
-                Rota de carro ou moto
-              </a>
-              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lugar)}&travelmode=transit`} target="_blank" rel="noopener" className="bs-rota">
-                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M6 3h12a2 2 0 0 1 2 2v12H4V5a2 2 0 0 1 2-2ZM4 11h16M4 7h16M7 17v3M17 17v3M7.5 14h.01M16.5 14h.01" />
-                </svg>
-                Como chegar de transporte público
-              </a>
-            </div>
+                <iframe
+                  className="bs-janela-mapa"
+                  title={`Mapa: ${p.nome}`}
+                  src={`https://www.google.com/maps?q=${encodeURIComponent(lugar)}&output=embed`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+                <div className="bs-rotas">
+                  <a href={urlCarro} target="_blank" rel="noopener" className="bs-rota bs-rota-carro">
+                    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2.5M19 16v2.5M3.5 11h17M8 13.5h.01M16 13.5h.01" />
+                    </svg>
+                    Rota de carro ou moto
+                  </a>
+                  <button type="button" onClick={() => setTransitoAberto(true)} className="bs-rota">
+                    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M6 3h12a2 2 0 0 1 2 2v12H4V5a2 2 0 0 1 2-2ZM4 11h16M4 7h16M7 17v3M17 17v3M7.5 14h.01M16.5 14h.01" />
+                    </svg>
+                    Como chegar de transporte público
+                  </button>
+                </div>
               </div>
             )}
           </div>

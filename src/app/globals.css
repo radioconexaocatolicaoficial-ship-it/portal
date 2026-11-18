@@ -8555,3 +8555,167 @@ button.bs-paroquia:hover {
 .bs-rota-carro:hover {
   background: #0b5f76;
 }
+
+/* Wrapper do conteúdo da janela de paróquia — precisa de position:relative para o overlay do modal de transporte */
+.bs-janela-corpo-rel {
+  position: relative;
+}
+
+/* Modal de transporte público — absoluto dentro do dialog da paróquia */
+.bs-transit-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgb(0 0 0 / 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  border-radius: inherit;
+  animation: bs-fade-in 0.15s ease;
+}
+@media (width >= 36rem) {
+  .bs-transit-backdrop {
+    align-items: center;
+  }
+}
+@keyframes bs-fade-in {
+  from { opacity: 0 }
+  to   { opacity: 1 }
+}
+.bs-transit-modal {
+  background: var(--fundo);
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+  width: 100%;
+  max-width: 28rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  animation: bs-slide-up 0.2s ease;
+}
+@keyframes bs-slide-up {
+  from { transform: translateY(1.5rem); opacity: 0 }
+  to   { transform: translateY(0);      opacity: 1 }
+}
+.bs-transit-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.bs-transit-cabecalho h3 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--tinta);
+  margin: 0;
+}
+.bs-transit-fechar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.06);
+  color: var(--tinta);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.bs-transit-fechar:hover {
+  background: rgb(0 0 0 / 0.12);
+}
+.bs-transit-cidade {
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+  margin: 0;
+}
+.bs-transit-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.bs-transit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  background: rgb(14 116 144 / 0.06);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.75rem;
+}
+.bs-transit-ico {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: #0e7490;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.bs-transit-item > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.bs-transit-nome {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--tinta);
+  line-height: 1.3;
+}
+.bs-transit-det {
+  font-size: 0.75rem;
+  color: var(--tinta-suave);
+  font-weight: 400;
+}
+.bs-transit-tarifa {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0e7490;
+  margin-top: 0.1rem;
+}
+.bs-transit-pagamento {
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+.bs-transit-nota {
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+  background: rgb(234 179 8 / 0.08);
+  border-left: 3px solid rgb(234 179 8 / 0.6);
+  border-radius: 0 0.4rem 0.4rem 0;
+  padding: 0.5rem 0.6rem;
+  margin: 0;
+  line-height: 1.5;
+}
+.bs-transit-atualizacao {
+  font-size: 0.72rem;
+  color: var(--tinta-suave);
+  margin: 0;
+  opacity: 0.7;
+}
+.bs-transit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #0e7490;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+  text-align: center;
+  transition: background 0.15s;
+  margin-top: 0.25rem;
+}
+.bs-transit-btn:hover {
+  background: #0b5f76;
+}

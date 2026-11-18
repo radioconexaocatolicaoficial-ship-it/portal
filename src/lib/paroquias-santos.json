@@ -16,7 +16,9 @@
 "Sábado: 10h (missa com as crianças)",
 "Domingo: 8h, 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/bertioga/paroquia-sao-joao-batista"
+"link": "https://www.diocesedesantos.org.br/paroquias/bertioga/paroquia-sao-joao-batista",
+"lat": -23.824426,
+"lng": -46.099554
 },
 {
 "nome": "Paróquia São Judas Tadeu",
@@ -34,7 +36,9 @@
 "Domingo: 8h, 10h e 18h",
 "Celebração da Palavra: Terça-Feira, 18h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/cubatao/sao-judas-tadeu"
+"link": "https://www.diocesedesantos.org.br/paroquias/cubatao/sao-judas-tadeu",
+"lat": -23.927796,
+"lng": -46.407658
 },
 {
 "nome": "Paróquia São Francisco de Assis",
@@ -54,7 +58,9 @@
 "Quinta-Feira: 19h30 (Adoração Passeio do Santíssimo): 18h",
 "Domingo: 8h (Terço: 7h15), 10h (Terço: 9h15), 17h (Terço: 16h15), 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/cubatao/sao-francisco-de-assis"
+"link": "https://www.diocesedesantos.org.br/paroquias/cubatao/sao-francisco-de-assis",
+"lat": -23.895677,
+"lng": -46.42572
 },
 {
 "nome": "Paróquia Nossa Senhora da Lapa",
@@ -72,7 +78,9 @@
 "Sábado: 12h, 17h",
 "Domingo: 8h, 10h, 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/cubatao/nossa-senhora-da-lapa"
+"link": "https://www.diocesedesantos.org.br/paroquias/cubatao/nossa-senhora-da-lapa",
+"lat": -23.882683,
+"lng": -46.420781
 },
 {
 "nome": "Paróquia de São José",
@@ -92,7 +100,9 @@
 "Sábado: 8h15 e 19h30",
 "Domigo: 10h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-de-sao-jose-vicente-de-carvalho"
+"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-de-sao-jose-vicente-de-carvalho",
+"lat": -23.962089,
+"lng": -46.280843
 },
 {
 "nome": "Paróquia Senhor Bom Jesus",
@@ -109,7 +119,9 @@
 "Quarta, Quinta e Sexta-Feira: 19h30",
 "Domigo: 10h, 19h30"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-senhor-bom-jesus"
+"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-senhor-bom-jesus",
+"lat": -23.975765,
+"lng": -46.252521
 },
 {
 "nome": "Paróquia Santa Rosa de Lima",
@@ -127,7 +139,9 @@
 "Sábado: 19h",
 "Domingo: 7h30, 9h30, 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-santa-rosa-de-lima"
+"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-santa-rosa-de-lima",
+"lat": -23.993824,
+"lng": -46.286323
 },
 {
 "nome": "Paróquia Nossa Senhora das Graças",
@@ -144,7 +158,9 @@
 "Quarta-Feira: 19h",
 "Domingo: 7h, 9h e 19h30"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/nossa-senhora-das-gracas-guaruja"
+"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/nossa-senhora-das-gracas-guaruja",
+"lat": -23.940381,
+"lng": -46.30351
 },
 {
 "nome": "Paróquia Nossa Senhora de Fátima e Sto. Amaro",
@@ -165,7 +181,9 @@
 "Sábado: 19h",
 "Domingo: 8h, 9h30, 11h, 17h30, 19h e 20h30"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-nossa-senhora-de-fatima-e-sto-amaro"
+"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-nossa-senhora-de-fatima-e-sto-amaro",
+"lat": -23.993473,
+"lng": -46.257334
 },
 {
 "nome": "Paróquia Cristo Rei",
@@ -181,7 +199,9 @@
 "Sábado: 9h, 19h30",
 "Domingo: 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-cristo-rei"
+"link": "https://www.diocesedesantos.org.br/paroquias/guaruja/paroquia-cristo-rei",
+"lat": -23.967053,
+"lng": -46.189813
 },
 {
 "nome": "Paróquia Nossa Senhora da Conceição",
@@ -206,7 +226,9 @@
 "Praça Narciso de Andrade, s/nº - Centro ( VER MAPA)",
 "As atividades litúrgicas estão temporariamente suspensas devido às obras de manutenção e conservação."
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/itanhaem/nossa-senhora-da-conceicao"
+"link": "https://www.diocesedesantos.org.br/paroquias/itanhaem/nossa-senhora-da-conceicao",
+"lat": -24.182597,
+"lng": -46.78203
 },
 {
 "nome": "Paróquia Santa Teresinha do Menino Jesus",
@@ -224,7 +246,9 @@
 "Quinta-Feira: 15h - Adoração ao Santíssimo. Missa: 19h30, adoração em seguida.",
 "Domigo: 8h, 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/itanhaem/paroquia-santa-teresinha-do-menino-jesus"
+"link": "https://www.diocesedesantos.org.br/paroquias/itanhaem/paroquia-santa-teresinha-do-menino-jesus",
+"lat": -24.191111,
+"lng": -46.810963
 },
 {
 "nome": "Paróquia Nossa Senhora de Sion",
@@ -240,7 +264,9 @@
 "Sexta: 16h",
 "Domingo: 9h e 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/itanhaem/nossa-senhora-de-sion"
+"link": "https://www.diocesedesantos.org.br/paroquias/itanhaem/nossa-senhora-de-sion",
+"lat": -24.162123,
+"lng": -46.752737
 },
 {
 "nome": "Paróquia Nossa Senhora Aparecida",
@@ -257,7 +283,9 @@
 "Domingo: 8h, 10h e 19h",
 "1ª Sexta-feira do mês: 19h (Missa do Sagrado Coração de Jesus)"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/mongagua/paroquia-nossa-senhora-aparecida"
+"link": "https://www.diocesedesantos.org.br/paroquias/mongagua/paroquia-nossa-senhora-aparecida",
+"lat": -24.090952,
+"lng": -46.613107
 },
 {
 "nome": "Paróquia São José Operário",
@@ -279,7 +307,9 @@
 "Quinta-Feira: 19h",
 "Domigo: 8h30 e 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/peruibe/sao-jose-operario-caraguava"
+"link": "https://www.diocesedesantos.org.br/paroquias/peruibe/sao-jose-operario-caraguava",
+"lat": -24.294581,
+"lng": -47.021504
 },
 {
 "nome": "Paróquia São João Batista",
@@ -297,7 +327,9 @@
 "Sábado: 18h30",
 "Toda Quarta-Feira: 15h (missa da saúde)"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/peruibe/paroquia-sao-joao-batista"
+"link": "https://www.diocesedesantos.org.br/paroquias/peruibe/paroquia-sao-joao-batista",
+"lat": -24.321406,
+"lng": -46.997574
 },
 {
 "nome": "Paróquia Nossa Senhora Aparecida",
@@ -313,7 +345,9 @@
 "Sexta-feira: 18h45",
 "Domingo: 8h e 18h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/nossa-senhora-aparecida"
+"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/nossa-senhora-aparecida",
+"lat": -24.030963,
+"lng": -46.528173
 },
 {
 "nome": "Paróquia Nossa Senhora das Graças",
@@ -335,7 +369,9 @@
 "*Todas as missas são transmitidas pela Rádio Boa Nova, 96.3 fm, ou pelo Facebook:",
 "www.facebook.com/fmboanova96.3"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/nossa-senhora-das-gracas"
+"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/nossa-senhora-das-gracas",
+"lat": -24.027292,
+"lng": -46.476292
 },
 {
 "nome": "Paróquia Santo Antônio",
@@ -357,7 +393,9 @@
 "Sábado: 7h, 17h e 19h30",
 "Domingo: 8h, 10h, 17h e 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/santo-antonio"
+"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/santo-antonio",
+"lat": -24.013046,
+"lng": -46.415498
 },
 {
 "nome": "Paróquia São Gaspar Bertoni",
@@ -374,7 +412,9 @@
 "Sábado: 18h",
 "Domingo: 8h, 12h , 19h e 21h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/paroquia-sao-gaspar-bertoni"
+"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/paroquia-sao-gaspar-bertoni",
+"lat": -24.017144,
+"lng": -46.458406
 },
 {
 "nome": "Paróquia São Pedro Apóstolo",
@@ -390,7 +430,9 @@
 "Segunda a Sábado: 18h",
 "Domingo: 8h, 10h e 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/sao-pedro-apostolo"
+"link": "https://www.diocesedesantos.org.br/paroquias/praia-grande/sao-pedro-apostolo",
+"lat": -24.045636,
+"lng": -46.528521
 },
 {
 "nome": "Basílica Menor de Nossa Senhora do Rosário de Pompéia",
@@ -407,7 +449,9 @@
 "Sábado: 19h",
 "Domingo: 8h, 10h, 12h, 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/basilica-menor-de-nossas-senhora-do-rosario-de-pompeia"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/basilica-menor-de-nossas-senhora-do-rosario-de-pompeia",
+"lat": -23.964675,
+"lng": -46.341884
 },
 {
 "nome": "Basílica Menor de Santo Antônio do Embaré",
@@ -429,7 +473,9 @@
 "Sexta-feira: 7h",
 "Sábado: 7h e 20h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/santo-antonio-do-embare"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/santo-antonio-do-embare",
+"lat": -23.974328,
+"lng": -46.320131
 },
 {
 "nome": "Catedral - Nossa Senhora do Rosário",
@@ -447,7 +493,9 @@
 "Segunda a Sexta-Feira: 12h",
 "Domingo: 10h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/catedral-nossa-senhora-do-rosario"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/catedral-nossa-senhora-do-rosario",
+"lat": -23.937028,
+"lng": -46.325094
 },
 {
 "nome": "Convento Nossa Senhora do Carmo",
@@ -463,7 +511,9 @@
 "Sábado: 7h30 e 17h",
 "Domingo: 8h, 11h, 18hs"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/convento-nossa-senhora-do-carmo"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/convento-nossa-senhora-do-carmo",
+"lat": -23.933206,
+"lng": -46.327093
 },
 {
 "nome": "Igreja Nossa Senhora dos Navegantes",
@@ -480,7 +530,9 @@
 "Sábado: 16h",
 "Domingo: 9h, 17h30"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/nossa-senhora-dos-navegantes"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/nossa-senhora-dos-navegantes",
+"lat": -23.989645,
+"lng": -46.299591
 },
 {
 "nome": "Igreja Santa Cruz",
@@ -498,7 +550,9 @@
 "Sábado: 17h",
 "Domingo: 9h30, 17h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/santa-cruz"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/santa-cruz",
+"lat": -23.938963,
+"lng": -46.325747
 },
 {
 "nome": "Paróquia Imaculado Coração de Maria",
@@ -527,7 +581,9 @@
 "CONFISSÃO:",
 "Segunda-feira: 9h às 11h, 15h às 17h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/imaculado-coracao-de-maria"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/imaculado-coracao-de-maria",
+"lat": -23.954879,
+"lng": -46.331433
 },
 {
 "nome": "Paróquia Jesus Crucificado",
@@ -543,7 +599,9 @@
 "Quinta, Sexta-Feira e Sábado: 19h",
 "Domingo: 8h e 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/jesus-crucificado"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/jesus-crucificado",
+"lat": -23.943089,
+"lng": -46.32911
 },
 {
 "nome": "Paróquia Nossa Senhora Aparecida",
@@ -561,7 +619,9 @@
 "Quinta-Feira (missa da saúde): 17h",
 "Domingo: 7h, 9h e 18h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/nossa-senhora-aparecida-santos"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/nossa-senhora-aparecida-santos",
+"lat": -23.967138,
+"lng": -46.307669
 },
 {
 "nome": "Paróquia Nossa Senhora da Assunção",
@@ -579,7 +639,9 @@
 "Primeira Sexta-Feira do mês: 19h",
 "Primeira Terça-Feira do mês (missa da saúde): 16h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/nossa-senhora-da-assuncao"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/nossa-senhora-da-assuncao",
+"lat": -23.931203,
+"lng": -46.333273
 },
 {
 "nome": "Paróquia Nossa Senhora do Carmo",
@@ -595,7 +657,9 @@
 "Quarta-feira (missa da saúde): 16h30",
 "Domingo: 9h, 18h30"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/nossa-senhora-do-carmo"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/nossa-senhora-do-carmo",
+"lat": -23.985528,
+"lng": -46.298456
 },
 {
 "nome": "Paróquia Sagrada Família",
@@ -614,7 +678,9 @@
 "Sábado: 19h",
 "Domingo: 8h, 10h30 (missa das crianças) e às 18h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/sagrada-familia"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/sagrada-familia",
+"lat": -23.942683,
+"lng": -46.37836
 },
 {
 "nome": "Paróquia Santa Margarida Maria",
@@ -631,7 +697,9 @@
 "Sexta-Feira: 17h",
 "Domingo: 7h30, 11h, 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/santa-margarida-maria"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/santa-margarida-maria",
+"lat": -23.944993,
+"lng": -46.36828
 },
 {
 "nome": "Paróquia São João Batista",
@@ -650,7 +718,9 @@
 "Sábado: 18h30",
 "Domingo: 9h30 e 18h30"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-joao-batista-nova-cintra"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-joao-batista-nova-cintra",
+"lat": -23.944617,
+"lng": -46.352702
 },
 {
 "nome": "Paróquia São Jorge e São Benedito",
@@ -671,7 +741,9 @@
 "Sábado: 16h",
 "Domingo: 8h, 10h, 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-jorge-sao-benedito"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-jorge-sao-benedito",
+"lat": -23.964255,
+"lng": -46.30688
 },
 {
 "nome": "Paróquia São José Operário",
@@ -691,7 +763,9 @@
 "Sociedade São Vicente de Paulo:",
 "Domingo: 10h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-jose-operario"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-jose-operario",
+"lat": -23.955979,
+"lng": -46.320603
 },
 {
 "nome": "Paróquia São Paulo Apóstolo",
@@ -707,7 +781,9 @@
 "Sábado: 16h",
 "Domingo: 8h 12h e 18h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-paulo-apostolo"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-paulo-apostolo",
+"lat": -23.965373,
+"lng": -46.352282
 },
 {
 "nome": "Paróquia São Tiago Apóstolo",
@@ -724,7 +800,9 @@
 "Segunda-Feira: 19h",
 "Quinta-Feira: 19h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-tiago-apostolo"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/sao-tiago-apostolo",
+"lat": -23.933726,
+"lng": -46.354659
 },
 {
 "nome": "Paróquia Senhor dos Passos e Nossa Senhora das Dores",
@@ -742,7 +820,9 @@
 "Sábado: 18h30",
 "Domingo: 8h30, 18h e 19h30"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/senhor-dos-passos-e-nossa-senhora-das-dores"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/senhor-dos-passos-e-nossa-senhora-das-dores",
+"lat": -23.964807,
+"lng": -46.326898
 },
 {
 "nome": "Santa Edwiges - Stella Maris Santos",
@@ -758,7 +838,9 @@
 "Domingo: 19h30",
 "Todo dia 16: 15h00 e 19h30"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/santa-edwiges-stella-maris-santos"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/santa-edwiges-stella-maris-santos",
+"lat": -23.960494,
+"lng": -46.327817
 },
 {
 "nome": "Santuário Sagrado Coração de Jesus",
@@ -775,7 +857,9 @@
 "Segunda: 16h00",
 "Terça, Quinta, sexta e Sábado: 19h00"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/sagrado-coracao-de-jesus"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/sagrado-coracao-de-jesus",
+"lat": -23.981802,
+"lng": -46.310646
 },
 {
 "nome": "Santuário Santo Antônio do Valongo",
@@ -795,7 +879,9 @@
 "Sábado: 8h",
 "Domingo: 8h, 10h (missas devotos de Santo Antônio), 18h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/santuario-santo-antonio-do-valongo"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/santuario-santo-antonio-do-valongo",
+"lat": -23.931326,
+"lng": -46.333903
 },
 {
 "nome": "Santuário São Judas Tadeu",
@@ -815,7 +901,9 @@
 "Domingo: 8h, 10h, 18h",
 "TODO DIA 28 MISSA DEVOCIONAL A SÃO JUDAS TADEU."
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/santos/santuario-sao-judas-tadeu"
+"link": "https://www.diocesedesantos.org.br/paroquias/santos/santuario-sao-judas-tadeu",
+"lat": -23.953518,
+"lng": -46.345392
 },
 {
 "nome": "Paróquia São Vicente Mártir",
@@ -848,7 +936,9 @@
 "Sábado: 16h e 18h",
 "Domingo: 9h, 16h e 18h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/reitoria-nossa-senhora-do-amparo"
+"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/reitoria-nossa-senhora-do-amparo",
+"lat": -23.970724,
+"lng": -46.391688
 },
 {
 "nome": "Paróquia Cristo Rei",
@@ -866,7 +956,9 @@
 "Sexta-Feira:19h30",
 "Domingo: 9h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/paroquia-cristo-rei"
+"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/paroquia-cristo-rei",
+"lat": -23.952819,
+"lng": -46.379913
 },
 {
 "nome": "Paróquia Nossa Senhora Aparecida",
@@ -886,7 +978,9 @@
 "Sábado: 19h30",
 "Domingo: 9h30 e 19h00"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/nossa-senhora-aparecida"
+"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/nossa-senhora-aparecida",
+"lat": -23.948745,
+"lng": -46.403827
 },
 {
 "nome": "Paróquia Nossa Senhora Auxiliadora",
@@ -921,7 +1015,9 @@
 "Sábado: 17h",
 "Domingo: 8h e 18h30"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/nossa-senhora-das-gracas"
+"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/nossa-senhora-das-gracas",
+"lat": -23.964095,
+"lng": -46.376329
 },
 {
 "nome": "Paróquia Nossa Senhora do Perpétuo Socorro",
@@ -943,7 +1039,9 @@
 "Adoração ao Santíssimo Sacramento",
 "18h30 às 19h15"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/nossa-senhora-do-perpetuo-socorro"
+"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/nossa-senhora-do-perpetuo-socorro",
+"lat": -23.979887,
+"lng": -46.472141
 },
 {
 "nome": "Reitoria Bom Jesus dos Navegantes",
@@ -960,7 +1058,9 @@
 "Domingo: 9h30 e 19h",
 "FACEBOOK: @CapelaBomJesusDosNaveguantes"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/reitoria-bom-jesus-dos-navegantes"
+"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/reitoria-bom-jesus-dos-navegantes",
+"lat": -23.971324,
+"lng": -46.410623
 },
 {
 "nome": "Paróquia São João Evangelista",
@@ -1010,6 +1110,8 @@
 "Sábado: 18h",
 "Domingo: 8h, 10h, 12h, 18h"
 ],
-"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/sao-pedro-o-pescador"
+"link": "https://www.diocesedesantos.org.br/paroquias/sao-vicente/sao-pedro-o-pescador",
+"lat": -23.969026,
+"lng": -46.362079
 }
 ]
