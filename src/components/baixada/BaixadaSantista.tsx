@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PauseIcon, PlayIcon } from "../icons";
 import { usePlayer } from "../player/PlayerProvider";
+import { Janela } from "../InfoModais";
 
 export type Paroquia = {
   nome: string;
@@ -104,6 +105,70 @@ export function SubMenuBaixada({ extras = [] }: { extras?: { id: string; label: 
   );
 }
 
+/** Janela com tudo da paróquia: foto, endereço, telefone, mapa, missas e clero. */
+function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => void }) {
+  const lugar = p ? `${p.nome}, ${p.endereco ?? p.cidade}` : "";
+  return (
+    <Janela aberta={Boolean(p)} onFechar={onFechar} titulo={p?.nome ?? "Paróquia"} subtitulo={p ? `${p.cidade}, Diocese de Santos` : undefined} className="bs-janela">
+      {p && (
+        <div className="bs-janela-corpo">
+          {p.foto && <img src={p.foto} alt={`Fachada da ${p.nome}`} className="bs-janela-foto" referrerPolicy="no-referrer" />}
+          <div className="bs-janela-grade">
+            <div>
+              {p.endereco && (
+                <>
+                  <h4>Endereço</h4>
+                  <p>{p.endereco}</p>
+                </>
+              )}
+              {p.telefone && (
+                <>
+                  <h4>Telefone</h4>
+                  <p>
+                    <a href={`tel:${p.telefone.replace(/\D/g, "")}`} className="underline">
+                      {p.telefone}
+                    </a>
+                  </p>
+                </>
+              )}
+              {p.missas.length > 0 && (
+                <>
+                  <h4>Horários de missas</h4>
+                  <ul>
+                    {p.missas.map((m, k) => (
+                      <li key={k}>{m}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {p.clero.length > 0 && (
+                <>
+                  <h4>Clero</h4>
+                  <ul>
+                    {p.clero.map((m, k) => (
+                      <li key={k}>{m}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+            {p.endereco && (
+              <iframe
+                className="bs-janela-mapa"
+                title={`Mapa: ${p.nome}`}
+                src={`https://www.google.com/maps?q=${encodeURIComponent(lugar)}&output=embed`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            )}
+          </div>
+          <p className="bs-janela-nota">Dados do site oficial da Diocese de Santos. Confirme os horários com a paróquia.</p>
+        </div>
+      )}
+    </Janela>
+  );
+}
+
 /** Todas as paróquias da Diocese de Santos, por cidade, com busca. */
 export function Paroquias({ paroquias }: { paroquias: Paroquia[] }) {
   const cidades = useMemo(() => [...new Set(paroquias.map((p) => p.cidade))], [paroquias]);
@@ -137,65 +202,21 @@ export function Paroquias({ paroquias }: { paroquias: Paroquia[] }) {
       </div>
 
       <ul className="bs-paroquias">
-        {visiveis.map((p) => {
-          const id = p.link;
-          const aberto = aberta === id;
-          return (
-            <li key={id} className="bs-paroquia">
+        {visiveis.map((p) => (
+          <li key={p.link}>
+            <button type="button" className="bs-paroquia" onClick={() => setAberta(p.link)} aria-haspopup="dialog">
               {p.foto ? <img src={p.foto} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="bs-paroquia-sem-foto" aria-hidden="true">✝</span>}
-              <div className="bs-paroquia-corpo">
+              <span className="bs-paroquia-corpo">
                 <span className="dio-tipo">{p.cidade}</span>
-                <h3>{p.nome}</h3>
-                {p.endereco && <p className="dio-onde">{p.endereco}</p>}
-                {p.telefone && (
-                  <p className="dio-onde">
-                    <a href={`tel:${p.telefone.replace(/\D/g, "")}`}>{p.telefone}</a>
-                  </p>
-                )}
-                {(p.missas.length > 0 || p.clero.length > 0) && (
-                  <button type="button" className="bs-paroquia-mais" aria-expanded={aberto} onClick={() => setAberta(aberto ? null : id)}>
-                    {aberto ? "Fechar" : "Missas e clero"}
-                  </button>
-                )}
-                {aberto && (
-                  <div className="bs-paroquia-detalhe">
-                    {p.missas.length > 0 && (
-                      <>
-                        <h4>Horários de missas</h4>
-                        <ul>
-                          {p.missas.map((m, k) => (
-                            <li key={k}>{m}</li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                    {p.clero.length > 0 && (
-                      <>
-                        <h4>Clero</h4>
-                        <ul>
-                          {p.clero.map((m, k) => (
-                            <li key={k}>{m}</li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </div>
-                )}
-                <p className="dio-links">
-                  <a href={p.link} target="_blank" rel="noopener">
-                    Página da paróquia
-                  </a>
-                  {p.endereco && (
-                    <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.nome}, ${p.endereco}`)}`} target="_blank" rel="noopener">
-                      Mapa
-                    </a>
-                  )}
-                </p>
-              </div>
-            </li>
-          );
-        })}
+                <span className="bs-paroquia-nome">{p.nome}</span>
+                {p.endereco && <span className="dio-onde">{p.endereco}</span>}
+                <span className="bs-paroquia-mais">Missas, contato e mapa</span>
+              </span>
+            </button>
+          </li>
+        ))}
       </ul>
+      <JanelaParoquia p={paroquias.find((x) => x.link === aberta) ?? null} onFechar={() => setAberta(null)} />
       {visiveis.length === 0 && <p className="dio-vazio">Nenhuma paróquia encontrada. Tente outro nome ou bairro.</p>}
     </div>
   );
