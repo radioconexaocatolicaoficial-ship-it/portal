@@ -111,9 +111,35 @@ export default async function Home() {
   const gradeUltimas = demais.filter((a) => a.image).slice(0, 8);
   const idsGrade = new Set(gradeUltimas.map((a) => a.id));
   const listaAbaixo = demais.filter((a) => !idsGrade.has(a.id));
-  // Grade da parte 2: as notícias com foto que ainda não apareceram, das mais recentes para as mais antigas.
+  // Grade da parte 2: Vatican News, Canção Nova, CNBB e RCC Brasil, uma de cada vez,
+  // sem repetir notícia nem foto que já apareceu na página (a mesma foto em outro tamanho conta como repetida).
+  const chaveFoto = (u: string) =>
+    u
+      .split("?")[0]
+      .toLowerCase()
+      .replace(/-\d{2,4}x\d{2,4}(?=\.\w+$)/, "")
+      .replace(/-(scaled|\d)(?=\.\w+$)/, "");
   const jaNaCapa = new Set([...idsUltimas, ...idsGrade]);
-  const gradeParte2 = [...listaAbaixo, ...latest.filter((a) => !taken.has(a.id))].filter((a, i, l) => a.image && !jaNaCapa.has(a.id) && l.findIndex((b) => b.id === a.id) === i).slice(0, 40);
+  const fotosUsadas = new Set(
+    [...topRow, ...cnbb, ...destaquesDioceses.map((d) => d.a), ...ultimasDestaque.map((x) => x.a), ...gradeUltimas]
+      .filter((a): a is Article => Boolean(a?.image))
+      .map((a) => chaveFoto(a.image!)),
+  );
+  const FONTES_PARTE2 = [/vatican/i, /can[cç][aã]o nova|cancaonova/i, /^cnbb$/i, /rcc/i];
+  const filas = FONTES_PARTE2.map((re) => latest.filter((a) => a.image && re.test(a.source) && !jaNaCapa.has(a.id)));
+  const gradeParte2: Article[] = [];
+  for (let i = 0; gradeParte2.length < 40 && filas.some((f) => f.length > i); i++) {
+    for (const f of filas) {
+      const a = f[i];
+      if (!a || gradeParte2.length >= 40) continue;
+      const chave = chaveFoto(a.image!);
+      if (fotosUsadas.has(chave) || gradeParte2.some((b) => b.id === a.id)) continue;
+      fotosUsadas.add(chave);
+      gradeParte2.push(a);
+    }
+  }
+  // Os blocos por editoria (mais abaixo) não repetem as notícias das grades.
+  for (const a of [...ultimasDestaque.map((x) => x.a), ...gradeUltimas, ...gradeParte2]) used.add(a.id);
   const events = news.filter((a) => a.isEvent).slice(0, 4);
 
   if (!lead) {
@@ -282,7 +308,8 @@ export default async function Home() {
           const ed = editoriaOf(slug);
           const items = news.filter((a) => a.tags.includes(slug) && !used.has(a.id));
           if (!items.length) return null;
-          const top = items.find((a) => a.image) ?? items[0];
+          const top = items.find((a) => a.image && !fotosUsadas.has(chaveFoto(a.image))) ?? items.find((a) => a.image) ?? items[0];
+          if (top.image) fotosUsadas.add(chaveFoto(top.image));
           const rest = items.filter((a) => a.id !== top.id);
           return (
             <section key={slug}>
