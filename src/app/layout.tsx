@@ -9,7 +9,7 @@ import { ForaDoPainel } from "@/components/ForaDoPainel";
 import { RadioBolha } from "@/components/player/RadioBolha";
 import { A11Y_BOOT } from "@/components/a11y/prefs";
 import { SecoesAcessiveis } from "@/components/a11y/SecoesAcessiveis";
-import { CaminhadaPopup } from "@/components/caminhada/Caminhada2027";
+import { CaminhadaBanner, CaminhadaPopup } from "@/components/caminhada/Caminhada2027";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { EDITORIAS } from "@/lib/news";
 import { JsonLd, siteLd } from "@/lib/seo";
@@ -59,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ForaDoPainel>
             <Header editorias={EDITORIAS.map(({ slug, name, color }) => ({ slug, name, color }))} liturgyLabel={label} />
           </ForaDoPainel>
+          <CaminhadaBanner />
           <div id="conteudo">{children}</div>
           <ForaDoPainel>
             <Footer />

@@ -30,7 +30,6 @@ import { getLatestEpisodes } from "@/lib/podcasts";
 import { getLatestVideos } from "@/lib/youtube";
 import { YouTubeSection } from "@/components/YouTubeSection";
 import { PregadoresSection } from "@/components/PregadoresSection";
-import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
 /** Assuntos intercalados em "Últimas notícias", nesta ordem. */
@@ -173,7 +172,6 @@ export default async function Home() {
 
   return (
     <main className="pt-0">
-      <CaminhadaBanner />
       <div className="max-w-site pt-4 sm:pt-6">
       <h1 className="sr-only">conexão+: portal católico com notícias, rádios ao vivo, eventos, Bíblia e podcasts</h1>
       <NewsUpdates knownIds={news.slice(0, 30).map((a) => a.id)} since={news[0]?.date} />
