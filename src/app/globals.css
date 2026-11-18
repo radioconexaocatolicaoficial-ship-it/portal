@@ -7458,7 +7458,7 @@ details[open] > summary.el-bloco-cab::after {
 }
 @media (width >= 64rem) {
   .bs-paroquias {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .bs-paroquia {

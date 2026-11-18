@@ -30,28 +30,13 @@ export default async function BaixadaSantistaPage() {
       <RadioAoVivo larguraTotal />
 
       <div className="max-w-site">
-        <section id="diocese" className="dio-secao dio-secao-topo" aria-labelledby="bs-t">
-          <div className="dio-sua-principal bs-destaque">
-            <span className="dio-tipo dio-tipo-claro">Baixada Santista</span>
-            <h1 id="bs-t" className="dio-mundo-titulo">
-              Diocese de Santos
-            </h1>
-            <p className="dio-mundo-texto">
-              A Igreja no litoral paulista: notícias da Diocese de Santos e as <strong>{lista.length}</strong> paróquias das <strong>{cidades}</strong> cidades da Baixada Santista,
-              com endereços, telefones e horários de missas.
-            </p>
-            <p className="dio-links dio-links-claro">
-              <a href={SITE_DIOCESE} target="_blank" rel="noopener">
-                Site oficial da diocese
-              </a>
-              <a href="#paroquias">Encontre a sua paróquia</a>
-            </p>
-          </div>
-        </section>
+        <h1 className="sr-only">
+          Diocese de Santos: notícias e as {lista.length} paróquias das {cidades} cidades da Baixada Santista
+        </h1>
 
         <ConteudoBaixada />
 
-        <section id="noticias" className="dio-secao" aria-labelledby="bs-noticias-t">
+        <section id="noticias" className="dio-secao dio-secao-topo" aria-labelledby="bs-noticias-t">
           <div className="section-title" style={{ "--ed": "#0e7490" } as React.CSSProperties}>
             <h2 id="bs-noticias-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
               Notícias da Diocese de Santos
