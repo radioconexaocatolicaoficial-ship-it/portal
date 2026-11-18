@@ -7426,3 +7426,484 @@ details[open] > summary.el-bloco-cab::after {
   letter-spacing: 0.02em;
   color: var(--ouro);
 }
+
+/* Grade da capa ao lado da Leitura e da Programação: sem o rótulo da editoria nos cards */
+.grade-sem-rotulo .kicker {
+  display: none;
+}
+.grade-sem-rotulo h3 {
+  margin-top: 0;
+}
+
+/* Página Baixada Santista */
+.bs-destaque {
+  background: radial-gradient(120% 140% at 90% 0%, #0e7490 0%, #0b2668 70%);
+}
+.bs-destaque .dio-links {
+  margin-top: 1.25rem;
+}
+.bs-paroquias {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+@media (width >= 40rem) {
+  .bs-paroquias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 64rem) {
+  .bs-paroquias {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.bs-paroquia {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--linha);
+  background: var(--papel);
+}
+.bs-paroquia > img,
+.bs-paroquia-sem-foto {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  object-fit: cover;
+}
+.bs-paroquia-sem-foto {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0e7490, #0b2668);
+  color: rgb(255 255 255 / 0.35);
+  font-size: 3rem;
+}
+.bs-paroquia-corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.9rem 1rem 1rem;
+}
+.bs-paroquia h3 {
+  margin-top: 0.45rem;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.bs-paroquia .dio-onde a {
+  text-decoration: underline;
+}
+.bs-paroquia-mais {
+  width: fit-content;
+  margin-top: 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0e7490;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bs-paroquia-detalhe {
+  margin-top: 0.6rem;
+  border-radius: 0.75rem;
+  background: var(--nevoa);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.88rem;
+}
+.bs-paroquia-detalhe h4 {
+  font-weight: 800;
+}
+.bs-paroquia-detalhe h4 + ul {
+  margin-bottom: 0.5rem;
+}
+.bs-paroquia-detalhe li {
+  padding-block: 0.1rem;
+}
+
+/* Avisos, formulários e enquetes da Baixada Santista */
+.bs-avisos {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+@media (width >= 48rem) {
+  .bs-avisos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 80rem) {
+  .bs-avisos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.bs-aviso,
+.bs-form,
+.bs-enquete {
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--linha);
+  background: var(--papel);
+}
+.bs-aviso-capa {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  object-fit: cover;
+}
+.bs-aviso-corpo,
+.bs-form,
+.bs-enquete {
+  padding: 1rem 1.1rem 1.1rem;
+}
+.bs-aviso-data {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0e7490;
+}
+.bs-aviso h3,
+.bs-form h3,
+.bs-enquete h3 {
+  margin-top: 0.25rem;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.bs-aviso-texto {
+  margin-top: 0.5rem;
+  white-space: pre-line;
+  line-height: 1.55;
+  color: var(--tinta-2);
+}
+.bs-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 0.75rem;
+  border-radius: 0.75rem;
+  background: #000;
+}
+.bs-video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+}
+.bs-fotos {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.bs-fotos-2 {
+  grid-template-columns: 1fr 1fr;
+}
+.bs-fotos-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.bs-fotos img {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+.bs-anexos {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.bs-anexos a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 0.75rem;
+  background: var(--nevoa);
+  padding-inline: 0.8rem;
+  font-weight: 600;
+}
+.bs-anexos span {
+  border-radius: 0.35rem;
+  background: #b91c1c;
+  color: #fff;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.bs-participe {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+@media (width >= 48rem) {
+  .bs-participe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.bs-form-desc {
+  margin-top: 0.35rem;
+  color: var(--tinta-2);
+  font-size: 0.92rem;
+}
+.bs-form-campos {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+.bs-rotulo {
+  display: block;
+  margin: 0.6rem 0 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.campo-bs {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--linha);
+  background: var(--papel);
+  padding: 0.55rem 0.8rem;
+  font-size: 1rem;
+}
+.campo-bs:focus {
+  outline: 3px solid rgb(18 60 156 / 0.25);
+  border-color: #123c9c;
+}
+.bs-escondido {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.bs-erro {
+  color: #b91c1c;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.bs-ok {
+  margin-top: 0.75rem;
+  border-radius: 0.75rem;
+  background: #dcfce7;
+  color: #14532d;
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+}
+.bs-enquete ul {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+.bs-opcao {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--linha);
+  padding-inline: 0.9rem;
+  text-align: left;
+  font-weight: 600;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.bs-opcao:hover {
+  border-color: #0e7490;
+  background: var(--nevoa);
+}
+.bs-barra {
+  position: relative;
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--nevoa);
+  padding-inline: 0.9rem;
+  font-weight: 600;
+}
+.bs-barra::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--pct);
+  background: rgb(14 116 144 / 0.22);
+}
+.bs-barra > * {
+  position: relative;
+}
+
+/* Painel admin */
+.adm-login {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 26rem;
+  margin: 2rem auto;
+  border-radius: 1.25rem;
+  border: 1px solid var(--linha);
+  padding: 1.75rem;
+}
+.adm-login h1,
+.adm-topo h1 {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+.adm-login p,
+.adm-topo p {
+  color: var(--tinta-2);
+}
+.adm-carregando {
+  padding: 3rem 0;
+  text-align: center;
+  color: var(--tinta-3);
+}
+.adm-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.adm-lista {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.adm-lista > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--linha);
+  padding: 0.75rem 0.9rem;
+}
+.adm-lista > li > div:first-child {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+}
+.adm-lista small {
+  color: var(--tinta-3);
+}
+.adm-editor {
+  max-width: 48rem;
+}
+.adm-upload {
+  position: relative;
+  display: grid;
+  min-height: 6rem;
+  place-items: center;
+  border-radius: 1rem;
+  border: 2px dashed var(--linha);
+  background: var(--nevoa);
+  padding: 1rem;
+  text-align: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adm-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.adm-upload:focus-within {
+  border-color: #123c9c;
+}
+.adm-progresso {
+  position: relative;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--nevoa);
+  padding: 0.35rem 0.6rem;
+  font-size: 0.85rem;
+}
+.adm-progresso span {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 3px;
+  background: #0e7490;
+}
+.adm-midias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.adm-midias li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+.adm-midias img,
+.adm-midia-tipo {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+.adm-midia-tipo {
+  display: grid;
+  place-items: center;
+  background: #0b2668;
+  color: #fff;
+  font-weight: 800;
+}
+.adm-midias button {
+  width: fit-content;
+  color: #b91c1c;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.adm-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+.adm-check input {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.adm-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.adm-campo {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--nevoa);
+  padding: 0.75rem;
+}
+@media (width >= 48rem) {
+  .adm-campo {
+    grid-template-columns: 2fr 1fr auto auto;
+    align-items: center;
+  }
+}
+.adm-respostas {
+  flex-basis: 100%;
+  margin-top: 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--nevoa);
+  padding: 0.75rem;
+  font-size: 0.88rem;
+}
+.adm-respostas dl {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--linha);
+  padding-top: 0.5rem;
+}
+.adm-respostas dt {
+  font-weight: 700;
+}
+.adm-pasta {
+  margin-top: 2rem;
+  font-size: 0.78rem;
+  color: var(--tinta-3);
+}

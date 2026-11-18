@@ -241,7 +241,7 @@ export default async function Home() {
       <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[1fr_340px] 2xl:grid-cols-[1fr_380px]">
         <section aria-label="Mais notícias">
           {/* No computador, a lista vai até o fim do banner da Pousada, na coluna ao lado */}
-          <FitToColumn siblingSelector="#home-aside .promo-pousada" mobileCount={4} grade className="grade-4 grade-4-compacta !mt-0">
+          <FitToColumn siblingSelector="#home-aside .promo-pousada" mobileCount={4} grade className="grade-4 grade-4-compacta grade-sem-rotulo !mt-0">
             {gradeParte2.map((a) => (
               <TopCard key={a.id} article={a} />
             ))}

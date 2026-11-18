@@ -45,3 +45,6 @@ next-env.d.ts
 
 # cache da importação do Músicas para Missa (refeito por scripts/importar-musicas.mjs)
 /dados/
+
+# Dados do painel da Baixada Santista (ficam só no servidor)
+.dados/

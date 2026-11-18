@@ -21,6 +21,7 @@ const ATALHOS = [
 /** Páginas do portal na faixa de abas (a cor de cada uma aparece no menu lateral). */
 const LINKS = [
   { href: "/dioceses", label: "Dioceses", cor: "#92400e" },
+  { href: "/baixada-santista", label: "Baixada Santista", cor: "#0e7490" },
   { href: "/missas", label: "Missas", cor: "#8a6a14" },
   { href: "/catequese", label: "Catequese", cor: "#b45309" },
   { href: "https://radio.conexaocatolica.com/?play=1", label: "Web Rádio", cor: "#d61f1f", destaque: true },
