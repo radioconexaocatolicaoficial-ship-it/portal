@@ -8541,7 +8541,9 @@ button.bs-paroquia:hover {
   border-radius: 999px;
   border: 2px solid #0e7490;
   padding-inline: 1rem;
+  font-size: 0.9rem;
   font-weight: 800;
+  white-space: nowrap;
   color: #0e7490;
   transition: background-color 0.15s, color 0.15s;
 }
@@ -8563,6 +8565,7 @@ dialog.bs-transit-dialog {
   padding: 0;
   width: 100%;
   max-width: 100vw;
+  height: 100dvh;
   max-height: 100dvh;
   margin: 0;
   display: flex;
@@ -8573,7 +8576,7 @@ dialog.bs-transit-dialog {
   overflow: visible;
 }
 dialog.bs-transit-dialog::backdrop {
-  background: rgb(0 0 0 / 0.55);
+  background: #0f172a;
 }
 @media (width >= 36rem) {
   dialog.bs-transit-dialog {
@@ -8585,7 +8588,7 @@ dialog.bs-transit-dialog::backdrop {
   to   { opacity: 1 }
 }
 .bs-transit-modal {
-  background: var(--fundo);
+  background: var(--papel);
   border-radius: 1.25rem;
   box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
   width: 100%;

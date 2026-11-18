@@ -343,7 +343,7 @@ function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => v
                     <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M6 3h12a2 2 0 0 1 2 2v12H4V5a2 2 0 0 1 2-2ZM4 11h16M4 7h16M7 17v3M17 17v3M7.5 14h.01M16.5 14h.01" />
                     </svg>
-                    Como chegar de transporte público
+                    Transporte público
                   </button>
                 </div>
               </div>
