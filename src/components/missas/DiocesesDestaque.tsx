@@ -1,25 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ConteudoRotas, ConteudoTransporte, type Destino, type Origem } from "@/components/missas/ComoChegar";
 import type { DioceseDestaque } from "@/lib/dioceses-destaque";
 
 const distTexto = (d: number) => (d < 1 ? `${Math.round(d * 1000)} m` : `${Math.round(d).toLocaleString("pt-BR")} km`);
+const iniciais = (nome: string) =>
+  nome
+    .replace(/^dom\s+/i, "")
+    .split(/\s+/)
+    .filter((p) => p.length > 2)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
 
-function Card({ d, rotulo, cor }: { d: DioceseDestaque; rotulo: string; cor: string }) {
+type Janela = { tipo: "rotas" | "transporte"; destino: Destino } | null;
+
+function Card({ d, rotulo, cor, abrir }: { d: DioceseDestaque; rotulo: string; cor: string; abrir: (tipo: "rotas" | "transporte") => void }) {
   return (
     <li className="mi-catedral-card">
       <div className="mi-catedral-card-header" style={{ background: cor }}>
-        <svg viewBox="0 0 24 24" className="mi-catedral-card-icone" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
-        </svg>
+        {d.bispo?.foto ? (
+          <img src={d.bispo.foto} alt={d.bispo.nome} className="mi-bispo-foto" loading="lazy" />
+        ) : d.bispo ? (
+          <span className="mi-bispo-foto mi-bispo-iniciais" aria-hidden="true">
+            {iniciais(d.bispo.nome)}
+          </span>
+        ) : (
+          <svg viewBox="0 0 24 24" className="mi-catedral-card-icone" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
+          </svg>
+        )}
         <div>
           <p className="mi-catedral-card-diocese">{rotulo}</p>
           <h3 className="mi-catedral-card-nome">{d.catedral}</h3>
           <p className="mi-catedral-card-ende">{[d.nome, d.endereco].filter(Boolean).join(" · ")}</p>
+          {d.bispo && (
+            <p className="mi-bispo-nome">
+              <span>{/^arqui/i.test(d.nome) ? "Arcebispo" : "Bispo"}:</span> {d.bispo.nome}
+            </p>
+          )}
         </div>
       </div>
       <div className="mi-catedral-card-corpo">
         {d.km !== null && <p className="mi-catedral-card-dist">{distTexto(d.km)} de você</p>}
+        <p className="mi-catedral-card-sub">Missas na catedral</p>
         {d.horarios.length > 0 ? (
           <ul className="mi-catedral-card-horas">
             {d.horarios.map((h) => (
@@ -27,18 +52,40 @@ function Card({ d, rotulo, cor }: { d: DioceseDestaque; rotulo: string; cor: str
             ))}
           </ul>
         ) : (
-          <p className="mi-catedral-card-conf">Os horários das missas da catedral estão no site da diocese.</p>
+          <p className="mi-catedral-card-conf">
+            O portal ainda não tem os horários desta catedral.
+            {d.site && (
+              <>
+                {" "}
+                Eles estão no{" "}
+                <a href={d.site} target="_blank" rel="noopener" className="underline">
+                  site da diocese
+                </a>
+                .
+              </>
+            )}
+          </p>
         )}
         {d.confissoes && (
           <p className="mi-catedral-card-conf">
             <span className="font-semibold">Confissões:</span> {d.confissoes}
           </p>
         )}
-        {d.horarios.length === 0 && d.site && (
-          <a href={d.site} target="_blank" rel="noopener" className="pill-btn mi-catedral-card-cta">
-            Site da diocese
-          </a>
-        )}
+        <div className="mi-catedral-card-acoes">
+          <button type="button" className="mp-modal-btn mp-modal-btn-forte" onClick={() => abrir("rotas")}>
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 2a7 7 0 0 1 7 7c0 4.9-7 13-7 13S5 13.9 5 9a7 7 0 0 1 7-7ZM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
+            </svg>
+            Como chegar
+          </button>
+          <button type="button" className="mp-modal-btn" onClick={() => abrir("transporte")}>
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="13" rx="3" />
+              <path d="M8 17v3M16 17v3M3 10h18" />
+            </svg>
+            Transporte público
+          </button>
+        </div>
       </div>
     </li>
   );
@@ -48,6 +95,14 @@ function Card({ d, rotulo, cor }: { d: DioceseDestaque; rotulo: string; cor: str
 export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
   const [dioceses, setDioceses] = useState(inicial);
   const [cidade, setCidade] = useState<string | null>(null);
+  const [origem, setOrigem] = useState<Origem | null>(null);
+  const [janela, setJanela] = useState<Janela>(null);
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (janela) ref.current?.showModal();
+    else ref.current?.close();
+  }, [janela]);
 
   useEffect(() => {
     if (!("geolocation" in navigator)) return;
@@ -56,7 +111,8 @@ export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
       async ({ coords }) => {
         try {
           const { latitude: lat, longitude: lon } = coords;
-          const c = (await (await fetch(`/api/cidade?lat=${lat}&lon=${lon}`)).json()) as { cidade: string | null; uf: string | null };
+          const c = (await (await fetch(`/api/cidade?lat=${lat}&lon=${lon}`)).json()) as { cidade: string | null; uf: string | null; bairro?: string | null };
+          if (vivo) setOrigem({ lat, lon, nome: [c.bairro, c.cidade].filter(Boolean).join(", "), gps: true });
           const q = new URLSearchParams({ lat: String(lat), lon: String(lon), ...(c.cidade ? { cidade: c.cidade } : {}), ...(c.uf ? { uf: c.uf } : {}) });
           const r = (await (await fetch(`/api/dioceses-destaque?${q}`)).json()) as { dioceses?: DioceseDestaque[] };
           if (vivo && r.dioceses?.length) {
@@ -79,10 +135,29 @@ export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
   const rotulos = cidade ? [`Diocese de ${cidade}`, "Diocese mais próxima"] : ["Casa da Rádio Conexão Católica", "Litoral paulista"];
 
   return (
-    <ul className="mi-catedrais-grade">
-      {dioceses.slice(0, 2).map((d, i) => (
-        <Card key={d.id} d={i === 0 ? { ...d, km: null } : d} rotulo={rotulos[i]} cor={i === 0 ? "#0b2668" : "#1a3a6b"} />
-      ))}
-    </ul>
+    <>
+      <ul className="mi-catedrais-grade">
+        {dioceses.slice(0, 2).map((d, i) => (
+          <Card
+            key={d.id}
+            d={i === 0 ? { ...d, km: null } : d}
+            rotulo={rotulos[i]}
+            cor={i === 0 ? "#0b2668" : "#1a3a6b"}
+            abrir={(tipo) => setJanela({ tipo, destino: { nome: d.catedral, lat: d.lat, lon: d.lon, cidade: d.sede, endereco: d.endereco } })}
+          />
+        ))}
+      </ul>
+      <dialog ref={ref} className="mp-sub-modal" onClick={(e) => e.target === ref.current && setJanela(null)} onClose={() => setJanela(null)}>
+        {janela && (
+          <div className="mp-sub-corpo">
+            <p className="mp-sub-titulo">{janela.tipo === "rotas" ? "Como chegar" : "Transporte público"}</p>
+            {janela.tipo === "rotas" ? <ConteudoRotas origem={origem} destino={janela.destino} /> : <ConteudoTransporte origem={origem} destino={janela.destino} />}
+            <button type="button" className="pill-btn mt-4 w-full justify-center" onClick={() => setJanela(null)}>
+              Fechar
+            </button>
+          </div>
+        )}
+      </dialog>
+    </>
   );
 }

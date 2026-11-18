@@ -45,11 +45,12 @@ function kmEntre(a: { lat: number; lon: number }, b: { lat: number; lon: number 
 
 const minutos = (m: number) => (m < 60 ? `${Math.max(1, Math.round(m))} min` : `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`);
 
-/** Distância pelas ruas estimada pela linha reta (×1,3) e velocidades médias na cidade. */
+/** Distância pelas ruas estimada pela linha reta (×1,3); de carro, 25 km/h nos primeiros 10 km (cidade) e 70 km/h no resto (estrada). */
 function estimativas(origem: Origem | null, destino: Destino) {
   if (!origem?.gps || destino.lat === null || destino.lon === null) return null;
   const ruas = kmEntre(origem, { lat: destino.lat, lon: destino.lon }) * 1.3;
-  return { km: ruas, pe: ruas <= 3 ? minutos((ruas / 4.8) * 60) : null, carro: minutos((ruas / 25) * 60 + 2) };
+  const carro = (Math.min(ruas, 10) / 25) * 60 + (Math.max(ruas - 10, 0) / 70) * 60 + 2;
+  return { km: ruas, pe: ruas <= 3 ? minutos((ruas / 4.8) * 60) : null, carro: minutos(carro) };
 }
 
 const ehApple = () => typeof navigator !== "undefined" && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
