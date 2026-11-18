@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ehFimDeSemana, grauDe, hojeEmSaoPaulo, NOME_GRAU } from "@/components/musicas/festas";
+import { NavMes } from "@/components/musicas/calendario-comum";
 import { buscarCalendario } from "./dados";
 
 /**
@@ -18,12 +19,6 @@ const useHoje = () =>
     hojeEmSaoPaulo,
     () => null,
   );
-
-function somarMes(mes: string, n: number) {
-  const [a, m] = mes.split("-").map(Number);
-  const d = new Date(Date.UTC(a, m - 1 + n, 1));
-  return d.toISOString().slice(0, 7);
-}
 
 export function CalendarioLeituras() {
   const hoje = useHoje();
@@ -48,22 +43,17 @@ export function CalendarioLeituras() {
   const dias = useMemo(() => {
     if (!mes) return null;
     const [ano, m] = mes.split("-").map(Number);
-    return { primeiro: new Date(ano, m - 1, 1).getDay(), total: new Date(ano, m, 0).getDate(), ano, m };
+    return {
+      primeiro: new Date(ano, m - 1, 1).getDay(),
+      total: new Date(ano, m, 0).getDate(),
+      ano,
+      m,
+    };
   }, [mes]);
 
   return (
     <div className="ec-card-cal">
-      <div className="ec-card-mes">
-        <button type="button" className="ec-seta" onClick={() => mes && setMesEscolhido(somarMes(mes, -1))} disabled={!mes} aria-label="Mês anterior">
-          ‹
-        </button>
-        <p className="font-extrabold first-letter:uppercase" aria-live="polite">
-          {dias ? `${MESES[dias.m - 1]} ${dias.ano}` : " "}
-        </p>
-        <button type="button" className="ec-seta" onClick={() => mes && setMesEscolhido(somarMes(mes, 1))} disabled={!mes} aria-label="Próximo mês">
-          ›
-        </button>
-      </div>
+      {mes ? <NavMes mes={mes} hoje={hoje} onMudar={setMesEscolhido} /> : <div className="ec-card-mes" />}
       <div className="ec-card-grade">
         {["D", "S", "T", "Q", "Q", "S", "S"].map((s, j) => (
           <span key={j} className={`ec-card-cab${j === 0 || j === 6 ? " fds" : ""}`} aria-hidden="true">

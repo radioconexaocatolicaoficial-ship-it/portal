@@ -1,124 +1,248 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
-import { RowCard } from "@/components/news/Cards";
-import { PageHeader } from "@/components/PageHeader";
-import { PlayButton } from "@/components/player/PlayButton";
+import { SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
+import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard";
+import { MissasPerto, type ParoquiaMissa } from "@/components/missas/MissasPerto";
+import { NovenasDoCalendario } from "@/components/missas/NovenasDoCalendario";
+import { MusicasCard } from "@/components/musicas/MusicasCard";
+import { TopCard } from "@/components/news/Cards";
+import { RadioAoVivo } from "@/components/radio/RadioAoVivo";
+import { getAgendaSantos } from "@/lib/agenda-santos";
+import { getLiturgia } from "@/lib/liturgia";
+import { horaTexto, lerHorarios, NOMES_DIA } from "@/lib/missas-horarios";
+import { getCalendario } from "@/lib/musicas";
 import { getAllNews } from "@/lib/news";
-import { SCHEDULE_GROUPS } from "@/lib/site";
+import paroquias from "@/lib/paroquias-santos.json";
 
 export const metadata: Metadata = {
-  title: "Missas: ao vivo na rádio, horários e notícias",
-  description: "Santas Missas transmitidas ao vivo pela Rádio Conexão Católica, horários de missa da Catedral de São Miguel Arcanjo e notícias sobre a Eucaristia.",
+  title: "Missas: horários perto de você, cantos, liturgia e novenas",
+  description:
+    "Encontre missas perto de você por dia, horário, bairro, cidade ou país. Cantos para cada missa, leituras do dia, novenas das paróquias e notícias sobre a Eucaristia.",
   alternates: { canonical: "/missas" },
 };
 
-/** Horários da Catedral de São Miguel Arcanjo (Diocese de São Miguel Paulista). */
-const CATEDRAL = [
-  "Domingo: 8h, 10h e 19h",
-  "Segunda a sábado: 12h",
-  "Segunda e sexta: 16h",
-  "Quarta: 19h30",
-  "Quinta e sábado: 18h (Capela dos Índios)",
+const SECOES = [
+  { id: "perto", label: "Perto de você" },
+  { id: "cantos", label: "Cantos e liturgia" },
+  { id: "novenas", label: "Novenas" },
+  { id: "noticias", label: "Notícias" },
+  { id: "catedral", label: "Catedral" },
 ];
 
+/** Horários da Catedral de São Miguel Arcanjo (Diocese de São Miguel Paulista). */
+const CATEDRAL = ["Domingo: 8h, 10h e 19h", "Segunda a sábado: 12h", "Segunda e sexta: 16h", "Quarta: 19h30", "Quinta e sábado: 18h (Capela dos Índios)"];
+
 const TEMA = /\bmissa|eucarist|santíssimo|adoração|celebração eucarística/i;
+const NOVENA = /\bnovenas?\b/i;
+const WHATSAPP_RADIO = "https://wa.me/5511961605164";
+
+const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** "Rua X, 28, Jardim Casqueiro - Cubatão - SP | CEP" -> "Jardim Casqueiro" */
+function bairroDe(endereco: string | null, cidade: string) {
+  if (!endereco) return null;
+  const partes = endereco
+    .split("|")[0]
+    .split(/\s+[-–]\s+|,/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const c = semAcento(cidade);
+  const i = partes.findIndex((p) => semAcento(p).startsWith(c));
+  const antes = i >= 0 ? partes.slice(0, i) : partes;
+  return (
+    [...antes]
+      .reverse()
+      .find(
+        (p) =>
+          /[a-zà-ú]{3}/i.test(p) && !/^(rua|r\.|av\.?|avenida|pra[cç]a|travessa|alameda|estrada|rodovia|largo)\b/i.test(p) && !/^(n[º°o.]|\d)/i.test(p) && !/cep|sp\b/i.test(p),
+      ) ?? null
+  );
+}
+
+type Paroquia = {
+  nome: string;
+  cidade: string;
+  telefone: string | null;
+  endereco: string | null;
+  missas: string[];
+  lat?: number;
+  lng?: number;
+};
 
 export default async function MissasPage() {
-  const news = await getAllNews();
-  const noticias = news.filter((a) => TEMA.test(`${a.title} ${a.summary}`)).slice(0, 12);
-  const naRadio = SCHEDULE_GROUPS.map((g) => ({ dia: g.label, itens: g.items.filter((p) => /missa/i.test(p.nome)) })).filter((g) => g.itens.length);
+  const [news, lit, calendario, agenda] = await Promise.all([getAllNews(), getLiturgia(), getCalendario(), getAgendaSantos()]);
+  const lista = paroquias as Paroquia[];
+
+  const perto: ParoquiaMissa[] = lista.map((p) => ({
+    nome: p.nome.trim(),
+    cidade: p.cidade,
+    bairro: bairroDe(p.endereco, p.cidade),
+    endereco: p.endereco?.split("|")[0].trim() ?? null,
+    telefone: p.telefone,
+    lat: p.lat ?? null,
+    lng: p.lng ?? null,
+    horarios: lerHorarios(p.missas),
+  }));
+
+  const noticias = news.filter((a) => TEMA.test(`${a.title} ${a.summary}`));
+  const cardsNoticias = [...noticias.filter((a) => a.image), ...noticias.filter((a) => !a.image)].slice(0, 8);
+
+  // Novenas: as semanais das paróquias, as da agenda da diocese e as que estão nas notícias
+  const semanais = lista.flatMap((p) =>
+    p.missas
+      .filter((l) => NOVENA.test(l))
+      .map((l) => {
+        const dia = NOMES_DIA.findIndex((d) => semAcento(l).includes(semAcento(d)));
+        const hora = l.match(/(\d{1,2})\s*h\s*(\d{2})?/);
+        return {
+          titulo: l.split(/,|:/)[0].trim(),
+          onde: `${p.nome.trim()}, ${p.cidade}`,
+          quando: `${dia >= 0 ? `Toda ${NOMES_DIA[dia].toLowerCase()}${dia > 0 && dia < 6 ? "-feira" : ""}` : "Toda semana"}${hora ? `, às ${horaTexto(Number(hora[1]) * 60 + Number(hora[2] ?? 0))}` : ""}`,
+          link: null as string | null,
+        };
+      }),
+  );
+  const daAgenda = agenda
+    .filter((e) => NOVENA.test(e.titulo))
+    .slice(0, 6)
+    .map((e) => {
+      const d = new Date(`${e.inicio}T12:00:00`);
+      const fim = e.fim ? new Date(`${e.fim}T12:00:00`) : null;
+      return {
+        titulo: e.titulo,
+        onde: "Diocese de Santos",
+        quando: `${d.toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}${fim ? ` a ${fim.toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}` : ""}${e.hora ? `, ${e.hora.replace(/^0/, "").replace(":00", "h").replace(":", "h")}` : ""}`,
+        link: e.link as string | null,
+      };
+    });
+  const novenas = [...daAgenda, ...semanais];
+  const noticiasNovena = news.filter((a) => NOVENA.test(`${a.title} ${a.summary}`)).slice(0, 4);
 
   return (
-    <main className="max-w-site pt-8">
-      <PageHeader
-        title="Missas"
-        intro="Participe da Santa Missa ao vivo pela rádio, veja os horários da Catedral de São Miguel Arcanjo e acompanhe as notícias sobre a Eucaristia."
-        color="var(--lit)"
-      />
+    <main>
+      <SubMenuBaixada secoes={SECOES} marca="Missas" />
+      <RadioAoVivo larguraTotal />
 
-      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2">
-        <section aria-labelledby="missa-radio" className="rounded-2xl bg-[var(--manto)] p-6 text-white">
-          <h2 id="missa-radio" className="headline text-[1.7rem] font-extrabold leading-tight">
-            Missa ao vivo na rádio
-          </h2>
-          <OuvirSecao className="text-white" />
-          <p className="mt-2 text-white/90">Acompanhe pela Rádio Conexão Católica, de onde estiver.</p>
-          <ul className="mt-4 space-y-3">
-            {naRadio.map((g) => (
-              <li key={g.dia} className="rounded-xl bg-white/10 p-3">
-                <p className="text-sm font-bold text-[var(--ouro)]">{g.dia}</p>
-                {g.itens.map((p) => (
-                  <p key={p.hora + p.nome} className="mt-1">
-                    <strong className="tabular-nums">{p.hora}</strong> {p.nome}
-                    {p.desc && <span className="text-white/85">, {p.desc.charAt(0).toLowerCase() + p.desc.slice(1)}</span>}
-                  </p>
-                ))}
-              </li>
-            ))}
-          </ul>
-          <PlayButton variant="pill" label="Ouvir a rádio agora" className="pill-gold mt-5" />
-        </section>
+      <div className="max-w-site">
+        <h1 className="sr-only">Missas: horários perto de você, cantos para a missa, liturgia do dia, novenas e notícias</h1>
 
-        <section aria-labelledby="missa-catedral" className="rounded-2xl border border-[var(--linha)] p-6">
-          <h2 id="missa-catedral" className="headline text-[1.7rem] font-extrabold leading-tight">
-            Catedral de São Miguel Arcanjo
-          </h2>
-          <OuvirSecao />
-          <p className="mt-2 text-[var(--tinta-2)]">Praça Padre Aleixo Monteiro Mafra, 11, São Miguel Paulista, São Paulo.</p>
-          <ul className="mt-4 divide-y divide-[var(--linha)]">
-            {CATEDRAL.map((h) => (
-              <li key={h} className="py-2 font-semibold">
-                {h}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm text-[var(--tinta-2)]">Confissões: quarta, das 17h às 19h; quinta a sábado, das 9h às 11h30.</p>
-          <a href="https://wa.me/5511999089747" className="pill-btn mt-4">
-            WhatsApp da Catedral
-          </a>
-        </section>
-      </div>
-
-      <section aria-labelledby="missa-cantos" className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[var(--manto)] p-6 text-white">
-        <div>
-          <h2 id="missa-cantos" className="headline text-[1.5rem] font-extrabold">
-            Espaço do Músico
-          </h2>
-          <p className="mt-1 max-w-[60ch] text-white/90">Cantos sugeridos para cada celebração, com letra, cifra que muda de tom e vídeo.</p>
-        </div>
-        <Link href="/musicas" className="pill-btn pill-gold">
-          Abrir o app de músicas
-        </Link>
-      </section>
-
-      <section aria-labelledby="missa-perto" className="mt-10 rounded-2xl bg-[var(--nevoa)] p-6">
-        <h2 id="missa-perto" className="headline text-[1.5rem] font-extrabold">
-          Missa perto de você
-        </h2>
-        <p className="mt-1 max-w-[60ch] text-[var(--tinta-2)]">
-          Os horários de cada paróquia ficam com a própria paróquia e a diocese. Veja as igrejas católicas mais próximas do seu aparelho no mapa.
-        </p>
-        <a href="https://www.google.com/maps/search/igreja+cat%C3%B3lica/" target="_blank" rel="noopener" className="pill-btn mt-4">
-          Igrejas católicas perto de mim
-        </a>
-      </section>
-
-      {noticias.length > 0 && (
-        <section aria-labelledby="missa-noticias" className="mt-12">
+        <section id="perto" className="dio-secao dio-secao-topo" aria-labelledby="mi-perto-t">
           <div className="section-title" style={{ "--ed": "var(--lit)" } as React.CSSProperties}>
-            <h2 id="missa-noticias" className="headline text-[1.6rem] font-extrabold leading-none">
-              Notícias sobre a Santa Missa
+            <h2 id="mi-perto-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
+              Missas perto de você
             </h2>
             <OuvirSecao />
           </div>
-          <div className="divide-y divide-[var(--linha)]">
-            {noticias.map((a) => (
-              <RowCard key={a.id} article={a} />
-            ))}
+          <p className="mt-2 max-w-[62ch] text-[var(--tinta-2)]">Escolha o dia e o horário e busque pelo bairro, pela cidade, pelo município ou pelo país.</p>
+          <MissasPerto paroquias={perto} />
+        </section>
+
+        <section id="cantos" className="dio-secao" aria-labelledby="mi-cantos-t">
+          <div className="section-title" style={{ "--ed": "var(--lit)" } as React.CSSProperties}>
+            <h2 id="mi-cantos-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
+              Músicas para a missa e Espaço Litúrgico
+            </h2>
+            <OuvirSecao />
+          </div>
+          <div className="mi-duas">
+            <MusicasCard dias={calendario} />
+            <EspacoLiturgicoCard lit={lit} />
           </div>
         </section>
-      )}
+
+        <section id="novenas" className="dio-secao" aria-labelledby="mi-novenas-t">
+          <div className="section-title" style={{ "--ed": "var(--ouro-2)" } as React.CSSProperties}>
+            <h2 id="mi-novenas-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
+              Novenas nas paróquias
+            </h2>
+            <OuvirSecao />
+          </div>
+          <ul className="mi-novenas">
+            {novenas.map((n) => {
+              const corpo = (
+                <>
+                  <span className="mi-novena-selo">Novena</span>
+                  <span className="mi-novena-titulo">{n.titulo}</span>
+                  <span className="mi-novena-quando">{n.quando}</span>
+                  <span className="mi-novena-onde">{n.onde}</span>
+                </>
+              );
+              return (
+                <li key={n.titulo + n.quando}>
+                  {n.link ? (
+                    <a href={n.link} target="_blank" rel="noopener" className="mi-novena">
+                      {corpo}
+                    </a>
+                  ) : (
+                    <div className="mi-novena">{corpo}</div>
+                  )}
+                </li>
+              );
+            })}
+            <NovenasDoCalendario quantas={(4 - ((novenas.length + 1) % 4)) % 4 || 4} />
+            <li>
+              <a
+                href={`${WHATSAPP_RADIO}?text=${encodeURIComponent("Olá! Quero divulgar a novena da minha paróquia no portal Conexão Católica.")}`}
+                target="_blank"
+                rel="noopener"
+                className="mi-novena mi-novena-convite"
+              >
+                <span className="mi-novena-titulo">Sua paróquia vai fazer uma novena?</span>
+                <span className="mi-novena-quando">Mande o nome, as datas e os horários pelo WhatsApp da rádio que a gente divulga aqui.</span>
+                <span className="mi-novena-cta">Divulgar a novena</span>
+              </a>
+            </li>
+          </ul>
+          {noticiasNovena.length > 0 && (
+            <ul className="dio-noticias-grade">
+              {noticiasNovena.map((a) => (
+                <li key={a.id}>
+                  <TopCard article={a} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {cardsNoticias.length > 0 && (
+          <section id="noticias" className="dio-secao" aria-labelledby="mi-noticias-t">
+            <div className="section-title" style={{ "--ed": "var(--lit)" } as React.CSSProperties}>
+              <h2 id="mi-noticias-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
+                Notícias sobre a Santa Missa
+              </h2>
+              <OuvirSecao />
+            </div>
+            <ul className="dio-noticias-grade">
+              {cardsNoticias.map((a) => (
+                <li key={a.id}>
+                  <TopCard article={a} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section id="catedral" className="dio-secao mb-4" aria-labelledby="mi-catedral-t">
+          <div className="mi-catedral">
+            <div>
+              <h2 id="mi-catedral-t" className="headline text-[1.5rem] font-extrabold leading-tight">
+                Catedral de São Miguel Arcanjo
+              </h2>
+              <OuvirSecao />
+              <p className="mt-1 text-[var(--tinta-2)]">Praça Padre Aleixo Monteiro Mafra, 11, São Miguel Paulista, São Paulo.</p>
+              <p className="mt-3 text-sm text-[var(--tinta-2)]">Confissões: quarta, das 17h às 19h; quinta a sábado, das 9h às 11h30.</p>
+              <a href="https://wa.me/5511999089747" className="pill-btn mt-4">
+                WhatsApp da Catedral
+              </a>
+            </div>
+            <ul className="mi-catedral-horas">
+              {CATEDRAL.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

@@ -197,7 +197,15 @@ const semAcento = (s: string) =>
     .toLowerCase();
 
 /** Submenu fixo no mesmo estilo do site da rádio, com play à direita. */
-export function SubMenuBaixada({ extras = [] }: { extras?: { id: string; label: string }[] }) {
+export function SubMenuBaixada({
+  extras = [],
+  secoes = SECOES,
+  marca = "Diocese de Santos",
+}: {
+  extras?: { id: string; label: string }[];
+  secoes?: { id: string; label: string }[];
+  marca?: string;
+}) {
   // Os extras (ex.: Avisos) só aparecem quando a seção existe na página (o conteúdo chega depois).
   const [presentes, setPresentes] = useState<string[]>([]);
   useEffect(() => {
@@ -208,7 +216,7 @@ export function SubMenuBaixada({ extras = [] }: { extras?: { id: string; label: 
     return () => mo.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const itens = [...SECOES, ...extras.filter((e) => presentes.includes(e.id))];
+  const itens = [...secoes, ...extras.filter((e) => presentes.includes(e.id))];
   const [atual, setAtual] = useState(itens[0].id);
   const { toggle, isPlaying, isCurrent, status, live } = usePlayer();
   const tocando = isPlaying(live);
@@ -237,13 +245,13 @@ export function SubMenuBaixada({ extras = [] }: { extras?: { id: string; label: 
   }, [atual]);
 
   return (
-    <nav aria-label="Navegação da Diocese de Santos" className="dio-sub">
+    <nav aria-label={`Navegação: ${marca}`} className="dio-sub">
       <div className="dio-sub-inner max-w-site">
         <span className="dio-sub-marca">
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 3v18M7 8h10" />
           </svg>
-          Diocese de Santos
+          {marca}
         </span>
         <ul ref={lista} className="dio-sub-lista">
           {itens.map((i) => (

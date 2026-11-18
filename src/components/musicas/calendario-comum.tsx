@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { DiaCalendario } from "@/lib/musicas";
+import { type Resolvedor, somarMeses } from "./calendario-livre";
 import { ehFimDeSemana, hojeEmSaoPaulo, NOME_GRAU, type Grau } from "./festas";
 
 /** Peças comuns do calendário do Espaço do Músico (card, janela dos cantos e Salmista). */
@@ -23,30 +24,58 @@ export const dataPorExtenso = (iso: string) => {
 
 export type Dia = DiaCalendario & { grau: Grau };
 
+const nomeDoMes = (mes: string) => {
+  const [a, m] = mes.split("-").map(Number);
+  const n = MESES[m - 1];
+  return `${n.charAt(0).toUpperCase()}${n.slice(1)} ${a}`;
+};
+
+/** Cabeçalho do calendário: ano e mês anteriores e seguintes, sem limite; o nome do mês volta para hoje. */
+export function NavMes({ mes, hoje, onMudar, claro }: { mes: string; hoje: string | null; onMudar: (mes: string) => void; claro?: boolean }) {
+  const seta = claro ? "ec-mes-seta" : "ec-seta";
+  const mesHoje = hoje?.slice(0, 7);
+  return (
+    <div className={claro ? "ec-nav-mes" : "ec-card-mes"}>
+      <span className="ec-setas">
+        <button type="button" className={`${seta} ec-seta-ano`} onClick={() => onMudar(somarMeses(mes, -12))} aria-label="Ano anterior">
+          «
+        </button>
+        <button type="button" className={seta} onClick={() => onMudar(somarMeses(mes, -1))} aria-label="Mês anterior">
+          ‹
+        </button>
+      </span>
+      {mesHoje && mesHoje !== mes ? (
+        <button type="button" className="ec-mes-rotulo" onClick={() => onMudar(mesHoje)} aria-live="polite">
+          <span className="font-extrabold">{nomeDoMes(mes)}</span>
+          <span className="ec-mes-hoje">Voltar para hoje</span>
+        </button>
+      ) : (
+        <p className="ec-mes-rotulo font-extrabold" aria-live="polite">
+          {nomeDoMes(mes)}
+        </p>
+      )}
+      <span className="ec-setas">
+        <button type="button" className={seta} onClick={() => onMudar(somarMeses(mes, 1))} aria-label="Próximo mês">
+          ›
+        </button>
+        <button type="button" className={`${seta} ec-seta-ano`} onClick={() => onMudar(somarMeses(mes, 12))} aria-label="Próximo ano">
+          »
+        </button>
+      </span>
+    </div>
+  );
+}
 
 /** Calendário do mês dentro da janela: dias com missa, sábados e domingos e festas em destaque. */
-export function MesCompacto({ dias, escolhido, hoje, onEscolher }: { dias: Dia[]; escolhido: string; hoje: string | null; onEscolher: (iso: string) => void }) {
-  const porData = useMemo(() => new Map(dias.map((d) => [d.iso, d])), [dias]);
-  const meses = useMemo(() => [...new Set(dias.map((d) => d.iso.slice(0, 7)))], [dias]);
+export function MesCompacto({ resolver, escolhido, hoje, onEscolher }: { resolver: Resolvedor; escolhido: string; hoje: string | null; onEscolher: (iso: string) => void }) {
   const [mes, setMes] = useState(escolhido.slice(0, 7));
-  const k = meses.indexOf(mes);
   const [ano, m] = mes.split("-").map(Number);
   const primeiro = new Date(ano, m - 1, 1).getDay();
   const total = new Date(ano, m, 0).getDate();
 
   return (
     <div className="ec-mes">
-      <div className="flex items-center justify-between">
-        <button type="button" className="ec-mes-seta" onClick={() => setMes(meses[k - 1])} disabled={k <= 0} aria-label="Mês anterior">
-          ‹
-        </button>
-        <p className="font-extrabold first-letter:uppercase" aria-live="polite">
-          {MESES[m - 1]} de {ano}
-        </p>
-        <button type="button" className="ec-mes-seta" onClick={() => setMes(meses[k + 1])} disabled={k >= meses.length - 1} aria-label="Próximo mês">
-          ›
-        </button>
-      </div>
+      <NavMes mes={mes} hoje={hoje} onMudar={setMes} claro />
       <div className="mp-grade mt-2">
         {["D", "S", "T", "Q", "Q", "S", "S"].map((s, j) => (
           <span key={j} className={`mp-grade-cab${j === 0 || j === 6 ? " fds" : ""}`} aria-hidden="true">
@@ -58,7 +87,7 @@ export function MesCompacto({ dias, escolhido, hoje, onEscolher }: { dias: Dia[]
         ))}
         {Array.from({ length: total }, (_, j) => {
           const iso = `${mes}-${String(j + 1).padStart(2, "0")}`;
-          const d = porData.get(iso);
+          const d = resolver(iso);
           const classe = `mp-grade-dia${d ? ` tem grau-${d.grau}` : ""}${ehFimDeSemana(iso) ? " fds" : ""}${hoje === iso ? " hoje" : ""}${iso === escolhido ? " escolhido" : ""}`;
           return d ? (
             <button

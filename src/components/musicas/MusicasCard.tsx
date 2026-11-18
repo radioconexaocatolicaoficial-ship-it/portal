@@ -4,34 +4,32 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Janela } from "@/components/InfoModais";
 import type { Celebracao, DiaCalendario } from "@/lib/musicas";
-import { ehFimDeSemana, grauDe, NOME_GRAU, rotuloMomento } from "./festas";
-import { dataPorExtenso, type Dia, MESES, MesCompacto, useHoje } from "./calendario-comum";
+import { ehFimDeSemana, NOME_GRAU, rotuloMomento } from "./festas";
+import { dataPorExtenso, MesCompacto, NavMes, useHoje } from "./calendario-comum";
+import { buscarCelebracoes, criarResolvedor, type Resolvedor, vizinho } from "./calendario-livre";
 import { Salmista } from "./Salmista";
 
 /**
- * Espaço do Músico na capa: o calendário do mês com todos os dias (sábados, domingos e festas em destaque).
- * Tocar num dia abre a missa daquele dia com os cantos sugeridos para cada momento da celebração.
+ * Espaço do Músico: o calendário do mês com todos os dias (sábados, domingos e festas em destaque).
+ * Navega por qualquer mês e ano, passado ou futuro; tocar num dia abre os cantos sugeridos para cada momento da missa.
  */
 export function MusicasCard({ dias }: { dias: DiaCalendario[] }) {
   const hoje = useHoje();
-  const todos = useMemo<Dia[]>(() => dias.map((d) => ({ ...d, grau: grauDe(d.t, d.iso) })), [dias]);
-  // Só dá para abrir a partir de hoje; os dias que já passaram aparecem apagados
-  const futuros = useMemo(() => (hoje ? todos.filter((d) => d.iso >= hoje) : []), [todos, hoje]);
-  const porData = useMemo(() => new Map(futuros.map((d) => [d.iso, d])), [futuros]);
+  const [nomes, setNomes] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    buscarCelebracoes().then((n) => vivo && setNomes(n));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  const resolver = useMemo(() => criarResolvedor(dias, nomes), [dias, nomes]);
   const [aberto, setAberto] = useState<string | null>(null);
   const [salmo, setSalmo] = useState<string | null>(null);
   const [verMes, setVerMes] = useState(false);
   const [mesEscolhido, setMesEscolhido] = useState<string | null>(null);
-  const deHoje = futuros[0];
-
-  // Meses navegáveis: do mês de hoje até o último mês com celebrações
-  const mesHoje = hoje?.slice(0, 7) ?? null;
-  const meses = useMemo(() => {
-    if (!mesHoje) return [];
-    return [...new Set([mesHoje, ...futuros.map((d) => d.iso.slice(0, 7))])].sort();
-  }, [mesHoje, futuros]);
-  const mes = mesEscolhido ?? mesHoje;
-  const k = mes ? meses.indexOf(mes) : -1;
+  const deHoje = hoje ? (resolver(hoje) ?? (vizinho(resolver, hoje, 1) ? resolver(vizinho(resolver, hoje, 1)!) : null)) : null;
+  const mes = mesEscolhido ?? hoje?.slice(0, 7) ?? null;
 
   const abrir = (iso: string) => {
     setVerMes(false);
@@ -77,17 +75,7 @@ export function MusicasCard({ dias }: { dias: DiaCalendario[] }) {
 
         {/* Calendário do mês com todos os dias */}
         <div className="ec-card-cal">
-          <div className="ec-card-mes">
-            <button type="button" className="ec-seta" onClick={() => setMesEscolhido(meses[k - 1])} disabled={k <= 0} aria-label="Mês anterior">
-              ‹
-            </button>
-            <p className="font-extrabold first-letter:uppercase" aria-live="polite">
-              {mes ? `${MESES[Number(mes.slice(5)) - 1]} ${mes.slice(0, 4)}` : " "}
-            </p>
-            <button type="button" className="ec-seta" onClick={() => setMesEscolhido(meses[k + 1])} disabled={k < 0 || k >= meses.length - 1} aria-label="Próximo mês">
-              ›
-            </button>
-          </div>
+          {mes ? <NavMes mes={mes} hoje={hoje} onMudar={setMesEscolhido} /> : <div className="ec-card-mes" />}
           <div className="ec-card-grade">
             {["D", "S", "T", "Q", "Q", "S", "S"].map((s, j) => (
               <span key={j} className={`ec-card-cab${j === 0 || j === 6 ? " fds" : ""}`} aria-hidden="true">
@@ -103,8 +91,8 @@ export function MusicasCard({ dias }: { dias: DiaCalendario[] }) {
                     ...Array.from({ length: primeiro }, (_, j) => <span key={`v${j}`} aria-hidden="true" />),
                     ...Array.from({ length: total }, (_, j) => {
                       const iso = `${mes}-${String(j + 1).padStart(2, "0")}`;
-                      const d = porData.get(iso);
-                      const classe = `ec-card-dia${d ? ` tem grau-${d.grau}` : " passou"}${ehFimDeSemana(iso) ? " fds" : ""}${hoje === iso ? " hoje" : ""}`;
+                      const d = resolver(iso);
+                      const classe = `ec-card-dia${d ? ` tem grau-${d.grau}` : " passou"}${ehFimDeSemana(iso) ? " fds" : ""}${hoje === iso ? " hoje" : ""}${d && hoje && iso < hoje ? " antes" : ""}`;
                       const festa = d && (d.grau === "solenidade" || d.grau === "festa" || d.grau === "memoria");
                       return d ? (
                         <button
@@ -129,23 +117,15 @@ export function MusicasCard({ dias }: { dias: DiaCalendario[] }) {
         </div>
       </div>
 
-      <Salmista dias={futuros} iso={salmo} hoje={hoje} onEscolher={setSalmo} onFechar={() => setSalmo(null)} />
-      <MissaDoDia
-        dias={futuros}
-        iso={aberto}
-        hoje={hoje}
-        verMes={verMes}
-        onVerMes={setVerMes}
-        onEscolher={abrir}
-        onFechar={() => setAberto(null)}
-      />
+      <Salmista resolver={resolver} iso={salmo} hoje={hoje} onEscolher={setSalmo} onFechar={() => setSalmo(null)} />
+      <MissaDoDia resolver={resolver} iso={aberto} hoje={hoje} verMes={verMes} onVerMes={setVerMes} onEscolher={abrir} onFechar={() => setAberto(null)} />
     </section>
   );
 }
 
 /** Janela com a missa do dia: os momentos da celebração e os cantos sugeridos para cada um. */
 function MissaDoDia({
-  dias,
+  resolver,
   iso,
   hoje,
   verMes,
@@ -153,7 +133,7 @@ function MissaDoDia({
   onEscolher,
   onFechar,
 }: {
-  dias: Dia[];
+  resolver: Resolvedor;
   iso: string | null;
   hoje: string | null;
   verMes: boolean;
@@ -161,8 +141,9 @@ function MissaDoDia({
   onEscolher: (iso: string) => void;
   onFechar: () => void;
 }) {
-  const i = dias.findIndex((d) => d.iso === iso);
-  const dia = i >= 0 ? dias[i] : null;
+  const dia = iso ? resolver(iso) : null;
+  const anterior = iso ? vizinho(resolver, iso, -1) : null;
+  const seguinte = iso ? vizinho(resolver, iso, 1) : null;
   const [celebracoes, setCelebracoes] = useState<Record<string, Celebracao | "erro">>({});
   const cel = dia ? celebracoes[dia.s] : undefined;
 
@@ -199,7 +180,7 @@ function MissaDoDia({
       {dia && (
         <>
           <div className="ec-nav">
-            <button type="button" className="carrossel-seta-cal" onClick={() => onEscolher(dias[i - 1].iso)} disabled={i <= 0} aria-label="Dia anterior">
+            <button type="button" className="carrossel-seta-cal" onClick={() => anterior && onEscolher(anterior)} disabled={!anterior} aria-label="Dia anterior">
               ‹
             </button>
             <button type="button" className="ec-btn-mes ec-btn-mes-claro" onClick={() => onVerMes(!verMes)} aria-expanded={verMes}>
@@ -209,12 +190,12 @@ function MissaDoDia({
               </svg>
               {verMes ? "Fechar calendário" : "Escolher outro dia"}
             </button>
-            <button type="button" className="carrossel-seta-cal" onClick={() => onEscolher(dias[i + 1].iso)} disabled={i >= dias.length - 1} aria-label="Próximo dia">
+            <button type="button" className="carrossel-seta-cal" onClick={() => seguinte && onEscolher(seguinte)} disabled={!seguinte} aria-label="Próximo dia">
               ›
             </button>
           </div>
 
-          {verMes && <MesCompacto dias={dias} escolhido={dia.iso} hoje={hoje} onEscolher={onEscolher} />}
+          {verMes && <MesCompacto resolver={resolver} escolhido={dia.iso} hoje={hoje} onEscolher={onEscolher} />}
 
           {!cel ? (
             <p className="mt-5 text-[var(--tinta-2)]" role="status">

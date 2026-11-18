@@ -7,13 +7,33 @@ const INICIO = new Date("2027-03-27T00:00:00-03:00").getTime();
 const FIM = INICIO + 12 * 60 * 60 * 1000;
 
 const REDES_RADIO = [
-  { nome: "Instagram", href: "https://www.instagram.com/radioconexaocatolicaoficial/", icone: "instagram" },
-  { nome: "YouTube", href: "https://www.youtube.com/@radioconexaocatolicaofical", icone: "youtube" },
-  { nome: "Facebook", href: "https://www.facebook.com/radioconexaocatolicaofical", icone: "facebook" },
+  {
+    nome: "Instagram",
+    href: "https://www.instagram.com/radioconexaocatolicaoficial/",
+    icone: "instagram",
+  },
+  {
+    nome: "YouTube",
+    href: "https://www.youtube.com/@radioconexaocatolicaofical",
+    icone: "youtube",
+  },
+  {
+    nome: "Facebook",
+    href: "https://www.facebook.com/radioconexaocatolicaofical",
+    icone: "facebook",
+  },
 ] as const;
 const REDES_CAMINHADA = [
-  { nome: "Instagram", href: "https://www.instagram.com/caminhadadaressurreicao/", icone: "instagram" },
-  { nome: "Site oficial", href: "https://www.caminhadadaressurreicao.com/", icone: "site" },
+  {
+    nome: "Instagram",
+    href: "https://www.instagram.com/caminhadadaressurreicao/",
+    icone: "instagram",
+  },
+  {
+    nome: "Site oficial",
+    href: "https://www.caminhadadaressurreicao.com/",
+    icone: "site",
+  },
 ] as const;
 
 const ICONES: Record<string, string> = {
@@ -21,8 +41,7 @@ const ICONES: Record<string, string> = {
     "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM17.3 5.6a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z",
   youtube:
     "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8ZM9.7 15.5V8.5l6.3 3.5-6.3 3.5Z",
-  facebook:
-    "M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V22h3.4Z",
+  facebook: "M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V22h3.4Z",
   site: "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm6.9 9a7 7 0 0 0-3.2-5.4c.6 1.5 1 3.3 1.1 5.4h2.1Zm-4.1 0c-.2-3-1.2-5.1-2.8-5.9-1.6.8-2.6 2.9-2.8 5.9h5.6Zm-7.6 0c.1-2.1.5-3.9 1.1-5.4A7 7 0 0 0 5.1 11h2.1Zm-2.1 2a7 7 0 0 0 3.2 5.4c-.6-1.5-1-3.3-1.1-5.4H5.1Zm4.1 0c.2 3 1.2 5.1 2.8 5.9 1.6-.8 2.6-2.9 2.8-5.9H9.2Zm7.6 0c-.1 2.1-.5 3.9-1.1 5.4a7 7 0 0 0 3.2-5.4h-2.1Z",
 };
 

@@ -157,10 +157,14 @@ await mkdir(`${OUT}/dias`, { recursive: true });
 // 1) Calendário e celebrações
 console.log("Calendário…");
 const datas = JSON.parse(await baixar(`${BASE}/datas.json`));
-const calendario = {};
+// O datas.json só traz alguns meses: guarda os dias que já vieram antes, para o calendário poder voltar no tempo.
+const calendario = existsSync(`${OUT}/calendario.json`) ? JSON.parse(await readFile(`${OUT}/calendario.json`, "utf8")) : {};
 for (const [data, v] of Object.entries(datas)) calendario[data] = { t: v.title, s: v.url.replace(/^\/sugestoes-para\//, "").replace(/\/$/, ""), d: v.destaque ? 1 : 0 };
 await writeFile(`${OUT}/calendario.json`, JSON.stringify(calendario));
-const slugsDias = [...new Set(Object.values(calendario).map((c) => c.s))];
+const mapa = await baixar(`${BASE}/sitemap.xml`);
+// Todas as celebrações do site (qualquer ano): o calendário calcula a de cada data em src/components/musicas/liturgia-calc.ts.
+const todasCelebracoes = [...mapa.matchAll(/<loc>https:\/\/musicasparamissa\.com\.br\/sugestoes-para\/([^<\/]+)\/?<\/loc>/g)].map((m) => m[1]);
+const slugsDias = [...new Set([...Object.values(calendario).map((c) => c.s), ...todasCelebracoes])];
 await emLotes(
   slugsDias,
   async (slug) => {
@@ -171,10 +175,18 @@ await emLotes(
   },
   "celebrações",
 );
+// Títulos das celebrações com sugestões, para o calendário saber quais existem
+const celebracoes = {};
+for (const slug of slugsDias) {
+  const arq = `${OUT}/dias/${slug}.json`;
+  if (!existsSync(arq)) continue;
+  const c = JSON.parse(await readFile(arq, "utf8"));
+  if (c.t && c.secoes?.length) celebracoes[slug] = c.t;
+}
+await writeFile(`${OUT}/celebracoes.json`, JSON.stringify(celebracoes));
 
 // 2) Músicas (todas as do mapa do site)
 console.log("Músicas…");
-const mapa = await baixar(`${BASE}/sitemap.xml`);
 const slugs = [...new Set([...mapa.matchAll(/<loc>https:\/\/musicasparamissa\.com\.br\/musica\/([^<\/]+)\/?<\/loc>/g)].map((m) => m[1]))];
 console.log(`  ${slugs.length} músicas no mapa do site`);
 await emLotes(

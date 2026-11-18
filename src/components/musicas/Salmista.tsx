@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Janela } from "@/components/InfoModais";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { estrofesDoSalmo, linhasDe, useCelebracao, useLiturgia } from "@/components/liturgico/dados";
-import { dataPorExtenso, type Dia, MesCompacto } from "./calendario-comum";
+import { dataPorExtenso, MesCompacto } from "./calendario-comum";
+import { type Resolvedor, vizinho } from "./calendario-livre";
 import { NOME_GRAU } from "./festas";
 
 /**
@@ -20,20 +21,21 @@ const MODOS: { v: Modo; nome: string }[] = [
 ];
 
 export function Salmista({
-  dias,
+  resolver,
   iso,
   hoje,
   onEscolher,
   onFechar,
 }: {
-  dias: Dia[];
+  resolver: Resolvedor;
   iso: string | null;
   hoje: string | null;
   onEscolher: (iso: string) => void;
   onFechar: () => void;
 }) {
-  const i = dias.findIndex((d) => d.iso === iso);
-  const dia = i >= 0 ? dias[i] : null;
+  const dia = iso ? resolver(iso) : null;
+  const anterior = iso ? vizinho(resolver, iso, -1) : null;
+  const seguinte = iso ? vizinho(resolver, iso, 1) : null;
   const [modo, setModo] = useState<Modo>("ler");
   const [verMes, setVerMes] = useState(false);
   const lit = useLiturgia(dia?.iso);
@@ -68,7 +70,7 @@ export function Salmista({
       {dia && (
         <>
           <div className="ec-nav">
-            <button type="button" className="carrossel-seta-cal" onClick={() => escolher(dias[i - 1].iso)} disabled={i <= 0} aria-label="Dia anterior">
+            <button type="button" className="carrossel-seta-cal" onClick={() => anterior && escolher(anterior)} disabled={!anterior} aria-label="Dia anterior">
               ‹
             </button>
             <button type="button" className="ec-btn-mes ec-btn-mes-claro" onClick={() => setVerMes(!verMes)} aria-expanded={verMes}>
@@ -78,11 +80,11 @@ export function Salmista({
               </svg>
               {verMes ? "Fechar calendário" : "Escolher outro dia"}
             </button>
-            <button type="button" className="carrossel-seta-cal" onClick={() => escolher(dias[i + 1].iso)} disabled={i >= dias.length - 1} aria-label="Próximo dia">
+            <button type="button" className="carrossel-seta-cal" onClick={() => seguinte && escolher(seguinte)} disabled={!seguinte} aria-label="Próximo dia">
               ›
             </button>
           </div>
-          {verMes && <MesCompacto dias={dias} escolhido={dia.iso} hoje={hoje} onEscolher={escolher} />}
+          {verMes && <MesCompacto resolver={resolver} escolhido={dia.iso} hoje={hoje} onEscolher={escolher} />}
 
           <div className="sl-modos mp-grupo" role="radiogroup" aria-label="Como usar o salmo">
             {MODOS.map((m) => (
