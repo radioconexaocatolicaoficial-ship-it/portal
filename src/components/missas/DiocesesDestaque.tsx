@@ -5,23 +5,20 @@ import type { DioceseDestaque } from "@/lib/dioceses-destaque";
 
 const distTexto = (d: number) => (d < 1 ? `${Math.round(d * 1000)} m` : `${Math.round(d).toLocaleString("pt-BR")} km`);
 
-function Card({ d, rotulo }: { d: DioceseDestaque; rotulo: string }) {
+function Card({ d, rotulo, cor }: { d: DioceseDestaque; rotulo: string; cor: string }) {
   return (
     <li className="mi-catedral-card">
-      <div className="mi-catedral-card-foto">
-        {d.foto ? (
-          <img src={d.foto} alt={d.catedral} loading="lazy" />
-        ) : (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
-          </svg>
-        )}
-        <span className="mi-catedral-card-selo">{rotulo}</span>
+      <div className="mi-catedral-card-header" style={{ background: cor }}>
+        <svg viewBox="0 0 24 24" className="mi-catedral-card-icone" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
+        </svg>
+        <div>
+          <p className="mi-catedral-card-diocese">{rotulo}</p>
+          <h3 className="mi-catedral-card-nome">{d.catedral}</h3>
+          <p className="mi-catedral-card-ende">{[d.nome, d.endereco].filter(Boolean).join(" · ")}</p>
+        </div>
       </div>
       <div className="mi-catedral-card-corpo">
-        <p className="mi-catedral-card-diocese">{d.nome}</p>
-        <h3 className="mi-catedral-card-nome">{d.catedral}</h3>
-        {d.endereco && <p className="mi-catedral-card-ende">{d.endereco}</p>}
         {d.km !== null && <p className="mi-catedral-card-dist">{distTexto(d.km)} de você</p>}
         {d.horarios.length > 0 ? (
           <ul className="mi-catedral-card-horas">
@@ -84,7 +81,7 @@ export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
   return (
     <ul className="mi-catedrais-grade">
       {dioceses.slice(0, 2).map((d, i) => (
-        <Card key={d.id} d={i === 0 ? { ...d, km: null } : d} rotulo={rotulos[i]} />
+        <Card key={d.id} d={i === 0 ? { ...d, km: null } : d} rotulo={rotulos[i]} cor={i === 0 ? "#0b2668" : "#1a3a6b"} />
       ))}
     </ul>
   );
