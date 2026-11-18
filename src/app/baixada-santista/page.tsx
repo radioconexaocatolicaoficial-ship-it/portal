@@ -3,6 +3,7 @@ import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { type Paroquia, Paroquias, SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
 import { ConteudoBaixada } from "@/components/baixada/ConteudoBaixada";
 import { TopCard } from "@/components/news/Cards";
+import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
 import { RadioAoVivo } from "@/components/radio/RadioAoVivo";
 import { getAgendaSantos } from "@/lib/agenda-santos";
 import { getAllNews } from "@/lib/news";
@@ -30,6 +31,7 @@ export default async function BaixadaSantistaPage() {
     <main>
       <SubMenuBaixada extras={[{ id: "avisos", label: "Avisos" }]} />
       <RadioAoVivo larguraTotal />
+      <CaminhadaBanner />
 
       <div className="max-w-site">
         <h1 className="sr-only">

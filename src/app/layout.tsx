@@ -59,7 +59,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ForaDoPainel>
             <Header editorias={EDITORIAS.map(({ slug, name, color }) => ({ slug, name, color }))} liturgyLabel={label} />
           </ForaDoPainel>
-          <CaminhadaBanner />
+          <div className="cam27-layout-slot">
+            <CaminhadaBanner />
+          </div>
           <div id="conteudo">{children}</div>
           <ForaDoPainel>
             <Footer />

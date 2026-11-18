@@ -8950,6 +8950,11 @@ dialog.iglmid-dialog::backdrop {
   color: var(--tinta-3);
 }
 
+/* Oculta o slot do layout nas páginas que já têm CaminhadaBanner após o RadioAoVivo */
+body:has(.radio-aovivo-total) .cam27-layout-slot {
+  display: none;
+}
+
 /* Popup */
 dialog.cam27-popup {
   border: none;
@@ -9514,29 +9519,92 @@ a.mi-novena:hover {
   margin-top: 1.75rem;
 }
 
-/* Catedral */
-.mi-catedral {
+/* Catedrais: dois cards lado a lado */
+.mi-catedrais-grade {
   display: grid;
-  gap: 1.25rem;
-  padding: 1.25rem 1.4rem;
-  border-radius: 1.25rem;
-  border: 1px solid var(--linha);
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 @media (width >= 48rem) {
-  .mi-catedral {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
+  .mi-catedrais-grade {
+    grid-template-columns: 1fr 1fr;
   }
 }
-.mi-catedral-horas {
-  display: grid;
-  gap: 0.4rem;
+.mi-catedral-card {
+  border-radius: 1.1rem;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  display: flex;
+  flex-direction: column;
 }
-.mi-catedral-horas li {
-  padding: 0.55rem 0.8rem;
-  border-radius: 0.7rem;
-  background: var(--nevoa);
+.mi-catedral-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  color: #fff;
+}
+.mi-catedral-card-icone {
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  opacity: 0.9;
+}
+.mi-catedral-card-diocese {
+  font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.mi-catedral-card-nome {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 0.1rem;
+}
+.mi-catedral-card-ende {
+  font-size: 0.75rem;
+  opacity: 0.75;
+  margin-top: 0.3rem;
+  line-height: 1.4;
+}
+.mi-catedral-card-corpo {
+  padding: 0.9rem 1.1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+}
+.mi-catedral-card-horas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.mi-catedral-card-horas li {
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.55rem;
+  background: var(--nevoa);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.mi-catedral-card-conf {
+  font-size: 0.8rem;
+  color: var(--tinta-2);
+  line-height: 1.4;
+}
+.mi-catedral-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  align-self: flex-start;
 }
 .mi-novena-agora .mi-novena-selo {
   background: var(--manto);

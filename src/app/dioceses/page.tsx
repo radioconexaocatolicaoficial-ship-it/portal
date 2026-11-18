@@ -3,6 +3,7 @@ import Link from "next/link";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { DiocesesMundo } from "@/components/dioceses/DiocesesMundo";
 import { TopCard } from "@/components/news/Cards";
+import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
 import { RadioAoVivo } from "@/components/radio/RadioAoVivo";
 import { DESTAQUES, DIOCESES, paises, porId } from "@/lib/dioceses";
 import { getAllNews } from "@/lib/news";
@@ -37,7 +38,7 @@ export default async function DiocesesPage() {
     <main>
       <DiocesesMundo
         destaques={destaques}
-        banner={<RadioAoVivo larguraTotal />}
+        banner={<><RadioAoVivo larguraTotal /><CaminhadaBanner /></>}
         totalDioceses={DIOCESES.length}
         totalPaises={totalPaises}
       >
