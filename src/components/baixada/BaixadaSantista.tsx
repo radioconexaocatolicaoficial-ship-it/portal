@@ -107,7 +107,7 @@ export function SubMenuBaixada({ extras = [] }: { extras?: { id: string; label: 
 
 /** Janela com tudo da paróquia: foto, endereço, telefone, mapa, missas e clero. */
 function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => void }) {
-  const lugar = p ? `${p.nome}, ${p.endereco ?? p.cidade}` : "";
+  const lugar = p ? `${p.nome}, ${(p.endereco ?? p.cidade).replace(/\s*\|\s*/g, ", ")}` : "";
   return (
     <Janela aberta={Boolean(p)} onFechar={onFechar} titulo={p?.nome ?? "Paróquia"} subtitulo={p ? `${p.cidade}, Diocese de Santos` : undefined} className="bs-janela">
       {p && (
@@ -153,6 +153,7 @@ function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => v
               )}
             </div>
             {p.endereco && (
+              <div>
               <iframe
                 className="bs-janela-mapa"
                 title={`Mapa: ${p.nome}`}
@@ -160,6 +161,21 @@ function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => v
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
+            <div className="bs-rotas">
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lugar)}&travelmode=driving`} target="_blank" rel="noopener" className="bs-rota bs-rota-carro">
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2.5M19 16v2.5M3.5 11h17M8 13.5h.01M16 13.5h.01" />
+                </svg>
+                Rota de carro ou moto
+              </a>
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lugar)}&travelmode=transit`} target="_blank" rel="noopener" className="bs-rota">
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 3h12a2 2 0 0 1 2 2v12H4V5a2 2 0 0 1 2-2ZM4 11h16M4 7h16M7 17v3M17 17v3M7.5 14h.01M16.5 14h.01" />
+                </svg>
+                Como chegar de transporte público
+              </a>
+            </div>
+              </div>
             )}
           </div>
           <p className="bs-janela-nota">Dados do site oficial da Diocese de Santos. Confirme os horários com a paróquia.</p>
