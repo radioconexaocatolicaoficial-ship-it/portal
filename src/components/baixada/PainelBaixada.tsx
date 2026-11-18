@@ -306,9 +306,19 @@ export function PainelBaixada() {
     carregar();
   }, [carregar]);
 
-  if (!sessao) return <p className="adm-carregando">Carregando…</p>;
-  if (!sessao.logado) return <Login primeiro={!sessao.senhaDefinida} aoEntrar={carregar} />;
-  if (!dados) return <p className="adm-carregando">Carregando…</p>;
+  if (!sessao || (sessao.logado && !dados))
+    return (
+      <div className="wp-entrar">
+        <p className="adm-carregando">Carregando…</p>
+      </div>
+    );
+  if (!sessao.logado)
+    return (
+      <div className="wp-entrar">
+        <Login primeiro={!sessao.senhaDefinida} aoEntrar={carregar} />
+      </div>
+    );
+  if (!dados) return null;
 
   const apagar = async (colecao: Aba, id: string, nome: string) => {
     if (!confirm(`Apagar "${nome}"? Não dá para desfazer.`)) return;
@@ -323,48 +333,75 @@ export function PainelBaixada() {
     carregar();
   };
 
+  const MENU: [Aba, string, string][] = [
+    ["avisos", "Notícias e avisos", "M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"],
+    ["formularios", "Formulários", "M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4"],
+    ["enquetes", "Enquetes", "M5 20V10M12 20V4M19 20v-7"],
+  ];
+  const contagem = { avisos: dados.avisos.length, formularios: dados.formularios.length, enquetes: dados.enquetes.length };
+  const titulos = { avisos: "Notícias e avisos", formularios: "Formulários", enquetes: "Enquetes" };
+
   return (
-    <div className="adm">
-      <div className="adm-topo">
-        <div>
-          <h1>Painel da Diocese de Santos</h1>
-          <p>
-            O que você publicar aqui aparece em{" "}
-            <a href="/baixada-santista#avisos" target="_blank" className="underline">
-              conexaocatolica.com/baixada-santista
-            </a>
-            .
-          </p>
-        </div>
-        <button type="button" className="dio-btn-leve" onClick={sair}>
-          Sair
-        </button>
-      </div>
+    <div className="wp">
+      <header className="wp-barra">
+        <span className="wp-barra-marca">
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 3v18M7 8h10" />
+          </svg>
+          Painel · Diocese de Santos
+        </span>
+        <a href="/baixada-santista" target="_blank" className="wp-barra-link">
+          Ver a página
+        </a>
+      </header>
 
-      <div className="dio-abas" role="tablist">
-        {(
-          [
-            ["avisos", `Notícias e avisos (${dados.avisos.length})`],
-            ["formularios", `Formulários (${dados.formularios.length})`],
-            ["enquetes", `Enquetes (${dados.enquetes.length})`],
-          ] as [Aba, string][]
-        ).map(([id, t]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={aba === id}
-            className="dio-aba"
-            onClick={() => {
-              setAba(id);
-              setEditando(null);
-            }}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      <aside className="wp-lateral" aria-label="Menu do painel">
+        <nav>
+          <ul>
+            {MENU.map(([id, nome, d]) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  className="wp-item"
+                  aria-current={aba === id ? "page" : undefined}
+                  onClick={() => {
+                    setAba(id);
+                    setEditando(null);
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={d} />
+                  </svg>
+                  <span>{nome}</span>
+                  <small>{contagem[id]}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <ul className="wp-lateral-fim">
+            <li>
+              <a href="/baixada-santista" target="_blank" className="wp-item">
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+                </svg>
+                <span>Ver página</span>
+              </a>
+            </li>
+            <li>
+              <button type="button" className="wp-item" onClick={sair}>
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
+                </svg>
+                <span>Sair</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </aside>
 
+      <main className="wp-conteudo">
+        <h1 className="wp-titulo">{editando ? (editando.id ? `Editar: ${titulos[aba].toLowerCase()}` : `Novo: ${titulos[aba].toLowerCase()}`) : titulos[aba]}</h1>
+        <div className="wp-caixa">
       <div className="dio-painel">
         {editando ? (
           aba === "avisos" ? (
@@ -439,7 +476,9 @@ export function PainelBaixada() {
           </>
         )}
       </div>
-      <p className="adm-pasta">Arquivos guardados no servidor em: {sessao.pasta}</p>
+        </div>
+        <p className="adm-pasta">Arquivos guardados no servidor em: {sessao.pasta}</p>
+      </main>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
 import { PlayerBar } from "@/components/player/PlayerBar";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
+import { ForaDoPainel } from "@/components/ForaDoPainel";
 import { RadioBolha } from "@/components/player/RadioBolha";
 import { A11Y_BOOT } from "@/components/a11y/prefs";
 import { SecoesAcessiveis } from "@/components/a11y/SecoesAcessiveis";
@@ -54,13 +55,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Pular para o conteúdo
         </a>
         <PlayerProvider>
-          <Header editorias={EDITORIAS.map(({ slug, name, color }) => ({ slug, name, color }))} liturgyLabel={label} />
+          <ForaDoPainel>
+            <Header editorias={EDITORIAS.map(({ slug, name, color }) => ({ slug, name, color }))} liturgyLabel={label} />
+          </ForaDoPainel>
           <div id="conteudo">{children}</div>
-          <Footer />
-          <PlayerBar />
-          <RadioBolha />
-          <BottomNav />
-          <SecoesAcessiveis />
+          <ForaDoPainel>
+            <Footer />
+            <PlayerBar />
+            <RadioBolha />
+            <BottomNav />
+            <SecoesAcessiveis />
+          </ForaDoPainel>
         </PlayerProvider>
       </body>
     </html>

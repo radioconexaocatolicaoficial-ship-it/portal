@@ -8139,3 +8139,189 @@ details[open] > summary.el-bloco-cab::after {
   font-size: 0.8rem;
   color: var(--tinta-3);
 }
+
+/* =====================================================================
+   PAINEL ADMIN no estilo WordPress: barra no topo, menu lateral escuro e conteúdo em caixas brancas
+   ===================================================================== */
+.wp,
+.wp-entrar {
+  min-height: 100dvh;
+  background: #f0f0f1;
+  color: #1d2327;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+.wp-entrar {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+.wp-entrar .adm-login {
+  width: 100%;
+  margin: 0;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+.wp {
+  display: grid;
+  grid-template-columns: 13.5rem minmax(0, 1fr);
+  grid-template-rows: 2.75rem 1fr;
+}
+.wp-barra {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1d2327;
+  color: #f0f0f1;
+  padding-inline: 1rem;
+  font-size: 0.88rem;
+}
+.wp-barra-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.wp-barra-marca svg {
+  color: var(--ouro);
+}
+.wp-barra-link {
+  color: #c3c4c7;
+}
+.wp-barra-link:hover {
+  color: #72aee6;
+}
+.wp-lateral {
+  background: #1d2327;
+  padding-top: 0.5rem;
+}
+.wp-lateral nav {
+  position: sticky;
+  top: 0;
+  display: flex;
+  min-height: calc(100dvh - 3.25rem);
+  flex-direction: column;
+  justify-content: space-between;
+}
+.wp-lateral-fim {
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  padding-block: 0.5rem;
+}
+.wp-item {
+  display: flex;
+  width: 100%;
+  min-height: 2.6rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding-inline: 0.9rem;
+  text-align: left;
+  font-size: 0.92rem;
+  color: #f0f0f1;
+  transition: background-color 0.12s, color 0.12s;
+}
+.wp-item svg {
+  flex-shrink: 0;
+  color: #a7aaad;
+}
+.wp-item span {
+  flex: 1;
+}
+.wp-item small {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  padding: 0 0.45rem;
+  font-size: 0.72rem;
+}
+.wp-item:hover {
+  background: #2c3338;
+  color: #72aee6;
+}
+.wp-item:hover svg {
+  color: #72aee6;
+}
+.wp-item[aria-current="page"] {
+  background: #2271b1;
+  color: #fff;
+}
+.wp-item[aria-current="page"] svg {
+  color: #fff;
+}
+.wp-conteudo {
+  min-width: 0;
+  padding: 1.25rem 1.5rem 3rem;
+}
+.wp-titulo {
+  margin-bottom: 1rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+.wp-caixa {
+  border: 1px solid #c3c4c7;
+  background: #fff;
+  padding: 1.25rem;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
+}
+.wp .dio-btn,
+.wp-entrar .dio-btn {
+  border-radius: 0.25rem;
+  background: #2271b1;
+  min-height: 2.25rem;
+  padding-inline: 0.9rem;
+  font-size: 0.9rem;
+}
+.wp .dio-btn:hover,
+.wp-entrar .dio-btn:hover {
+  background: #135e96;
+}
+.wp .dio-btn-leve {
+  border-radius: 0.25rem;
+  border-color: #2271b1;
+  color: #2271b1;
+  min-height: 2.1rem;
+  padding-inline: 0.75rem;
+  font-size: 0.88rem;
+}
+.wp .dio-btn-leve:hover {
+  background: #f6f7f7;
+}
+.wp .campo-bs,
+.wp-entrar .campo-bs {
+  border-radius: 0.25rem;
+  border-color: #8c8f94;
+}
+.wp .adm-lista > li {
+  border-radius: 0;
+  border-color: #dcdcde;
+}
+.wp .adm-lista > li:hover {
+  background: #f6f7f7;
+}
+.wp .adm-lista strong {
+  color: #2271b1;
+}
+/* Celular: o menu lateral vira uma barra de abas no topo */
+@media (width < 48rem) {
+  .wp {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+  .wp-lateral nav {
+    position: static;
+    min-height: 0;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .wp-lateral ul {
+    display: flex;
+  }
+  .wp-lateral-fim {
+    border-top: 0;
+    padding-block: 0;
+  }
+  .wp-item {
+    white-space: nowrap;
+  }
+  .wp-conteudo {
+    padding: 1rem;
+  }
+}

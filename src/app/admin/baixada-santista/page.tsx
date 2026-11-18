@@ -8,8 +8,6 @@ export const metadata: Metadata = {
 
 export default function AdminBaixadaPage() {
   return (
-    <main className="max-w-site py-8">
-      <PainelBaixada />
-    </main>
+    <PainelBaixada />
   );
 }
