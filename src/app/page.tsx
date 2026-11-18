@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SectionTitle, TitleCard, TopCard } from "@/components/news/Cards";
+import { SectionTitle, TopCard } from "@/components/news/Cards";
 import { BibleCard } from "@/components/biblia/BibleCard";
 import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard";
 import { MusicasCard } from "@/components/musicas/MusicasCard";
@@ -25,15 +25,12 @@ import { BannerRobertoPires } from "@/components/BannersRodape";
 import { getLiturgia } from "@/lib/liturgia";
 import { getAgendaSantos } from "@/lib/agenda-santos";
 import { CardEvento, type EventoCapa } from "@/components/news/CardEvento";
-import { type Article, articleHref, editoriaOf, getAllNews } from "@/lib/news";
+import { type Article, articleHref, getAllNews } from "@/lib/news";
 import { getLatestEpisodes } from "@/lib/podcasts";
 import { getLatestVideos } from "@/lib/youtube";
 import { YouTubeSection } from "@/components/YouTubeSection";
 import { PregadoresSection } from "@/components/PregadoresSection";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
-
-/** Editorias em destaque na capa, na ordem em que aparecem. */
-const HOME_BLOCKS = ["igreja", "brasil", "mundo", "sao-paulo", "litoral", "esporte", "saude", "educacao"];
 
 /** Assuntos intercalados em "Últimas notícias", nesta ordem. */
 const LATEST_TOPICS = ["entretenimento", "esporte", "cinema", "saude"];
@@ -318,31 +315,6 @@ export default async function Home() {
 
       {/* Igreja na Mídia */}
       <PregadoresSection />
-
-      {/* Editorias */}
-      <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 md:grid-cols-2 xl:grid-cols-4">
-        {HOME_BLOCKS.map((slug) => {
-          const ed = editoriaOf(slug);
-          const items = news.filter((a) => a.tags.includes(slug) && !used.has(a.id));
-          if (!items.length) return null;
-          const top = items.find((a) => a.image && !fotosUsadas.has(chaveFoto(a.image))) ?? items.find((a) => a.image) ?? items[0];
-          if (top.image) fotosUsadas.add(chaveFoto(top.image));
-          const rest = items.filter((a) => a.id !== top.id);
-          return (
-            <section key={slug}>
-              <SectionTitle title={ed.name} href={`/noticias/${slug}`} color={ed.color} action="Ver mais" />
-              <div className="mt-3">
-                <TopCard article={top} />
-                <div className="mt-2 divide-y divide-[var(--linha)]">
-                  {rest.slice(0, 3).map((a) => (
-                    <TitleCard key={a.id} article={a} />
-                  ))}
-                </div>
-              </div>
-            </section>
-          );
-        })}
-      </div>
 
       {/* Vídeos do YouTube da rádio: 4 vídeos na largura do site */}
       <YouTubeSection videos={videos} />
