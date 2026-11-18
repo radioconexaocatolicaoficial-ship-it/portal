@@ -27,7 +27,7 @@ import { getAgendaSantos } from "@/lib/agenda-santos";
 import { CardEvento, type EventoCapa } from "@/components/news/CardEvento";
 import { type Article, articleHref, editoriaOf, getAllNews } from "@/lib/news";
 import { getLatestEpisodes } from "@/lib/podcasts";
-import { getLatestVideos, getVideosPregadores } from "@/lib/youtube";
+import { getLatestVideos } from "@/lib/youtube";
 import { YouTubeSection } from "@/components/YouTubeSection";
 import { PregadoresSection } from "@/components/PregadoresSection";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
@@ -39,14 +39,13 @@ const HOME_BLOCKS = ["igreja", "brasil", "mundo", "sao-paulo", "litoral", "espor
 const LATEST_TOPICS = ["entretenimento", "esporte", "cinema", "saude"];
 
 export default async function Home() {
-  const [news, lit, episodes, videos, calendarioMusicas, agendaSantos, videosPregadores] = await Promise.all([
+  const [news, lit, episodes, videos, calendarioMusicas, agendaSantos] = await Promise.all([
     getAllNews(),
     getLiturgia(),
     getLatestEpisodes(),
     getLatestVideos(4),
     getCalendario(),
     getAgendaSantos(),
-    getVideosPregadores(2),
   ]);
   // Carrossel de destaque: o ENF 2027 e as três notícias mais recentes da CNBB com foto.
   const cnbb = news.filter((a) => a.source === "CNBB" && a.image).slice(0, 3);
@@ -317,8 +316,8 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Pregadores Católicos (substitui "Mais notícias") */}
-      <PregadoresSection videos={videosPregadores} />
+      {/* Igreja na Mídia */}
+      <PregadoresSection />
 
       {/* Editorias */}
       <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 md:grid-cols-2 xl:grid-cols-4">
