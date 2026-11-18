@@ -69,7 +69,12 @@ export function SubMenuBaixada({ extras = [] }: { extras?: { id: string; label: 
   return (
     <nav aria-label="Navegação da Diocese de Santos" className="dio-sub">
       <div className="dio-sub-inner max-w-site">
-        <span className="dio-sub-marca">Diocese de Santos</span>
+        <span className="dio-sub-marca">
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3v18M7 8h10" />
+          </svg>
+          Diocese de Santos
+        </span>
         <ul ref={lista} className="dio-sub-lista">
           {itens.map((i) => (
             <li key={i.id}>

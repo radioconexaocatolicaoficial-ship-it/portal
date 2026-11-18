@@ -7911,3 +7911,38 @@ details[open] > summary.el-bloco-cab::after {
   font-size: 0.78rem;
   color: var(--tinta-3);
 }
+
+/* Abas do menu: retângulo de cantos arredondados ao passar o mouse (ou focar pelo teclado) */
+.cc-links .cc-link:not(.cc-link-destaque) {
+  isolation: isolate;
+}
+.cc-links .cc-link:not(.cc-link-destaque)::before {
+  content: "";
+  position: absolute;
+  inset: 0.45rem 0.2rem;
+  z-index: -1;
+  border-radius: 0.6rem;
+  background: rgb(18 60 156 / 0.1);
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.cc-links li:first-child .cc-link::before {
+  left: -0.65rem;
+}
+.cc-links li:last-child .cc-link::before {
+  right: -0.65rem;
+}
+.cc-links .cc-link:not(.cc-link-destaque):hover::before,
+.cc-links .cc-link:not(.cc-link-destaque):focus-visible::before {
+  opacity: 1;
+  transform: none;
+}
+:root[data-theme="dark"] .cc-links .cc-link::before {
+  background: rgb(255 255 255 / 0.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-links .cc-link::before {
+    transition: none;
+  }
+}
