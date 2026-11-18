@@ -16,9 +16,22 @@ export type Paroquia = {
 };
 
 const SECOES = [
+  { id: "bispo", label: "Bispo" },
+  { id: "eventos", label: "Eventos" },
   { id: "noticias", label: "Notícias" },
   { id: "paroquias", label: "Paróquias" },
+  { id: "padres", label: "Padres" },
 ];
+
+export type Clerigo = {
+  nome: string;
+  tipo: "Diocesano" | "Religioso" | "Diácono";
+  foto: string | null;
+  nascimento: string | null;
+  ordenacao: string | null;
+  link: string | null;
+  paroquias: { nome: string; cidade: string; funcao: string }[];
+};
 
 const semAcento = (s: string) =>
   s
@@ -185,6 +198,89 @@ export function Paroquias({ paroquias }: { paroquias: Paroquia[] }) {
         })}
       </ul>
       {visiveis.length === 0 && <p className="dio-vazio">Nenhuma paróquia encontrada. Tente outro nome ou bairro.</p>}
+    </div>
+  );
+}
+
+const TIPOS_CLERO: { id: Clerigo["tipo"] | null; label: string }[] = [
+  { id: null, label: "Todos" },
+  { id: "Diocesano", label: "Padres diocesanos" },
+  { id: "Religioso", label: "Padres religiosos" },
+  { id: "Diácono", label: "Diáconos" },
+];
+
+/** Todo o clero da diocese, com a paróquia onde cada um atua; filtro por tipo e por cidade, e busca. */
+export function Padres({ clero }: { clero: Clerigo[] }) {
+  const [tipo, setTipo] = useState<Clerigo["tipo"] | null>(null);
+  const [cidade, setCidade] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
+  const [todos, setTodos] = useState(false);
+  const cidades = useMemo(() => [...new Set(clero.flatMap((c) => c.paroquias.map((p) => p.cidade)))].sort((a, b) => a.localeCompare(b, "pt")), [clero]);
+
+  const visiveis = clero.filter((c) => {
+    if (tipo && c.tipo !== tipo) return false;
+    if (cidade && !c.paroquias.some((p) => p.cidade === cidade)) return false;
+    const q = semAcento(busca.trim());
+    return !q || semAcento(`${c.nome} ${c.paroquias.map((p) => `${p.nome} ${p.cidade}`).join(" ")}`).includes(q);
+  });
+  const LIMITE = 24;
+  const mostrados = todos || busca || cidade ? visiveis : visiveis.slice(0, LIMITE);
+
+  return (
+    <div>
+      <div className="dio-chips" role="group" aria-label="Tipo">
+        {TIPOS_CLERO.map((t) => (
+          <button key={t.label} type="button" className="dio-chip" aria-pressed={tipo === t.id} onClick={() => setTipo(t.id)}>
+            {t.label} <small>{t.id ? clero.filter((c) => c.tipo === t.id).length : clero.length}</small>
+          </button>
+        ))}
+      </div>
+      <div className="dio-cabeca mt-3">
+        <label className="dio-select">
+          <span className="sr-only">Cidade</span>
+          <select value={cidade ?? ""} onChange={(e) => setCidade(e.target.value || null)}>
+            <option value="">Todas as cidades</option>
+            {cidades.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <label className="dio-campo dio-campo-curto">
+          <span className="sr-only">Buscar padre ou paróquia</span>
+          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar padre ou paróquia" autoComplete="off" />
+        </label>
+      </div>
+
+      <ul className="bs-clero">
+        {mostrados.map((c) => (
+          <li key={`${c.nome}${c.link}`} className="bs-padre">
+            {c.foto ? <img src={c.foto} alt={`Foto de ${c.nome}`} loading="lazy" referrerPolicy="no-referrer" /> : <span className="bs-padre-sem-foto" aria-hidden="true">✝</span>}
+            <div className="bs-padre-corpo">
+              <span className="dio-tipo">{c.tipo === "Diácono" ? "Diácono" : `Padre ${c.tipo.toLowerCase()}`}</span>
+              <h3>{c.nome}</h3>
+              {c.paroquias.length > 0 ? (
+                <ul className="bs-padre-paroquias">
+                  {c.paroquias.map((p) => (
+                    <li key={p.nome + p.cidade}>
+                      {p.funcao && <strong>{p.funcao}: </strong>}
+                      {p.nome}, {p.cidade}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="bs-padre-sem">Sem paróquia indicada no site da diocese</p>
+              )}
+              {c.ordenacao && <p className="bs-padre-data">Ordenação: {c.ordenacao}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {visiveis.length === 0 && <p className="dio-vazio">Ninguém encontrado. Tente outro nome ou paróquia.</p>}
+      {!todos && !busca && !cidade && visiveis.length > LIMITE && (
+        <button type="button" className="dio-btn-leve mt-4" onClick={() => setTodos(true)}>
+          Ver todos os {visiveis.length}
+        </button>
+      )}
     </div>
   );
 }

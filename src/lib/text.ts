@@ -3,11 +3,19 @@ const NAMED: Record<string, string> = {
   mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", laquo: "«", raquo: "»",
 };
 
+// Letras acentuadas: &aacute; &Atilde; &ccedil; ... = letra + acento combinado.
+const ACENTOS: Record<string, string> = { acute: "́", grave: "̀", circ: "̂", tilde: "̃", uml: "̈", cedil: "̧" };
+const OUTROS: Record<string, string> = { ordm: "º", ordf: "ª", deg: "°", iexcl: "¡", iquest: "¿", szlig: "ß", euro: "€", copy: "©", reg: "®", bull: "•", middot: "·" };
+
 export function decodeEntities(s: string): string {
   return s
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&([a-z]+);/gi, (m, n) => NAMED[n.toLowerCase()] ?? m);
+    .replace(/&([a-z]+);/gi, (m, n: string) => {
+      const acento = n.match(/^([a-z])(acute|grave|circ|tilde|uml|cedil)$/i);
+      if (acento) return (acento[1] + ACENTOS[acento[2].toLowerCase()]).normalize("NFC");
+      return NAMED[n.toLowerCase()] ?? OUTROS[n.toLowerCase()] ?? m;
+    });
 }
 
 export function stripHtml(html: string): string {

@@ -7946,3 +7946,196 @@ details[open] > summary.el-bloco-cab::after {
     transition: none;
   }
 }
+
+/* Diocese de Santos: destaque do bispo (texto à esquerda, foto à direita) */
+.bs-bispo {
+  display: grid;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, #0b2668 0%, #0e7490 100%);
+  color: #fff;
+}
+@media (width >= 48rem) {
+  .bs-bispo {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+.bs-bispo-texto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.75rem 1.5rem;
+  color: rgb(255 255 255 / 0.88);
+  line-height: 1.6;
+}
+@media (width >= 64rem) {
+  .bs-bispo-texto {
+    padding: 2.5rem 3rem;
+  }
+}
+.bs-bispo-cargo {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ouro);
+}
+.bs-bispo h2 {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: #fff;
+}
+.bs-bispo-lema {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 1.1rem;
+  font-style: italic;
+  color: #fff;
+}
+.bs-bispo-dados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  font-size: 0.9rem;
+}
+.bs-bispo-dados dt {
+  font-weight: 700;
+  color: var(--ouro);
+}
+.bs-bispo .dio-links a {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+.bs-bispo .dio-links a:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+.bs-bispo-foto {
+  width: 100%;
+  height: 100%;
+  min-height: 18rem;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+/* Eventos da diocese */
+.bs-eventos {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+@media (width >= 48rem) {
+  .bs-eventos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 80rem) {
+  .bs-eventos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.bs-evento {
+  display: flex;
+  height: 100%;
+  align-items: flex-start;
+  gap: 0.85rem;
+  border-radius: 1rem;
+  border: 1px solid var(--linha);
+  padding: 0.85rem 1rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.bs-evento:hover {
+  border-color: #0e7490;
+  box-shadow: 0 8px 22px rgb(11 38 104 / 0.08);
+}
+.bs-evento-data {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.4rem;
+  border-radius: 0.75rem;
+  background: #0e7490;
+  padding: 0.35rem 0;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: lowercase;
+}
+.bs-evento-data strong {
+  font-size: 1.45rem;
+  font-weight: 900;
+}
+.bs-evento-titulo {
+  display: block;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.bs-evento-quando {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--tinta-2);
+}
+
+/* Padres e diáconos */
+.bs-clero {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+@media (width >= 40rem) {
+  .bs-clero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 64rem) {
+  .bs-clero {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.bs-padre {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--linha);
+  background: var(--papel);
+}
+.bs-padre > img,
+.bs-padre-sem-foto {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.bs-padre-sem-foto {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0e7490, #0b2668);
+  color: rgb(255 255 255 / 0.35);
+  font-size: 3rem;
+}
+.bs-padre-corpo {
+  padding: 0.85rem 1rem 1rem;
+}
+.bs-padre h3 {
+  margin-top: 0.4rem;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.bs-padre-paroquias {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.45rem;
+  font-size: 0.86rem;
+  color: var(--tinta-2);
+}
+.bs-padre-sem,
+.bs-padre-data {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--tinta-3);
+}
