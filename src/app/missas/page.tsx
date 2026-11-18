@@ -3,6 +3,7 @@ import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
 import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
 import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard";
+import { CatedraisDestaques, type DadosCatedral } from "@/components/missas/CatedraisDestaques";
 import { MissasPerto, type ParoquiaMissa } from "@/components/missas/MissasPerto";
 import { NovenasDoCalendario } from "@/components/missas/NovenasDoCalendario";
 import { MusicasCard } from "@/components/musicas/MusicasCard";
@@ -30,23 +31,12 @@ const SECOES = [
   { id: "noticias", label: "Notícias" },
 ];
 
-type Catedral = {
-  nome: string;
-  diocese: string;
-  endereco: string;
-  confissoes?: string;
-  whatsapp?: string;
-  horarios: string[];
-  cor: string;
-};
-
-const CATEDRAIS: Catedral[] = [
+const CATEDRAIS: DadosCatedral[] = [
   {
     nome: "Catedral de São Miguel Arcanjo",
     diocese: "Diocese de São Miguel Paulista",
     endereco: "Praça Padre Aleixo Monteiro Mafra, 11 · São Miguel Paulista, São Paulo",
     confissoes: "Quarta: 17h às 19h · Quinta a sábado: 9h às 11h30",
-    whatsapp: "https://wa.me/5511999089747",
     horarios: [
       "Domingo: 8h, 10h e 19h",
       "Segunda a sábado: 12h",
@@ -55,19 +45,22 @@ const CATEDRAIS: Catedral[] = [
       "Quinta e sábado: 18h (Capela dos Índios)",
     ],
     cor: "#0b2668",
+    lat: -23.5086,
+    lon: -46.4382,
   },
   {
     nome: "Catedral de Santos",
     diocese: "Diocese de Santos",
     endereco: "Praça Mauá, s/n · Centro Histórico, Santos, SP",
     confissoes: "Antes das missas",
-    whatsapp: "https://wa.me/5513999999999",
     horarios: [
       "Domingo: 7h, 9h, 11h e 19h",
       "Segunda a sexta: 7h e 18h30",
       "Sábado: 8h e 18h",
     ],
     cor: "#1a3a6b",
+    lat: -23.9336,
+    lon: -46.3326,
   },
 ];
 
@@ -173,42 +166,7 @@ export default async function MissasPage() {
             </h2>
             <OuvirSecao />
           </div>
-          <ul className="mi-catedrais-grade">
-            {CATEDRAIS.map((c) => (
-              <li key={c.nome} className="mi-catedral-card">
-                <div className="mi-catedral-card-header" style={{ background: c.cor }}>
-                  <svg viewBox="0 0 24 24" className="mi-catedral-card-icone" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
-                  </svg>
-                  <div>
-                    <p className="mi-catedral-card-diocese">{c.diocese}</p>
-                    <h3 className="mi-catedral-card-nome">{c.nome}</h3>
-                    <p className="mi-catedral-card-ende">{c.endereco}</p>
-                  </div>
-                </div>
-                <div className="mi-catedral-card-corpo">
-                  <ul className="mi-catedral-card-horas">
-                    {c.horarios.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
-                  </ul>
-                  {c.confissoes && (
-                    <p className="mi-catedral-card-conf">
-                      <span className="font-semibold">Confissões:</span> {c.confissoes}
-                    </p>
-                  )}
-                  {c.whatsapp && (
-                    <a href={c.whatsapp} target="_blank" rel="noopener" className="pill-btn mi-catedral-card-cta">
-                      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1Z" />
-                      </svg>
-                      WhatsApp
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <CatedraisDestaques catedrais={CATEDRAIS} />
         </section>
 
         <section id="perto" className="dio-secao" aria-labelledby="mi-perto-t">

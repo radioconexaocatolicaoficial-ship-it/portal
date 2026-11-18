@@ -8950,8 +8950,9 @@ dialog.iglmid-dialog::backdrop {
   color: var(--tinta-3);
 }
 
-/* Oculta o slot do layout nas páginas que já têm CaminhadaBanner após o RadioAoVivo */
-body:has(.radio-aovivo-total) .cam27-layout-slot {
+/* Oculta o slot do layout em páginas que renderizam CaminhadaBanner por conta própria */
+body:has(.radio-aovivo-total) .cam27-layout-slot,
+body:has(main[data-cam-inline]) .cam27-layout-slot {
   display: none;
 }
 
@@ -9599,12 +9600,13 @@ a.mi-novena:hover {
   color: var(--tinta-2);
   line-height: 1.4;
 }
-.mi-catedral-card-cta {
-  display: inline-flex;
+.mi-catedral-card-dist {
+  display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--tinta-2);
   margin-top: auto;
-  align-self: flex-start;
 }
 .mi-novena-agora .mi-novena-selo {
   background: var(--manto);
