@@ -317,6 +317,45 @@ function EditorEnquete({ inicial, aoSalvar, aoCancelar }: { inicial: Enquete; ao
   );
 }
 
+/* ---------------- Trocar senha ---------------- */
+function TrocarSenha({ aoTerminar }: { aoTerminar: () => void }) {
+  const [atual, setAtual] = useState("");
+  const [nova, setNova] = useState("");
+  const [repete, setRepete] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const trocar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (nova !== repete) return setMsg({ ok: false, t: "As duas novas senhas não são iguais." });
+    const r = await fetch(`${API}/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ senha: atual, nova }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) {
+      setMsg({ ok: true, t: "Senha trocada. Use a nova senha nos próximos acessos." });
+      setAtual("");
+      setNova("");
+      setRepete("");
+    } else setMsg({ ok: false, t: d.erro ?? "Não foi possível trocar a senha." });
+  };
+  return (
+    <form onSubmit={trocar} className="adm-editor grid max-w-md gap-1">
+      <label className="bs-rotulo">Senha atual</label>
+      <input type="password" className="campo-bs" value={atual} onChange={(e) => setAtual(e.target.value)} autoComplete="current-password" required />
+      <label className="bs-rotulo">Nova senha (mínimo 8 caracteres)</label>
+      <input type="password" className="campo-bs" value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" required minLength={8} />
+      <label className="bs-rotulo">Repita a nova senha</label>
+      <input type="password" className="campo-bs" value={repete} onChange={(e) => setRepete(e.target.value)} autoComplete="new-password" required minLength={8} />
+      {msg && <p className={msg.ok ? "bs-ok" : "bs-erro"}>{msg.t}</p>}
+      <div className="adm-acoes">
+        <button type="submit" className="dio-btn">
+          Trocar senha
+        </button>
+        <button type="button" className="dio-btn-leve" onClick={aoTerminar}>
+          Voltar
+        </button>
+      </div>
+    </form>
+  );
+}
+
 /* ---------------- Painel ---------------- */
 export function PainelBaixada() {
   const [sessao, setSessao] = useState<{ logado: boolean; senhaDefinida: boolean; pasta: string } | null>(null);
@@ -324,6 +363,7 @@ export function PainelBaixada() {
   const [aba, setAba] = useState<Aba>("avisos");
   const [editando, setEditando] = useState<Aviso | Formulario | Enquete | null>(null);
   const [vendoRespostas, setVendoRespostas] = useState<string | null>(null);
+  const [vendoSenha, setVendoSenha] = useState(false);
 
   const carregar = useCallback(async () => {
     const s = await (await fetch(`${API}/login`)).json();
@@ -391,10 +431,11 @@ export function PainelBaixada() {
                 <button
                   type="button"
                   className="wp-item"
-                  aria-current={aba === id ? "page" : undefined}
+                  aria-current={aba === id && !vendoSenha ? "page" : undefined}
                   onClick={() => {
                     setAba(id);
                     setEditando(null);
+                    setVendoSenha(false);
                   }}
                 >
                   <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -416,6 +457,14 @@ export function PainelBaixada() {
               </a>
             </li>
             <li>
+              <button type="button" className="wp-item" aria-current={vendoSenha ? "page" : undefined} onClick={() => setVendoSenha(true)}>
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3" />
+                </svg>
+                <span>Trocar senha</span>
+              </button>
+            </li>
+            <li>
               <button type="button" className="wp-item" onClick={sair}>
                 <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
@@ -428,8 +477,12 @@ export function PainelBaixada() {
       </aside>
 
       <main className="wp-conteudo">
-        <h1 className="wp-titulo">{editando ? (editando.id ? `Editar: ${titulos[aba].toLowerCase()}` : `Novo: ${titulos[aba].toLowerCase()}`) : titulos[aba]}</h1>
+        <h1 className="wp-titulo">{vendoSenha ? "Trocar senha" : editando ? (editando.id ? `Editar: ${titulos[aba].toLowerCase()}` : `Novo: ${titulos[aba].toLowerCase()}`) : titulos[aba]}</h1>
         <div className="wp-caixa">
+          {vendoSenha ? (
+            <TrocarSenha aoTerminar={() => setVendoSenha(false)} />
+          ) : (
+          <>
       <div className="dio-painel">
         {editando ? (
           aba === "avisos" ? (
@@ -504,6 +557,8 @@ export function PainelBaixada() {
           </>
         )}
       </div>
+          </>
+          )}
         </div>
         <p className="adm-pasta">Arquivos guardados no servidor em: {sessao.pasta}</p>
       </main>
