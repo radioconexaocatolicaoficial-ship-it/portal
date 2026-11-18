@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Build mais leve em memória: a hospedagem compartilhada da Hostinger encerra o build sem mensagem quando falta memória.
+  experimental: { cpus: 2, webpackMemoryOptimizations: true },
   // O Tailwind é processado pelo postcss.config.mjs (padrão do Next.js), sem regra especial do Turbopack.
   async redirects() {
     return [{ source: "/diocese-de-santos", destination: "/baixada-santista", permanent: false }];
