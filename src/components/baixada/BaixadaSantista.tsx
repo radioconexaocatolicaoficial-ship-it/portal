@@ -20,7 +20,6 @@ const SECOES = [
   { id: "eventos", label: "Eventos" },
   { id: "noticias", label: "Notícias" },
   { id: "paroquias", label: "Paróquias" },
-  { id: "padres", label: "Padres" },
 ];
 
 export type Clerigo = {

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
-import { type Clerigo, type Paroquia, Padres, Paroquias, SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
+import { type Paroquia, Paroquias, SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
 import { ConteudoBaixada } from "@/components/baixada/ConteudoBaixada";
 import { TopCard } from "@/components/news/Cards";
 import { RadioAoVivo } from "@/components/radio/RadioAoVivo";
 import { getAgendaSantos } from "@/lib/agenda-santos";
-import clero from "@/lib/clero-santos.json";
 import { getAllNews } from "@/lib/news";
 import paroquias from "@/lib/paroquias-santos.json";
 
@@ -157,17 +156,6 @@ export default async function BaixadaSantistaPage() {
           </div>
           <p className="text-sm text-[var(--tinta-3)]">Dados do site oficial da Diocese de Santos. Confirme os horários com a paróquia, que podem mudar em feriados e festas.</p>
           <Paroquias paroquias={lista} />
-        </section>
-
-        <section id="padres" className="dio-secao" aria-labelledby="bs-padres-t">
-          <div className="section-title" style={{ "--ed": "#0e7490" } as React.CSSProperties}>
-            <h2 id="bs-padres-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
-              Padres e diáconos da Diocese de Santos
-            </h2>
-            <OuvirSecao />
-          </div>
-          <p className="text-sm text-[var(--tinta-3)]">Clero da diocese e as paróquias onde cada um atua, conforme o site oficial da Diocese de Santos.</p>
-          <Padres clero={clero as Clerigo[]} />
         </section>
       </div>
     </main>
