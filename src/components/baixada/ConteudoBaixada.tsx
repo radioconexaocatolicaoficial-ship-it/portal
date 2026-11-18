@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Aviso, Campo, Enquete, Formulario, Midia } from "@/lib/baixada-dados";
+import type { Aviso, Campo, Enquete, Formulario, Midia, Redes } from "@/lib/baixada-dados";
 
 type Conteudo = { avisos: Aviso[]; formularios: Formulario[]; enquetes: Enquete[] };
 
@@ -47,6 +47,31 @@ function Midias({ midias, youtube, titulo }: { midias: Midia[]; youtube?: string
   );
 }
 
+const REDES_BOTOES: { k: keyof Redes; nome: string; cor: string; d: string }[] = [
+  { k: "instagram", nome: "Ver no Instagram", cor: "#e1306c", d: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17.5 6.5h.01" },
+  { k: "facebook", nome: "Ver no Facebook", cor: "#1877f2", d: "M14 8h2.5V4.5H14A3.5 3.5 0 0 0 10.5 8v2.5H8V14h2.5v6.5H14V14h2.5l.5-3.5h-3V8Z" },
+  { k: "tiktok", nome: "Ver no TikTok", cor: "#111", d: "M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 4.5" },
+  { k: "whatsapp", nome: "Falar no WhatsApp", cor: "#25d366", d: "M4 20l1.3-3.9A8 8 0 1 1 8 19.1Z" },
+];
+
+/** Botões para o post, vídeo ou conversa nas redes. */
+function BotoesRedes({ redes }: { redes?: Redes }) {
+  const lista = REDES_BOTOES.filter((r) => redes?.[r.k]);
+  if (!lista.length) return null;
+  return (
+    <p className="bs-redes">
+      {lista.map((r) => (
+        <a key={r.k} href={redes![r.k]} target="_blank" rel="noopener" style={{ "--rede": r.cor } as React.CSSProperties}>
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d={r.d} />
+          </svg>
+          {r.nome}
+        </a>
+      ))}
+    </p>
+  );
+}
+
 function CardAviso({ a }: { a: Aviso }) {
   const [aberto, setAberto] = useState(false);
   const capa = a.midias.find((m) => m.tipo === "imagem");
@@ -59,6 +84,7 @@ function CardAviso({ a }: { a: Aviso }) {
         <h3>{a.titulo}</h3>
         <div className="bs-aviso-texto">{aberto || !longo ? a.texto : `${a.texto.slice(0, 280).trimEnd()}…`}</div>
         {aberto && <Midias midias={a.midias} youtube={a.youtube} titulo={a.titulo} />}
+        <BotoesRedes redes={a.redes} />
         {(longo || a.midias.length > (capa ? 1 : 0) || a.youtube) && (
           <button type="button" className="bs-paroquia-mais" onClick={() => setAberto(!aberto)} aria-expanded={aberto}>
             {aberto ? "Fechar" : "Ler tudo, fotos, vídeos e arquivos"}

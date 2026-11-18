@@ -8325,3 +8325,45 @@ details[open] > summary.el-bloco-cab::after {
     padding: 1rem;
   }
 }
+
+/* Avisos: botões das redes e campos do painel */
+.bs-redes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.bs-redes a {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rede) 40%, transparent);
+  padding-inline: 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--rede);
+  transition: background-color 0.15s;
+}
+.bs-redes a:hover {
+  background: color-mix(in srgb, var(--rede) 10%, transparent);
+}
+:root[data-theme="dark"] .bs-redes a[style*="#111"] {
+  --rede: #f0f0f0 !important;
+}
+.adm-redes {
+  display: grid;
+  gap: 0.5rem;
+}
+@media (width >= 48rem) {
+  .adm-redes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.adm-rede span {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

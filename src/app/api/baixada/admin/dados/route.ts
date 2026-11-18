@@ -1,7 +1,7 @@
 import { unlink } from "node:fs/promises";
 import path from "node:path";
 import type { NextRequest } from "next/server";
-import { type Aviso, COOKIE, type Enquete, type Formulario, lerDados, novoId, pastaArquivos, salvarDados, sessaoValida } from "@/lib/baixada-dados";
+import { type Aviso, COOKIE, type Enquete, type Formulario, type Redes, lerDados, novoId, pastaArquivos, salvarDados, sessaoValida } from "@/lib/baixada-dados";
 
 const negado = () => Response.json({ erro: "Entre com a senha do painel." }, { status: 401 });
 
@@ -17,6 +17,30 @@ type Acao =
   | { tipo: "apagar"; colecao: "avisos" | "formularios" | "enquetes"; id: string };
 
 const limpo = (s: unknown, max: number) => String(s ?? "").slice(0, max);
+
+const DOMINIOS: Record<keyof Redes, RegExp> = {
+  instagram: /^https:\/\/(www\.)?instagram\.com\//i,
+  facebook: /^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch|fb\.me)\//i,
+  tiktok: /^https:\/\/(www\.|vm\.|vt\.)?tiktok\.com\//i,
+  whatsapp: /^https:\/\/(wa\.me|chat\.whatsapp\.com|api\.whatsapp\.com|(www\.)?whatsapp\.com)\//i,
+};
+
+/** Links das redes: só endereços da própria rede; no WhatsApp, um número vira link wa.me. */
+function redesLimpas(r: Redes | undefined): Redes | undefined {
+  const out: Redes = {};
+  for (const k of Object.keys(DOMINIOS) as (keyof Redes)[]) {
+    let v = limpo(r?.[k], 400).trim();
+    if (!v) continue;
+    if (k === "whatsapp" && /^[\d\s()+-]{8,}$/.test(v)) {
+      const digitos = v.replace(/\D/g, "");
+      v = `https://wa.me/${digitos.length <= 11 ? `55${digitos}` : digitos}`;
+    }
+    if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+    v = v.replace(/^http:/i, "https:");
+    if (DOMINIOS[k].test(v)) out[k] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 
 /** Cria, atualiza ou apaga um aviso, formulário ou enquete. */
 export async function POST(request: NextRequest) {
@@ -44,6 +68,7 @@ export async function POST(request: NextRequest) {
         texto: limpo(a.texto, 20000),
         midias: (a.midias ?? []).slice(0, 30),
         youtube: a.youtube ? limpo(a.youtube, 300) : undefined,
+        redes: redesLimpas(a.redes),
         data: a.data || agora,
         publicado: Boolean(a.publicado),
         destaque: Boolean(a.destaque),

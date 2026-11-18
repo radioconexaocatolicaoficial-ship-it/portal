@@ -20,10 +20,14 @@ export type Aviso = {
   midias: Midia[];
   /** Link do YouTube, se preferir em vez de subir o vídeo */
   youtube?: string;
+  /** Links para as redes (post, vídeo, perfil ou conversa) */
+  redes?: Redes;
   data: string;
   publicado: boolean;
   destaque?: boolean;
 };
+
+export type Redes = { instagram?: string; facebook?: string; tiktok?: string; whatsapp?: string };
 
 export type Campo = {
   id: string;

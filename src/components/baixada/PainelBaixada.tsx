@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Aviso, Campo, DadosBaixada, Enquete, Formulario, Midia } from "@/lib/baixada-dados";
+import type { Aviso, Campo, DadosBaixada, Enquete, Formulario, Midia, Redes } from "@/lib/baixada-dados";
 
 type Aba = "avisos" | "formularios" | "enquetes";
 const API = "/api/baixada/admin";
@@ -81,6 +81,17 @@ function EditorAviso({ inicial, aoSalvar, aoCancelar }: { inicial: Aviso; aoSalv
 
   const salvar = async () => {
     if (!a.titulo.trim()) return setErro("Escreva um título.");
+    // Confere se cada link é mesmo da rede indicada (o servidor descarta os outros).
+    const site: Record<keyof Redes, [RegExp, string]> = {
+      instagram: [/instagram\.com\//i, "Instagram"],
+      facebook: [/(facebook\.com|fb\.watch|fb\.me)\//i, "Facebook"],
+      tiktok: [/tiktok\.com\//i, "TikTok"],
+      whatsapp: [/(wa\.me|whatsapp\.com)\/|^[\d\s()+-]{8,}$/i, "WhatsApp"],
+    };
+    for (const k of Object.keys(site) as (keyof Redes)[]) {
+      const v = a.redes?.[k]?.trim();
+      if (v && !site[k][0].test(v)) return setErro(`O link do ${site[k][1]} não é do ${site[k][1]}. Confira e cole de novo.`);
+    }
     setSalvando(true);
     try {
       aoSalvar(await post({ tipo: "aviso", item: a }));
@@ -125,6 +136,23 @@ function EditorAviso({ inicial, aoSalvar, aoCancelar }: { inicial: Aviso; aoSalv
       )}
       <label className="bs-rotulo">Ou link do YouTube (opcional)</label>
       <input className="campo-bs" value={a.youtube ?? ""} onChange={(e) => setA({ ...a, youtube: e.target.value })} placeholder="https://youtu.be/..." />
+
+      <p className="bs-rotulo">Links das redes (opcional)</p>
+      <div className="adm-redes">
+        {(
+          [
+            ["instagram", "Instagram", "https://www.instagram.com/p/..."],
+            ["facebook", "Facebook", "https://www.facebook.com/..."],
+            ["tiktok", "TikTok", "https://www.tiktok.com/@.../video/..."],
+            ["whatsapp", "WhatsApp", "Número (13 99999-9999) ou link do grupo"],
+          ] as [keyof Redes, string, string][]
+        ).map(([k, nome, exemplo]) => (
+          <label key={k} className="adm-rede">
+            <span>{nome}</span>
+            <input className="campo-bs" value={a.redes?.[k] ?? ""} onChange={(e) => setA({ ...a, redes: { ...a.redes, [k]: e.target.value } })} placeholder={exemplo} inputMode={k === "whatsapp" ? "url" : "url"} />
+          </label>
+        ))}
+      </div>
 
       <label className="adm-check">
         <input type="checkbox" checked={a.publicado} onChange={(e) => setA({ ...a, publicado: e.target.checked })} /> Publicado na página
