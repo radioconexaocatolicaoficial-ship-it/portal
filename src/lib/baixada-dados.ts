@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { appendFile, readFile, rename, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -68,9 +68,29 @@ function escolherPasta(): string {
   throw new Error("Nenhuma pasta com permissão de escrita para os dados da Baixada Santista");
 }
 
+/**
+ * Reset da senha pedido pelo responsável: apaga a senha guardada uma única vez (a marca impede repetir),
+ * e o painel volta à tela de primeiro acesso. Para um novo reset, troque o identificador.
+ */
+const RESET_SENHA = "2026-11-18-a";
+
+function aplicarResetUnico(p: string) {
+  const marca = path.join(p, `reset-senha-${RESET_SENHA}`);
+  if (existsSync(marca)) return;
+  try {
+    rmSync(path.join(p, "senha.json"), { force: true });
+    writeFileSync(marca, new Date().toISOString());
+  } catch {
+    /* sem permissão: mantém a senha atual */
+  }
+}
+
 let pasta: string | null = null;
 export function pastaDados() {
-  pasta ??= escolherPasta();
+  if (!pasta) {
+    pasta = escolherPasta();
+    aplicarResetUnico(pasta);
+  }
   return pasta;
 }
 export const pastaArquivos = () => path.join(pastaDados(), "arquivos");

@@ -9,6 +9,10 @@ import type { Filme } from "@/lib/filmes";
  * Tocar numa capa abre a janela do filme: os que têm versão completa oficial no YouTube
  * podem ser assistidos ali mesmo, em tela cheia; os outros mostram o trailer.
  */
+/** Assistível inteiro dentro do portal: filme completo no YouTube ou série com os episódios no player oficial. */
+const completo = (f: Filme) => Boolean(f.completo || f.temporadas?.some((t) => t.episodios.length));
+const episodios = (f: Filme) => f.temporadas?.reduce((n, t) => n + t.episodios.length, 0) ?? 0;
+
 const capa = (f: Filme) => f.capa ?? `https://i.ytimg.com/vi/${f.yt}/${f.max ? "maxresdefault" : "hqdefault"}.jpg`;
 
 /** O que está passando: um vídeo do YouTube (yt) ou a página do player oficial de uma série (site). */
@@ -101,11 +105,11 @@ export function CatalogoFilmes({
                 type="button"
                 className="ff-capa"
                 onClick={() => abrir(f)}
-                aria-label={`${f.titulo} (${f.ano}), ${f.formato.toLowerCase()} sobre ${f.tema === "Igreja" ? "a Igreja" : f.tema}. ${f.completo ? "Completo: assista aqui" : "Ver trailer e sinopse"}`}
+                aria-label={`${f.titulo} (${f.ano}), ${f.formato.toLowerCase()} sobre ${f.tema === "Igreja" ? "a Igreja" : f.tema}. ${completo(f) ? "Completo: assista aqui" : "Ver trailer e sinopse"}`}
               >
                 <img src={capa(f)} alt="" loading="lazy" className={f.max || f.capa ? "" : "ff-hq"} />
                 <span className="ff-tema">{f.selo ?? f.tema}</span>
-                {f.completo && <span className="ff-completo">Completo</span>}
+                {completo(f) && <span className="ff-completo">Completo</span>}
                 {f.temporada && !f.capa && (
                   <span className="ff-temporada" aria-hidden="true">
                     <small>Temporada</small>
@@ -116,6 +120,7 @@ export function CatalogoFilmes({
                   <span className="ff-titulo">{f.titulo}</span>
                   <span className="ff-ano">
                     {f.ano}, {f.formato.toLowerCase()}
+                    {episodios(f) > 0 && `, ${episodios(f)} episódios`}
                   </span>
                 </span>
               </button>
@@ -174,7 +179,7 @@ export function CatalogoFilmes({
                   <svg viewBox="0 0 24 24" fill="currentColor">
                     <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.04-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
                   </svg>
-                  {aberto.completo ? "Assistir agora" : "Assistir ao trailer"}
+                  {completo(aberto) ? "Assistir agora" : "Assistir ao trailer"}
                 </span>
               </button>
             )}
