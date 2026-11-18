@@ -27,7 +27,23 @@ export type DioceseComDistancia = Diocese & { km: number; pelaLista?: boolean };
 
 type Linha = [string, string, "a" | "d" | "p", string, string, string | null, string | null, string | null, number | null, number | null, string | null, string | null];
 
-export const DIOCESES: Diocese[] = (bruto as Linha[]).map(([id, nome, tipo, iso, pais, estado, sigla, sede, lat, lon, site, catedral]) => ({
+/** Correções sobre os dados do Wikidata: arquidioceses que faltavam e catedrais com posição errada. */
+const FALTANDO: Linha[] = [
+  ["Q1364130", "Arquidiocese de Belo Horizonte", "a", "BR", "Brasil", "Minas Gerais", "MG", "Belo Horizonte", -19.9325, -43.9338, "https://arquidiocesebh.org.br/", "Catedral de Nossa Senhora da Boa Viagem"],
+  ["Q1149429", "Arquidiocese de Olinda e Recife", "a", "BR", "Brasil", "Pernambuco", "PE", "Olinda", -8.0153, -34.8417, "https://arquidioceseolindarecife.org/", "Catedral da Sé de Olinda"],
+];
+const CORRECOES: Partial<Record<string, { lat: number; lon: number; catedral: string }>> = {
+  // O Wikidata trazia a catedral de Jaú
+  Q1364286: { lat: -22.9035, lon: -47.0596, catedral: "Catedral Metropolitana de Campinas" },
+  // O Wikidata trazia a antiga Sé (Igreja do Carmo)
+  Q250235: { lat: -22.9107, lon: -43.1806, catedral: "Catedral Metropolitana de São Sebastião" },
+};
+const MUNICIPIOS_CORRIGIDOS: Record<string, Record<string, string>> = {
+  MG: { "belo horizonte": "Q1364130" },
+  PE: { recife: "Q1149429", olinda: "Q1149429" },
+};
+
+export const DIOCESES: Diocese[] = [...(bruto as Linha[]).filter((l) => !FALTANDO.some((f) => f[0] === l[0])), ...FALTANDO].map(([id, nome, tipo, iso, pais, estado, sigla, sede, lat, lon, site, catedral]) => ({
   id,
   nome,
   arquidiocese: tipo !== "d",
@@ -41,6 +57,7 @@ export const DIOCESES: Diocese[] = (bruto as Linha[]).map(([id, nome, tipo, iso,
   lon,
   site,
   catedral,
+  ...CORRECOES[id],
 }));
 
 /** As quatro dioceses em destaque no portal. */
@@ -69,7 +86,8 @@ export const UF_POR_ESTADO: Record<string, string> = {
   parana: "PR", pernambuco: "PE", piaui: "PI", "rio de janeiro": "RJ", "rio grande do norte": "RN", "rio grande do sul": "RS",
   rondonia: "RO", roraima: "RR", "santa catarina": "SC", "sao paulo": "SP", sergipe: "SE", tocantins: "TO",
 };
-const MUNICIPIOS = municipiosBr as Record<string, Record<string, string>>;
+const MUNICIPIOS: Record<string, Record<string, string>> = { ...(municipiosBr as Record<string, Record<string, string>>) };
+for (const [uf, cidades] of Object.entries(MUNICIPIOS_CORRIGIDOS)) MUNICIPIOS[uf] = { ...MUNICIPIOS[uf], ...cidades };
 const chave = (s: string) => semAcento(s).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).join(" ");
 
 /**

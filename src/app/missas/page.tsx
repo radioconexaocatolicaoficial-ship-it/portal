@@ -3,13 +3,14 @@ import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
 import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
 import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard";
-import { CatedraisDestaques, type DadosCatedral } from "@/components/missas/CatedraisDestaques";
+import { DiocesesDestaque } from "@/components/missas/DiocesesDestaque";
 import { MissasPerto, type ParoquiaMissa } from "@/components/missas/MissasPerto";
 import { NovenasDoCalendario } from "@/components/missas/NovenasDoCalendario";
 import { MusicasCard } from "@/components/musicas/MusicasCard";
 import { TopCard } from "@/components/news/Cards";
 import { RadioAoVivo } from "@/components/radio/RadioAoVivo";
 import { getAgendaSantos } from "@/lib/agenda-santos";
+import { montarDiocese, PADRAO } from "@/lib/dioceses-destaque";
 import { getLiturgia } from "@/lib/liturgia";
 import { horaTexto, lerHorarios, NOMES_DIA } from "@/lib/missas-horarios";
 import { getCalendario } from "@/lib/musicas";
@@ -24,44 +25,11 @@ export const metadata: Metadata = {
 };
 
 const SECOES = [
-  { id: "catedrais", label: "Catedrais" },
+  { id: "catedrais", label: "Dioceses" },
   { id: "perto", label: "Perto de você" },
   { id: "cantos", label: "Cantos e liturgia" },
   { id: "novenas", label: "Novenas" },
   { id: "noticias", label: "Notícias" },
-];
-
-const CATEDRAIS: DadosCatedral[] = [
-  {
-    nome: "Catedral de São Miguel Arcanjo",
-    diocese: "Diocese de São Miguel Paulista",
-    endereco: "Praça Padre Aleixo Monteiro Mafra, 11 · São Miguel Paulista, São Paulo",
-    confissoes: "Quarta: 17h às 19h · Quinta a sábado: 9h às 11h30",
-    horarios: [
-      "Domingo: 8h, 10h e 19h",
-      "Segunda a sábado: 12h",
-      "Segunda e sexta: 16h",
-      "Quarta: 19h30",
-      "Quinta e sábado: 18h (Capela dos Índios)",
-    ],
-    cor: "#0b2668",
-    lat: -23.5086,
-    lon: -46.4382,
-  },
-  {
-    nome: "Catedral de Santos",
-    diocese: "Diocese de Santos",
-    endereco: "Praça Mauá, s/n · Centro Histórico, Santos, SP",
-    confissoes: "Antes das missas",
-    horarios: [
-      "Domingo: 7h, 9h, 11h e 19h",
-      "Segunda a sexta: 7h e 18h30",
-      "Sábado: 8h e 18h",
-    ],
-    cor: "#1a3a6b",
-    lat: -23.9336,
-    lon: -46.3326,
-  },
 ];
 
 const TEMA = /\bmissa|eucarist|santíssimo|adoração|celebração eucarística/i;
@@ -104,7 +72,13 @@ type Paroquia = {
 };
 
 export default async function MissasPage() {
-  const [news, lit, calendario, agenda] = await Promise.all([getAllNews(), getLiturgia(), getCalendario(), getAgendaSantos()]);
+  const [news, lit, calendario, agenda, diocesesPadrao] = await Promise.all([
+    getAllNews(),
+    getLiturgia(),
+    getCalendario(),
+    getAgendaSantos(),
+    Promise.all(PADRAO.map((id) => montarDiocese(id, null))),
+  ]);
   const lista = paroquias as Paroquia[];
 
   const perto: ParoquiaMissa[] = lista.map((p) => ({
@@ -166,11 +140,11 @@ export default async function MissasPage() {
         <section id="catedrais" className="dio-secao dio-secao-topo" aria-labelledby="mi-catedrais-t">
           <div className="section-title" style={{ "--ed": "var(--ouro-2)" } as React.CSSProperties}>
             <h2 id="mi-catedrais-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
-              Missas nas catedrais
+              Missas nas catedrais da sua região
             </h2>
             <OuvirSecao />
           </div>
-          <CatedraisDestaques catedrais={CATEDRAIS} />
+          <DiocesesDestaque inicial={diocesesPadrao.filter((d) => d !== null)} />
         </section>
 
         <section id="perto" className="dio-secao" aria-labelledby="mi-perto-t">

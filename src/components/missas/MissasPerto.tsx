@@ -85,7 +85,7 @@ function ModalParoquia({
 
   const isIgreja = "semHorario" in item;
   const nome = isIgreja ? item.nome : item.p.nome;
-  const foto = isIgreja ? null : item.p.foto;
+  const foto = isIgreja ? item.foto : item.p.foto;
   const ende = isIgreja
     ? [item.rua, item.bairro, item.cidade].filter(Boolean).join(", ")
     : [item.p.endereco, item.p.bairro, item.p.cidade].filter(Boolean).join(" · ");
@@ -312,11 +312,15 @@ function CardIgreja({ item, onClick }: { item: ItemIgreja; onClick: () => void }
   return (
     <li>
       <button type="button" className="mp-card" onClick={onClick}>
-        <div className="mp-card-foto mp-card-foto-fallback" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="size-10 opacity-20">
-            <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
-          </svg>
-        </div>
+        {item.foto ? (
+          <img src={item.foto} alt="" className="mp-card-foto" loading="lazy" />
+        ) : (
+          <div className="mp-card-foto mp-card-foto-fallback" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="size-10 opacity-20">
+              <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
+            </svg>
+          </div>
+        )}
         <div className="mp-card-corpo">
           <p className="mp-card-nome">{item.nome}</p>
           <p className="mp-card-onde">

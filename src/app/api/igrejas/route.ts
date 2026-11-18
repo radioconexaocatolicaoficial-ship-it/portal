@@ -1,8 +1,9 @@
 import { cacheLife } from "next/cache";
 import type { NextRequest } from "next/server";
+import { fotoPerto } from "@/lib/fotos";
 import { SITE } from "@/lib/site";
 
-export type IgrejaProxima = { nome: string; lat: number; lon: number; rua: string | null; bairro: string | null; cidade: string | null; km: number };
+export type IgrejaProxima = { nome: string; lat: number; lon: number; rua: string | null; bairro: string | null; cidade: string | null; km: number; foto: string | null };
 
 // Nomes que indicam igreja católica; o OpenStreetMap quase nunca traz a denominação.
 const CATOLICA = /^(igreja cat[oó]lica|par[oó]quia|paroquia|capela|matriz|igreja matriz|catedral|santu[aá]rio|bas[ií]lica|comunidade (nossa|s[aã]o|santa|santo)|igreja (de |do |da )?(nossa senhora|n\.? ?s\.?|s[aã]o|santa|santo|sagrad|imaculad|divino|bom jesus|cristo rei))/i;
@@ -37,7 +38,7 @@ async function igrejasPerto(lat: number, lon: number): Promise<IgrejaProxima[]> 
       const dist = km(lat, lon, y, x);
       if (dist > 15) continue;
       const chave = `${p.osm_type}${p.osm_id}`;
-      if (!vistos.has(chave)) vistos.set(chave, { nome, lat: y, lon: x, rua: p.street ?? null, bairro: p.district ?? p.locality ?? null, cidade: p.city ?? null, km: dist });
+      if (!vistos.has(chave)) vistos.set(chave, { nome, lat: y, lon: x, rua: p.street ?? null, bairro: p.district ?? p.locality ?? null, cidade: p.city ?? null, km: dist, foto: null });
     }
     const lista = [...vistos.values()].sort((a, b) => a.km - b.km).slice(0, 24);
     cacheLife({ stale: 86400, revalidate: 86400 * 7, expire: 86400 * 30 });
@@ -55,6 +56,8 @@ export async function GET(request: NextRequest) {
     return Response.json({ igrejas: [] }, { status: 400 });
   }
   // Arredonda (~1 km) para o cache servir a vizinhança inteira; a distância é recalculada a partir do ponto exato.
-  const igrejas = (await igrejasPerto(Math.round(lat * 100) / 100, Math.round(lon * 100) / 100)).map((i) => ({ ...i, km: km(lat, lon, i.lat, i.lon) })).sort((a, b) => a.km - b.km);
+  const lista = (await igrejasPerto(Math.round(lat * 100) / 100, Math.round(lon * 100) / 100)).map((i) => ({ ...i, km: km(lat, lon, i.lat, i.lon) })).sort((a, b) => a.km - b.km);
+  // Foto de cada igreja no Wikimedia Commons (cache de 30 dias por igreja)
+  const igrejas = await Promise.all(lista.map(async (i) => ({ ...i, foto: await fotoPerto(i.lat, i.lon, i.nome) })));
   return Response.json({ igrejas }, { headers: { "Cache-Control": "public, max-age=600, s-maxage=86400" } });
 }
