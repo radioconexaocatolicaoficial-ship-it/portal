@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 const REGIONS = [
   { key: "sao-paulo", label: "São Paulo" },
-  { key: "litoral", label: "Baixada Santista" },
+  { key: "litoral", label: "Diocese de Santos" },
   { key: "outros", label: "Brasil e mundo" },
 ];
 

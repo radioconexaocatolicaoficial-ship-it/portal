@@ -8,7 +8,7 @@ import { getAllNews } from "@/lib/news";
 import paroquias from "@/lib/paroquias-santos.json";
 
 export const metadata: Metadata = {
-  title: "Baixada Santista: Diocese de Santos, notícias e paróquias",
+  title: "Diocese de Santos: notícias e paróquias da Baixada Santista",
   description:
     "Notícias da Diocese de Santos e todas as paróquias da Baixada Santista: Santos, São Vicente, Guarujá, Praia Grande, Cubatão, Bertioga, Itanhaém, Mongaguá e Peruíbe, com endereços e horários de missas.",
   alternates: { canonical: "/baixada-santista" },
@@ -32,9 +32,9 @@ export default async function BaixadaSantistaPage() {
       <div className="max-w-site">
         <section id="diocese" className="dio-secao dio-secao-topo" aria-labelledby="bs-t">
           <div className="dio-sua-principal bs-destaque">
-            <span className="dio-tipo dio-tipo-claro">Diocese de Santos</span>
+            <span className="dio-tipo dio-tipo-claro">Baixada Santista</span>
             <h1 id="bs-t" className="dio-mundo-titulo">
-              Baixada Santista
+              Diocese de Santos
             </h1>
             <p className="dio-mundo-texto">
               A Igreja no litoral paulista: notícias da Diocese de Santos e as <strong>{lista.length}</strong> paróquias das <strong>{cidades}</strong> cidades da Baixada Santista,
@@ -62,7 +62,7 @@ export default async function BaixadaSantistaPage() {
             <ul className="dio-noticias-grade">
               {cards.map((a) => (
                 <li key={a.id}>
-                  <TopCard article={a} rotulo={{ nome: "Baixada Santista", cor: "#0e7490" }} />
+                  <TopCard article={a} rotulo={{ nome: "Diocese de Santos", cor: "#0e7490" }} />
                 </li>
               ))}
             </ul>

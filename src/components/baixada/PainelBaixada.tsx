@@ -47,7 +47,7 @@ function Login({ primeiro, aoEntrar }: { primeiro: boolean; aoEntrar: () => void
   };
   return (
     <form onSubmit={entrar} className="adm-login">
-      <h1>Painel da Baixada Santista</h1>
+      <h1>Painel da Diocese de Santos</h1>
       <p>{primeiro ? "Primeiro acesso: crie a senha do painel (mínimo 8 caracteres). Guarde bem: ela será pedida sempre." : "Digite a senha do painel."}</p>
       <input type="password" className="campo-bs" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete={primeiro ? "new-password" : "current-password"} required minLength={8} />
       {primeiro && <input type="password" className="campo-bs" placeholder="Repita a senha" value={confirma} onChange={(e) => setConfirma(e.target.value)} autoComplete="new-password" required />}
@@ -327,7 +327,7 @@ export function PainelBaixada() {
     <div className="adm">
       <div className="adm-topo">
         <div>
-          <h1>Painel da Baixada Santista</h1>
+          <h1>Painel da Diocese de Santos</h1>
           <p>
             O que você publicar aqui aparece em{" "}
             <a href="/baixada-santista#avisos" target="_blank" className="underline">

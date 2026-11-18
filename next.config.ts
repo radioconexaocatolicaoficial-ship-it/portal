@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // O Tailwind é processado pelo postcss.config.mjs (padrão do Next.js), sem regra especial do Turbopack.
+  async redirects() {
+    return [{ source: "/diocese-de-santos", destination: "/baixada-santista", permanent: false }];
+  },
   async headers() {
     return [
       {

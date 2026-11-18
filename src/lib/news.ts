@@ -26,7 +26,7 @@ export const EDITORIAS: Editoria[] = [
   { slug: "educacao", name: "Educação", color: "#0369a1", description: "Escolas, universidades católicas, estudantes e professores." },
   { slug: "saude", name: "Saúde", color: "#d6336c", description: "Saúde do corpo e da mente, hospitais, pastoral da saúde e cuidado com a vida." },
   { slug: "sao-paulo", name: "São Paulo", color: "#123C9C", description: "Diocese de São Miguel Paulista, Arquidiocese de São Paulo e a Zona Leste." },
-  { slug: "litoral", name: "Baixada Santista", color: "#3FA9F5", description: "Diocese de Santos e as comunidades da Baixada Santista." },
+  { slug: "litoral", name: "Diocese de Santos", color: "#3FA9F5", description: "Diocese de Santos e as comunidades da Baixada Santista." },
 ];
 
 /** Assuntos detectados pelo título da matéria. A ordem define a prioridade do selo. */

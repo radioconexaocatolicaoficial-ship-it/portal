@@ -97,7 +97,7 @@ export default async function Home() {
   // "Últimas notícias" em grade de 4: a 1ª linha traz São Miguel, Santos, Vaticano e RCC Brasil, nesta ordem.
   const FONTES_DESTAQUE = [
     { fonte: "Diocese de São Miguel Paulista", rotulo: { nome: "Diocese de São Miguel", cor: "#0b2668" } },
-    { fonte: "Diocese de Santos", rotulo: { nome: "Baixada Santista", cor: "#0e7490" } },
+    { fonte: "Diocese de Santos", rotulo: { nome: "Diocese de Santos", cor: "#0e7490" } },
     { fonte: "Vatican News", rotulo: { nome: "Vaticano", cor: "#a37b1c" } },
     { fonte: "RCC Brasil", rotulo: { nome: "RCC Brasil", cor: "#c2410c" } },
   ];
@@ -199,7 +199,7 @@ export default async function Home() {
       {topRow.length > 0 && (
         <section className="snap-row mt-8 border-t border-[var(--linha)] pt-6 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           {topRow.map((a) => (
-            <TopCard key={a.id} article={a} rotulo={a.id === cardSantos?.id ? { nome: "Baixada Santista", cor: "#0e7490" } : undefined} />
+            <TopCard key={a.id} article={a} rotulo={a.id === cardSantos?.id ? { nome: "Diocese de Santos", cor: "#0e7490" } : undefined} />
           ))}
         </section>
       )}

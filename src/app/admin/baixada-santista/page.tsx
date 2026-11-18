@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PainelBaixada } from "@/components/baixada/PainelBaixada";
 
 export const metadata: Metadata = {
-  title: "Painel da Baixada Santista",
+  title: "Painel da Diocese de Santos",
   robots: { index: false, follow: false },
 };
 

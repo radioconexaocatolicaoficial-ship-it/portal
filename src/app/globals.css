@@ -927,9 +927,13 @@ body {
   .sintonia-bg {
     background: url("/banners/sao-pedro.webp") center / cover no-repeat fixed;
   }
+  .caminhada-bg {
+    background: url("/banners/caminhada-fundo.webp") center / cover no-repeat fixed;
+  }
   /* iPhone/iPad não suportam fundo fixo: a foto rola junto, sem distorção */
   @supports (-webkit-touch-callout: none) {
-    .sintonia-bg {
+    .sintonia-bg,
+    .caminhada-bg {
       background-attachment: scroll;
     }
   }

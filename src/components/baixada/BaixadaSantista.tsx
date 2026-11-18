@@ -16,7 +16,7 @@ export type Paroquia = {
 };
 
 const SECOES = [
-  { id: "diocese", label: "Diocese de Santos" },
+  { id: "diocese", label: "A diocese" },
   { id: "noticias", label: "Notícias" },
   { id: "paroquias", label: "Paróquias" },
 ];
@@ -68,9 +68,9 @@ export function SubMenuBaixada({ extras = [] }: { extras?: { id: string; label: 
   }, [atual]);
 
   return (
-    <nav aria-label="Navegação da Baixada Santista" className="dio-sub">
+    <nav aria-label="Navegação da Diocese de Santos" className="dio-sub">
       <div className="dio-sub-inner max-w-site">
-        <span className="dio-sub-marca">Baixada Santista</span>
+        <span className="dio-sub-marca">Diocese de Santos</span>
         <ul ref={lista} className="dio-sub-lista">
           {itens.map((i) => (
             <li key={i.id}>
