@@ -8440,3 +8440,83 @@ button.bs-paroquia:hover {
   font-size: 0.8rem;
   color: var(--tinta-3);
 }
+
+/* Eventos católicos da capa (ao lado da Programação e da Pousada) */
+.ev-capa {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+@media (width >= 40rem) {
+  .ev-capa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ev-card {
+  display: flex;
+  height: 100%;
+  align-items: flex-start;
+  gap: 0.85rem;
+  border-radius: 1rem;
+  border: 1px solid var(--linha);
+  padding: 0.75rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.ev-card:hover {
+  border-color: var(--lit);
+  box-shadow: 0 8px 22px rgb(11 38 104 / 0.08);
+}
+.ev-data,
+.ev-foto {
+  flex-shrink: 0;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 0.75rem;
+}
+.ev-foto {
+  object-fit: cover;
+}
+.ev-data {
+  display: grid;
+  place-content: center;
+  background: #0e7490;
+  color: #fff;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.ev-data strong {
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+.ev-data-vazia {
+  background: linear-gradient(135deg, #0e7490, #0b2668);
+  color: rgb(255 255 255 / 0.5);
+  font-size: 1.5rem;
+}
+.ev-corpo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.ev-fonte {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--tinta-3);
+}
+.ev-titulo {
+  display: -webkit-box;
+  margin-top: 0.15rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.ev-quando {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--tinta-2);
+}

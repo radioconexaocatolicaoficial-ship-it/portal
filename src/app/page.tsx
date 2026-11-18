@@ -20,9 +20,11 @@ import { PromoBanner, PROMOS } from "@/components/PromoBanner";
 import { FitToColumn } from "@/components/news/FitToColumn";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
 import { EpisodeTile } from "@/components/podcasts/EpisodeCard";
-import { LiturgiaCard, MobileRadioCard, ScheduleCard } from "@/components/Rail";
+import { MobileRadioCard, ScheduleCard } from "@/components/Rail";
 import { BannerRobertoPires } from "@/components/BannersRodape";
 import { getLiturgia } from "@/lib/liturgia";
+import { getAgendaSantos } from "@/lib/agenda-santos";
+import { CardEvento, type EventoCapa } from "@/components/news/CardEvento";
 import { type Article, articleHref, editoriaOf, getAllNews } from "@/lib/news";
 import { getLatestEpisodes } from "@/lib/podcasts";
 import { getLatestVideos } from "@/lib/youtube";
@@ -30,13 +32,20 @@ import { YouTubeSection } from "@/components/YouTubeSection";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
 /** Editorias em destaque na capa, na ordem em que aparecem. */
-const HOME_BLOCKS = ["igreja", "brasil", "mundo", "sao-paulo", "litoral", "esporte", "entretenimento", "saude", "educacao"];
+const HOME_BLOCKS = ["igreja", "brasil", "mundo", "sao-paulo", "litoral", "esporte", "saude", "educacao"];
 
 /** Assuntos intercalados em "Últimas notícias", nesta ordem. */
 const LATEST_TOPICS = ["entretenimento", "esporte", "cinema", "saude"];
 
 export default async function Home() {
-  const [news, lit, episodes, videos, calendarioMusicas] = await Promise.all([getAllNews(), getLiturgia(), getLatestEpisodes(), getLatestVideos(4), getCalendario()]);
+  const [news, lit, episodes, videos, calendarioMusicas, agendaSantos] = await Promise.all([
+    getAllNews(),
+    getLiturgia(),
+    getLatestEpisodes(),
+    getLatestVideos(4),
+    getCalendario(),
+    getAgendaSantos(),
+  ]);
   // Carrossel de destaque: o ENF 2027 e as três notícias mais recentes da CNBB com foto.
   const cnbb = news.filter((a) => a.source === "CNBB" && a.image).slice(0, 3);
   const cnbbIds = new Set(cnbb.map((a) => a.id));
@@ -140,7 +149,19 @@ export default async function Home() {
   }
   // Os blocos por editoria (mais abaixo) não repetem as notícias das grades.
   for (const a of [...ultimasDestaque.map((x) => x.a), ...gradeUltimas, ...gradeParte2]) used.add(a.id);
-  const events = news.filter((a) => a.isEvent).slice(0, 4);
+  // Eventos católicos: agenda da Diocese de Santos, eventos da Diocese de São Miguel Paulista e da RCC Brasil, intercalados.
+  const eventoNoticia = (fonte: RegExp) => {
+    const daFonte = news.filter((a) => fonte.test(a.source));
+    const lista = [...daFonte.filter((a) => a.isEvent), ...daFonte.filter((a) => !a.isEvent)];
+    return lista.slice(0, 8).map((a): EventoCapa => ({ tipo: "noticia", a }));
+  };
+  const filasEventos: EventoCapa[][] = [
+    agendaSantos.slice(0, 8).map((e): EventoCapa => ({ tipo: "agenda", e })),
+    eventoNoticia(/S[aã]o Miguel Paulista/),
+    eventoNoticia(/^RCC/),
+  ];
+  const eventosCapa: EventoCapa[] = [];
+  for (let i = 0; i < 8; i++) for (const f of filasEventos) if (f[i]) eventosCapa.push(f[i]);
 
   if (!lead) {
     return (
@@ -239,39 +260,31 @@ export default async function Home() {
       <div className="max-w-site">
       {/* Corpo, parte 2: continuação das notícias + liturgia, programação e patrocinadores */}
       <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[1fr_340px] 2xl:grid-cols-[1fr_380px]">
-        <section aria-label="Mais notícias">
+        <section aria-labelledby="eventos-capa-t">
+          <div className="section-title" style={{ "--ed": "var(--lit)" } as React.CSSProperties}>
+            <h2 id="eventos-capa-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
+              Eventos católicos
+            </h2>
+            <OuvirSecao />
+            <Link href="/eventos" className="ml-auto whitespace-nowrap text-sm font-semibold text-[var(--acento)] hover:underline">
+              Agenda completa
+            </Link>
+          </div>
           {/* No computador, a lista vai até o fim do banner da Pousada, na coluna ao lado */}
-          <FitToColumn siblingSelector="#home-aside .promo-pousada" mobileCount={4} grade className="grade-4 grade-4-compacta grade-sem-rotulo !mt-0">
-            {gradeParte2.map((a) => (
-              <TopCard key={a.id} article={a} />
+          <FitToColumn siblingSelector="#home-aside .promo-pousada" mobileCount={6} grade className="ev-capa">
+            {eventosCapa.map((ev) => (
+              <CardEvento key={ev.tipo === "agenda" ? `ag-${ev.e.titulo}-${ev.e.inicio}` : ev.a.id} ev={ev} />
             ))}
           </FitToColumn>
         </section>
 
-        <aside id="home-aside" className="space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 lg:block lg:space-y-10" aria-label="Liturgia e programação">
-          <LiturgiaCard lit={lit} />
-          <PromoBanner promo={PROMOS.app} />
+        <aside id="home-aside" className="space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 lg:block lg:space-y-10" aria-label="Programação e patrocinadores">
           <ScheduleCard />
           <PromoBanner promo={PROMOS.pousada} className="promo-pousada" />
         </aside>
       </div>
 
       <RadioAoVivo className="mt-14" />
-
-      {/* Eventos */}
-      {events.length > 0 && (
-        <section className="mt-14">
-          <SectionTitle title="Eventos católicos" href="/eventos" action="Agenda completa" color="var(--lit)" />
-          <div className="snap-row mt-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
-            {events.map((a) => (
-              <Link key={a.id} href={articleHref(a)} className="card-link group block rounded-xl bg-[var(--nevoa)] p-4">
-                <span className="text-xs font-bold text-[var(--tinta-3)]">{a.source}</span>
-                <h3 className="headline mt-1 text-[1.1rem] font-bold leading-tight text-[var(--tinta)]">{a.title}</h3>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* Loja */}
       <section className="mt-14">
@@ -299,6 +312,20 @@ export default async function Home() {
               <EpisodeTile key={e.id} episode={e} />
             ))}
           </div>
+        </section>
+      )}
+
+      {/* Mais notícias: grade de 4 cards por linha */}
+      {gradeParte2.length > 0 && (
+        <section className="mt-14" aria-label="Mais notícias">
+          <SectionTitle title="Mais notícias" href="/noticias" />
+          <ul className="grade-4 grade-4-compacta grade-sem-rotulo">
+            {gradeParte2.slice(0, 16).map((a) => (
+              <li key={a.id}>
+                <TopCard article={a} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

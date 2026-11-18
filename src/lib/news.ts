@@ -107,6 +107,7 @@ const SOURCES: Source[] = [
   { name: "Vatican News", url: "https://www.vaticannews.va/pt/igreja.rss.xml", editoria: "igreja" },
   { name: "CNBB", url: "https://www.cnbb.org.br/feed/", editoria: "igreja", alsoIn: ["brasil"] },
   { name: "RCC Brasil", url: "https://rccbrasil.org.br/feed/", editoria: "igreja" },
+  { name: "RCC Brasil", url: "https://rccbrasil.org.br/blog/category/eventos-nacionais/feed/", editoria: "igreja", events: true },
   { name: "Aleteia", url: "https://pt.aleteia.org/feed/", editoria: "igreja" },
   // Os feeds por seção da Canção Nova repetem o geral; a editoria vem da categoria de cada matéria.
   { name: "Canção Nova", url: "https://noticias.cancaonova.com/feed/", editoria: "brasil", useCategories: true },
