@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { lerReserva, salvarReserva } from "./reserva-santos";
 import { XMLParser } from "fast-xml-parser";
 import { getListingThumbs, getPageMeta, resolveGoogleNewsUrl } from "./page-meta";
 import { cleanSummary, decodeEntities, hashId, slugify, stripHtml, truncate } from "./text";
@@ -320,6 +321,12 @@ export async function getAllNews(): Promise<Article[]> {
   cacheTag("news");
 
   const lists = await Promise.all(SOURCES.map(fetchSource));
+  // Site da Diocese de Santos barrou o servidor: usa a última leitura boa (com fotos).
+  const santosAoVivo = SOURCES.some((s, i) => s.name === "Diocese de Santos" && lists[i].length > 0);
+  if (!santosAoVivo) {
+    const i = SOURCES.findIndex((s) => s.name === "Diocese de Santos");
+    if (i >= 0) lists[i] = lerReserva().noticias;
+  }
   // Mesma matéria em várias fontes: fica a versão com imagem e juntam-se as editorias.
   const byTitle = new Map<string, Article>();
   for (const a of lists.flat()) {
@@ -348,6 +355,10 @@ export async function getAllNews(): Promise<Article[]> {
     .sort((a, b) => b.date.localeCompare(a.date));
   // As matérias da própria rádio entram na lista pela data (já vêm completas, não precisam de enriquecimento)
   const enriquecidas = semImagemPadrao(await enrich(sorted));
+  if (santosAoVivo) {
+    const deSantos = enriquecidas.filter((a) => a.source === "Diocese de Santos");
+    if (deSantos.some((a) => a.image)) salvarReserva({ noticias: deSantos.slice(0, 30) });
+  }
   return [...MATERIAS, ...enriquecidas].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
