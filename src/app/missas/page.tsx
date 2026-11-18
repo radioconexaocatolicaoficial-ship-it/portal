@@ -97,6 +97,8 @@ type Paroquia = {
   telefone: string | null;
   endereco: string | null;
   missas: string[];
+  foto?: string | null;
+  link?: string | null;
   lat?: number;
   lng?: number;
 };
@@ -111,6 +113,8 @@ export default async function MissasPage() {
     bairro: bairroDe(p.endereco, p.cidade),
     endereco: p.endereco?.split("|")[0].trim() ?? null,
     telefone: p.telefone,
+    foto: p.foto ?? null,
+    link: p.link ?? null,
     lat: p.lat ?? null,
     lng: p.lng ?? null,
     horarios: lerHorarios(p.missas),
