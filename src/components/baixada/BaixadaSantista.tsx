@@ -16,9 +16,9 @@ export type Paroquia = {
 };
 
 const SECOES = [
-  { id: "bispo", label: "Bispo" },
   { id: "eventos", label: "Eventos" },
   { id: "noticias", label: "Notícias" },
+  { id: "bispo", label: "Bispo" },
   { id: "paroquias", label: "Paróquias" },
 ];
 

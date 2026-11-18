@@ -36,44 +36,8 @@ export default async function BaixadaSantistaPage() {
           Diocese de Santos: notícias e as {lista.length} paróquias das {cidades} cidades da Baixada Santista
         </h1>
 
-        {/* Bispo diocesano: texto à esquerda e foto à direita */}
-        <section id="bispo" className="dio-secao dio-secao-topo bs-bispo" aria-labelledby="bs-bispo-t">
-          <div className="bs-bispo-texto">
-            <p className="bs-bispo-cargo">Bispo diocesano de Santos</p>
-            <h2 id="bs-bispo-t">Dom Joaquim Giovani Mol Guimarães</h2>
-            <p className="bs-bispo-lema">“Porque Deus é Amor” (1Jo 4,8b)</p>
-            <p>
-              Nomeado pelo Papa Leão XIV em 5 de novembro de 2025, é o 7º bispo a conduzir a Diocese de Santos, onde já servia como bispo coadjutor desde fevereiro de 2025,
-              ao lado de Dom Tarcísio Scaramussa.
-            </p>
-            <p>
-              Mineiro de Ponte Nova, nasceu em 1960 e foi ordenado padre em 1988. Foi bispo auxiliar de Belo Horizonte por quase vinte anos, professor de Teologia da PUC Minas e
-              presidente das comissões de Cultura e Educação e de Comunicação da CNBB.
-            </p>
-            <dl className="bs-bispo-dados">
-              <div>
-                <dt>Ordenação presbiteral</dt>
-                <dd>16 de julho de 1988</dd>
-              </div>
-              <div>
-                <dt>Ordenação episcopal</dt>
-                <dd>25 de março de 2006</dd>
-              </div>
-            </dl>
-            <p className="dio-links">
-              <a href="https://www.diocesedesantos.org.br/diocese/bispos/bispo-diocesano" target="_blank" rel="noopener">
-                Biografia completa
-              </a>
-              <a href={SITE_DIOCESE} target="_blank" rel="noopener">
-                Site da diocese
-              </a>
-            </p>
-          </div>
-          <img src="/destaques/dom-joaquim-mol.webp" alt="Dom Joaquim Giovani Mol Guimarães, bispo diocesano de Santos, de batina e solidéu" width={900} height={820} className="bs-bispo-foto" />
-        </section>
-
         {/* Agenda da diocese */}
-        <section id="eventos" className="dio-secao" aria-labelledby="bs-eventos-t">
+        <section id="eventos" className="dio-secao dio-secao-topo" aria-labelledby="bs-eventos-t">
           <div className="section-title" style={{ "--ed": "#0e7490" } as React.CSSProperties}>
             <h2 id="bs-eventos-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
               Eventos da Diocese de Santos
@@ -119,8 +83,6 @@ export default async function BaixadaSantistaPage() {
           )}
         </section>
 
-        <ConteudoBaixada />
-
         <section id="noticias" className="dio-secao" aria-labelledby="bs-noticias-t">
           <div className="section-title" style={{ "--ed": "#0e7490" } as React.CSSProperties}>
             <h2 id="bs-noticias-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
@@ -146,6 +108,44 @@ export default async function BaixadaSantistaPage() {
             </p>
           )}
         </section>
+
+        {/* Bispo diocesano: texto à esquerda e foto à direita */}
+        <section id="bispo" className="dio-secao bs-bispo" aria-labelledby="bs-bispo-t">
+          <div className="bs-bispo-texto">
+            <p className="bs-bispo-cargo">Bispo diocesano de Santos</p>
+            <h2 id="bs-bispo-t">Dom Joaquim Giovani Mol Guimarães</h2>
+            <p className="bs-bispo-lema">“Porque Deus é Amor” (1Jo 4,8b)</p>
+            <p>
+              Nomeado pelo Papa Leão XIV em 5 de novembro de 2025, é o 7º bispo a conduzir a Diocese de Santos, onde já servia como bispo coadjutor desde fevereiro de 2025,
+              ao lado de Dom Tarcísio Scaramussa.
+            </p>
+            <p>
+              Mineiro de Ponte Nova, nasceu em 1960 e foi ordenado padre em 1988. Foi bispo auxiliar de Belo Horizonte por quase vinte anos, professor de Teologia da PUC Minas e
+              presidente das comissões de Cultura e Educação e de Comunicação da CNBB.
+            </p>
+            <dl className="bs-bispo-dados">
+              <div>
+                <dt>Ordenação presbiteral</dt>
+                <dd>16 de julho de 1988</dd>
+              </div>
+              <div>
+                <dt>Ordenação episcopal</dt>
+                <dd>25 de março de 2006</dd>
+              </div>
+            </dl>
+            <p className="dio-links">
+              <a href="https://www.diocesedesantos.org.br/diocese/bispos/bispo-diocesano" target="_blank" rel="noopener">
+                Biografia completa
+              </a>
+              <a href={SITE_DIOCESE} target="_blank" rel="noopener">
+                Site da diocese
+              </a>
+            </p>
+          </div>
+          <img src="/destaques/dom-joaquim-mol.webp" alt="Dom Joaquim Giovani Mol Guimarães, bispo diocesano de Santos, de batina e solidéu" width={900} height={820} className="bs-bispo-foto" />
+        </section>
+
+        <ConteudoBaixada />
 
         <section id="paroquias" className="dio-secao" aria-labelledby="bs-paroquias-t">
           <div className="section-title" style={{ "--ed": "#0e7490" } as React.CSSProperties}>
