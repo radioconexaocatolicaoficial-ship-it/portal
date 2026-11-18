@@ -9,7 +9,7 @@ import type { Filme } from "@/lib/filmes";
  * Tocar numa capa abre a janela do filme: os que têm versão completa oficial no YouTube
  * podem ser assistidos ali mesmo, em tela cheia; os outros mostram o trailer.
  */
-const capa = (f: Filme) => `https://i.ytimg.com/vi/${f.yt}/${f.max ? "maxresdefault" : "hqdefault"}.jpg`;
+const capa = (f: Filme) => f.capa ?? `https://i.ytimg.com/vi/${f.yt}/${f.max ? "maxresdefault" : "hqdefault"}.jpg`;
 
 /** O que está passando: um vídeo do YouTube (yt) ou a página do player oficial de uma série (site). */
 type Tocando = { yt?: string; site?: string; titulo: string };
@@ -103,10 +103,10 @@ export function CatalogoFilmes({
                 onClick={() => abrir(f)}
                 aria-label={`${f.titulo} (${f.ano}), ${f.formato.toLowerCase()} sobre ${f.tema === "Igreja" ? "a Igreja" : f.tema}. ${f.completo ? "Completo: assista aqui" : "Ver trailer e sinopse"}`}
               >
-                <img src={capa(f)} alt="" loading="lazy" className={f.max ? "" : "ff-hq"} />
-                <span className="ff-tema">{f.tema}</span>
+                <img src={capa(f)} alt="" loading="lazy" className={f.max || f.capa ? "" : "ff-hq"} />
+                <span className="ff-tema">{f.selo ?? f.tema}</span>
                 {f.completo && <span className="ff-completo">Completo</span>}
-                {f.temporada && (
+                {f.temporada && !f.capa && (
                   <span className="ff-temporada" aria-hidden="true">
                     <small>Temporada</small>
                     {f.temporada}

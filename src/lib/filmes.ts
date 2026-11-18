@@ -27,6 +27,10 @@ export type Filme = {
   site?: string;
   /** Card de uma temporada só (as séries aparecem uma temporada por card) */
   temporada?: number;
+  /** Capa própria (ex.: capa oficial da temporada), no lugar da imagem do YouTube */
+  capa?: string;
+  /** Texto do selo do card, no lugar do tema */
+  selo?: string;
 };
 
 export type Episodio = { n: number; titulo: string; duracao: string; link: string; yt?: string };
@@ -63,6 +67,9 @@ export const FILMES_CARDS: Filme[] = FILMES.flatMap((f) => {
       ano: ANO_TEMPORADA[f.id]?.[t.n] ?? f.ano,
       temporadas: [t],
       temporada: t.n,
+      selo: f.id === "the-chosen" ? "The Chosen" : undefined,
+      // Capa oficial de cada temporada (arte dos DVDs da loja oficial da série)
+      capa: f.id === "the-chosen" ? `/filmes/the-chosen-t${t.n}.webp` : undefined,
       // Só a temporada com episódios no YouTube oficial passa completa dentro do portal.
       completo: ytEpisodio ? f.completo : undefined,
       yt: ytEpisodio ?? f.yt,
