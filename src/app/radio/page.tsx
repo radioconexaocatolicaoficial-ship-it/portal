@@ -7,7 +7,7 @@ import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
 export const metadata: Metadata = {
   title: "Rádios",
-  description: "Escolha sua rádio: Rádio Conexão Católica São Paulo ou Rádio Conexão Católica Litoral, ao vivo 24 horas.",
+  description: "Web Rádio Conexão Católica ao vivo, 24 horas: música católica, oração e a Palavra de Deus.",
   alternates: { canonical: "/radio" },
 };
 

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s | conexão+",
   },
   description:
-    "conexão+, o portal católico: notícias da Igreja, do Brasil, do mundo, esporte, cinema, entretenimento e educação pelo olhar da fé. Rádios Conexão São Paulo e Conexão Litoral ao vivo, eventos, liturgia diária e podcasts.",
+    "conexão+, o portal católico: notícias da Igreja, do Brasil, do mundo, esporte, cinema, entretenimento e educação pelo olhar da fé. Web Rádio Conexão Católica ao vivo, eventos, liturgia diária e podcasts.",
   icons: { icon: "/icon-192.png", apple: "/apple-icon.png" },
   appleWebApp: { capable: true, title: "conexão+", statusBarStyle: "default" },
   openGraph: { siteName: "conexão+", locale: "pt_BR", type: "website" },

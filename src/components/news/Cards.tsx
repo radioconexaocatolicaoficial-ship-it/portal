@@ -104,7 +104,7 @@ export function SectionTitle({ title, href, color, action = "Ver tudo" }: { titl
       <h2 className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">{title}</h2>
       <OuvirSecao />
       {href && (
-        <Link href={href} className="text-sm font-semibold text-[var(--acento)] hover:underline">
+        <Link href={href} className="ml-auto whitespace-nowrap text-sm font-semibold text-[var(--acento)] hover:underline">
           {action}
         </Link>
       )}

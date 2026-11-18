@@ -148,7 +148,7 @@ body {
   align-items: baseline;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem 0.6rem;
   padding-top: 0.75rem;
   margin-bottom: 0.5rem;
   border-top: 4px solid var(--ed, var(--manto));
@@ -7389,5 +7389,15 @@ details[open] > summary.el-bloco-cab::after {
     flex: 1;
     height: auto;
     min-height: 8rem;
+  }
+}
+
+/* Cabeçalhos de seção em colunas estreitas (ex.: "Baixada Santista"): título um pouco menor para caber na linha */
+.section-title {
+  container-type: inline-size;
+}
+@container (width < 400px) {
+  .section-title > h2 {
+    font-size: 1.35rem;
   }
 }

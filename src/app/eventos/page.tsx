@@ -12,13 +12,13 @@ import { BuscaEventos } from "@/components/eventos/BuscaEventos";
 export const metadata: Metadata = {
   title: "Eventos católicos",
   description:
-    "Agenda católica: retiros, encontros, festas, romarias e celebrações em São Paulo, no litoral e no Brasil, reunidos da Canção Nova, RCC, Vatican News e das dioceses.",
+    "Agenda católica: retiros, encontros, festas, romarias e celebrações em São Paulo, na Baixada Santista e no Brasil, reunidos da Canção Nova, RCC, Vatican News e das dioceses.",
   alternates: { canonical: "/eventos" },
 };
 
 const REGIONS = [
   { key: "sao-paulo", label: "São Paulo" },
-  { key: "litoral", label: "Litoral" },
+  { key: "litoral", label: "Baixada Santista" },
   { key: "outros", label: "Brasil e mundo" },
 ];
 

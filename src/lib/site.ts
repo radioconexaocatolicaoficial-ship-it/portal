@@ -60,8 +60,8 @@ export const STATIONS: Record<StationSlug, Station> = {
   },
   litoral: {
     slug: "litoral",
-    name: "Rádio Conexão Católica Litoral",
-    short: "Litoral",
+    name: "Rádio Conexão Católica Baixada Santista",
+    short: "Baixada Santista",
     region: "Baixada Santista",
     tagline: "Evangelizando na Baixada Santista. Afiliada à Rádio Conexão Católica.",
     logo: "/brand/litoral.png",
