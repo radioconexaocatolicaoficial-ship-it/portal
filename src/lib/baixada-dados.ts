@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync } from "node:fs";
 import { appendFile, readFile, rename, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
 
 /**
@@ -41,7 +42,16 @@ export type DadosBaixada = { avisos: Aviso[]; formularios: Formulario[]; enquete
 const VAZIO: DadosBaixada = { avisos: [], formularios: [], enquetes: [] };
 
 function escolherPasta(): string {
-  const candidatas = [process.env.DADOS_DIR, path.resolve(process.cwd(), "..", "conexao-dados"), path.resolve(process.cwd(), ".dados")].filter(Boolean) as string[];
+  // Na Hostinger cada publicação roda numa pasta nova (…/domains/<site>/hbuilds/versions/<id>/):
+  // os dados ficam na pasta do domínio, acima das versões, para sobreviver às publicações.
+  const raizDominio = process.cwd().match(/^(.*?)[\\/]hbuilds[\\/]/)?.[1];
+  const candidatas = [
+    process.env.DADOS_DIR,
+    raizDominio && path.join(raizDominio, "conexao-dados"),
+    raizDominio ? undefined : path.resolve(process.cwd(), "..", "conexao-dados"),
+    path.join(homedir(), "conexao-dados"),
+    path.resolve(process.cwd(), ".dados"),
+  ].filter(Boolean) as string[];
   for (const p of candidatas) {
     try {
       mkdirSync(path.join(p, "arquivos"), { recursive: true });
