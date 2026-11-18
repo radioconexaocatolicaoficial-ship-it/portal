@@ -106,6 +106,12 @@ export function CatalogoFilmes({
                 <img src={capa(f)} alt="" loading="lazy" className={f.max ? "" : "ff-hq"} />
                 <span className="ff-tema">{f.tema}</span>
                 {f.completo && <span className="ff-completo">Completo</span>}
+                {f.temporada && (
+                  <span className="ff-temporada" aria-hidden="true">
+                    <small>Temporada</small>
+                    {f.temporada}
+                  </span>
+                )}
                 <span className="ff-info">
                   <span className="ff-titulo">{f.titulo}</span>
                   <span className="ff-ano">

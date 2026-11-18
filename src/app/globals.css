@@ -7401,3 +7401,28 @@ details[open] > summary.el-bloco-cab::after {
     font-size: 1.35rem;
   }
 }
+
+/* Selo com o número da temporada nos cards de série */
+.ff-temporada {
+  position: absolute;
+  top: 2.4rem;
+  left: 0.6rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 3.2rem;
+  border-radius: 0.6rem;
+  background: rgb(0 0 0 / 0.62);
+  backdrop-filter: blur(4px);
+  padding: 0.25rem 0.5rem 0.35rem;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.ff-temporada small {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ouro);
+}

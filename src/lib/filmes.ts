@@ -25,6 +25,8 @@ export type Filme = {
   temporadas?: Temporada[];
   /** Site oficial para assistir */
   site?: string;
+  /** Card de uma temporada só (as séries aparecem uma temporada por card) */
+  temporada?: number;
 };
 
 export type Episodio = { n: number; titulo: string; duracao: string; link: string; yt?: string };
@@ -40,3 +42,31 @@ const DA_PASTA: Filme[] = (lista as DaPasta[]).map(({ canal, ...f }) => ({
 }));
 
 export const FILMES: Filme[] = [...DA_PASTA.slice(0, 1), THE_CHOSEN, ...DA_PASTA.slice(1)];
+
+/** Ano de estreia de cada temporada de The Chosen. */
+const ANO_TEMPORADA: Record<string, Record<number, string>> = {
+  "the-chosen": { 1: "2019", 2: "2021", 3: "2022", 4: "2024", 5: "2025" },
+};
+
+/**
+ * Cards do catálogo: cada temporada de uma série vira um card próprio (com só os episódios dela),
+ * para a seção não ficar com poucos cards.
+ */
+export const FILMES_CARDS: Filme[] = FILMES.flatMap((f) => {
+  if (!f.temporadas || f.temporadas.length < 2) return [f];
+  return f.temporadas.map((t) => {
+    const ytEpisodio = t.episodios.find((e) => e.yt)?.yt;
+    return {
+      ...f,
+      id: `${f.id}-t${t.n}`,
+      titulo: `${f.titulo}, ${t.n}ª temporada`,
+      ano: ANO_TEMPORADA[f.id]?.[t.n] ?? f.ano,
+      temporadas: [t],
+      temporada: t.n,
+      // Só a temporada com episódios no YouTube oficial passa completa dentro do portal.
+      completo: ytEpisodio ? f.completo : undefined,
+      yt: ytEpisodio ?? f.yt,
+      max: ytEpisodio ? false : f.max,
+    };
+  });
+});
