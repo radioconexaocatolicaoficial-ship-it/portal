@@ -8556,26 +8556,27 @@ button.bs-paroquia:hover {
   background: #0b5f76;
 }
 
-/* Wrapper do conteúdo da janela de paróquia — precisa de position:relative para o overlay do modal de transporte */
-.bs-janela-corpo-rel {
-  position: relative;
-}
-
-/* Modal de transporte público — absoluto dentro do dialog da paróquia */
-.bs-transit-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  background: rgb(0 0 0 / 0.55);
+/* Modal de transporte público — dialog nativo empilhado sobre o dialog da paróquia */
+dialog.bs-transit-dialog {
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding: 1rem;
-  border-radius: inherit;
   animation: bs-fade-in 0.15s ease;
+  overflow: visible;
+}
+dialog.bs-transit-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
 }
 @media (width >= 36rem) {
-  .bs-transit-backdrop {
+  dialog.bs-transit-dialog {
     align-items: center;
   }
 }

@@ -111,11 +111,20 @@ const ICONE_TRANSPORTE: Record<OpcaoTransporte["icone"], string> = {
 };
 
 function ModalTransito({ cidade, destino, onFechar }: { cidade: string; destino: string; onFechar: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    d.showModal();
+    const handler = () => onFechar();
+    d.addEventListener("close", handler);
+    return () => d.removeEventListener("close", handler);
+  }, [onFechar]);
   const info = TRANSPORTE[cidade];
   const urlMaps = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}&travelmode=transit`;
   return (
-    <div className="bs-transit-backdrop" onClick={onFechar} role="presentation">
-      <div className="bs-transit-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Transporte público">
+    <dialog ref={ref} className="bs-transit-dialog" onClick={(e) => { if (e.target === e.currentTarget) onFechar(); }}>
+      <div className="bs-transit-modal">
         <div className="bs-transit-cabecalho">
           <h3>🚌 Transporte público</h3>
           <button type="button" onClick={onFechar} className="bs-transit-fechar" aria-label="Fechar">
@@ -160,7 +169,7 @@ function ModalTransito({ cidade, destino, onFechar }: { cidade: string; destino:
           Ver rota de transporte público no Google Maps
         </a>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -267,12 +276,13 @@ function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => v
   const destGps = p ? (p.lat && p.lng ? `${p.lat},${p.lng}` : encodeURIComponent(lugar)) : "";
   const urlCarro = `https://www.google.com/maps/dir/?api=1&destination=${destGps}&travelmode=driving&dir_action=navigate`;
   return (
+    <>
+      {transitoAberto && p && (
+        <ModalTransito cidade={p.cidade} destino={lugar} onFechar={() => setTransitoAberto(false)} />
+      )}
     <Janela aberta={Boolean(p)} onFechar={onFechar} titulo={p?.nome ?? "Paróquia"} subtitulo={p ? `${p.cidade}, Diocese de Santos` : undefined} className="bs-janela">
       {p && (
-        <div className="bs-janela-corpo bs-janela-corpo-rel">
-          {transitoAberto && (
-            <ModalTransito cidade={p.cidade} destino={lugar} onFechar={() => setTransitoAberto(false)} />
-          )}
+        <div className="bs-janela-corpo">
           {p.foto && <img src={p.foto} alt={`Fachada da ${p.nome}`} className="bs-janela-foto" referrerPolicy="no-referrer" />}
           <div className="bs-janela-grade">
             <div>
@@ -343,6 +353,7 @@ function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => v
         </div>
       )}
     </Janela>
+    </>
   );
 }
 
