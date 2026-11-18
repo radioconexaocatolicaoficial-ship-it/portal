@@ -27,8 +27,9 @@ import { getAgendaSantos } from "@/lib/agenda-santos";
 import { CardEvento, type EventoCapa } from "@/components/news/CardEvento";
 import { type Article, articleHref, editoriaOf, getAllNews } from "@/lib/news";
 import { getLatestEpisodes } from "@/lib/podcasts";
-import { getLatestVideos } from "@/lib/youtube";
+import { getLatestVideos, getVideosPregadores } from "@/lib/youtube";
 import { YouTubeSection } from "@/components/YouTubeSection";
+import { PregadoresSection } from "@/components/PregadoresSection";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
 /** Editorias em destaque na capa, na ordem em que aparecem. */
@@ -38,13 +39,14 @@ const HOME_BLOCKS = ["igreja", "brasil", "mundo", "sao-paulo", "litoral", "espor
 const LATEST_TOPICS = ["entretenimento", "esporte", "cinema", "saude"];
 
 export default async function Home() {
-  const [news, lit, episodes, videos, calendarioMusicas, agendaSantos] = await Promise.all([
+  const [news, lit, episodes, videos, calendarioMusicas, agendaSantos, videosPregadores] = await Promise.all([
     getAllNews(),
     getLiturgia(),
     getLatestEpisodes(),
     getLatestVideos(4),
     getCalendario(),
     getAgendaSantos(),
+    getVideosPregadores(2),
   ]);
   // Carrossel de destaque: o ENF 2027 e as três notícias mais recentes da CNBB com foto.
   const cnbb = news.filter((a) => a.source === "CNBB" && a.image).slice(0, 3);
@@ -315,22 +317,11 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Mais notícias: grade de 4 cards por linha */}
-      {gradeParte2.length > 0 && (
-        <section className="mt-14" aria-label="Mais notícias">
-          <SectionTitle title="Mais notícias" href="/noticias" />
-          <ul className="grade-4 grade-4-compacta grade-sem-rotulo">
-            {gradeParte2.slice(0, 16).map((a) => (
-              <li key={a.id}>
-                <TopCard article={a} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* Pregadores Católicos (substitui "Mais notícias") */}
+      <PregadoresSection videos={videosPregadores} />
 
       {/* Editorias */}
-      <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 md:grid-cols-2 xl:grid-cols-4">
         {HOME_BLOCKS.map((slug) => {
           const ed = editoriaOf(slug);
           const items = news.filter((a) => a.tags.includes(slug) && !used.has(a.id));

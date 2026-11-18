@@ -8719,3 +8719,33 @@ button.bs-paroquia:hover {
 .bs-transit-btn:hover {
   background: #0b5f76;
 }
+
+/* Pregadores Católicos */
+.preg-canal {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ff0033;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.preg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.preg-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 0 51 / 0.08);
+  color: #cc0022;
+  border: 1px solid rgb(255 0 51 / 0.2);
+  transition: background 0.15s;
+}
+.preg-chip:hover {
+  background: rgb(255 0 51 / 0.15);
+}
