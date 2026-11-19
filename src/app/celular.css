@@ -36,6 +36,12 @@
     margin-inline: -15px;
   }
 
+  /* ---------- Faixa da Caminhada: cartão com 15px de margem, como os destaques ---------- */
+  .cam27-banner {
+    margin: 0.75rem 15px 0;
+    border-radius: 1.1rem;
+  }
+
   /* ---------- Destaques da capa 30% mais baixos (756px -> 529px) ---------- */
   .carrossel-slide > * {
     min-height: 529px;
