@@ -3852,7 +3852,8 @@ button.mp-grade-dia {
 }
 @media (width < 64rem) {
   /* No celular o Espaço do Músico cresce com o conteúdo (não segue a proporção dos banners) */
-  .diocese-card.musicas-card {
+  .diocese-card.musicas-card,
+  .diocese-card.liturgico-card {
     aspect-ratio: auto;
     height: auto;
   }
