@@ -15,6 +15,7 @@ import { EDITORIAS } from "@/lib/news";
 import { JsonLd, siteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import "./globals.css";
+import "./celular.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", display: "swap" });

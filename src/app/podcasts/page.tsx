@@ -19,7 +19,7 @@ export default async function PodcastsPage() {
       <section className="mt-8">
         <h2 className="headline text-2xl font-extrabold">Programas</h2>
         <OuvirSecao />
-        <ul className="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="pod-programas mt-4 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
           {PODCASTS.map((p) => (
             <li key={p.slug}>
               <Link href={`/podcasts/${p.slug}`} className="card-link group block">

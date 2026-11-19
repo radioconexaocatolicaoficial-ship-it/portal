@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CONSULTA_CELULAR } from "../useCelular";
 
 // Saída da Basílica da Penha na virada de sexta para o Sábado de Aleluia (Páscoa de 2027 = 28/03).
 const INICIO = new Date("2027-03-27T00:00:00-03:00").getTime();
@@ -169,34 +170,19 @@ export function CaminhadaPopup() {
   }, []);
 
   useEffect(() => {
+    // No celular não há popup: a faixa da Caminhada no topo já traz a contagem e as redes.
+    if (matchMedia(CONSULTA_CELULAR).matches) return;
     const t = setTimeout(() => abrir(CHAVE_ENTRADA), 1500);
 
     // Saída no computador: o mouse sai pela borda de cima (rumo às abas ou à barra de endereço).
     const saiuMouse = (e: MouseEvent) => {
       if (!e.relatedTarget && e.clientY <= 0) abrir(CHAVE_SAIDA);
     };
-    // Saída no celular: rolagem rápida de volta ao topo depois de ter lido a página (gesto típico antes de sair).
-    let maxY = 0;
-    let ultY = window.scrollY;
-    let ultT = performance.now();
-    const rolou = () => {
-      const y = window.scrollY;
-      const t2 = performance.now();
-      maxY = Math.max(maxY, y);
-      const vel = (ultY - y) / Math.max(1, t2 - ultT);
-      if (maxY > 1200 && vel > 3 && y < maxY * 0.6) abrir(CHAVE_SAIDA);
-      ultY = y;
-      ultT = t2;
-    };
-    const armar = setTimeout(() => {
-      document.addEventListener("mouseout", saiuMouse);
-      window.addEventListener("scroll", rolou, { passive: true });
-    }, 6000);
+    const armar = setTimeout(() => document.addEventListener("mouseout", saiuMouse), 6000);
     return () => {
       clearTimeout(t);
       clearTimeout(armar);
       document.removeEventListener("mouseout", saiuMouse);
-      window.removeEventListener("scroll", rolou);
     };
   }, [abrir]);
 

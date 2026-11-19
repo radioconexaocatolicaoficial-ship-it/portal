@@ -145,6 +145,8 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
   const [erroGps, setErroGps] = useState<string | null>(null);
   // As velocidades do trânsito só são buscadas quando a janela de trânsito é aberta pela primeira vez.
   const [transitoAberto, setTransitoAberto] = useState(false);
+  // No celular, só tempo e liturgia ficam à vista; o resto abre para baixo em "Mais informações".
+  const [mais, setMais] = useState(false);
   const [janela, setJanela] = useState<null | "tempo" | "liturgia" | "cambio" | "transito" | "transporte" | "aeroportos" | "rodoviarias">(null);
 
   // Local: o salvo pelo GPS ou o aproximado pela rede.
@@ -296,7 +298,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
 
   return (
     <div className="cc-info" role="region" aria-label="Tempo, liturgia, câmbio, trânsito, transporte, aeroportos e rodoviárias">
-      <ul className="cc-info-lista scroll-x max-w-site">
+      <ul id="cc-info-lista" className="cc-info-lista scroll-x max-w-site" data-mais={mais || undefined}>
         {/* Tempo */}
         <li>
           <button
@@ -353,7 +355,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
         </li>
 
         {/* Câmbio */}
-        <li>
+        <li className="ib-extra">
           <button type="button" onClick={() => abrir("cambio")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog" title="Cotação comercial, atualizada a cada 5 minutos">
             {moedas ? (
               (
@@ -384,7 +386,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
         </li>
 
         {/* Trânsito */}
-        <li>
+        <li className="ib-extra">
           <button type="button" onClick={() => abrir("transito")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
             <Traco nome="carro" />
             <span className="ib-texto">
@@ -396,7 +398,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
         </li>
 
         {/* Transporte público */}
-        <li>
+        <li className="ib-extra">
           <button type="button" onClick={() => abrir("transporte")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
             <Traco nome="trem" />
             <span className="ib-texto">
@@ -409,7 +411,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
         </li>
 
         {/* Aeroportos */}
-        <li>
+        <li className="ib-extra">
           <button type="button" onClick={() => abrir("aeroportos")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
             <Traco nome="aviao" />
             <span className="ib-texto">
@@ -422,13 +424,19 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
         </li>
 
         {/* Rodoviárias */}
-        <li>
+        <li className="ib-extra">
           <button type="button" onClick={() => abrir("rodoviarias")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
             <Traco nome="onibus" />
             <span className="ib-texto">
               <span className="ib-rotulo">Rodoviárias</span>
               <span className="ib-valor">Perto de você</span>
             </span>
+            <Seta />
+          </button>
+        </li>
+        <li className="ib-mais">
+          <button type="button" className="ib-mais-btn" aria-expanded={mais} aria-controls="cc-info-lista" onClick={() => setMais((v) => !v)}>
+            {mais ? "Menos informações" : "Câmbio, trânsito, transporte e viagens"}
             <Seta />
           </button>
         </li>

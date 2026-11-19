@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SecoesCelular } from "../SecoesCelular";
 import type { Diocese, DioceseComDistancia } from "@/lib/dioceses";
 import { PauseIcon, PlayIcon } from "../icons";
 import { usePlayer } from "../player/PlayerProvider";
@@ -104,6 +105,7 @@ function SubMenu({ atual, aba, irPara }: { atual: string; aba: Aba; irPara: (alv
         <span className="dio-sub-marca">
           <Icone d={I.cruz} className="size-4" /> Dioceses
         </span>
+        <SecoesCelular itens={itens} atual={ativo} titulo="Dioceses" onIr={irPara} />
         <ul ref={lista} className="dio-sub-lista">
           {itens.map((i, n) => (
             <li key={i.id} className={n === SECOES.length ? "dio-sub-divisor" : undefined}>

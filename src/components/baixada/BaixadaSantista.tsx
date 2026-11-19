@@ -5,6 +5,7 @@ import { PauseIcon, PlayIcon } from "../icons";
 import { usePlayer } from "../player/PlayerProvider";
 import { Janela } from "../InfoModais";
 import { ICONE_TRANSPORTE, TRANSPORTE } from "@/lib/transporte-cidades";
+import { SecoesCelular } from "../SecoesCelular";
 
 export type Paroquia = {
   nome: string;
@@ -162,6 +163,7 @@ export function SubMenuBaixada({
           </svg>
           {marca}
         </span>
+        <SecoesCelular itens={itens} atual={atual} titulo={marca} />
         <ul ref={lista} className="dio-sub-lista">
           {itens.map((i) => (
             <li key={i.id}>
