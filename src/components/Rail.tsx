@@ -67,7 +67,7 @@ export function RadiosCard() {
 }
 
 const SHORTCUTS = [
-  { href: "/liturgia", label: "Liturgia", dot: "var(--lit)" },
+  { href: "/noticias", label: "Notícias", dot: "#c81e1e" },
   { href: "/eventos", label: "Eventos", dot: "var(--radio)" },
   { href: "/loja", label: "Loja", dot: "var(--ouro-2)" },
 ];

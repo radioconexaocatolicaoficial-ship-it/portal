@@ -12,11 +12,55 @@
 .cc-info-lista > li.ib-mais,
 .cc-info-lista > li.ib-moeda-cel,
 .carrossel-pontos-cel,
-.sec-btn {
+.sec-btn,
+.so-celular {
   display: none;
 }
 
 @media (width < 48rem) {
+  .so-celular {
+    display: block;
+  }
+  .sem-celular {
+    display: none !important;
+  }
+
+  /* ---------- 15px de margem nas laterais, no site inteiro ---------- */
+  .max-w-site {
+    padding-inline: 15px;
+  }
+  /* blocos que vão de borda a borda (fundo inteiro) acompanham os 15px, sem passar da tela */
+  .-mx-4,
+  .max-sm\:-mx-4 {
+    margin-inline: -15px;
+  }
+
+  /* ---------- Destaques da capa 30% mais baixos (756px -> 529px) ---------- */
+  .carrossel-slide > * {
+    min-height: 529px;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] > div.relative {
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] img.w-full {
+    max-width: 120px;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] :is(h2 ~ p.mt-2, p.mt-3.text-center, dd + dd) {
+    display: none;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] :is(dl, dl + div) {
+    margin-top: 0.75rem;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] dd {
+    font-size: 1rem;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] dl > div {
+    padding: 0.5rem 0.65rem;
+  }
+  .carrossel section[aria-label="Destaque: Rádio Conexão Católica ao vivo"] :is(h2 ~ p, .cnbb-conteudo > a:last-child) {
+    display: none;
+  }
   /* ---------- Base: toque de app ---------- */
   html {
     -webkit-tap-highlight-color: transparent;
@@ -153,6 +197,13 @@
     min-width: 0;
     justify-content: space-between;
   }
+  /* o bloco já tem borda: o botão de dentro fica sem caixa própria */
+  .cc-info-lista :is(.cc-info-drop, .cc-info-plain) {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding-inline: 0.15rem;
+  }
   .cc-info-lista .ib-texto {
     min-width: 0;
   }
@@ -245,6 +296,9 @@
   .el-abas {
     flex-wrap: wrap;
     overflow-x: visible;
+  }
+  /* estes tinham margem negativa para a rolagem lateral; o recuo de 15px das outras faixas fica */
+  .mp-perto-chips {
     margin-inline: 0;
     padding-inline: 0;
   }
@@ -284,7 +338,7 @@
 
   /* ---------- Destaques da capa: carrossel com 15px de margem ---------- */
   .carrossel {
-    margin-inline: calc(15px - 1rem);
+    margin-inline: 0;
   }
   /* os banners têm margem negativa própria para ocupar a tela toda: aqui ficam dentro dos 15px */
   .carrossel-slide > * {

@@ -207,6 +207,10 @@ export default async function Home() {
             <CnbbBanner key={a.id} article={a} />
           ))}
         </Carrossel>
+        {/* No celular, as redes sociais logo abaixo do destaque */}
+        <div className="so-celular">
+          <RedesFaixa id="redes-capa-titulo-cel" dentroDoSite />
+        </div>
         <MobileRadioCard />
         <div className="snap-row sm:grid-cols-2 sm:gap-6 lg:grid-cols-1 lg:grid-rows-2">
           <MusicasCard dias={calendarioMusicas} />
@@ -214,7 +218,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="mt-8">
+      <div className="sem-celular mt-8">
         <RedesFaixa id="redes-capa-titulo" dentroDoSite />
       </div>
 
