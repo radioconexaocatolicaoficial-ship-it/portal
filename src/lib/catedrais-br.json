@@ -113,5 +113,15 @@
   "fonte": "https://diocesedelimeira.org.br/paroquias/paroquia-nossa-senhora-das-dores-catedral/",
   "rotulo": "site da Diocese de Limeira",
   "telefone": "(19) 3441-2999"
+ },
+ "Q867734": {
+  "horarios": [
+   "Domingo: 11h e 18h",
+   "Segunda, terça, quinta e sexta: 17h",
+   "Sábado: 18h"
+  ],
+  "confissoes": "Às sextas-feiras, junto com a missa",
+  "fonte": "https://diocesedecaxiasdomaranhao.org/paroquia/catedral-nossa-senhora-dos-remedios",
+  "rotulo": "anuário da Diocese de Caxias do Maranhão"
  }
 }
