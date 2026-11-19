@@ -30,6 +30,7 @@ import { getLatestEpisodes } from "@/lib/podcasts";
 import { getLatestVideos } from "@/lib/youtube";
 import { YouTubeSection } from "@/components/YouTubeSection";
 import { PregadoresSection } from "@/components/PregadoresSection";
+import { getIgrejaNaMidia } from "@/lib/igreja-na-midia";
 import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
@@ -37,11 +38,12 @@ import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 const LATEST_TOPICS = ["entretenimento", "esporte", "cinema", "saude"];
 
 export default async function Home() {
-  const [news, lit, episodes, videos, calendarioMusicas, agendaSantos] = await Promise.all([
+  const [news, lit, episodes, videos, igrejaNaMidia, calendarioMusicas, agendaSantos] = await Promise.all([
     getAllNews(),
     getLiturgia(),
     getLatestEpisodes(),
     getLatestVideos(4),
+    getIgrejaNaMidia(),
     getCalendario(),
     getAgendaSantos(),
   ]);
@@ -245,7 +247,7 @@ export default async function Home() {
         </section>
 
         <aside className="space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 lg:flex lg:flex-col lg:gap-10" aria-label="Roberto Pires e Bíblia">
-          <BannerRobertoPires className="banner-rp-card" />
+          <BannerRobertoPires className="banner-rp-card rp-capa-lateral" />
           <BibleCard className="bible-card-esticado" />
         </aside>
       </div>
@@ -316,7 +318,7 @@ export default async function Home() {
       )}
 
       {/* Igreja na Mídia */}
-      <PregadoresSection />
+      <PregadoresSection videos={igrejaNaMidia} />
 
       {/* Vídeos do YouTube da rádio: 4 vídeos na largura do site */}
       <YouTubeSection videos={videos} />

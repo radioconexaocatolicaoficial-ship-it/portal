@@ -4,6 +4,7 @@ import { liturgicalColor } from "@/lib/liturgia";
 import { truncate } from "@/lib/text";
 import { RadiosCard as RadiosCardClient } from "./radio/RadiosCard";
 import { ScheduleToday } from "./ScheduleToday";
+import { BannerRobertoPires } from "./BannersRodape";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
 export function LiturgiaCard({ lit }: { lit: Liturgia | null }) {
@@ -75,7 +76,7 @@ const SHORTCUTS = [
 export function MobileRadioCard() {
   return (
     <section className="space-y-3 md:hidden" aria-label="Rádio e atalhos">
-      <RadiosCardClient media="(max-width: 767px)" compact />
+      <BannerRobertoPires className="banner-rp-card" />
       <nav aria-label="Atalhos" className="grid grid-cols-3 gap-2">
         {SHORTCUTS.map((s) => (
           <Link key={s.href} href={s.href} className="flex flex-col items-center gap-1.5 rounded-xl bg-[var(--nevoa)] py-3 text-sm font-semibold text-[var(--tinta)] active:bg-[var(--linha)]">

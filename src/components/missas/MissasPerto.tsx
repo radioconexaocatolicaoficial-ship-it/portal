@@ -21,10 +21,8 @@ export type ParoquiaMissa = {
   fonte?: string;
 };
 
-type Diocese = { id: string; nome: string; sede: string | null; pais: string; site: string | null; catedral: string | null; km?: number; pelaLista?: boolean };
 type Lugar = { nome: string; detalhe: string; lat: number; lon: number; iso: string | null; uf: string | null };
 
-let paises: Promise<{ iso: string; nome: string }[]> | undefined;
 
 const PERIODOS = [
   { id: "todos", nome: "Qualquer horário", de: 0, ate: 24 * 60 },
@@ -286,7 +284,6 @@ export function MissasPerto({ paroquias: doPortal }: { paroquias: ParoquiaMissa[
   const [dia, setDia] = useState<number | "todos" | "hoje" | "amanha">("hoje");
   const [periodo, setPeriodo] = useState<(typeof PERIODOS)[number]["id"]>("todos");
   const [ponto, setPonto] = useState<Origem | null>(null);
-  const [dioceses, setDioceses] = useState<Diocese[]>([]);
   const [igrejas, setIgrejas] = useState<IgrejaProxima[]>([]);
   const [deFora, setDeFora] = useState<IgrejaComHorario[]>([]);
   // Paróquias do portal + igrejas com horário no MassTimes (sem repetir as que o portal já tem)
@@ -327,9 +324,9 @@ export function MissasPerto({ paroquias: doPortal }: { paroquias: ParoquiaMissa[
   const comHorario = paroquias.filter((p) => p.lat !== null && p.lng !== null);
   const outrasIgrejas = igrejas.filter((i) => !comHorario.some((p) => km(i, { lat: p.lat!, lon: p.lng! }) < 0.3));
 
-  async function procurarDioceses(params: Record<string, string>) {
-    const r = await fetch(`/api/dioceses?${new URLSearchParams(params)}`);
-    return (await r.json()) as { dioceses?: Diocese[]; lugares?: Lugar[] };
+  async function procurarLugares(local: string) {
+    const r = await fetch(`/api/dioceses?${new URLSearchParams({ local })}`);
+    return ((await r.json()) as { lugares?: Lugar[] }).lugares ?? [];
   }
 
   async function carregarIgrejas(lat: number, lon: number) {
@@ -343,28 +340,18 @@ export function MissasPerto({ paroquias: doPortal }: { paroquias: ParoquiaMissa[
 
   async function buscar(e?: React.FormEvent) {
     e?.preventDefault();
-    const q = texto.trim(); setBusca(q); setMostrar(8); setPonto(null); setDioceses([]); setIgrejas([]); setDeFora([]);
+    const q = texto.trim(); setBusca(q); setMostrar(8); setPonto(null); setIgrejas([]); setDeFora([]);
     if (!q) return;
     setEstado("buscando");
     try {
-      paises ??= procurarDioceses({}).then((r) => (r as { paises?: { iso: string; nome: string }[] }).paises ?? []);
-      const pais = (await paises).find((p) => semAcento(p.nome) === semAcento(q));
-      if (pais) { const r = await procurarDioceses({ pais: pais.iso }); setBusca(pais.nome); setDioceses((r.dioceses ?? []).slice(0, 6)); setEstado(""); return; }
-      const d = await procurarDioceses({ local: q });
+      const d = await procurarLugares(q);
+      // Entre lugares com o mesmo nome, prefere o que fica perto das paróquias que o portal tem
       const pertoDasParoquias = (l: Lugar) => comHorario.some((p) => km(l, { lat: p.lat!, lon: p.lng! }) < 40);
-      const l = d.lugares?.find(pertoDasParoquias) ?? d.lugares?.[0];
-      let lista = d.dioceses ?? [];
-      if (l) {
-        setPonto({ lat: l.lat, lon: l.lon, nome: `${l.nome}${l.detalhe ? `, ${l.detalhe}` : ""}`, gps: false });
-        if (l !== d.lugares?.[0]) {
-          const outro = await procurarDioceses({ lat: String(l.lat), lon: String(l.lon), n: "1", cidade: l.nome, ...(l.iso ? { iso: l.iso } : {}), ...(l.uf ? { uf: l.uf } : {}) });
-          lista = outro.dioceses ?? lista;
-        }
-      }
-      if (!lista.length) lista = (await procurarDioceses({ q })).dioceses ?? [];
-      setDioceses(lista.slice(0, l ? 1 : 6));
+      const l = d.find(pertoDasParoquias) ?? d[0];
       setEstado("");
-      if (l) await carregarIgrejas(l.lat, l.lon);
+      if (!l) return;
+      setPonto({ lat: l.lat, lon: l.lon, nome: `${l.nome}${l.detalhe ? `, ${l.detalhe}` : ""}`, gps: false });
+      await carregarIgrejas(l.lat, l.lon);
     } catch { setEstado("erro"); }
   }
 
@@ -381,8 +368,6 @@ export function MissasPerto({ paroquias: doPortal }: { paroquias: ParoquiaMissa[
           const nome = [c.bairro, c.cidade].filter(Boolean).join(", ") || "você";
           setPonto({ lat: coords.latitude, lon: coords.longitude, nome, gps: true });
           setTexto(nome === "você" ? "" : nome); setBusca(""); setMostrar(8); setEstado("");
-          const d = await procurarDioceses({ lat: String(coords.latitude), lon: String(coords.longitude), n: "1", ...(c.cidade ? { cidade: c.cidade } : {}), ...(c.uf ? { uf: c.uf, iso: "BR" } : {}) });
-          setDioceses(d.dioceses ?? []);
         } catch { setEstado("erro"); }
       },
       () => setEstado("negado"),
@@ -471,24 +456,8 @@ export function MissasPerto({ paroquias: doPortal }: { paroquias: ParoquiaMissa[
         </>
       )}
 
-      {lugarNome && estado === "" && !resultados.length && !outrasIgrejas.length && !dioceses.length && (
+      {lugarNome && estado === "" && !resultados.length && !outrasIgrejas.length && (
         <p className="mp-perto-fora-d mt-3">Não encontramos igrejas católicas no mapa perto de {lugarNome}.</p>
-      )}
-
-      {dioceses.length > 0 && (
-        <div className="mp-perto-fora">
-          <p className="mp-perto-fora-t">{ponto ? "A diocese deste lugar" : `Dioceses: ${lugarNome}`}</p>
-          <p className="mp-perto-fora-d">Os horários de todas as paróquias ficam com a diocese.</p>
-          <ul className="mp-dioceses">
-            {dioceses.map((d) => (
-              <li key={d.id} className="mp-diocese">
-                <p className="font-bold">{d.nome}</p>
-                <p className="text-sm text-[var(--tinta-2)]">{[d.catedral, d.sede, d.pais].filter(Boolean).join(" · ")}</p>
-                {d.site && <a href={d.site} target="_blank" rel="noopener" className="mp-paroquia-btn mt-2 inline-flex">Horários no site da diocese</a>}
-              </li>
-            ))}
-          </ul>
-        </div>
       )}
 
       <ModalParoquia item={modalItem} diaAlvo={diaAlvo} agora={agora} origem={ponto} onClose={() => setModalItem(null)} />

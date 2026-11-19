@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 const SECOES = [
-  { id: "catedrais", label: "Dioceses" },
+  { id: "catedrais", label: "Sua diocese" },
   { id: "perto", label: "Perto de você" },
   { id: "cantos", label: "Cantos e liturgia" },
   { id: "novenas", label: "Novenas" },
@@ -77,7 +77,7 @@ export default async function MissasPage() {
     getLiturgia(),
     getCalendario(),
     getAgendaSantos(),
-    Promise.all(PADRAO.map((id) => montarDiocese(id, null))),
+    Promise.all(PADRAO.slice(0, 1).map((id) => montarDiocese(id, null))),
   ]);
   const lista = paroquias as Paroquia[];
 
@@ -140,7 +140,7 @@ export default async function MissasPage() {
         <section id="catedrais" className="dio-secao dio-secao-topo" aria-labelledby="mi-catedrais-t">
           <div className="section-title" style={{ "--ed": "var(--ouro-2)" } as React.CSSProperties}>
             <h2 id="mi-catedrais-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
-              Missas nas catedrais da sua região
+              Missas na diocese da sua região
             </h2>
             <OuvirSecao />
           </div>

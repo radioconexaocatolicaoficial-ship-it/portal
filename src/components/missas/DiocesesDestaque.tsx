@@ -14,43 +14,33 @@ const iniciais = (nome: string) =>
     .map((p) => p[0].toUpperCase())
     .join("");
 
-type Janela = { tipo: "rotas" | "transporte"; destino: Destino } | null;
+const ICONE = {
+  mapa: "M12 2a7 7 0 0 1 7 7c0 4.9-7 13-7 13S5 13.9 5 9a7 7 0 0 1 7-7ZM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  onibus: "M3 4h18v13H3zM8 17v3M16 17v3M3 10h18",
+  tel: "M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.7 12.7 12.7 0 0 0 .7 2.8 2 2 0 0 1-.5 2.1l-1.3 1.3a16 16 0 0 0 6.9 6.9l1.3-1.3a2 2 0 0 1 2.1-.4 12.7 12.7 0 0 0 2.8.7A2 2 0 0 1 22 16.9Z",
+  igreja: "M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4",
+};
+const Icone = ({ d, className = "size-4" }: { d: string; className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
 
-function Card({ d, rotulo, cor, abrir }: { d: DioceseDestaque; rotulo: string; cor: string; abrir: (tipo: "rotas" | "transporte") => void }) {
+/** Esquerda: a catedral (ou a basílica) com missas, confissões e como chegar. */
+function CardCatedral({ d, rotulo, abrir }: { d: DioceseDestaque; rotulo: string; abrir: (tipo: "rotas" | "transporte") => void }) {
   return (
-    <li className="mi-catedral-card">
-      <div className="mi-catedral-card-header" style={{ background: cor }}>
-        {d.bispo?.foto ? (
-          <img src={d.bispo.foto} alt={d.bispo.nome} className="mi-bispo-foto" loading="lazy" />
-        ) : d.bispo ? (
-          <span className="mi-bispo-foto mi-bispo-iniciais" aria-hidden="true">
-            {iniciais(d.bispo.nome)}
-          </span>
-        ) : (
-          <svg viewBox="0 0 24 24" className="mi-catedral-card-icone" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 21h18M6 21V10M18 21V10M12 3l9 7H3l9-7ZM12 3v4M10 7h4" />
-          </svg>
-        )}
+    <article className="mi-catedral-card">
+      <div className="mi-catedral-card-header" style={{ background: "#0b2668" }}>
+        <Icone d={ICONE.igreja} className="mi-catedral-card-icone" />
         <div>
           <p className="mi-catedral-card-diocese">{rotulo}</p>
           <h3 className="mi-catedral-card-nome">{d.catedral}</h3>
           <p className="mi-catedral-card-ende">{[d.nome, d.endereco].filter(Boolean).join(" · ")}</p>
-          {d.bispo && (
-            <p className="mi-bispo-nome">
-              <span>{/^arqui/i.test(d.nome) ? "Arcebispo" : "Bispo"}:</span> {d.bispo.nome}
-            </p>
-          )}
-          {d.vacante && (
-            <p className="mi-bispo-nome">
-              <span>Sé vacante:</span> aguardando a nomeação do novo bispo
-              {d.vacante.administrador ? ` · Administrador: ${d.vacante.administrador}` : ""}
-            </p>
-          )}
         </div>
       </div>
       <div className="mi-catedral-card-corpo">
         {d.km !== null && <p className="mi-catedral-card-dist">{distTexto(d.km)} de você</p>}
-        <p className="mi-catedral-card-sub">Missas na catedral</p>
+        <p className="mi-catedral-card-sub">Missas</p>
         {d.horarios.length > 0 ? (
           <ul className="mi-catedral-card-horas">
             {d.horarios.map((h) => (
@@ -81,46 +71,79 @@ function Card({ d, rotulo, cor, abrir }: { d: DioceseDestaque; rotulo: string; c
             .
           </p>
         )}
-        {d.confissoes && (
-          <p className="mi-catedral-card-conf">
-            <span className="font-semibold">Confissões:</span> {d.confissoes}
-          </p>
-        )}
-        {d.fonte && <p className="mi-catedral-card-fonte">Horários: {d.fonte}. Confirme com a catedral em dias de festa.</p>}
+        <p className="mi-catedral-card-sub">Confissões</p>
+        <p className="mi-catedral-card-conf">{d.confissoes ?? "Confirme os horários na secretaria da catedral."}</p>
+        {d.fonte && <p className="mi-catedral-card-fonte">Horários: {d.fonte}. Em dias de festa, confirme com a catedral.</p>}
         <div className="mi-catedral-card-acoes">
           <button type="button" className="mp-modal-btn mp-modal-btn-forte" onClick={() => abrir("rotas")}>
-            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 2a7 7 0 0 1 7 7c0 4.9-7 13-7 13S5 13.9 5 9a7 7 0 0 1 7-7ZM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
-            </svg>
+            <Icone d={ICONE.mapa} />
             Como chegar
           </button>
           <button type="button" className="mp-modal-btn" onClick={() => abrir("transporte")}>
-            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="13" rx="3" />
-              <path d="M8 17v3M16 17v3M3 10h18" />
-            </svg>
+            <Icone d={ICONE.onibus} />
             Transporte público
           </button>
           {d.telefone && (
             <a href={`tel:${d.telefone.replace(/[^\d+]/g, "")}`} className="mp-modal-btn">
-              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.7 12.7 12.7 0 0 0 .7 2.8 2 2 0 0 1-.5 2.1l-1.3 1.3a16 16 0 0 0 6.9 6.9l1.3-1.3a2 2 0 0 1 2.1-.4 12.7 12.7 0 0 0 2.8.7A2 2 0 0 1 22 16.9Z" />
-              </svg>
+              <Icone d={ICONE.tel} />
               Ligar
             </a>
           )}
         </div>
       </div>
-    </li>
+    </article>
   );
 }
 
-/** Esquerda: a diocese da cidade do aparelho. Direita: a diocese mais próxima depois dela. */
+/** Direita: o bispo da diocese, com foto de perfil. */
+function CardBispo({ d }: { d: DioceseDestaque }) {
+  const arqui = /^arqui/i.test(d.nome);
+  return (
+    <article className="mi-bispo-card">
+      {d.bispo ? (
+        <>
+          {d.bispo.foto ? (
+            <img src={d.bispo.foto} alt={d.bispo.nome} className="mi-bispo-card-foto" loading="lazy" />
+          ) : (
+            <span className="mi-bispo-card-foto mi-bispo-iniciais" aria-hidden="true">
+              {iniciais(d.bispo.nome)}
+            </span>
+          )}
+          <p className="mi-bispo-card-cargo">{arqui ? "Arcebispo metropolitano" : "Bispo diocesano"}</p>
+          <h3 className="mi-bispo-card-nome">{d.bispo.nome}</h3>
+          <p className="mi-bispo-card-diocese">{d.nome}</p>
+          {d.bispo.desde && (
+            <p className="mi-bispo-card-desde">
+              {arqui ? "Arcebispo" : "Bispo"} desta {arqui ? "arquidiocese" : "diocese"} desde {d.bispo.desde}
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <span className="mi-bispo-card-foto mi-bispo-iniciais" aria-hidden="true">
+            <Icone d={ICONE.igreja} className="size-10" />
+          </span>
+          <p className="mi-bispo-card-cargo">Sé vacante</p>
+          <h3 className="mi-bispo-card-nome">Aguardando a nomeação do novo bispo</h3>
+          <p className="mi-bispo-card-diocese">{d.nome}</p>
+          {d.vacante?.administrador && <p className="mi-bispo-card-desde">Administrador: {d.vacante.administrador}</p>}
+        </>
+      )}
+      {d.site && (
+        <a href={d.site} target="_blank" rel="noopener" className="pill-btn mi-bispo-card-site">
+          Site da {arqui ? "arquidiocese" : "diocese"}
+        </a>
+      )}
+    </article>
+  );
+}
+
+/** A diocese da cidade do aparelho: a catedral à esquerda e o bispo à direita. */
 export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
   const [dioceses, setDioceses] = useState(inicial);
   const [cidade, setCidade] = useState<string | null>(null);
   const [origem, setOrigem] = useState<Origem | null>(null);
-  const [janela, setJanela] = useState<Janela>(null);
+  const [janela, setJanela] = useState<{ tipo: "rotas" | "transporte"; destino: Destino } | null>(null);
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -144,7 +167,7 @@ export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
             setCidade(c.cidade);
           }
         } catch {
-          /* fica com as dioceses padrão */
+          /* fica com a diocese padrão */
         }
       },
       () => {},
@@ -155,22 +178,21 @@ export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
     };
   }, []);
 
-  // Sem a localização, mostra as duas dioceses que o portal acompanha.
-  const rotulos = cidade ? [`Diocese de ${cidade}`, "Diocese mais próxima"] : ["Casa da Rádio Conexão Católica", "Litoral paulista"];
+  const d = dioceses[0];
+  if (!d) return null;
+  // Sem a localização, mostra a diocese da rádio
+  const rotulo = cidade ? "Sua diocese" : "Casa da Rádio Conexão Católica";
 
   return (
     <>
-      <ul className="mi-catedrais-grade">
-        {dioceses.slice(0, 2).map((d, i) => (
-          <Card
-            key={d.id}
-            d={i === 0 ? { ...d, km: null } : d}
-            rotulo={rotulos[i]}
-            cor={i === 0 ? "#0b2668" : "#1a3a6b"}
-            abrir={(tipo) => setJanela({ tipo, destino: { nome: d.catedral, lat: d.lat, lon: d.lon, cidade: d.sede, endereco: d.endereco } })}
-          />
-        ))}
-      </ul>
+      <div className="mi-diocese-regiao">
+        <CardCatedral
+          d={{ ...d, km: null }}
+          rotulo={rotulo}
+          abrir={(tipo) => setJanela({ tipo, destino: { nome: d.catedral, lat: d.lat, lon: d.lon, cidade: d.sede, endereco: d.endereco } })}
+        />
+        <CardBispo d={d} />
+      </div>
       <dialog ref={ref} className="mp-sub-modal" onClick={(e) => e.target === ref.current && setJanela(null)} onClose={() => setJanela(null)}>
         {janela && (
           <div className="mp-sub-corpo">

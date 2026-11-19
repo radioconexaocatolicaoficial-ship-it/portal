@@ -1,23 +1,28 @@
 {
  "Q1000240": {
   "foto": "/bispos/Q1000240.webp",
-  "nome": "Dom Ângelo Ademir Mezzari"
+  "nome": "Dom Ângelo Ademir Mezzari",
+  "desde": 2024
  },
  "Q113091": {
   "foto": "/bispos/Q113091.webp",
-  "nome": "Dom Evaristo Pascoal Spengler"
+  "nome": "Dom Evaristo Pascoal Spengler",
+  "desde": 2023
  },
  "Q114679": {
   "foto": "/bispos/Q114679.webp",
-  "nome": "Dom Jaime Pedro Kohl"
+  "nome": "Dom Jaime Pedro Kohl",
+  "desde": 2006
  },
  "Q1149429": {
   "foto": "/bispos/Q1149429.webp",
-  "nome": "Dom Paulo Jackson Nóbrega de Sousa"
+  "nome": "Dom Paulo Jackson Nóbrega de Sousa",
+  "desde": 2023
  },
  "Q116515481": {
   "foto": null,
-  "nome": "Dom Giovane Pereira de Melo"
+  "nome": "Dom Giovane Pereira de Melo",
+  "desde": 2023
  },
  "Q119904": {
   "foto": "/bispos/Q119904.webp",
@@ -25,11 +30,13 @@
  },
  "Q126910890": {
   "foto": "/bispos/Q126910890.webp",
-  "nome": "Dom Francisco Carlos da Silva"
+  "nome": "Dom Francisco Carlos da Silva",
+  "desde": 2024
  },
  "Q1320446": {
   "foto": null,
-  "nome": "Dom Ivanildo Oliveira Almeida"
+  "nome": "Dom Ivanildo Oliveira Almeida",
+  "desde": 2023
  },
  "Q1364014": {
   "foto": "/bispos/Q1364014.webp",
@@ -37,27 +44,32 @@
  },
  "Q1364015": {
   "foto": null,
-  "nome": "Dom Josafá Menezes da Silva"
+  "nome": "Dom Josafá Menezes da Silva",
+  "desde": 2024
  },
  "Q1364130": {
   "foto": "/bispos/Q1364130.webp",
-  "nome": "Dom Walmor Oliveira de Azevedo"
+  "nome": "Dom Walmor Oliveira de Azevedo",
+  "desde": 2004
  },
  "Q1364133": {
-  "foto": null,
+  "foto": "/bispos/Q1364133.webp",
   "nome": "Dom Júlio Endi Akamine"
  },
  "Q1364173": {
   "foto": null,
-  "nome": "Dom Maurício Grotto de Camargo"
+  "nome": "Dom Maurício Grotto de Camargo",
+  "desde": 2008
  },
  "Q1364278": {
   "foto": "/bispos/Q1364278.webp",
-  "nome": "Dom Dimas Lara Barbosa"
+  "nome": "Dom Dimas Lara Barbosa",
+  "desde": 2011
  },
  "Q1364286": {
   "foto": "/bispos/Q1364286.webp",
-  "nome": "Dom João Inácio Müller"
+  "nome": "Dom João Inácio Müller",
+  "desde": 2019
  },
  "Q1364374": {
   "foto": "/bispos/Q1364374.webp",
@@ -65,19 +77,23 @@
  },
  "Q1364387": {
   "foto": "/bispos/Q1364387.webp",
-  "nome": "Dom José Antônio Peruzzo"
+  "nome": "Dom José Antônio Peruzzo",
+  "desde": 2015
  },
  "Q1364493": {
   "foto": null,
-  "nome": "Dom Wilson Tadeu Jönck"
+  "nome": "Dom Wilson Tadeu Jönck",
+  "desde": 2011
  },
  "Q1364502": {
   "foto": "/bispos/Q1364502.webp",
-  "nome": "Dom Gregório Paixão"
+  "nome": "Dom Gregório Paixão",
+  "desde": 2023
  },
  "Q1364537": {
   "foto": "/bispos/Q1364537.webp",
-  "nome": "Dom João Justino de Medeiros Silva"
+  "nome": "Dom João Justino de Medeiros Silva",
+  "desde": 2021
  },
  "Q1364652": {
   "foto": "/bispos/Q1364652.webp",
@@ -89,47 +105,58 @@
  },
  "Q1364949": {
   "foto": "/bispos/Q1364949.webp",
-  "nome": "Dom Leonardo Ulrich Steiner"
+  "nome": "Dom Leonardo Ulrich Steiner",
+  "desde": 2019
  },
  "Q1364963": {
   "foto": "/bispos/Q1364963.webp",
-  "nome": "Dom Airton José dos Santos"
+  "nome": "Dom Airton José dos Santos",
+  "desde": 2018
  },
  "Q1364968": {
   "foto": "/bispos/Q1364968.webp",
-  "nome": "Dom Severino Clasen"
+  "nome": "Dom Severino Clasen",
+  "desde": 2020
  },
  "Q1365081": {
   "foto": null,
-  "nome": "Dom José Carlos de Souza Campos"
+  "nome": "Dom José Carlos de Souza Campos",
+  "desde": 2022
  },
  "Q1365150": {
   "foto": "/bispos/Q1365150.webp",
-  "nome": "Dom José Francisco Rezende Dias"
+  "nome": "Dom José Francisco Rezende Dias",
+  "desde": 2011
  },
  "Q1365244": {
   "foto": "/bispos/Q1365244.webp",
-  "nome": "Dom Pedro Brito Guimarães"
+  "nome": "Dom Pedro Brito Guimarães",
+  "desde": 2010
  },
  "Q1365264": {
   "foto": null,
-  "nome": "Dom Rodolfo Luís Weber"
+  "nome": "Dom Rodolfo Luís Weber",
+  "desde": 2015
  },
  "Q1365278": {
   "foto": "/bispos/Q1365278.webp",
-  "nome": "Dom Jacinto Bergmann"
+  "nome": "Dom Jacinto Bergmann",
+  "desde": 2011
  },
  "Q1365336": {
   "foto": "/bispos/Q1365336.webp",
-  "nome": "Dom Jaime Spengler"
+  "nome": "Dom Jaime Spengler",
+  "desde": 2013
  },
  "Q1365343": {
   "foto": "/bispos/Q1365343.webp",
-  "nome": "Dom José Luiz Majella Delgado"
+  "nome": "Dom José Luiz Majella Delgado",
+  "desde": 2014
  },
  "Q1365414": {
   "foto": "/bispos/Q1365414.webp",
-  "nome": "Dom Moacir Silva"
+  "nome": "Dom Moacir Silva",
+  "desde": 2013
  },
  "Q1365608": {
   "foto": null,
@@ -137,19 +164,23 @@
  },
  "Q1365654": {
   "foto": "/bispos/Q1365654.webp",
-  "nome": "Dom Gilberto Pastana de Oliveira"
+  "nome": "Dom Gilberto Pastana de Oliveira",
+  "desde": 2021
  },
  "Q1365662": {
   "foto": "/bispos/Q1365662.webp",
-  "nome": "Dom Sérgio da Rocha"
+  "nome": "Dom Sérgio da Rocha",
+  "desde": 2020
  },
  "Q1365668": {
   "foto": "/bispos/Q1365668.webp",
-  "nome": "Dom Odilo Scherer"
+  "nome": "Dom Odilo Scherer",
+  "desde": 2007
  },
  "Q1365707": {
   "foto": "/bispos/Q1365707.webp",
-  "nome": "Dom Juarez Marques Sousa da Silva"
+  "nome": "Dom Juarez Marques Sousa da Silva",
+  "desde": 2023
  },
  "Q1365853": {
   "foto": null,
@@ -165,11 +196,13 @@
  },
  "Q139108": {
   "foto": null,
-  "nome": "Dom Geremias Steinmetz"
+  "nome": "Dom Geremias Steinmetz",
+  "desde": 2017
  },
  "Q142459": {
   "foto": "/bispos/Q142459.webp",
-  "nome": "Dom Rafael Biernaski"
+  "nome": "Dom Rafael Biernaski",
+  "desde": 2015
  },
  "Q1546754": {
   "foto": null,
@@ -177,7 +210,8 @@
  },
  "Q1548521": {
   "foto": null,
-  "nome": "Dom Zenildo Luiz Pereira da Silva"
+  "nome": "Dom Zenildo Luiz Pereira da Silva",
+  "desde": 2022
  },
  "Q1567400": {
   "foto": "/bispos/Q1567400.webp",
@@ -185,43 +219,53 @@
  },
  "Q1574069": {
   "foto": null,
-  "nome": "Dom Rosalvo Cordeiro de Lima"
+  "nome": "Dom Rosalvo Cordeiro de Lima",
+  "desde": 2020
  },
  "Q17280150": {
   "foto": "/bispos/Q17280150.webp",
-  "nome": "Dom João Aparecido Bergamasco"
+  "nome": "Dom João Aparecido Bergamasco",
+  "desde": 2023
  },
  "Q176888": {
   "foto": null,
-  "nome": "Dom Nélio Domingos Zortea"
+  "nome": "Dom Nélio Domingos Zortea",
+  "desde": 2023
  },
  "Q181783": {
   "foto": "/bispos/Q181783.webp",
-  "nome": "Dom Jeová Elias Ferreira"
+  "nome": "Dom Jeová Elias Ferreira",
+  "desde": 2020
  },
  "Q206749": {
   "foto": "/bispos/Q206749.webp",
-  "nome": "Dom Wilson Luís Angotti Filho"
+  "nome": "Dom Wilson Luís Angotti Filho",
+  "desde": 2015
  },
  "Q225897": {
   "foto": "/bispos/Q225897.webp",
-  "nome": "Dom Paulo Celso Dias do Nascimento"
+  "nome": "Dom Paulo Celso Dias do Nascimento",
+  "desde": 2023
  },
  "Q241690": {
   "foto": null,
-  "nome": "Dom Neri José Tondello"
+  "nome": "Dom Neri José Tondello",
+  "desde": 2008
  },
  "Q250235": {
   "foto": "/bispos/Q250235.webp",
-  "nome": "Dom Orani Tempesta"
+  "nome": "Dom Orani Tempesta",
+  "desde": 2009
  },
  "Q25935733": {
   "foto": "/bispos/Q25935733.webp",
-  "nome": "Dom Moacir Aparecido de Freitas"
+  "nome": "Dom Moacir Aparecido de Freitas",
+  "desde": 2016
  },
  "Q263130": {
   "foto": "/bispos/Q263130.webp",
-  "nome": "Dom Edgar Xavier Ertl"
+  "nome": "Dom Edgar Xavier Ertl",
+  "desde": 2016
  },
  "Q267155": {
   "foto": "/bispos/Q267155.webp",
@@ -229,35 +273,43 @@
  },
  "Q279959": {
   "foto": "/bispos/Q279959.webp",
-  "nome": "Dom Lauro Sérgio Versiani Barbosa"
+  "nome": "Dom Lauro Sérgio Versiani Barbosa",
+  "desde": 2021
  },
  "Q283370": {
   "foto": "/bispos/Q283370.webp",
-  "nome": "Dom Giovani Carlos Caldas Barroca"
+  "nome": "Dom Giovani Carlos Caldas Barroca",
+  "desde": 2020
  },
  "Q283949": {
   "foto": "/bispos/Q283949.webp",
-  "nome": "Dom Luiz Fernando Lisboa"
+  "nome": "Dom Luiz Fernando Lisboa",
+  "desde": 2021
  },
  "Q287601": {
   "foto": null,
-  "nome": "Dom Messias dos Reis Silveira"
+  "nome": "Dom Messias dos Reis Silveira",
+  "desde": 2018
  },
  "Q301661": {
   "foto": "/bispos/Q301661.webp",
-  "nome": "Dom Valdemir Vicente de Andrade"
+  "nome": "Dom Valdemir Vicente de Andrade",
+  "desde": 2024
  },
  "Q369054": {
   "foto": "/bispos/Q369054.webp",
-  "nome": "Dom Darci José Nicioli"
+  "nome": "Dom Darci José Nicioli",
+  "desde": 2016
  },
  "Q383951": {
   "foto": "/bispos/Q383951.webp",
-  "nome": "Dom Francisco de Assis Dantas de Lucena"
+  "nome": "Dom Francisco de Assis Dantas de Lucena",
+  "desde": 2016
  },
  "Q390166": {
   "foto": null,
-  "nome": "Dom João Bosco Barbosa de Sousa"
+  "nome": "Dom João Bosco Barbosa de Sousa",
+  "desde": 2014
  },
  "Q431821": {
   "foto": null,
@@ -266,11 +318,13 @@
  },
  "Q43389050": {
   "foto": null,
-  "nome": "Dom Antônio Tourinho Neto"
+  "nome": "Dom Antônio Tourinho Neto",
+  "desde": 2017
  },
  "Q512391": {
   "foto": null,
-  "nome": "Dom Manoel Delson Pedreira da Cruz"
+  "nome": "Dom Manoel Delson Pedreira da Cruz",
+  "desde": 2017
  },
  "Q512685": {
   "foto": "/bispos/Q512685.webp",
@@ -282,19 +336,23 @@
  },
  "Q522841": {
   "foto": "/bispos/Q522841.webp",
-  "nome": "Dom Liro Vendelino Meurer"
+  "nome": "Dom Liro Vendelino Meurer",
+  "desde": 2013
  },
  "Q540349": {
   "foto": "/bispos/Q540349.webp",
-  "nome": "Dom Vilsom Basso"
+  "nome": "Dom Vilsom Basso",
+  "desde": 2017
  },
  "Q543847": {
   "foto": "/bispos/Q543847.webp",
-  "nome": "Dom Cleocir Bonetti"
+  "nome": "Dom Cleocir Bonetti",
+  "desde": 2021
  },
  "Q549271": {
   "foto": "/bispos/Q549271.webp",
-  "nome": "Dom José Mário Angonese"
+  "nome": "Dom José Mário Angonese",
+  "desde": 2024
  },
  "Q582884": {
   "foto": "/bispos/Q582884.webp",
@@ -302,11 +360,13 @@
  },
  "Q582915": {
   "foto": null,
-  "nome": "Dom Francisco Carlos Bach"
+  "nome": "Dom Francisco Carlos Bach",
+  "desde": 2024
  },
  "Q609304": {
   "foto": "/bispos/Q609304.webp",
-  "nome": "Dom Leomar Antônio Brustolin"
+  "nome": "Dom Leomar Antônio Brustolin",
+  "desde": 2021
  },
  "Q628533": {
   "foto": "/bispos/Q628533.webp",
@@ -314,15 +374,18 @@
  },
  "Q655380": {
   "foto": null,
-  "nome": "Dom Antônio Ederaldo de Santana"
+  "nome": "Dom Antônio Ederaldo de Santana",
+  "desde": 2023
  },
  "Q667346": {
   "foto": "/bispos/Q667346.webp",
-  "nome": "Dom José Reginaldo Andrietta"
+  "nome": "Dom José Reginaldo Andrietta",
+  "desde": 2015
  },
  "Q667484": {
   "foto": "/bispos/Q667484.webp",
-  "nome": "Dom Juarez Delorto Secco"
+  "nome": "Dom Juarez Delorto Secco",
+  "desde": 2023
  },
  "Q672513": {
   "foto": null,
@@ -330,15 +393,18 @@
  },
  "Q676419": {
   "foto": null,
-  "nome": "Dom Bernardo Johannes Bahlmann"
+  "nome": "Dom Bernardo Johannes Bahlmann",
+  "desde": 2011
  },
  "Q676773": {
   "foto": "/bispos/Q676773.webp",
-  "nome": "Dom Otacílio Ferreira de Lacerda"
+  "nome": "Dom Otacílio Ferreira de Lacerda",
+  "desde": 2019
  },
  "Q680321": {
   "foto": null,
-  "nome": "Dom Cleonir Paulo Dalbosco"
+  "nome": "Dom Cleonir Paulo Dalbosco",
+  "desde": 2018
  },
  "Q686749": {
   "foto": null,
@@ -351,55 +417,68 @@
  },
  "Q734947": {
   "foto": "/bispos/Q734947.webp",
-  "nome": "Dom Moacir Silva Arantes"
+  "nome": "Dom Moacir Silva Arantes",
+  "desde": 2020
  },
  "Q73749504": {
   "foto": "/bispos/Q73749504.webp",
-  "nome": "Dom João Muniz Alves"
+  "nome": "Dom João Muniz Alves",
+  "desde": 2019
  },
  "Q739626": {
   "foto": "/bispos/Q739626.webp",
-  "nome": "Dom Paulo César Costa"
+  "nome": "Dom Paulo César Costa",
+  "desde": 2020
  },
  "Q739979": {
   "foto": null,
-  "nome": "Dom Armando Martín Gutiérrez"
+  "nome": "Dom Armando Martín Gutiérrez",
+  "desde": 2006
  },
  "Q740053": {
   "foto": null,
-  "nome": "Dom Jorge Pierozan"
+  "nome": "Dom Jorge Pierozan",
+  "desde": 2024
  },
  "Q743847": {
   "foto": "/bispos/Q743847.webp",
-  "nome": "Dom Paulo Mendes Peixoto"
+  "nome": "Dom Paulo Mendes Peixoto",
+  "desde": 2012
  },
  "Q744032": {
   "foto": "/bispos/Q744032.webp",
-  "nome": "Dom Paulo Roberto Beloto"
+  "nome": "Dom Paulo Roberto Beloto",
+  "desde": 2013
  },
  "Q748883": {
   "foto": null,
-  "nome": "Dom Rubens Sevilha"
+  "nome": "Dom Rubens Sevilha",
+  "desde": 2018
  },
  "Q80436": {
   "foto": "/bispos/Q80436.webp",
-  "nome": "Dom Raimundo Vanthuy Neto"
+  "nome": "Dom Raimundo Vanthuy Neto",
+  "desde": 2023
  },
  "Q866747": {
   "foto": "/bispos/Q866747.webp",
-  "nome": "Dom José Maria Chaves dos Reis"
+  "nome": "Dom José Maria Chaves dos Reis",
+  "desde": 2013
  },
  "Q866765": {
   "foto": "/bispos/Q866765.webp",
-  "nome": "Dom Limacêdo Antônio da Silva"
+  "nome": "Dom Limacêdo Antônio da Silva",
+  "desde": 2023
  },
  "Q866783": {
   "foto": "/bispos/Q866783.webp",
-  "nome": "Dom Francisco de Oliveira Vidal"
+  "nome": "Dom Francisco de Oliveira Vidal",
+  "desde": 2022
  },
  "Q866802": {
   "foto": "/bispos/Q866802.webp",
-  "nome": "Dom José Hamilton de Castro"
+  "nome": "Dom José Hamilton de Castro",
+  "desde": 2023
  },
  "Q866805": {
   "foto": null,
@@ -407,11 +486,13 @@
  },
  "Q866822": {
   "foto": "/bispos/Q866822.webp",
-  "nome": "Dom Juraci Gomes de Oliveira"
+  "nome": "Dom Juraci Gomes de Oliveira",
+  "desde": 2023
  },
  "Q866843": {
   "foto": "/bispos/Q866843.webp",
-  "nome": "Dom Luiz Gonzaga Fechio"
+  "nome": "Dom Luiz Gonzaga Fechio",
+  "desde": 2016
  },
  "Q866874": {
   "foto": "/bispos/Q866874.webp",
@@ -424,47 +505,58 @@
  },
  "Q866892": {
   "foto": null,
-  "nome": "Dom Sérgio Krzywy"
+  "nome": "Dom Sérgio Krzywy",
+  "desde": 2004
  },
  "Q866895": {
   "foto": null,
-  "nome": "Dom Geraldo dos Reis Maia"
+  "nome": "Dom Geraldo dos Reis Maia",
+  "desde": 2024
  },
  "Q866929": {
   "foto": null,
-  "nome": "Dom Argemiro de Azevedo"
+  "nome": "Dom Argemiro de Azevedo",
+  "desde": 2016
  },
  "Q866965": {
   "foto": null,
-  "nome": "Dom Valentim Fagundes de Meneses"
+  "nome": "Dom Valentim Fagundes de Meneses",
+  "desde": 2020
  },
  "Q867009": {
   "foto": "/bispos/Q867009.webp",
-  "nome": "Dom João Batista Alves do Nascimento"
+  "nome": "Dom João Batista Alves do Nascimento",
+  "desde": 2023
  },
  "Q867010": {
   "foto": "/bispos/Q867010.webp",
-  "nome": "Dom Luiz Henrique da Silva Brito"
+  "nome": "Dom Luiz Henrique da Silva Brito",
+  "desde": 2019
  },
  "Q867011": {
   "foto": "/bispos/Q867011.webp",
-  "nome": "Dom Paulo Renato Fernandes Gonçalves de Campos"
+  "nome": "Dom Paulo Renato Fernandes Gonçalves de Campos",
+  "desde": 2023
  },
  "Q867021": {
   "foto": "/bispos/Q867021.webp",
-  "nome": "Dom Milton Kenan Júnior"
+  "nome": "Dom Milton Kenan Júnior",
+  "desde": 2014
  },
  "Q867252": {
   "foto": "/bispos/Q867252.webp",
-  "nome": "Dom Rubival Cabral Britto"
+  "nome": "Dom Rubival Cabral Britto",
+  "desde": 2024
  },
  "Q867259": {
   "foto": "/bispos/Q867259.webp",
-  "nome": "Dom Marcos Antônio Tavoni"
+  "nome": "Dom Marcos Antônio Tavoni",
+  "desde": 2014
  },
  "Q867287": {
   "foto": null,
-  "nome": "Dom Hernaldo Pinto Farias"
+  "nome": "Dom Hernaldo Pinto Farias",
+  "desde": 2019
  },
  "Q867309": {
   "foto": null,
@@ -472,19 +564,23 @@
  },
  "Q867311": {
   "foto": "/bispos/Q867311.webp",
-  "nome": "Dom Sérgio Aparecido Colombo"
+  "nome": "Dom Sérgio Aparecido Colombo",
+  "desde": 2009
  },
  "Q867328": {
   "foto": null,
-  "nome": "Dom José Valdeci Santos Mendes"
+  "nome": "Dom José Valdeci Santos Mendes",
+  "desde": 2010
  },
  "Q867513": {
   "foto": null,
-  "nome": "Dom Edson Batista de Mello"
+  "nome": "Dom Edson Batista de Mello",
+  "desde": 2019
  },
  "Q867520": {
   "foto": "/bispos/Q867520.webp",
-  "nome": "Dom José Roberto Silva Carvalho"
+  "nome": "Dom José Roberto Silva Carvalho",
+  "desde": 2016
  },
  "Q867536": {
   "foto": "/bispos/Q867536.webp",
@@ -492,15 +588,18 @@
  },
  "Q867572": {
   "foto": null,
-  "nome": "Dom Dirceu de Oliveira Medeiros"
+  "nome": "Dom Dirceu de Oliveira Medeiros",
+  "desde": 2021
  },
  "Q867593": {
   "foto": null,
-  "nome": "Dom Dulcênio Fontes de Matos"
+  "nome": "Dom Dulcênio Fontes de Matos",
+  "desde": 2017
  },
  "Q867602": {
   "foto": null,
-  "nome": "Dom Valdir José de Castro"
+  "nome": "Dom Valdir José de Castro",
+  "desde": 2022
  },
  "Q867609": {
   "foto": "/bispos/Q867609.webp",
@@ -512,19 +611,23 @@
  },
  "Q867624": {
   "foto": "/bispos/Q867624.webp",
-  "nome": "Dom Roberto Francisco Ferrería Paz"
+  "nome": "Dom Roberto Francisco Ferrería Paz",
+  "desde": 2011
  },
  "Q867649": {
   "foto": null,
-  "nome": "Dom José Carlos Chacorowski"
+  "nome": "Dom José Carlos Chacorowski",
+  "desde": 2013
  },
  "Q867659": {
   "foto": null,
-  "nome": "Dom Francisco Lima Soares"
+  "nome": "Dom Francisco Lima Soares",
+  "desde": 2018
  },
  "Q867688": {
   "foto": "/bispos/Q867688.webp",
-  "nome": "Dom José Ruy Gonçalves Lopes"
+  "nome": "Dom José Ruy Gonçalves Lopes",
+  "desde": 2019
  },
  "Q867702": {
   "foto": null,
@@ -532,23 +635,28 @@
  },
  "Q867728": {
   "foto": null,
-  "nome": "Dom José Benedito Cardoso"
+  "nome": "Dom José Benedito Cardoso",
+  "desde": 2024
  },
  "Q867734": {
   "foto": "/bispos/Q867734.webp",
-  "nome": "Dom Sebastião Lima Duarte"
+  "nome": "Dom Sebastião Lima Duarte",
+  "desde": 2017
  },
  "Q867747": {
   "foto": "/bispos/Q867747.webp",
-  "nome": "Dom José Gislon"
+  "nome": "Dom José Gislon",
+  "desde": 2019
  },
  "Q867802": {
   "foto": "/bispos/Q867802.webp",
-  "nome": "Dom Odelir José Magri"
+  "nome": "Dom Odelir José Magri",
+  "desde": 2024
  },
  "Q868164": {
   "foto": "/bispos/Q868164.webp",
-  "nome": "Dom Marcos José dos Santos"
+  "nome": "Dom Marcos José dos Santos",
+  "desde": 2022
  },
  "Q868167": {
   "foto": null,
@@ -556,83 +664,103 @@
  },
  "Q868175": {
   "foto": "/bispos/Q868175.webp",
-  "nome": "Dom João Batista de Oliveira (bispo)"
+  "nome": "Dom João Batista de Oliveira (bispo)",
+  "desde": 2024
  },
  "Q868186": {
   "foto": "/bispos/Q868186.webp",
-  "nome": "Dom Otair Nicoletti"
+  "nome": "Dom Otair Nicoletti",
+  "desde": 2022
  },
  "Q868193": {
-  "foto": null,
-  "nome": "Dom Magnus Henrique Lopes"
+  "foto": "/bispos/Q868193.webp",
+  "nome": "Dom Magnus Henrique Lopes",
+  "desde": 2022
  },
  "Q868195": {
   "foto": null,
-  "nome": "Dom Ailton Menegussi"
+  "nome": "Dom Ailton Menegussi",
+  "desde": 2013
  },
  "Q868206": {
   "foto": null,
-  "nome": "Dom Jacinto Inácio Flach"
+  "nome": "Dom Jacinto Inácio Flach",
+  "desde": 2009
  },
  "Q868208": {
   "foto": "/bispos/Q868208.webp",
-  "nome": "Dom Flávio Giovenale"
+  "nome": "Dom Flávio Giovenale",
+  "desde": 2018
  },
  "Q868359": {
   "foto": null,
-  "nome": "Dom Vital Chitolina"
+  "nome": "Dom Vital Chitolina",
+  "desde": 2011
  },
  "Q868415": {
   "foto": "/bispos/Q868415.webp",
-  "nome": "Dom Geovane Luís da Silva (bispo)"
+  "nome": "Dom Geovane Luís da Silva (bispo)",
+  "desde": 2023
  },
  "Q868478": {
   "foto": null,
-  "nome": "Dom Henrique Aparecido de Lima"
+  "nome": "Dom Henrique Aparecido de Lima",
+  "desde": 2015
  },
  "Q868558": {
   "foto": null,
-  "nome": "Dom Tarcísio Nascentes dos Santos"
+  "nome": "Dom Tarcísio Nascentes dos Santos",
+  "desde": 2012
  },
  "Q868689": {
   "foto": null,
-  "nome": "Dom Adimir Antônio Mazali"
+  "nome": "Dom Adimir Antônio Mazali",
+  "desde": 2020
  },
  "Q868727": {
   "foto": null,
-  "nome": "Dom José Genivaldo Garcia"
+  "nome": "Dom José Genivaldo Garcia",
+  "desde": 2022
  },
  "Q868736": {
   "foto": "/bispos/Q868736.webp",
-  "nome": "Dom José Edson Santana de Oliveira"
+  "nome": "Dom José Edson Santana de Oliveira",
+  "desde": 1996
  },
  "Q868857": {
   "foto": "/bispos/Q868857.webp",
-  "nome": "Dom Gabriele Marchesi"
+  "nome": "Dom Gabriele Marchesi",
+  "desde": 2013
  },
  "Q868863": {
   "foto": "/bispos/Q868863.webp",
-  "nome": "Dom Júlio César Souza de Jesus"
+  "nome": "Dom Júlio César Souza de Jesus",
+  "desde": 2024
  },
  "Q868913": {
   "foto": "/bispos/Q868913.webp",
-  "nome": "Dom Adair José Guimarães"
+  "nome": "Dom Adair José Guimarães",
+  "desde": 2019
  },
  "Q868941": {
   "foto": "/bispos/Q868941.webp",
-  "nome": "Dom Sérgio de Deus Borges"
+  "nome": "Dom Sérgio de Deus Borges",
+  "desde": 2019
  },
  "Q868950": {
   "foto": "/bispos/Q868950.webp",
-  "nome": "Dom Antônio Carlos Rossi Keller"
+  "nome": "Dom Antônio Carlos Rossi Keller",
+  "desde": 2008
  },
  "Q869046": {
   "foto": "/bispos/Q869046.webp",
-  "nome": "Dom Agnaldo Temóteo da Silveira"
+  "nome": "Dom Agnaldo Temóteo da Silveira",
+  "desde": 2024
  },
  "Q869168": {
   "foto": "/bispos/Q869168.webp",
-  "nome": "Dom Antonio Carlos Félix"
+  "nome": "Dom Antonio Carlos Félix",
+  "desde": 2014
  },
  "Q869188": {
   "foto": null,
@@ -643,20 +771,23 @@
   "nome": "Dom Leandro Machado Silvestre"
  },
  "Q869283": {
-  "foto": null,
+  "foto": "/bispos/Q869283.webp",
   "nome": "Dom Edilson Soares Nobre"
  },
  "Q869295": {
   "foto": null,
-  "nome": "Dom Amilton Manoel da Silva"
+  "nome": "Dom Amilton Manoel da Silva",
+  "desde": 2020
  },
  "Q869312": {
   "foto": null,
-  "nome": "Dom Edmilson Amador Caetano"
+  "nome": "Dom Edmilson Amador Caetano",
+  "desde": 2014
  },
  "Q869317": {
   "foto": "/bispos/Q869317.webp",
-  "nome": "Dom José de Lanza Neto"
+  "nome": "Dom José de Lanza Neto",
+  "desde": 2007
  },
  "Q869536": {
   "foto": null,
@@ -665,7 +796,8 @@
  },
  "Q869670": {
   "foto": "/bispos/Q869670.webp",
-  "nome": "Dom Geraldo Freire Soares"
+  "nome": "Dom Geraldo Freire Soares",
+  "desde": 2022
  },
  "Q869701": {
   "foto": null,
@@ -674,7 +806,8 @@
  },
  "Q869748": {
   "foto": null,
-  "nome": "Dom José Francisco Rodrigues do Rêgo"
+  "nome": "Dom José Francisco Rodrigues do Rêgo",
+  "desde": 2019
  },
  "Q869814": {
   "foto": "/bispos/Q869814.webp",
@@ -686,7 +819,8 @@
  },
  "Q869845": {
   "foto": null,
-  "nome": "Dom Eduardo Malaspina"
+  "nome": "Dom Eduardo Malaspina",
+  "desde": 2022
  },
  "Q869860": {
   "foto": null,
@@ -694,19 +828,23 @@
  },
  "Q869875": {
   "foto": "/bispos/Q869875.webp",
-  "nome": "Dom José Aparecido Gonçalves de Almeida"
+  "nome": "Dom José Aparecido Gonçalves de Almeida",
+  "desde": 2023
  },
  "Q869885": {
   "foto": null,
-  "nome": "Dom Eduardo Pinheiro da Silva"
+  "nome": "Dom Eduardo Pinheiro da Silva",
+  "desde": 2015
  },
  "Q869892": {
   "foto": null,
-  "nome": "Dom Antônio Braz Benevente"
+  "nome": "Dom Antônio Braz Benevente",
+  "desde": 2010
  },
  "Q869934": {
   "foto": null,
-  "nome": "Dom Roberto José da Silva"
+  "nome": "Dom Roberto José da Silva",
+  "desde": 2019
  },
  "Q869942": {
   "foto": "/bispos/Q869942.webp",
@@ -714,23 +852,28 @@
  },
  "Q869964": {
   "foto": null,
-  "nome": "Dom Joaquim Carlos Carvalho"
+  "nome": "Dom Joaquim Carlos Carvalho",
+  "desde": 2023
  },
  "Q869990": {
   "foto": null,
-  "nome": "Dom Paulo Romeu Dantas Bastos"
+  "nome": "Dom Paulo Romeu Dantas Bastos",
+  "desde": 2021
  },
  "Q870043": {
   "foto": null,
-  "nome": "Dom Norbert Hans Christoph Foerster"
+  "nome": "Dom Norbert Hans Christoph Foerster",
+  "desde": 2020
  },
  "Q870102": {
   "foto": null,
-  "nome": "Dom Mário Marquez"
+  "nome": "Dom Mário Marquez",
+  "desde": 2010
  },
  "Q870125": {
   "foto": null,
-  "nome": "Dom Arnaldo Carvalheiro Neto"
+  "nome": "Dom Arnaldo Carvalheiro Neto",
+  "desde": 2022
  },
  "Q870956": {
   "foto": "/bispos/Q870956.webp",
@@ -738,7 +881,8 @@
  },
  "Q871162": {
   "foto": null,
-  "nome": "Dom Edson Oriolo"
+  "nome": "Dom Edson Oriolo",
+  "desde": 2019
  },
  "Q871213": {
   "foto": "/bispos/Q871213.webp",
@@ -746,51 +890,63 @@
  },
  "Q871230": {
   "foto": null,
-  "nome": "Dom André Vital Félix da Silva"
+  "nome": "Dom André Vital Félix da Silva",
+  "desde": 2017
  },
  "Q871286": {
   "foto": "/bispos/Q871286.webp",
-  "nome": "Dom João Gilberto de Moura"
+  "nome": "Dom João Gilberto de Moura",
+  "desde": 2024
  },
  "Q871350": {
   "foto": null,
-  "nome": "Dom Vicente de Paula Ferreira"
+  "nome": "Dom Vicente de Paula Ferreira",
+  "desde": 2023
  },
  "Q871428": {
   "foto": null,
-  "nome": "Dom Joaquim Wladimir Lopes Dias"
+  "nome": "Dom Joaquim Wladimir Lopes Dias",
+  "desde": 2021
  },
  "Q871538": {
   "foto": "/bispos/Q871538.webp",
-  "nome": "Dom José Aristeu Vieira"
+  "nome": "Dom José Aristeu Vieira",
+  "desde": 2015
  },
  "Q871604": {
   "foto": "/bispos/Q871604.webp",
-  "nome": "Dom Antônio de Assis Ribeiro"
+  "nome": "Dom Antônio de Assis Ribeiro",
+  "desde": 2024
  },
  "Q871944": {
   "foto": "/bispos/Q871944.webp",
-  "nome": "Dom Vital Corbellini"
+  "nome": "Dom Vital Corbellini",
+  "desde": 2012
  },
  "Q872035": {
   "foto": "/bispos/Q872035.webp",
-  "nome": "Dom Luiz Antônio Cipolini"
+  "nome": "Dom Luiz Antônio Cipolini",
+  "desde": 2013
  },
  "Q872448": {
   "foto": "/bispos/Q872448.webp",
-  "nome": "Dom Philip Eduard Roger Dickmans"
+  "nome": "Dom Philip Eduard Roger Dickmans",
+  "desde": 2008
  },
  "Q872482": {
   "foto": "/bispos/Q872482.webp",
-  "nome": "Dom Pedro Luiz Stringhini"
+  "nome": "Dom Pedro Luiz Stringhini",
+  "desde": 2012
  },
  "Q872623": {
   "foto": "/bispos/Q872623.webp",
-  "nome": "Dom Francisco de Sales Alencar Batista"
+  "nome": "Dom Francisco de Sales Alencar Batista",
+  "desde": 2023
  },
  "Q872933": {
   "foto": "/bispos/Q872933.webp",
-  "nome": "Dom Ettore Dotti"
+  "nome": "Dom Ettore Dotti",
+  "desde": 2011
  },
  "Q873209": {
   "foto": "/bispos/Q873209.webp",
@@ -802,7 +958,8 @@
  },
  "Q873247": {
   "foto": null,
-  "nome": "Dom João Francisco Salm"
+  "nome": "Dom João Francisco Salm",
+  "desde": 2022
  },
  "Q873393": {
   "foto": null,
@@ -811,15 +968,18 @@
  },
  "Q873674": {
   "foto": "/bispos/Q873674.webp",
-  "nome": "Dom Eduardo Vieira dos Santos"
+  "nome": "Dom Eduardo Vieira dos Santos",
+  "desde": 2021
  },
  "Q873825": {
   "foto": null,
-  "nome": "Dom Fernando Barbosa dos Santos"
+  "nome": "Dom Fernando Barbosa dos Santos",
+  "desde": 2021
  },
  "Q873877": {
   "foto": "/bispos/Q873877.webp",
-  "nome": "Dom Jorge Alves Bezerra"
+  "nome": "Dom Jorge Alves Bezerra",
+  "desde": 2012
  },
  "Q873900": {
   "foto": null,
@@ -827,59 +987,73 @@
  },
  "Q873920": {
   "foto": "/bispos/Q873920.webp",
-  "nome": "Dom Mário Spaki"
+  "nome": "Dom Mário Spaki",
+  "desde": 2018
  },
  "Q873927": {
   "foto": "/bispos/Q873927.webp",
-  "nome": "Dom Jose Albuquerque de Araujo"
+  "nome": "Dom Jose Albuquerque de Araujo",
+  "desde": 2022
  },
  "Q873938": {
   "foto": "/bispos/Q873938.webp",
-  "nome": "Dom Edivalter Andrade"
+  "nome": "Dom Edivalter Andrade",
+  "desde": 2023
  },
  "Q873986": {
   "foto": null,
-  "nome": "Dom Eraldo Bispo da Silva"
+  "nome": "Dom Eraldo Bispo da Silva",
+  "desde": 2012
  },
  "Q873998": {
   "foto": null,
-  "nome": "Dom Cláudio Nori Sturm"
+  "nome": "Dom Cláudio Nori Sturm",
+  "desde": 2008
  },
  "Q874022": {
   "foto": null,
-  "nome": "Dom Guido Zendron"
+  "nome": "Dom Guido Zendron",
+  "desde": 2008
  },
  "Q874077": {
   "foto": null,
-  "nome": "Dom Valdemir Ferreira dos Santos"
+  "nome": "Dom Valdemir Ferreira dos Santos",
+  "desde": 2021
  },
  "Q874120": {
   "foto": "/bispos/Q874120.webp",
-  "nome": "Dom José Luiz Ferreira Salles"
+  "nome": "Dom José Luiz Ferreira Salles",
+  "desde": 2012
  },
  "Q874125": {
   "foto": "/bispos/Q874125.webp",
-  "nome": "Dom Antônio Carlos Cruz Santos"
+  "nome": "Dom Antônio Carlos Cruz Santos",
+  "desde": 2024
  },
  "Q874140": {
   "foto": "/bispos/Q874140.webp",
-  "nome": "Dom Joel Portella Amado"
+  "nome": "Dom Joel Portella Amado",
+  "desde": 2024
  },
  "Q874172": {
   "foto": "/bispos/Q874172.webp",
-  "nome": "Dom Plínio José Luz da Silva"
+  "nome": "Dom Plínio José Luz da Silva",
+  "desde": 2003
  },
  "Q874260": {
   "foto": null,
-  "nome": "Dom Elio Rama"
+  "nome": "Dom Elio Rama",
+  "desde": 2012
  },
  "Q874269": {
   "foto": null,
-  "nome": "Dom Devair Araújo da Fonseca"
+  "nome": "Dom Devair Araújo da Fonseca",
+  "desde": 2020
  },
  "Q874347": {
   "foto": "/bispos/Q874347.webp",
-  "nome": "Dom Bruno Elizeu Versari"
+  "nome": "Dom Bruno Elizeu Versari",
+  "desde": 2024
  },
  "Q874362": {
   "foto": null,
@@ -891,11 +1065,13 @@
  },
  "Q874548": {
   "foto": null,
-  "nome": "Dom Benedito Gonçalves dos Santos"
+  "nome": "Dom Benedito Gonçalves dos Santos",
+  "desde": 2008
  },
  "Q874928": {
   "foto": null,
-  "nome": "Dom Manoel Ferreira dos Santos Junior"
+  "nome": "Dom Manoel Ferreira dos Santos Junior",
+  "desde": 2018
  },
  "Q874983": {
   "foto": null,
@@ -903,11 +1079,13 @@
  },
  "Q875013": {
   "foto": null,
-  "nome": "Dom Adalberto Donadelli Júnior"
+  "nome": "Dom Adalberto Donadelli Júnior",
+  "desde": 2024
  },
  "Q875063": {
   "foto": "/bispos/Q875063.webp",
-  "nome": "Dom Maurício da Silva Jardim"
+  "nome": "Dom Maurício da Silva Jardim",
+  "desde": 2022
  },
  "Q875151": {
   "foto": null,
@@ -915,23 +1093,28 @@
  },
  "Q875227": {
   "foto": "/bispos/Q875227.webp",
-  "nome": "Dom Estevam dos Santos Silva Filho"
+  "nome": "Dom Estevam dos Santos Silva Filho",
+  "desde": 2020
  },
  "Q875539": {
   "foto": "/bispos/Q875539.webp",
-  "nome": "Dom José Vicente Pinto de Alencar da Silva"
+  "nome": "Dom José Vicente Pinto de Alencar da Silva",
+  "desde": 2023
  },
  "Q876048": {
   "foto": null,
-  "nome": "Dom Itacir Brassiani"
+  "nome": "Dom Itacir Brassiani",
+  "desde": 2024
  },
  "Q876129": {
   "foto": null,
-  "nome": "Dom Irineu Roman"
+  "nome": "Dom Irineu Roman",
+  "desde": 2019
  },
  "Q876162": {
   "foto": null,
-  "nome": "Dom Pedro Carlos Cipolini"
+  "nome": "Dom Pedro Carlos Cipolini",
+  "desde": 2015
  },
  "Q876165": {
   "foto": "/bispos/Q876165.webp",
@@ -939,11 +1122,13 @@
  },
  "Q876196": {
   "foto": null,
-  "nome": "Dom Joaquim Giovani Mol Guimarães"
+  "nome": "Dom Joaquim Giovani Mol Guimarães",
+  "desde": 2025
  },
  "Q876204": {
   "foto": null,
-  "nome": "Dom Dominique Marie Jean Denis You"
+  "nome": "Dom Dominique Marie Jean Denis You",
+  "desde": 2006
  },
  "Q876360": {
   "foto": null,
@@ -956,19 +1141,23 @@
  },
  "Q876565": {
   "foto": "/bispos/Q876565.webp",
-  "nome": "Dom Canísio Klaus"
+  "nome": "Dom Canísio Klaus",
+  "desde": 2016
  },
  "Q876656": {
   "foto": "/bispos/Q876656.webp",
-  "nome": "Dom José Luiz Gomes de Vasconcelos"
+  "nome": "Dom José Luiz Gomes de Vasconcelos",
+  "desde": 2015
  },
  "Q876931": {
   "foto": null,
-  "nome": "Dom Luiz Carlos Dias"
+  "nome": "Dom Luiz Carlos Dias",
+  "desde": 2021
  },
  "Q876937": {
   "foto": "/bispos/Q876937.webp",
-  "nome": "Dom José Valmor César Teixeira"
+  "nome": "Dom José Valmor César Teixeira",
+  "desde": 2014
  },
  "Q876940": {
   "foto": "/bispos/Q876940.webp",
@@ -976,67 +1165,82 @@
  },
  "Q876954": {
   "foto": "/bispos/Q876954.webp",
-  "nome": "Dom Celso Antônio Marchiori"
+  "nome": "Dom Celso Antônio Marchiori",
+  "desde": 2017
  },
  "Q876961": {
   "foto": null,
-  "nome": "Dom Eugênio Barbosa Martins"
+  "nome": "Dom Eugênio Barbosa Martins",
+  "desde": 2024
  },
  "Q876964": {
   "foto": null,
-  "nome": "Dom José Eudes Campos do Nascimento"
+  "nome": "Dom José Eudes Campos do Nascimento",
+  "desde": 2018
  },
  "Q876970": {
   "foto": "/bispos/Q876970.webp",
-  "nome": "Dom Lindomar Rocha Mota"
+  "nome": "Dom Lindomar Rocha Mota",
+  "desde": 2020
  },
  "Q876974": {
   "foto": null,
-  "nome": "Dom Jacy Diniz Rocha"
+  "nome": "Dom Jacy Diniz Rocha",
+  "desde": 2017
  },
  "Q876986": {
   "foto": null,
-  "nome": "Dom Paulo Bosi Dal’Bó"
+  "nome": "Dom Paulo Bosi Dal’Bó",
+  "desde": 2015
  },
  "Q876992": {
   "foto": null,
-  "nome": "Dom Algacir Munhak"
+  "nome": "Dom Algacir Munhak",
+  "desde": 2022
  },
  "Q876995": {
   "foto": "/bispos/Q876995.webp",
-  "nome": "Dom Ronilton Souza de Araújo"
+  "nome": "Dom Ronilton Souza de Araújo",
+  "desde": 2023
  },
  "Q877178": {
-  "foto": null,
+  "foto": "/bispos/Q877178.webp",
   "nome": "Dom Aldemiro Sena dos Santos"
  },
  "Q877287": {
   "foto": "/bispos/Q877287.webp",
-  "nome": "Dom Francisco Edimilson Neves Ferreira"
+  "nome": "Dom Francisco Edimilson Neves Ferreira",
+  "desde": 2017
  },
  "Q877370": {
   "foto": null,
-  "nome": "Dom Carlos Henrique Silva Oliveira"
+  "nome": "Dom Carlos Henrique Silva Oliveira",
+  "desde": 2024
  },
  "Q877402": {
   "foto": null,
-  "nome": "Dom João Carlos Seneme"
+  "nome": "Dom João Carlos Seneme",
+  "desde": 2013
  },
  "Q877534": {
   "foto": null,
-  "nome": "Dom Luiz Gonçalves Knupp"
+  "nome": "Dom Luiz Gonçalves Knupp",
+  "desde": 2015
  },
  "Q877562": {
   "foto": null,
-  "nome": "Dom Adilson Pedro Busin"
+  "nome": "Dom Adilson Pedro Busin",
+  "desde": 2023
  },
  "Q877625": {
   "foto": null,
-  "nome": "Dom Paulo Francisco Machado"
+  "nome": "Dom Paulo Francisco Machado",
+  "desde": 2008
  },
  "Q877653": {
-  "foto": null,
-  "nome": "Dom João Mamede Filho"
+  "foto": "/bispos/Q877653.webp",
+  "nome": "Dom João Mamede Filho",
+  "desde": 2010
  },
  "Q877684": {
   "foto": null,
@@ -1044,34 +1248,42 @@
  },
  "Q877708": {
   "foto": null,
-  "nome": "Dom Silvio Guterres Dutra"
+  "nome": "Dom Silvio Guterres Dutra",
+  "desde": 2018
  },
  "Q877722": {
   "foto": "/bispos/Q877722.webp",
-  "nome": "Dom Nelson Francelino Ferreira"
+  "nome": "Dom Nelson Francelino Ferreira",
+  "desde": 2014
  },
  "Q877823": {
   "foto": null,
-  "nome": "Dom Evaldo Carvalho dos Santos"
+  "nome": "Dom Evaldo Carvalho dos Santos",
+  "desde": 2019
  },
  "Q878454": {
   "foto": "/bispos/Q878454.webp",
-  "nome": "Dom Jan Kot"
+  "nome": "Dom Jan Kot",
+  "desde": 2014
  },
  "Q945329": {
   "foto": null,
-  "nome": "Dom Roque Paloschi"
+  "nome": "Dom Roque Paloschi",
+  "desde": 2015
  },
  "Q959015": {
   "foto": null,
-  "nome": "Dom João Santos Cardoso"
+  "nome": "Dom João Santos Cardoso",
+  "desde": 2023
  },
  "Q976774": {
   "foto": null,
-  "nome": "Dom Marek Marian Piatek"
+  "nome": "Dom Marek Marian Piatek",
+  "desde": 2013
  },
  "Q995995": {
   "foto": "/bispos/Q995995.webp",
-  "nome": "Dom Aurélio Pinto de Sousa"
+  "nome": "Dom Aurélio Pinto de Sousa",
+  "desde": 2023
  }
 }

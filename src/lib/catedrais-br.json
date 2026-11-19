@@ -73,5 +73,45 @@
   ],
   "fonte": "https://www.gazetasp.com.br/estado/catedral-sera-totalmente-restaurada-em-2024-em-celebracao-aos-100/",
   "rotulo": "Gazeta SP (2024)"
+ },
+ "Q1364014": {
+  "horarios": [
+   "Domingo: 5h30, 8h, 10h, 12h, 14h, 16h e 18h",
+   "Segunda a sexta: 6h45, 9h, 10h30, 12h, 16h e 18h",
+   "Sábado: 6h, 9h, 10h30, 12h, 16h, 18h e 20h"
+  ],
+  "fonte": "https://www.a12.com/santuario/missa/pastoral-horarios-de-missa-santuario-nacional",
+  "rotulo": "site oficial do Santuário Nacional"
+ },
+ "Q869312": {
+  "horarios": [
+   "Domingo: 6h45, 8h15, 9h45, 11h15 e 18h45",
+   "Segunda a sexta: 8h, 12h e 19h30",
+   "Sábado: 8h e 12h"
+  ],
+  "confissoes": "Terça a sexta, das 9h às 10h30",
+  "fonte": "https://diocesedeguarulhos.org.br/paroquias/catedral-nossa-senhora-da-conceicao/",
+  "rotulo": "site da Diocese de Guarulhos",
+  "telefone": "+55 11 2408-0403"
+ },
+ "Q876162": {
+  "horarios": [
+   "Domingo: 7h30, 9h, 11h e 18h",
+   "Sábado: 15h"
+  ],
+  "fonte": "https://diocesesa.org.br/paroquias/catedral-nossa-senhora-do-carmo/",
+  "rotulo": "site da Diocese de Santo André",
+  "telefone": "(11) 4436-7988"
+ },
+ "Q871213": {
+  "horarios": [
+   "Domingo: 7h, 10h e 18h30",
+   "Segunda: 7h",
+   "Terça a sexta: 7h e 11h30",
+   "Sábado: 18h30"
+  ],
+  "fonte": "https://diocesedelimeira.org.br/paroquias/paroquia-nossa-senhora-das-dores-catedral/",
+  "rotulo": "site da Diocese de Limeira",
+  "telefone": "(19) 3441-2999"
  }
 }

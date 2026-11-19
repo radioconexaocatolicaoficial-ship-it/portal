@@ -10,10 +10,10 @@ export async function GET(request: NextRequest) {
   let pares: { id: string; km: number | null }[];
   if (p.has("lat") && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
     const uf = p.get("uf") ?? undefined;
-    const lista = maisProximas(lat, lon, 2, p.get("iso") ?? (uf ? "BR" : undefined), p.get("cidade") ?? undefined, uf);
+    const lista = maisProximas(lat, lon, 1, p.get("iso") ?? (uf ? "BR" : undefined), p.get("cidade") ?? undefined, uf);
     pares = lista.map((d) => ({ id: d.id, km: d.km }));
   } else {
-    pares = PADRAO.map((id) => ({ id, km: null }));
+    pares = PADRAO.slice(0, 1).map((id) => ({ id, km: null }));
   }
   const dioceses = (await Promise.all(pares.map((x) => montarDiocese(x.id, x.km)))).filter((d) => d !== null);
   return Response.json({ dioceses }, { headers: { "Cache-Control": "public, max-age=600, s-maxage=86400" } });

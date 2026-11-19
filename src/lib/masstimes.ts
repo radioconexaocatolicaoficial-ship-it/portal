@@ -35,6 +35,130 @@ type Linha = {
   church_worship_times?: { day_of_week: string; time_start: string; service_typename: string | null; comment: string | null; language: string | null }[];
 };
 
+/** Santos e títulos que o MassTimes às vezes traz em inglês (o nome vem traduzido do cadastro). */
+const SANTOS: [RegExp, string][] = [
+  [/\bsaint john (the )?baptist\b/gi, "São João Batista"],
+  [/\bsaint john (the )?evangelist\b/gi, "São João Evangelista"],
+  [/\bsaint francis of assisi\b/gi, "São Francisco de Assis"],
+  [/\bsaint vincent de paul\b/gi, "São Vicente de Paulo"],
+  [/\bsaint jude( thaddeus)?\b/gi, "São Judas Tadeu"],
+  [/\bsaint michael( the)? archangel\b/gi, "São Miguel Arcanjo"],
+  [/\bsaint (theresa|therese|teresinha|terezinha)( of the child jesus)?\b/gi, "Santa Teresinha"],
+  [/\bsaint (isabel|elizabeth) queen\b/gi, "Santa Isabel Rainha"],
+  [/\bsaint (hedwig|edwiges)\b/gi, "Santa Edwiges"],
+  [/\bsaint anthony\b/gi, "Santo Antônio"],
+  [/\bsaint expedit(us|o|e)\b/gi, "Santo Expedito"],
+  [/\bsaint augustine\b/gi, "Santo Agostinho"],
+  [/\bsaint ignatius\b/gi, "Santo Inácio"],
+  [/\bsaint andrew\b/gi, "Santo André"],
+  [/\bsaint (anne|ann)\b/gi, "Santa Ana"],
+  [/\bsaint lucy\b/gi, "Santa Luzia"],
+  [/\bsaint cecilia\b/gi, "Santa Cecília"],
+  [/\bsaint clare\b/gi, "Santa Clara"],
+  [/\bsaint rita( of cascia)?\b/gi, "Santa Rita de Cássia"],
+  [/\bsaint helen\b/gi, "Santa Helena"],
+  [/\bsaint monica\b/gi, "Santa Mônica"],
+  [/\bsaint catherine\b/gi, "Santa Catarina"],
+  [/\bsaint joseph\b/gi, "São José"],
+  [/\bsaint peter\b/gi, "São Pedro"],
+  [/\bsaint paul\b/gi, "São Paulo"],
+  [/\bsaint benedict\b/gi, "São Bento"],
+  [/\bsaint sebastian\b/gi, "São Sebastião"],
+  [/\bsaint matthew\b/gi, "São Mateus"],
+  [/\bsaint luke\b/gi, "São Lucas"],
+  [/\bsaint mark\b/gi, "São Marcos"],
+  [/\bsaint james\b/gi, "São Tiago"],
+  [/\bsaint john\b/gi, "São João"],
+  [/\bsaint roch\b/gi, "São Roque"],
+  [/\bsaint christopher\b/gi, "São Cristóvão"],
+  [/\bsaint lawrence\b/gi, "São Lourenço"],
+  [/\bsaint (gerard|gerald)\b/gi, "São Geraldo"],
+  [/\bsaint cajetan\b/gi, "São Caetano"],
+  [/\bsaint george\b/gi, "São Jorge"],
+  [/\bsaint francis\b/gi, "São Francisco"],
+  [/\bsaint dominic\b/gi, "São Domingos"],
+  [/\bsaint vincent\b/gi, "São Vicente"],
+  [/\bsaints cosmas and damian\b/gi, "São Cosme e Damião"],
+  [/\bsaint charles( borromeo)?\b/gi, "São Carlos Borromeu"],
+  [/\bsaint pius\b/gi, "São Pio"],
+];
+const TITULOS: [RegExp, string][] = [
+  [/\b(most )?sacred heart of jesus\b/gi, "Sagrado Coração de Jesus"],
+  [/\bsacred heart of mary\b/gi, "Sagrado Coração de Maria"],
+  [/\bimmaculate heart of mary\b/gi, "Imaculado Coração de Maria"],
+  [/\bimmaculate conception\b/gi, "Imaculada Conceição"],
+  [/\b(divine )?holy (spirit|ghost)\b/gi, "Divino Espírito Santo"],
+  [/\b(most )?holy trinity\b/gi, "Santíssima Trindade"],
+  [/\bholy family\b/gi, "Sagrada Família"],
+  [/\bholy face\b/gi, "Santa Face"],
+  [/\bholy cross\b/gi, "Santa Cruz"],
+  [/\bblessed sacrament\b/gi, "Santíssimo Sacramento"],
+  [/\bdivine mercy\b/gi, "Divina Misericórdia"],
+  [/\bchrist the king\b/gi, "Cristo Rei"],
+  [/\bchrist the redeemer\b/gi, "Cristo Redentor"],
+  [/\bgood shepherd\b/gi, "Bom Pastor"],
+  [/\bgood jesus\b/gi, "Bom Jesus"],
+  [/\bour lady of (the )?(mount carmel|carmel)\b/gi, "Nossa Senhora do Carmo"],
+  [/\bour lady of perpetual help\b/gi, "Nossa Senhora do Perpétuo Socorro"],
+  [/\bour lady of (the )?(most holy )?rosary\b/gi, "Nossa Senhora do Rosário"],
+  [/\bour lady of sorrows\b/gi, "Nossa Senhora das Dores"],
+  [/\bour lady of (the )?graces?\b/gi, "Nossa Senhora das Graças"],
+  [/\bour lady of (the )?(immaculate )?conception\b/gi, "Nossa Senhora da Conceição"],
+  [/\bour lady of (the )?assumption\b/gi, "Nossa Senhora da Assunção"],
+  [/\bour lady of (the )?(good )?health\b/gi, "Nossa Senhora da Saúde"],
+  [/\bour lady of peace\b/gi, "Nossa Senhora da Paz"],
+  [/\bour lady of glory\b/gi, "Nossa Senhora da Glória"],
+  [/\bour lady of (the )?(good )?(journey|voyage)\b/gi, "Nossa Senhora da Boa Viagem"],
+  [/\bour lady of (the )?sacred heart\b/gi, "Nossa Senhora do Sagrado Coração"],
+  [/\bour lady of (the )?snows?\b/gi, "Nossa Senhora das Neves"],
+  [/\bour lady of (the )?light\b/gi, "Nossa Senhora da Luz"],
+  [/\bour lady help of christians\b/gi, "Nossa Senhora Auxiliadora"],
+  [/\bour lady (of )?aparecida\b/gi, "Nossa Senhora Aparecida"],
+  [/\bour lady of fatima\b/gi, "Nossa Senhora de Fátima"],
+  [/\bour lady of lourdes\b/gi, "Nossa Senhora de Lourdes"],
+  [/\bmother of god\b/gi, "Mãe de Deus"],
+  [/\bour lady of (the )?exile\b/gi, "Nossa Senhora do Desterro"],
+  [/\bour lady of (the )?good death\b/gi, "Nossa Senhora da Boa Morte"],
+  [/\bour lady of (the )?navigators\b/gi, "Nossa Senhora dos Navegantes"],
+  [/\bour lady of (the )?mercy\b/gi, "Nossa Senhora das Mercês"],
+  [/\bour lady of (the )?victory\b/gi, "Nossa Senhora da Vitória"],
+  [/\bour lady of (the )?hope\b/gi, "Nossa Senhora da Esperança"],
+  [/\bour lady of (the )?consolation\b/gi, "Nossa Senhora da Consolação"],
+  [/\bour lady of (the )?penha\b/gi, "Nossa Senhora da Penha"],
+  [/\bour lady of (\p{L}+)/giu, "Nossa Senhora de $1"],
+  [/\bour lady\b/gi, "Nossa Senhora"],
+  [/\bsacred heart\b/gi, "Sagrado Coração"],
+  [/\bmetropolitan cathedral\b/gi, "Catedral Metropolitana"],
+  [/\bcathedral basilica\b/gi, "Catedral Basílica"],
+  [/\bminor basilica\b/gi, "Basílica Menor"],
+  [/\bmother church\b/gi, "Igreja Matriz"],
+  [/\bcathedral\b/gi, "Catedral"],
+  [/\bbasilica\b/gi, "Basílica"],
+  [/\bsanctuary\b|\bshrine\b/gi, "Santuário"],
+  [/\bparish\b/gi, "Paróquia"],
+  [/\bchapel\b/gi, "Capela"],
+  [/\bchurch\b/gi, "Igreja"],
+  [/\bcommunity\b/gi, "Comunidade"],
+];
+
+const INGLES = /\b(saint|st\.|holy|our lady|sacred|cathedral|basilica|parish|church|chapel|sanctuary|shrine|immaculate|blessed|divine|christ the|good)\b/i;
+const SOBROU_INGLES = /\b(saint|holy|lady|church|chapel|parish|blessed|sacred|heart|king|queen|of|the)\b/i;
+
+/** Nome em português; null quando continua em inglês (aí o card não aparece). */
+export function nomeEmPortugues(nome: string): string | null {
+  if (!INGLES.test(nome)) return nome;
+  let t = nome.replace(/\bst\.?\s+/gi, "Saint ");
+  for (const [re, pt] of [...SANTOS, ...TITULOS]) t = t.replace(re, pt);
+  t = t
+    .replace(/\bof the\b/gi, "de")
+    .replace(/\bof\b/gi, "de")
+    .replace(/\s{2,}/g, " ")
+    .trim()
+    // "São José Paróquia" -> "Paróquia São José"
+    .replace(/^(.+?) (Paróquia|Igreja|Capela|Santuário|Comunidade)$/, "$2 $1");
+  return SOBROU_INGLES.test(t) ? null : t;
+}
+
 const DIAS: Record<string, number[]> = {
   sunday: [0],
   monday: [1],
@@ -48,7 +172,7 @@ const DIAS: Record<string, number[]> = {
 };
 const MISSA = /^(weekend|week ?days|holy ?days?|vigil|mass)/i;
 
-function converter(c: Linha): IgrejaMassTimes {
+function converter(c: Linha): IgrejaMassTimes | null {
   const horarios: HorarioMissa[] = [];
   const confissoes: HorarioMissa[] = [];
   for (const t of c.church_worship_times ?? []) {
@@ -63,9 +187,11 @@ function converter(c: Linha): IgrejaMassTimes {
   const ordem = (a: HorarioMissa, b: HorarioMissa) => a.dia - b.dia || a.min - b.min;
   const unicos = (l: HorarioMissa[]) => l.sort(ordem).filter((x, i, a) => !i || a[i - 1].dia !== x.dia || a[i - 1].min !== x.min);
   const data = c.last_update ? new Date(c.last_update) : null;
+  const nome = nomeEmPortugues(c.name.trim());
+  if (!nome) return null;
   return {
     id: c.id,
-    nome: c.name.trim(),
+    nome,
     catedral: c.church_type_name === "Cathedral" || /^catedral|cathedral/i.test(c.name),
     lat: Number(c.latitude),
     lon: Number(c.longitude),
@@ -92,7 +218,7 @@ export async function igrejasMassTimes(lat: number, lon: number, paginas = 1): P
       if (!r.ok) throw new Error(String(r.status));
       const d = (await r.json()) as Linha[];
       if (!Array.isArray(d) || !d.length) break;
-      todas.push(...d.map(converter));
+      todas.push(...d.map(converter).filter((c) => c !== null));
     }
     cacheLife({ stale: 86400, revalidate: 86400 * 7, expire: 86400 * 30 });
     return todas;
@@ -126,7 +252,9 @@ export function horariosEmTexto(horarios: HorarioMissa[]): string[] {
 
 /** A catedral no MassTimes perto das coordenadas da catedral (até 1,5 km). */
 export async function catedralMassTimes(lat: number, lon: number): Promise<IgrejaMassTimes | null> {
-  const lista = await igrejasMassTimes(Math.round(lat * 1000) / 1000, Math.round(lon * 1000) / 1000);
+  const lista = await igrejasMassTimes(Math.round(lat * 1000) / 1000, Math.round(lon * 1000) / 1000, 2);
   const km = (c: IgrejaMassTimes) => Math.hypot((c.lat - lat) * 111, (c.lon - lon) * 111 * Math.cos((lat * Math.PI) / 180));
-  return lista.filter((c) => c.catedral && c.horarios.length && km(c) < 1.5).sort((a, b) => km(a) - km(b))[0] ?? null;
+  const perto = (max: number, f: (c: IgrejaMassTimes) => boolean) => lista.filter((c) => f(c) && c.horarios.length && km(c) < max).sort((a, b) => km(a) - km(b))[0];
+  // A catedral; sem ela no MassTimes, a basílica da cidade
+  return perto(1.5, (c) => c.catedral) ?? perto(8, (c) => /bas[ií]lica/i.test(c.nome)) ?? null;
 }

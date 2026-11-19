@@ -6,13 +6,13 @@ import { porId } from "@/lib/dioceses";
 import { catedralMassTimes, horariosEmTexto } from "@/lib/masstimes";
 import { SITE } from "@/lib/site";
 
-export type Bispo = { nome: string; foto: string | null };
+export type Bispo = { nome: string; foto: string | null; desde?: number };
 
 /** Bispo atual de cada diocese do Brasil (GCatholic + Wikidata + Wikipédia), com foto de perfil em /public/bispos. Gerado por scripts/bispos. */
 /** Horários das catedrais lidos no site de cada diocese (para as que o MassTimes não tem). Gerado por scripts/bispos. */
-const CATEDRAIS_BR = catedraisBr as Record<string, { horarios: string[]; fonte: string; rotulo?: string }>;
+const CATEDRAIS_BR = catedraisBr as Record<string, { horarios: string[]; fonte: string; rotulo?: string; confissoes?: string; telefone?: string }>;
 
-const BISPOS_BR = bisposBr as Record<string, { nome: string | null; foto: string | null; vacante?: boolean; administrador?: string }>;
+const BISPOS_BR = bisposBr as Record<string, { nome: string | null; foto: string | null; vacante?: boolean; administrador?: string; desde?: number }>;
 
 export type DioceseDestaque = {
   id: string;
@@ -110,7 +110,8 @@ export async function montarDiocese(id: string, km: number | null): Promise<Dioc
   return {
     id,
     nome: d.nome,
-    catedral,
+    // Com horários do MassTimes, o nome é o da igreja de lá (a catedral ou, sem ela, a basílica)
+    catedral: mt?.nome ?? catedral,
     sede: d.sede,
     estado: d.estado,
     pais: d.pais,
@@ -120,10 +121,10 @@ export async function montarDiocese(id: string, km: number | null): Promise<Dioc
     lon: mt?.lon ?? lon,
     endereco: extra?.endereco ?? (mt?.endereco ? [mt.endereco, mt.cidade].filter(Boolean).join(", ") : [d.sede, d.estado, d.pais].filter(Boolean).join(", ")),
     horarios: doSite ? doSite.horarios : mt ? horariosEmTexto(mt.horarios) : (extra?.horarios ?? []),
-    confissoes: mt ? (mt.confissoes.length ? horariosEmTexto(mt.confissoes).join("; ") : null) : (extra?.confissoes ?? null),
-    telefone: mt?.telefone ?? null,
+    confissoes: doSite ? (doSite.confissoes ?? null) : mt ? (mt.confissoes.length ? horariosEmTexto(mt.confissoes).join("; ") : null) : (extra?.confissoes ?? null),
+    telefone: doSite?.telefone ?? mt?.telefone ?? null,
     fonte: doSite ? (doSite.rotulo ?? `site da ${d.nome}`) : mt ? `MassTimes${ano ? `, atualizado em ${mes}/${ano}` : ""}` : null,
-    bispo: extra?.bispo ?? (BISPOS_BR[id] ? (BISPOS_BR[id].nome ? { nome: BISPOS_BR[id].nome, foto: BISPOS_BR[id].foto } : null) : await bispoWikidata(id)),
+    bispo: extra ? { ...extra.bispo, desde: BISPOS_BR[id]?.desde } : (BISPOS_BR[id] ? (BISPOS_BR[id].nome ? { nome: BISPOS_BR[id].nome, foto: BISPOS_BR[id].foto, desde: BISPOS_BR[id].desde } : null) : await bispoWikidata(id)),
     vacante: !extra && BISPOS_BR[id]?.vacante ? { administrador: BISPOS_BR[id].administrador ?? null } : null,
   };
 }

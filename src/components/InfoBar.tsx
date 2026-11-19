@@ -354,8 +354,37 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
           </button>
         </li>
 
+        {/* Dólar e euro em blocos separados, só no celular */}
+        {(
+          [
+            ["Dólar", moedas?.usd],
+            ["Euro", moedas?.eur],
+          ] as const
+        ).map(([nome, m]) => (
+          <li key={nome} className="ib-moeda-cel">
+            <button type="button" onClick={() => abrir("cambio")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
+              <span className="ib-texto">
+                <span className="ib-rotulo">{nome}</span>
+                <span className="ib-valor">
+                  {m ? (
+                    <>
+                      {brl(m.valor)}{" "}
+                      <span className={m.variacao >= 0 ? "cc-sobe" : "cc-desce"}>
+                        <span aria-hidden="true">{m.variacao >= 0 ? "▲" : "▼"}</span>
+                        <span className="sr-only">{m.variacao >= 0 ? "alta de" : "queda de"}</span> {pct(m.variacao)}
+                      </span>
+                    </>
+                  ) : (
+                    "Carregando…"
+                  )}
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+
         {/* Câmbio */}
-        <li className="ib-extra">
+        <li className="ib-cambio">
           <button type="button" onClick={() => abrir("cambio")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog" title="Cotação comercial, atualizada a cada 5 minutos">
             {moedas ? (
               (
@@ -386,7 +415,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
         </li>
 
         {/* Trânsito */}
-        <li className="ib-extra">
+        <li>
           <button type="button" onClick={() => abrir("transito")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
             <Traco nome="carro" />
             <span className="ib-texto">
@@ -398,7 +427,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
         </li>
 
         {/* Transporte público */}
-        <li className="ib-extra">
+        <li>
           <button type="button" onClick={() => abrir("transporte")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
             <Traco nome="trem" />
             <span className="ib-texto">
@@ -436,7 +465,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
         </li>
         <li className="ib-mais">
           <button type="button" className="ib-mais-btn" aria-expanded={mais} aria-controls="cc-info-lista" onClick={() => setMais((v) => !v)}>
-            {mais ? "Menos informações" : "Câmbio, trânsito, transporte e viagens"}
+            {mais ? "Menos informações" : "Aeroportos e rodoviárias"}
             <Seta />
           </button>
         </li>

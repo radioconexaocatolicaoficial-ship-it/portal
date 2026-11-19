@@ -73,7 +73,7 @@ function CardVideo({ v, onClick }: { v: VideoCard; onClick: () => void }) {
   );
 }
 
-export function PregadoresSection() {
+export function PregadoresSection({ videos = VIDEOS_CURADOS }: { videos?: VideoCard[] }) {
   const [aberto, setAberto] = useState<VideoCard | null>(null);
   return (
     <>
@@ -86,7 +86,7 @@ export function PregadoresSection() {
           <OuvirSecao />
         </div>
         <ul className="snap-row mt-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-          {VIDEOS_CURADOS.map((v) => (
+          {videos.map((v) => (
             <li key={v.id}>
               <CardVideo v={v} onClick={() => setAberto(v)} />
             </li>

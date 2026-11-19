@@ -10,7 +10,8 @@
 
 /* Peças que só existem no celular */
 .cc-info-lista > li.ib-mais,
-.carrossel-mais,
+.cc-info-lista > li.ib-moeda-cel,
+.carrossel-pontos-cel,
 .sec-btn {
   display: none;
 }
@@ -39,14 +40,14 @@
     -webkit-user-drag: none;
   }
   /* Resposta ao toque nos cards e botões, como num app */
-  :is(.mp-card, .mi-catedral-card, .mi-novena, .ff-capa, .pill-btn, .mp-modal-btn, .cc-menu-link, .ib-mais-btn, .carrossel-mais, .app-tab, a.group) {
+  :is(.mp-card, .mi-catedral-card, .mi-novena, .ff-capa, .pill-btn, .mp-modal-btn, .cc-menu-link, .ib-mais-btn, .app-tab, a.group) {
     transition: transform 0.12s ease, opacity 0.12s ease;
   }
   :is(.mp-card, .mi-novena, .ff-capa, a.group):active {
     transform: scale(0.985);
     opacity: 0.92;
   }
-  :is(.pill-btn, .mp-modal-btn, .cc-menu-link, .ib-mais-btn, .carrossel-mais):active {
+  :is(.pill-btn, .mp-modal-btn, .cc-menu-link, .ib-mais-btn):active {
     transform: scale(0.97);
   }
 
@@ -207,9 +208,19 @@
   .dio-convite {
     display: none !important;
   }
-  /* No bloco do câmbio fica só o valor; a variação está na janela do câmbio */
-  .cc-info-lista .cc-moeda :is(.cc-sobe, .cc-desce) {
+  /* Dólar e euro em blocos separados, lado a lado (o bloco único do câmbio é do computador) */
+  .cc-info-lista > li.ib-moeda-cel {
+    display: flex;
+  }
+  .cc-info-lista > li.ib-cambio {
     display: none;
+  }
+  .cc-info-lista .ib-moeda-cel .ib-valor {
+    font-size: 0.92rem;
+  }
+  /* O banner do Roberto Pires sobe para o lugar do card da rádio; o da coluna lateral não repete */
+  .rp-capa-lateral {
+    display: none !important;
   }
 
   /* ---------- Nada rola para o lado ---------- */
@@ -257,36 +268,18 @@
     aspect-ratio: 16 / 9;
   }
 
-  /* ---------- Destaques da capa: um abaixo do outro ---------- */
-  .carrossel-trilho {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .carrossel-slide {
-    opacity: 1;
-    visibility: visible;
+  /* ---------- Destaques da capa: carrossel com 15px de margem ---------- */
+  .carrossel {
+    margin-inline: calc(15px - 1rem);
   }
   .carrossel-slide > * {
-    height: auto;
+    overflow: hidden;
+    border-radius: 1.1rem;
   }
-  .carrossel-slide[data-extra] {
-    display: none;
-  }
-  .carrossel[data-todos] .carrossel-slide[data-extra] {
-    display: block;
-  }
-  .carrossel-mais {
+  .carrossel-pontos-cel {
     display: flex;
-    align-items: center;
     justify-content: center;
-    width: 100%;
-    min-height: 3rem;
-    margin-top: 0.9rem;
-    border: 1.5px solid var(--manto);
-    border-radius: 999px;
-    font-weight: 800;
-    color: var(--manto);
+    margin-top: 0.35rem;
   }
 
   /* ---------- Cards sempre um abaixo do outro ---------- */
