@@ -272,7 +272,10 @@
   .carrossel {
     margin-inline: calc(15px - 1rem);
   }
+  /* os banners têm margem negativa própria para ocupar a tela toda: aqui ficam dentro dos 15px */
   .carrossel-slide > * {
+    margin-inline: 0 !important;
+    width: auto !important;
     overflow: hidden;
     border-radius: 1.1rem;
   }
