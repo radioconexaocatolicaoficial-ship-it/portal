@@ -64,17 +64,17 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
             </button>
           </div>
 
-          <div className="mt-6 rounded-xl bg-[var(--nevoa)] p-4">
+          <div className="cc-menu-aovivo mt-6 rounded-xl bg-[var(--nevoa)] p-4">
             <p className="text-sm font-bold">Ouça ao vivo</p>
             <PlayButton variant="pill" label="Ouvir agora" className="mt-3 w-full justify-center" />
           </div>
 
-          <Link href="/liturgia" className="mt-4 flex items-center gap-2 text-sm font-semibold text-[var(--acento)] underline underline-offset-2">
+          <Link href="/liturgia" className="cc-menu-liturgia mt-4 flex items-center gap-2 text-sm font-semibold text-[var(--acento)] underline underline-offset-2">
             <span className="size-2.5 shrink-0 rounded-full ring-1 ring-[var(--linha)]" style={{ background: "var(--lit)" }} aria-hidden="true" />
             {liturgyLabel}
           </Link>
 
-          <nav aria-label="Páginas do portal" className="mt-6">
+          <nav aria-label="Páginas do portal" className="cc-menu-paginas mt-6">
             <p className="cc-menu-title">Páginas</p>
             <ul>
               <li>
@@ -128,7 +128,7 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
             </ul>
           </nav>
 
-          <nav aria-label="Editorias" className="mt-6">
+          <nav aria-label="Editorias" className="cc-menu-editorias mt-6">
             <p className="cc-menu-title">Editorias</p>
             <ul className="grid grid-cols-2 gap-x-4">
               {editorias.map((e) => (

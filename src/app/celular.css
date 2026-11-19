@@ -66,6 +66,11 @@
   }
 
   /* ---------- Menu: folha que sobe de baixo ---------- */
+  /* presa só embaixo: com o topo preso, a janela esticava até 90% da tela mesmo com pouco conteúdo */
+  .cc-menu,
+  dialog.sec-folha {
+    inset: auto 0 0 0;
+  }
   .cc-menu {
     margin: auto 0 0;
     width: 100vw;
@@ -84,6 +89,7 @@
     }
   }
   .cc-menu-inner {
+    height: auto;
     max-height: 90dvh;
     padding: 0.6rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
   }
@@ -96,24 +102,32 @@
     border-radius: 999px;
     background: var(--linha);
   }
+  /* No celular o menu é só a lista de páginas: sem "Ouça ao vivo", liturgia e editorias */
+  .cc-menu-aovivo,
+  .cc-menu-liturgia,
+  .cc-menu-editorias,
+  .cc-menu-paginas .cc-menu-title {
+    display: none !important;
+  }
+  .cc-menu-paginas {
+    margin-top: 1rem;
+  }
   .cc-menu nav ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
   }
-  .cc-menu-title {
-    margin: 0.4rem 0 0.55rem;
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
   .cc-menu-link {
-    min-height: 3.25rem;
-    padding: 0.55rem 0.75rem;
+    min-height: 3.1rem;
+    padding: 0.5rem 0.85rem;
     border: 1px solid var(--linha);
-    border-radius: 0.95rem;
-    background: var(--nevoa);
+    border-radius: 0.9rem;
+    background: var(--papel);
+    font-size: 0.95rem;
     line-height: 1.2;
+  }
+  .cc-menu-link > span[aria-hidden="true"] {
+    display: none;
   }
 
   /* ---------- Barra de informações: blocos, sem rolar para o lado ---------- */
