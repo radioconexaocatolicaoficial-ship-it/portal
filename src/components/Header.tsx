@@ -20,22 +20,24 @@ const ATALHOS = [
 
 /** Páginas do portal na faixa de abas (a cor de cada uma aparece no menu lateral). */
 const LINKS = [
-  { href: "/dioceses", label: "Dioceses", cor: "#92400e" },
-  { href: "/baixada-santista", label: "Diocese de Santos", cor: "#0e7490" },
-  { href: "/missas", label: "Missas", cor: "#8a6a14" },
-  { href: "/catequese", label: "Catequese", cor: "#b45309" },
-  { href: "https://radio.conexaocatolica.com/?play=1", label: "Web Rádio", cor: "#d61f1f" },
-  { href: "/eventos", label: "Eventos", cor: "#0f7a52" },
-  { href: "/pastorais", label: "Pastorais", cor: "#be185d" },
-  { href: "/liturgia", label: "Liturgia", cor: "#0e7490" },
-  { href: "/loja", label: "Loja", cor: "#c2410c" },
+  { href: "/dioceses", label: "Dioceses", cor: "#92400e", d: "M12 3v18M7 8h10" },
+  { href: "/baixada-santista", label: "Diocese de Santos", cor: "#0e7490", d: "M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM12 8v13M5 13H3a9 8 0 0 0 18 0h-2M8 11h8" },
+  { href: "/missas", label: "Missas", cor: "#8a6a14", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
+  { href: "/catequese", label: "Catequese", cor: "#b45309", d: "M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5ZM12 6v14.5" },
+  { href: "https://radio.conexaocatolica.com/?play=1", label: "Web Rádio", cor: "#d61f1f", d: "M4 9h16v11H4zM8 9l9-5M8 15a1.5 1.5 0 1 0 0-.01M14 13h3M14 16h3" },
+  { href: "/eventos", label: "Eventos", cor: "#0f7a52", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M8 14h3" },
+  { href: "/pastorais", label: "Pastorais", cor: "#be185d", d: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20a6 6 0 0 1 12 0M16 5.2a3 3 0 0 1 0 5.6M21 20a6 6 0 0 0-3.5-5.5" },
+  { href: "/liturgia", label: "Liturgia", cor: "#0e7490", d: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" },
+  { href: "/loja", label: "Loja", cor: "#c2410c", d: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" },
 ];
+const INICIO = { href: "/", label: "Início", cor: "#123c9c", d: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" };
 
 export type NavEditoria = { slug: string; name: string; color: string };
 
 /** Menu lateral com todas as páginas, editorias e as rádios. */
 function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLabel: string }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const path = usePathname();
   const fechar = () => ref.current?.close();
   return (
     <>
@@ -63,6 +65,30 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
               </svg>
             </button>
           </div>
+
+          {/* Celular: só as 10 páginas do menu do site, numa lista com ícones */}
+          <nav aria-label="Páginas" className="cc-menu-cel">
+            <ul>
+              {[INICIO, ...LINKS].map((l, i) => {
+                const atual = l.href === "/" ? path === "/" : path.startsWith(l.href);
+                return (
+                  <li key={l.href} style={{ "--i": i, "--cor": l.cor } as React.CSSProperties}>
+                    <Link href={l.href} className="cc-menu-cel-link" aria-current={atual ? "page" : undefined}>
+                      <span className="cc-menu-cel-icone" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <path d={l.d} />
+                        </svg>
+                      </span>
+                      <span className="cc-menu-cel-nome">{l.label}</span>
+                      <svg viewBox="0 0 24 24" className="cc-menu-cel-seta" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m9 6 6 6-6 6" />
+                      </svg>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
           <div className="cc-menu-aovivo mt-6 rounded-xl bg-[var(--nevoa)] p-4">
             <p className="text-sm font-bold">Ouça ao vivo</p>

@@ -13,7 +13,8 @@
 .cc-info-lista > li.ib-moeda-cel,
 .carrossel-pontos-cel,
 .sec-btn,
-.so-celular {
+.so-celular,
+.cc-menu-cel {
   display: none;
 }
 
@@ -146,32 +147,102 @@
     border-radius: 999px;
     background: var(--linha);
   }
-  /* No celular o menu é só a lista de páginas: sem "Ouça ao vivo", liturgia e editorias */
+  /* No celular o menu tem só as 10 páginas do menu do site (a lista .cc-menu-cel) */
   .cc-menu-aovivo,
   .cc-menu-liturgia,
   .cc-menu-editorias,
-  .cc-menu-paginas .cc-menu-title {
+  .cc-menu-paginas {
     display: none !important;
   }
-  .cc-menu-paginas {
+  .cc-menu {
+    background:
+      radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--manto) 9%, transparent) 0%, transparent 70%),
+      var(--papel);
+  }
+  .cc-menu-cel {
+    display: block;
     margin-top: 1rem;
   }
-  .cc-menu nav ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-  .cc-menu-link {
-    min-height: 3.1rem;
-    padding: 0.5rem 0.85rem;
+  .cc-menu-cel ul {
+    overflow: hidden;
     border: 1px solid var(--linha);
-    border-radius: 0.9rem;
+    border-radius: 1.25rem;
     background: var(--papel);
-    font-size: 0.95rem;
-    line-height: 1.2;
+    box-shadow: 0 10px 30px rgb(11 38 104 / 0.08);
   }
-  .cc-menu-link > span[aria-hidden="true"] {
-    display: none;
+  .cc-menu-cel li + li {
+    border-top: 1px solid color-mix(in srgb, var(--linha) 70%, transparent);
+  }
+  .cc-menu-cel-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 3.4rem;
+    padding: 0.45rem 0.9rem 0.45rem 0.6rem;
+    transition: background-color 0.15s ease;
+  }
+  .cc-menu-cel-link:active {
+    background: color-mix(in srgb, var(--cor) 8%, var(--papel));
+  }
+  .cc-menu-cel-icone {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.8rem;
+    background: color-mix(in srgb, var(--cor) 13%, var(--papel));
+    color: var(--cor);
+  }
+  .cc-menu-cel-icone svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .cc-menu-cel-nome {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.02rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--tinta);
+  }
+  .cc-menu-cel-seta {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+    color: var(--tinta-3);
+    opacity: 0.7;
+  }
+  /* página atual: fundo na cor dela e o ícone cheio */
+  .cc-menu-cel-link[aria-current="page"] {
+    background: color-mix(in srgb, var(--cor) 9%, var(--papel));
+  }
+  .cc-menu-cel-link[aria-current="page"] .cc-menu-cel-nome {
+    color: var(--cor);
+    font-weight: 800;
+  }
+  .cc-menu-cel-link[aria-current="page"] .cc-menu-cel-icone {
+    background: var(--cor);
+    color: #fff;
+  }
+  /* entrada das linhas, uma depois da outra, quando o menu abre */
+  .cc-menu[open] .cc-menu-cel li {
+    animation: cc-menu-entra 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 26ms + 90ms);
+  }
+  @keyframes cc-menu-entra {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc-menu[open] .cc-menu-cel li {
+      animation: none;
+    }
+  }
+  :root[data-movimento] .cc-menu[open] .cc-menu-cel li {
+    animation: none;
   }
 
   /* ---------- Barra de informações: blocos, sem rolar para o lado ---------- */
