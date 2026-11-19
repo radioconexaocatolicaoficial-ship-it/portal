@@ -1,7 +1,24 @@
 import { cacheLife } from "next/cache";
 import type { NextRequest } from "next/server";
 import { fotoPerto } from "@/lib/fotos";
+import { igrejasMassTimes } from "@/lib/masstimes";
+import type { HorarioMissa } from "@/lib/missas-horarios";
 import { SITE } from "@/lib/site";
+
+/** Igreja com horários de missa vinda do MassTimes, no mesmo formato das paróquias do portal. */
+export type IgrejaComHorario = {
+  nome: string;
+  cidade: string;
+  bairro: string | null;
+  endereco: string | null;
+  telefone: string | null;
+  lat: number;
+  lng: number;
+  foto: string | null;
+  link: string | null;
+  horarios: HorarioMissa[];
+  fonte: string;
+};
 
 export type IgrejaProxima = { nome: string; lat: number; lon: number; rua: string | null; bairro: string | null; cidade: string | null; km: number; foto: string | null };
 
@@ -58,6 +75,30 @@ export async function GET(request: NextRequest) {
   // Arredonda (~1 km) para o cache servir a vizinhança inteira; a distância é recalculada a partir do ponto exato.
   const lista = (await igrejasPerto(Math.round(lat * 100) / 100, Math.round(lon * 100) / 100)).map((i) => ({ ...i, km: km(lat, lon, i.lat, i.lon) })).sort((a, b) => a.km - b.km);
   // Foto de cada igreja no Wikimedia Commons (cache de 30 dias por igreja)
-  const igrejas = await Promise.all(lista.map(async (i) => ({ ...i, foto: await fotoPerto(i.lat, i.lon, i.nome) })));
-  return Response.json({ igrejas }, { headers: { "Cache-Control": "public, max-age=600, s-maxage=86400" } });
+  const [igrejas, mt] = await Promise.all([
+    Promise.all(lista.map(async (i) => ({ ...i, foto: await fotoPerto(i.lat, i.lon, i.nome) }))),
+    igrejasMassTimes(Math.round(lat * 100) / 100, Math.round(lon * 100) / 100, 2),
+  ]);
+  // Igrejas com horários de missa no MassTimes até 15 km; a foto vem da mesma igreja no mapa, quando houver.
+  const comHorario: IgrejaComHorario[] = mt
+    .filter((c) => c.horarios.length && km(lat, lon, c.lat, c.lon) <= 15)
+    .map((c) => {
+      // A mesma igreja no mapa: dá o nome em português (o MassTimes às vezes traz traduzido) e a foto
+      const noMapa = igrejas.filter((i) => km(i.lat, i.lon, c.lat, c.lon) < 0.2).sort((x, y) => km(x.lat, x.lon, c.lat, c.lon) - km(y.lat, y.lon, c.lat, c.lon))[0];
+      const [ano, mes] = c.atualizado?.split("-") ?? [];
+      return {
+        nome: noMapa && /^(saint|st\.?|holy|our lady|sanctuary|church|cathedral|parish)\b/i.test(c.nome) ? noMapa.nome : c.nome,
+        cidade: c.cidade ?? noMapa?.cidade ?? "",
+        bairro: noMapa?.bairro ?? null,
+        endereco: c.endereco,
+        telefone: c.telefone,
+        lat: c.lat,
+        lng: c.lon,
+        foto: noMapa?.foto ?? null,
+        link: c.site,
+        horarios: c.horarios,
+        fonte: `MassTimes${ano ? `, atualizado em ${mes}/${ano}` : ""}`,
+      };
+    });
+  return Response.json({ igrejas, comHorario }, { headers: { "Cache-Control": "public, max-age=600, s-maxage=86400" } });
 }

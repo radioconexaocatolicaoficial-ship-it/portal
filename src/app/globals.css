@@ -10022,6 +10022,10 @@ a.mi-novena:hover {
   text-transform: uppercase;
   color: var(--tinta-3);
 }
+.mi-catedral-card-fonte {
+  font-size: 0.72rem;
+  color: var(--tinta-3);
+}
 .mi-catedral-card-acoes {
   display: flex;
   flex-wrap: wrap;

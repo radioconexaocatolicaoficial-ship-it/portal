@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { IgrejaProxima } from "@/app/api/igrejas/route";
+import type { IgrejaComHorario, IgrejaProxima } from "@/app/api/igrejas/route";
 import { ConteudoRotas, ConteudoTransporte, type Destino, MapaPrevia, type Origem } from "@/components/missas/ComoChegar";
 import { hojeEmSaoPaulo } from "@/components/musicas/festas";
 import { type HorarioMissa, horaTexto, NOMES_DIA } from "@/lib/missas-horarios";
@@ -17,6 +17,8 @@ export type ParoquiaMissa = {
   foto: string | null;
   link: string | null;
   horarios: HorarioMissa[];
+  /** Quando os horários vêm de fora do portal (ex.: MassTimes) */
+  fonte?: string;
 };
 
 type Diocese = { id: string; nome: string; sede: string | null; pais: string; site: string | null; catedral: string | null; km?: number; pelaLista?: boolean };
@@ -152,6 +154,7 @@ function ModalParoquia({
                   </li>
                 ))}
               </ul>
+              {!isIgreja && item.p.fonte && <p className="mp-sub-nota">Horários: {item.p.fonte}. Em dias de festa, confirme com a paróquia.</p>}
             </div>
           ) : (
             <p className="mp-modal-aviso">Horários das missas: confirme com a paróquia</p>
@@ -277,7 +280,7 @@ function CardIgreja({ item, onClick }: { item: ItemIgreja; onClick: () => void }
 }
 
 /* ── Componente principal ───────────────────────────────────────────────── */
-export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
+export function MissasPerto({ paroquias: doPortal }: { paroquias: ParoquiaMissa[] }) {
   const [texto, setTexto] = useState("");
   const [busca, setBusca] = useState("");
   const [dia, setDia] = useState<number | "todos" | "hoje" | "amanha">("hoje");
@@ -285,6 +288,12 @@ export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
   const [ponto, setPonto] = useState<Origem | null>(null);
   const [dioceses, setDioceses] = useState<Diocese[]>([]);
   const [igrejas, setIgrejas] = useState<IgrejaProxima[]>([]);
+  const [deFora, setDeFora] = useState<IgrejaComHorario[]>([]);
+  // Paróquias do portal + igrejas com horário no MassTimes (sem repetir as que o portal já tem)
+  const paroquias: ParoquiaMissa[] = [
+    ...doPortal,
+    ...deFora.filter((f) => !doPortal.some((p) => p.lat !== null && p.lng !== null && km({ lat: f.lat, lon: f.lng }, { lat: p.lat, lon: p.lng }) < 0.15)),
+  ];
   const [estado, setEstado] = useState<"" | "buscando" | "localizando" | "erro" | "negado">("");
   const [mostrar, setMostrar] = useState(8);
   const [mostrarIgrejas, setMostrarIgrejas] = useState(8);
@@ -324,14 +333,17 @@ export function MissasPerto({ paroquias }: { paroquias: ParoquiaMissa[] }) {
   }
 
   async function carregarIgrejas(lat: number, lon: number) {
-    setIgrejas([]); setMostrarIgrejas(8);
-    try { const r = (await (await fetch(`/api/igrejas?lat=${lat}&lon=${lon}`)).json()) as { igrejas?: IgrejaProxima[] }; setIgrejas(r.igrejas ?? []); }
-    catch { setIgrejas([]); }
+    setIgrejas([]); setDeFora([]); setMostrarIgrejas(8);
+    try {
+      const r = (await (await fetch(`/api/igrejas?lat=${lat}&lon=${lon}`)).json()) as { igrejas?: IgrejaProxima[]; comHorario?: IgrejaComHorario[] };
+      setIgrejas(r.igrejas ?? []);
+      setDeFora(r.comHorario ?? []);
+    } catch { setIgrejas([]); setDeFora([]); }
   }
 
   async function buscar(e?: React.FormEvent) {
     e?.preventDefault();
-    const q = texto.trim(); setBusca(q); setMostrar(8); setPonto(null); setDioceses([]); setIgrejas([]);
+    const q = texto.trim(); setBusca(q); setMostrar(8); setPonto(null); setDioceses([]); setIgrejas([]); setDeFora([]);
     if (!q) return;
     setEstado("buscando");
     try {

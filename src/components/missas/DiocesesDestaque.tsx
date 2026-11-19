@@ -40,6 +40,12 @@ function Card({ d, rotulo, cor, abrir }: { d: DioceseDestaque; rotulo: string; c
               <span>{/^arqui/i.test(d.nome) ? "Arcebispo" : "Bispo"}:</span> {d.bispo.nome}
             </p>
           )}
+          {d.vacante && (
+            <p className="mi-bispo-nome">
+              <span>Sé vacante:</span> aguardando a nomeação do novo bispo
+              {d.vacante.administrador ? ` · Administrador: ${d.vacante.administrador}` : ""}
+            </p>
+          )}
         </div>
       </div>
       <div className="mi-catedral-card-corpo">
@@ -53,17 +59,26 @@ function Card({ d, rotulo, cor, abrir }: { d: DioceseDestaque; rotulo: string; c
           </ul>
         ) : (
           <p className="mi-catedral-card-conf">
-            O portal ainda não tem os horários desta catedral.
+            Os horários desta catedral ainda não estão no portal.
             {d.site && (
               <>
                 {" "}
-                Eles estão no{" "}
+                Veja no{" "}
                 <a href={d.site} target="_blank" rel="noopener" className="underline">
                   site da diocese
-                </a>
-                .
+                </a>{" "}
+                ou
               </>
-            )}
+            )}{" "}
+            <a
+              href={`https://wa.me/5511961605164?text=${encodeURIComponent(`Olá! Seguem os horários das missas da ${d.catedral} (${d.nome}) para o portal Conexão Católica: `)}`}
+              target="_blank"
+              rel="noopener"
+              className="underline"
+            >
+              mande os horários pelo WhatsApp da rádio
+            </a>
+            .
           </p>
         )}
         {d.confissoes && (
@@ -71,6 +86,7 @@ function Card({ d, rotulo, cor, abrir }: { d: DioceseDestaque; rotulo: string; c
             <span className="font-semibold">Confissões:</span> {d.confissoes}
           </p>
         )}
+        {d.fonte && <p className="mi-catedral-card-fonte">Horários: {d.fonte}. Confirme com a catedral em dias de festa.</p>}
         <div className="mi-catedral-card-acoes">
           <button type="button" className="mp-modal-btn mp-modal-btn-forte" onClick={() => abrir("rotas")}>
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -85,6 +101,14 @@ function Card({ d, rotulo, cor, abrir }: { d: DioceseDestaque; rotulo: string; c
             </svg>
             Transporte público
           </button>
+          {d.telefone && (
+            <a href={`tel:${d.telefone.replace(/[^\d+]/g, "")}`} className="mp-modal-btn">
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5 2h3a2 2 0 0 1 2 1.7 12.7 12.7 0 0 0 .7 2.8 2 2 0 0 1-.5 2.1l-1.3 1.3a16 16 0 0 0 6.9 6.9l1.3-1.3a2 2 0 0 1 2.1-.4 12.7 12.7 0 0 0 2.8.7A2 2 0 0 1 22 16.9Z" />
+              </svg>
+              Ligar
+            </a>
+          )}
         </div>
       </div>
     </li>

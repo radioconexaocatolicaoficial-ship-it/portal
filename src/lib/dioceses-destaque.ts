@@ -1,9 +1,18 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import bisposBr from "@/lib/bispos-br.json";
+import catedraisBr from "@/lib/catedrais-br.json";
 import { porId } from "@/lib/dioceses";
+import { catedralMassTimes, horariosEmTexto } from "@/lib/masstimes";
 import { SITE } from "@/lib/site";
 
 export type Bispo = { nome: string; foto: string | null };
+
+/** Bispo atual de cada diocese do Brasil (GCatholic + Wikidata + Wikipédia), com foto de perfil em /public/bispos. Gerado por scripts/bispos. */
+/** Horários das catedrais lidos no site de cada diocese (para as que o MassTimes não tem). Gerado por scripts/bispos. */
+const CATEDRAIS_BR = catedraisBr as Record<string, { horarios: string[]; fonte: string; rotulo?: string }>;
+
+const BISPOS_BR = bisposBr as Record<string, { nome: string | null; foto: string | null; vacante?: boolean; administrador?: string }>;
 
 export type DioceseDestaque = {
   id: string;
@@ -19,10 +28,15 @@ export type DioceseDestaque = {
   endereco: string | null;
   horarios: string[];
   confissoes: string | null;
+  telefone: string | null;
+  /** De onde vêm os horários: "MassTimes, atualizado em 2025-03" */
+  fonte: string | null;
   bispo: Bispo | null;
+  /** Diocese sem bispo no momento (sé vacante), com o administrador quando se sabe */
+  vacante: { administrador: string | null } | null;
 };
 
-type Conhecida = { catedral: string; endereco: string; horarios: string[]; confissoes?: string; bispo: Bispo; lat?: number; lon?: number };
+type Conhecida = { catedral: string; endereco: string; horarios: string[]; confissoes?: string; bispo: Bispo; lat?: number; lon?: number; horariosConfirmados?: boolean };
 
 /** Dados que o portal já tem das catedrais e dos bispos das dioceses que acompanha. */
 const CONHECIDAS: Record<string, Conhecida> = {
@@ -32,14 +46,14 @@ const CONHECIDAS: Record<string, Conhecida> = {
     horarios: ["Domingo: 8h, 10h e 19h", "Segunda a sábado: 12h", "Segunda e sexta: 16h", "Quarta: 19h30", "Quinta e sábado: 18h (Capela dos Índios)"],
     confissoes: "Quarta, das 17h às 19h; quinta a sábado, das 9h às 11h30",
     bispo: { nome: "Dom Algacir Munhak", foto: "/destaques/perfil-dom-algacir-munhak.webp" },
+    horariosConfirmados: true,
     lat: -23.4936,
     lon: -46.4392,
   },
   Q876196: {
     catedral: "Catedral de Santos",
     endereco: "Praça Patriarca José Bonifácio, Centro, Santos",
-    horarios: ["Domingo: 7h, 9h, 11h e 19h", "Segunda a sexta: 7h e 18h30", "Sábado: 8h e 18h"],
-    confissoes: "Antes das missas",
+    horarios: [],
     bispo: { nome: "Dom Joaquim Giovani Mol Guimarães", foto: "/destaques/perfil-dom-joaquim-mol.webp" },
   },
 };
@@ -87,6 +101,12 @@ export async function montarDiocese(id: string, km: number | null): Promise<Dioc
   if (!d) return null;
   const extra = CONHECIDAS[id];
   const catedral = extra?.catedral ?? d.catedral ?? `Catedral de ${d.sede ?? d.nome.replace(/^(Arqui)?[Dd]iocese de /, "")}`;
+  const lat = extra?.lat ?? d.lat;
+  const lon = extra?.lon ?? d.lon;
+  // Horários: os confirmados pelo portal; senão os da própria catedral no MassTimes; senão os aproximados que o portal tem.
+  const doSite = extra?.horariosConfirmados ? undefined : CATEDRAIS_BR[id];
+  const mt = !extra?.horariosConfirmados && !doSite && lat !== null && lon !== null ? await catedralMassTimes(lat, lon) : null;
+  const [ano, mes] = mt?.atualizado?.split("-") ?? [];
   return {
     id,
     nome: d.nome,
@@ -96,12 +116,15 @@ export async function montarDiocese(id: string, km: number | null): Promise<Dioc
     pais: d.pais,
     site: d.site,
     km,
-    lat: extra?.lat ?? d.lat,
-    lon: extra?.lon ?? d.lon,
-    endereco: extra?.endereco ?? [d.sede, d.estado, d.pais].filter(Boolean).join(", "),
-    horarios: extra?.horarios ?? [],
-    confissoes: extra?.confissoes ?? null,
-    bispo: extra?.bispo ?? (await bispoWikidata(id)),
+    lat: mt?.lat ?? lat,
+    lon: mt?.lon ?? lon,
+    endereco: extra?.endereco ?? (mt?.endereco ? [mt.endereco, mt.cidade].filter(Boolean).join(", ") : [d.sede, d.estado, d.pais].filter(Boolean).join(", ")),
+    horarios: doSite ? doSite.horarios : mt ? horariosEmTexto(mt.horarios) : (extra?.horarios ?? []),
+    confissoes: mt ? (mt.confissoes.length ? horariosEmTexto(mt.confissoes).join("; ") : null) : (extra?.confissoes ?? null),
+    telefone: mt?.telefone ?? null,
+    fonte: doSite ? (doSite.rotulo ?? `site da ${d.nome}`) : mt ? `MassTimes${ano ? `, atualizado em ${mes}/${ano}` : ""}` : null,
+    bispo: extra?.bispo ?? (BISPOS_BR[id] ? (BISPOS_BR[id].nome ? { nome: BISPOS_BR[id].nome, foto: BISPOS_BR[id].foto } : null) : await bispoWikidata(id)),
+    vacante: !extra && BISPOS_BR[id]?.vacante ? { administrador: BISPOS_BR[id].administrador ?? null } : null,
   };
 }
 

@@ -1,0 +1,77 @@
+{
+ "Q1365244": {
+  "horarios": [
+   "Domingo: 8h, 10h, 11h30, 17h e 18h30",
+   "Segunda a sexta: 18h30",
+   "Sábado: 18h30"
+  ],
+  "fonte": "https://arquidiocesedepalmas.org.br/paroquias/catedral-divino-espirito-santo/"
+ },
+ "Q867572": {
+  "horarios": [
+   "Domingo: 7h, 9h30 e 18h",
+   "Segunda a quinta: 8h",
+   "Sexta: 8h e 12h",
+   "Sábado: 8h"
+  ],
+  "fonte": "https://www.diocesedecamacari.com.br/pagina/catedral"
+ },
+ "Q868913": {
+  "horarios": [
+   "Domingo: 7h, 10h, 17h e 19h",
+   "Segunda a sexta: 7h15 e 19h"
+  ],
+  "fonte": "https://diocesedeformosa.com.br/paroquia/catedralnossasenhoraimaculadaconceicao/"
+ },
+ "Q869748": {
+  "horarios": [
+   "Domingo: 8h, 17h e 19h",
+   "Terça e sexta: 7h e 19h",
+   "Quarta e quinta: 7h",
+   "Sábado: 7h e 18h"
+  ],
+  "fonte": "https://diocesedeipameri.com.br/paroquias/regiaocentro/paroquia-catedral-divino-espirito-santo/"
+ },
+ "Q874983": {
+  "horarios": [
+   "Domingo: 6h, 8h, 17h e 19h",
+   "Segunda a sábado: 19h"
+  ],
+  "fonte": "http://www.diocesederiobranco.org.br/diocese/catedral"
+ },
+ "Q875539": {
+  "horarios": [
+   "Domingo: 7h e 19h",
+   "Segunda: 18h",
+   "Terça a sexta: 19h",
+   "Sábado: 9h",
+   "1ª sexta-feira do mês: 7h e 19h"
+  ],
+  "fonte": "https://diocesedesalgueiro.org.br/paroquia/se-catedral-santo-antonio/"
+ },
+ "Q877708": {
+  "horarios": [
+   "Domingo: 10h15 e 18h",
+   "Segunda, quarta e sexta: 18h",
+   "Terça: 16h",
+   "Quinta: 18h (no Santuário)",
+   "Sábado: 18h"
+  ],
+  "fonte": "https://www.diocesevacaria.com.br/paroquias/paroquia-nossa-senhora-da-oliveira-catedral/"
+ },
+ "Q1149429": {
+  "horarios": [
+   "Domingo: 9h",
+   "A catedral fica aberta todos os dias, das 9h às 17h40"
+  ],
+  "fonte": "https://www.arquidioceseolindarecife.org/catedral/"
+ },
+ "Q876196": {
+  "horarios": [
+   "Domingo: 9h",
+   "Segunda, quarta, quinta e sexta: 17h"
+  ],
+  "fonte": "https://www.gazetasp.com.br/estado/catedral-sera-totalmente-restaurada-em-2024-em-celebracao-aos-100/",
+  "rotulo": "Gazeta SP (2024)"
+ }
+}
