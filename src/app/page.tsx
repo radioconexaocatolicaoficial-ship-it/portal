@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
 import { CatalogoFilmes } from "@/components/filmes/CatalogoFilmes";
 import { FormacaoGrid } from "@/components/formacao/FormacaoGrid";
 import { AppSecao } from "@/components/home/AppSecao";
@@ -9,9 +8,7 @@ import { HojeFaixa } from "@/components/home/HojeFaixa";
 import { type FiltroNoticia, type NoticiaCapa, NoticiasAbas } from "@/components/home/NoticiasAbas";
 import { ProgramacaoHoje } from "@/components/home/ProgramacaoHoje";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
-import { EpisodeTile } from "@/components/podcasts/EpisodeCard";
 import { PregadoresSection } from "@/components/PregadoresSection";
-import { YouTubeSection } from "@/components/YouTubeSection";
 import { getAgendaSantos } from "@/lib/agenda-santos";
 import { FILMES_CARDS } from "@/lib/filmes";
 import { getIgrejaNaMidia } from "@/lib/igreja-na-midia";
@@ -19,8 +16,6 @@ import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { brl, PRODUTOS } from "@/lib/loja";
 import { MATERIAS } from "@/lib/materias";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
-import { getLatestEpisodes } from "@/lib/podcasts";
-import { getLatestVideos } from "@/lib/youtube";
 import "./home.css";
 
 const QUANTAS = 8; // 1 manchete grande + 7 cartões (fecha as linhas de 3 colunas)
@@ -49,11 +44,9 @@ function comFotoNaFrente(l: NoticiaCapa[]) {
 }
 
 export default async function Home() {
-  const [news, lit, episodes, videos, igrejaNaMidia, agendaSantos] = await Promise.all([
+  const [news, lit, igrejaNaMidia, agendaSantos] = await Promise.all([
     getAllNews(),
     getLiturgia(),
-    getLatestEpisodes(),
-    getLatestVideos(4),
     getIgrejaNaMidia(),
     getAgendaSantos(),
   ]);
@@ -109,8 +102,7 @@ export default async function Home() {
   const produtos = [...PRODUTOS.filter((p) => p.destaque), ...PRODUTOS.filter((p) => !p.destaque)].slice(0, 4);
 
   return (
-    <main className="nd-home pt-0" data-cam-inline="">
-      <CaminhadaBanner />
+    <main className="nd-home pt-0">
       <NewsUpdates knownIds={news.slice(0, 30).map((a) => a.id)} since={news[0]?.date} />
 
       <HeroRadio />
@@ -154,27 +146,6 @@ export default async function Home() {
       {FILMES_CARDS.length > 0 && <CatalogoFilmes filmes={FILMES_CARDS} />}
 
       <div className="max-w-site">
-        {episodes.length > 0 && (
-          <section className="on-dark -mx-4 mt-14 bg-[var(--manto)] px-4 py-10 sm:mx-0 sm:rounded-[22px] sm:px-8" aria-labelledby="podcasts-titulo">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <div>
-                <h2 id="podcasts-titulo" className="headline text-[1.9rem] font-extrabold leading-none text-white">
-                  Podcasts para ouvir agora
-                </h2>
-                <p className="mt-2 text-sm text-white/70">O episódio continua tocando enquanto você lê o portal.</p>
-              </div>
-              <Link href="/podcasts" className="shrink-0 text-sm font-semibold text-[var(--ouro)] hover:underline">
-                Todos os podcasts
-              </Link>
-            </div>
-            <div className="scroll-x mt-6 flex gap-5 sm:grid sm:grid-cols-3 lg:grid-cols-6">
-              {episodes.map((e) => (
-                <EpisodeTile key={e.id} episode={e} />
-              ))}
-            </div>
-          </section>
-        )}
-
         <PregadoresSection videos={igrejaNaMidia} />
       </div>
 
@@ -231,9 +202,6 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="max-w-site pb-6">
-        <YouTubeSection videos={videos} />
-      </div>
     </main>
   );
 }

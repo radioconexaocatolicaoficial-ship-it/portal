@@ -27,7 +27,7 @@ export default async function PastoraisPage() {
 
   return (
     <main className="max-w-site pt-8">
-      <PageHeader
+      <PageHeader selo="Formação"
         title="Pastorais"
         intro="A Igreja a serviço de todos: conheça as pastorais, procure a da sua paróquia e acompanhe as notícias do trabalho pastoral."
         color="var(--radio)"

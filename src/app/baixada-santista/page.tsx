@@ -3,8 +3,7 @@ import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { type Paroquia, Paroquias, SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
 import { ConteudoBaixada } from "@/components/baixada/ConteudoBaixada";
 import { TopCard } from "@/components/news/Cards";
-import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
-import { RadioAoVivo } from "@/components/radio/RadioAoVivo";
+import { PaginaHero } from "@/components/PaginaHero";
 import { getAgendaSantos } from "@/lib/agenda-santos";
 import { getAllNews } from "@/lib/news";
 import paroquias from "@/lib/paroquias-santos.json";
@@ -30,13 +29,9 @@ export default async function BaixadaSantistaPage() {
   return (
     <main>
       <SubMenuBaixada extras={[{ id: "avisos", label: "Avisos" }]} />
-      <RadioAoVivo larguraTotal />
-      <CaminhadaBanner />
+      <PaginaHero selo="Dioceses" titulo="Diocese de Santos" intro={<>Notícias, agenda e as {lista.length} paróquias das {cidades} cidades da Baixada Santista, com a Conexão Católica Litoral.</>} />
 
       <div className="max-w-site">
-        <h1 className="sr-only">
-          Diocese de Santos: notícias e as {lista.length} paróquias das {cidades} cidades da Baixada Santista
-        </h1>
 
         {/* Agenda da diocese */}
         <section id="eventos" className="dio-secao dio-secao-topo" aria-labelledby="bs-eventos-t">

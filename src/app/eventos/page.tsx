@@ -56,7 +56,7 @@ export default async function EventosPage() {
   const events = await getEvents();
   return (
     <main className="max-w-site pt-8">
-      <PageHeader
+      <PageHeader selo="Agenda"
         title="Eventos católicos"
         intro="Retiros, encontros, festas, romarias e celebrações divulgados pela Canção Nova São Paulo, RCC Brasil, Vatican News e pelas dioceses de São Miguel Paulista e de Santos."
         color="var(--lit)"

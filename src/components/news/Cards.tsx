@@ -69,7 +69,7 @@ export function TopCard({ article, size = "md", rotulo }: { article: Article; si
 /** Linha de lista: miniatura à esquerda. */
 export function RowCard({ article, showKicker = true }: { article: Article; showKicker?: boolean }) {
   return (
-    <Link href={articleHref(article)} className="card-link group flex gap-4 py-4">
+    <Link href={articleHref(article)} className="card-link row-card group flex gap-4 py-4">
       <Img src={article.image} alt={fotoAlt(article)} className="aspect-[4/3] w-28 shrink-0 rounded-md sm:w-40" />
       <div className="min-w-0">
         {showKicker && <Kicker article={article} />}

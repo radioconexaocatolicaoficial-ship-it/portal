@@ -324,9 +324,9 @@ function SuaDiocese({ totalDioceses, totalPaises }: { totalDioceses: number; tot
     <section id="sua-diocese" className="dio-secao dio-secao-topo" aria-labelledby="dio-mundo-t">
       <div className="dio-sua">
         <div className="dio-sua-principal">
-          <h1 id="dio-mundo-t" className="dio-mundo-titulo">
+          <h2 id="dio-mundo-t" className="dio-mundo-titulo">
             Dioceses do mundo
-          </h1>
+          </h2>
           <p className="dio-mundo-texto">
             As <strong>{totalDioceses.toLocaleString("pt-BR")}</strong> dioceses e arquidioceses da Igreja Católica Apostólica Romana, em <strong>{totalPaises}</strong> países. Encontre a sua pela localização, pela cidade, pelo município, pelo estado ou pelo país.
           </p>

@@ -21,7 +21,7 @@ export function NewsList({
   return (
     <main className="max-w-site pt-8">
       <NewsUpdates knownIds={items.slice(0, 30).map((a) => a.id)} since={items[0]?.date} editoria={active ?? undefined} />
-      <PageHeader title={title} intro={intro} color={color} />
+      <PageHeader selo="Notícias" title={title} intro={intro} color={color} />
 
       <nav aria-label="Editorias" className="scroll-x mt-6 flex gap-2">
         <Link href="/noticias" aria-current={active === null ? "page" : undefined} className="chip">

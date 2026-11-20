@@ -26,7 +26,7 @@ export default async function CatequesePage() {
 
   return (
     <main className="max-w-site pt-8">
-      <PageHeader
+      <PageHeader selo="Formação"
         title="Catequese"
         intro="Formação na fé para todas as idades: os sacramentos, o Catecismo da Igreja Católica, a Palavra de Deus e as notícias da catequese."
       />

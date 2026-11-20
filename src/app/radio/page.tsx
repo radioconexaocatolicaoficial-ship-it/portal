@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function RadiosPage() {
   return (
     <main className="max-w-site pt-8">
-      <PageHeader title="Rádios Conexão Católica" intro="Duas rádios, a mesma missão. Escolha a sua e ouça ao vivo enquanto navega pelo portal." />
+      <PageHeader selo="Rádio ao vivo" title="Rádios Conexão Católica" intro="Duas rádios, a mesma missão. Escolha a sua e ouça ao vivo enquanto navega pelo portal." />
       <img
         src="/brand/estudio.webp"
         alt="Os mascotes da Rádio Conexão Católica no estúdio"

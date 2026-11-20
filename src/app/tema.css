@@ -646,3 +646,213 @@ h4,
     padding: 16px;
   }
 }
+
+/* =====================================================================
+   Páginas internas no visual do modelo (etapa 3)
+   ===================================================================== */
+:root {
+  --navy-ink: var(--navy-900);
+  /* topo novo: 72px no computador, 64px no celular, sem a faixa de links */
+  --topo-base: 72px;
+  --topo-h: 72px;
+  --links-h: 0px;
+}
+:root[data-theme="dark"] {
+  --navy-ink: #fff;
+}
+@media (width < 48rem) {
+  :root,
+  :root[data-topo-compacto] {
+    --topo-base: 64px;
+    --topo-h: 64px;
+  }
+}
+@media (width >= 48rem) {
+  :root[data-topo-compacto] {
+    --topo-h: 72px;
+  }
+}
+
+/* Fontes: os títulos que usavam a serifada passam para Nunito; o texto corrido fica em Inter */
+:root:root {
+  --font-source-serif: var(--font-nunito);
+  --font-archivo: var(--font-nunito);
+}
+.reading,
+.reading p {
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+}
+
+/* Os botões "Ouvir esta seção" repetidos saem (a leitura em voz alta segue no painel de acessibilidade) */
+.ouvir-secao {
+  display: none !important;
+}
+
+/* ----- Cabeçalho de página (faixa azul-marinho de ponta a ponta) ----- */
+main:has(> .nd-pg-hero) {
+  padding-top: 0;
+}
+.nd-pg-hero {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  padding: 56px 0 60px;
+  margin-bottom: 8px;
+  /* pinta o fundo até as bordas da tela sem criar rolagem lateral */
+  border-image: linear-gradient(100deg, var(--navy-950), var(--navy-900) 45%, var(--navy-800)) fill 0 / 0 / 0 100vw;
+  overflow: clip;
+}
+.nd-pg-aneis {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 380px;
+  height: 380px;
+  translate: 0 -50%;
+  z-index: -1;
+  pointer-events: none;
+}
+.nd-pg-aneis i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(79 179 240 / 0.22);
+  animation: nd-pg-anel 7s ease-out infinite;
+}
+.nd-pg-aneis i:nth-child(2) {
+  animation-delay: 3.5s;
+}
+@keyframes nd-pg-anel {
+  from {
+    transform: scale(0.35);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nd-pg-aneis i {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+.max-w-site .nd-pg-hero > .max-w-site {
+  padding-inline: 0;
+}
+.nd-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 900 0.78rem var(--font-nunito), Nunito, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+.nd-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--gold-400), var(--sky-400));
+}
+.nd-pg-hero h1 {
+  margin-top: 12px;
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: #fff;
+  text-wrap: balance;
+}
+.nd-pg-hero p {
+  margin-top: 14px;
+  max-width: 640px;
+  font-size: 1.1rem;
+  color: rgb(255 255 255 / 0.82);
+}
+.nd-pg-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+@media (width < 48rem) {
+  .nd-pg-hero {
+    padding: 36px 0 40px;
+  }
+  .nd-pg-aneis {
+    display: none;
+  }
+  .nd-pg-hero p {
+    font-size: 1rem;
+  }
+}
+
+/* ----- Títulos de seção: traço dourado-céu e título azul-marinho em Nunito 900 ----- */
+.section-title {
+  border-top: 0;
+  padding-top: 0;
+  margin-bottom: 0.9rem;
+  align-items: center;
+}
+.section-title::before {
+  content: "";
+  flex-basis: 100%;
+  height: 4px;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, var(--gold-400), var(--sky-400)) left / 44px 4px no-repeat;
+}
+.section-title > h2,
+.section-title > h2.headline {
+  font-weight: 900;
+  color: var(--navy-ink);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+.section-title > a {
+  font-family: var(--font-nunito), Nunito, sans-serif;
+  font-weight: 800;
+  color: var(--blue-600);
+}
+
+/* ----- Filtros em pílula, como as abas do modelo ----- */
+.chip {
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--linha);
+  background: var(--papel);
+  font-family: var(--font-nunito), Nunito, sans-serif;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.chip[aria-current="page"],
+.chip[aria-pressed="true"] {
+  background: var(--navy-900);
+  border-color: var(--navy-900);
+}
+
+/* ----- Cartões: cantos de 18–22px, borda clara e sombra suave ao passar ----- */
+.divide-y:has(> .row-card) {
+  display: grid;
+  gap: 12px;
+}
+.divide-y:has(> .row-card) > * {
+  border-top-width: 0 !important;
+}
+.row-card {
+  padding: 12px !important;
+  border-radius: 18px;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.row-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.row-card img {
+  border-radius: 12px;
+}
+.card-link img.rounded-lg,
+.card-link img.rounded-md {
+  border-radius: 16px;
+}

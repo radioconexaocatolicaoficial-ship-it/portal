@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function FormacaoPage() {
   return (
     <main className="max-w-site pt-8 pb-12">
-      <PageHeader
+      <PageHeader selo="Conexão Católica"
         title="Formação"
         intro="Para rezar, estudar e servir: a liturgia de cada dia, a catequese, a Bíblia, os cantos da missa e os horários das paróquias."
         color="var(--blue-600)"

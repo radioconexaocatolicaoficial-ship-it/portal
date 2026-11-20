@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function EspacoLiturgicoPage() {
   return (
     <main className="max-w-site pt-8">
-      <PageHeader
+      <PageHeader selo="Formação"
         title="Espaço Litúrgico"
         intro="Para quem serve na Liturgia da Palavra: as leituras de cada dia, como elas aparecem no Lecionário, formação para o leitor e os materiais da sua paróquia."
         color="var(--lit)"

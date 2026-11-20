@@ -14,7 +14,7 @@ export default async function MusicasPage() {
   const dias = await getCalendario();
   return (
     <main className="max-w-site pt-8">
-      <PageHeader
+      <PageHeader selo="Formação"
         title="Espaço do Músico"
         intro="Para quem canta e toca na celebração: as sugestões de cantos de cada missa, e mais de 5 mil músicas com letra, cifra que muda de tom e vídeo."
         color="var(--lit)"

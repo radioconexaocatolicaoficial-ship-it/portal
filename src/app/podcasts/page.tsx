@@ -14,7 +14,7 @@ export default async function PodcastsPage() {
   const latest = await getLatestEpisodes();
   return (
     <main className="max-w-site pt-8">
-      <PageHeader title="Podcasts" intro="Pregações, meditações, terço e catequese. Aperte o play e continue navegando: o episódio não para." />
+      <PageHeader selo="Formação" title="Podcasts" intro="Pregações, meditações, terço e catequese. Aperte o play e continue navegando: o episódio não para." />
 
       <section className="mt-8">
         <h2 className="headline text-2xl font-extrabold">Programas</h2>

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
-import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
 import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard";
 import { DiocesesDestaque } from "@/components/missas/DiocesesDestaque";
 import { MissasPerto, type ParoquiaMissa } from "@/components/missas/MissasPerto";
 import { NovenasDoCalendario } from "@/components/missas/NovenasDoCalendario";
 import { MusicasCard } from "@/components/musicas/MusicasCard";
 import { TopCard } from "@/components/news/Cards";
-import { RadioAoVivo } from "@/components/radio/RadioAoVivo";
+import { PaginaHero } from "@/components/PaginaHero";
 import { getAgendaSantos } from "@/lib/agenda-santos";
 import { montarDiocese, PADRAO } from "@/lib/dioceses-destaque";
 import { getLiturgia } from "@/lib/liturgia";
@@ -131,11 +130,9 @@ export default async function MissasPage() {
   return (
     <main>
       <SubMenuBaixada secoes={SECOES} marca="Missas" />
-      <RadioAoVivo larguraTotal />
-      <CaminhadaBanner />
+      <PaginaHero selo="Formação" titulo="Missas" intro="Horários das missas na diocese da sua região e nas igrejas perto de você, cantos para a missa, liturgia do dia, novenas e notícias." />
 
       <div className="max-w-site">
-        <h1 className="sr-only">Missas: horários perto de você, cantos para a missa, liturgia do dia, novenas e notícias</h1>
 
         <section id="catedrais" className="dio-secao dio-secao-topo" aria-labelledby="mi-catedrais-t">
           <div className="section-title" style={{ "--ed": "var(--ouro-2)" } as React.CSSProperties}>
