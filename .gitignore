@@ -48,3 +48,4 @@ next-env.d.ts
 
 # Dados do painel da Baixada Santista (ficam só no servidor)
 .dados/
+/_referencia-modelo/

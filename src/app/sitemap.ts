@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/espaco-liturgico"), changeFrequency: "daily", priority: 0.8 },
     { url: url("/catequese"), changeFrequency: "weekly", priority: 0.7 },
     { url: url("/pastorais"), changeFrequency: "weekly", priority: 0.7 },
+    { url: url("/formacao"), changeFrequency: "weekly", priority: 0.7 },
   ];
   return [
     ...fixed,

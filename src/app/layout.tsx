@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Source_Serif_4 } from "next/font/google";
+import { Archivo, Inter, Nunito, Source_Serif_4 } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
@@ -9,16 +9,20 @@ import { ForaDoPainel } from "@/components/ForaDoPainel";
 import { RadioBolha } from "@/components/player/RadioBolha";
 import { A11Y_BOOT } from "@/components/a11y/prefs";
 import { SecoesAcessiveis } from "@/components/a11y/SecoesAcessiveis";
-import { CaminhadaBanner, CaminhadaPopup } from "@/components/caminhada/Caminhada2027";
+import { CaminhadaBanner } from "@/components/caminhada/Caminhada2027";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { EDITORIAS } from "@/lib/news";
 import { JsonLd, siteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 import "./celular.css";
+import "./tema.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", display: "swap" });
+// Identidade do modelo MKTCenter: Nunito nos títulos, Inter no texto.
+const nunito = Nunito({ subsets: ["latin"], weight: ["700", "800", "900"], variable: "--font-nunito", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -33,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "conexão+", locale: "pt_BR", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#061a4a", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lit = await getLiturgia();
@@ -44,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="pt-BR"
       suppressHydrationWarning
-      className={`${archivo.variable} ${serif.variable}`}
+      className={`${archivo.variable} ${serif.variable} ${nunito.variable} ${inter.variable}`}
       style={{ "--lit": color.hex } as React.CSSProperties}
     >
       <head>
@@ -70,7 +74,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <RadioBolha />
             <BottomNav />
             <SecoesAcessiveis />
-            <CaminhadaPopup />
           </ForaDoPainel>
         </PlayerProvider>
       </body>
