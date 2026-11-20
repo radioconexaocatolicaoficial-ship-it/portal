@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/diocese-de-santos", destination: "/baixada-santista", permanent: false }];
   },
+  // App (PWA) do modelo em /app: página estática em public/app, com os dados do portal via /api/app.
+  async rewrites() {
+    return [
+      { source: "/app", destination: "/app/index.html" },
+      { source: "/app/", destination: "/app/index.html" },
+    ];
+  },
   async headers() {
     return [
       {

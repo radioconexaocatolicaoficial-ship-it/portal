@@ -1,0 +1,213 @@
+/* ===== Conexão Católica — App (usa o núcleo /data.js) ===== */
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const store = { get: (k, d) => { try { const v = localStorage.getItem('cc:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('cc:' + k, JSON.stringify(v)); } catch {} } };
+const haptic = (p = 8) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2600); };
+const svg = (path, cls = '') => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''} aria-hidden="true">${path}</svg>`;
+const BELL = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>';
+
+/* ---------- Telas ---------- */
+const SCREENS = ['aovivo', 'hoje', 'noticias', 'agenda', 'mais'];
+const TITLES = { aovivo: 'Ao vivo', hoje: 'Hoje', noticias: 'Notícias', agenda: 'Agenda', mais: 'Mais' };
+function hi() { const h = Math.floor(brNow().min / 60); return h < 5 ? 'Boa noite 🙏' : h < 12 ? 'Bom dia 🙏' : h < 18 ? 'Boa tarde 🙏' : 'Boa noite 🙏'; }
+function route() {
+  const s = (location.hash.match(/^#\/(\w+)/) || [])[1];
+  const name = SCREENS.includes(s) ? s : 'aovivo';
+  $$('.screen').forEach(el => el.classList.toggle('active', el.dataset.screen === name));
+  $$('#dock a').forEach(a => a.classList.toggle('on', a.dataset.go === name));
+  $('#dock-ind').style.transform = `translateX(${SCREENS.indexOf(name) * 100}%)`;
+  $('#hdr-title').textContent = TITLES[name]; $('#hdr-hi').textContent = hi();
+  $('#app').classList.toggle('on-live', name === 'aovivo');
+}
+addEventListener('hashchange', () => { haptic(6); route(); });
+$('#mini-open').addEventListener('click', () => { location.hash = '#/aovivo'; });
+
+/* ---------- Player ---------- */
+const app = $('#app');
+const player = createPlayer(s => {
+  app.classList.toggle('playing', s === 'playing'); app.classList.toggle('loading', s === 'loading');
+  $$('[data-play]').forEach(b => b.setAttribute('aria-label', s === 'playing' ? 'Pausar a rádio' : 'Ouvir a rádio ao vivo'));
+  if (s === 'error') toast('Sem conexão com a rádio. Tente de novo.');
+});
+document.addEventListener('click', e => { if (e.target.closest('[data-play]')) { haptic(14); player.toggle(onAir().cur.t); } });
+
+/* Visualizador circular (48 barras) */
+$('#viz').innerHTML = Array.from({ length: 48 }, (_, i) => `<i style="--a:${i * 7.5}deg"><span style="--d:${(0.45 + Math.random() * 0.55).toFixed(2)}s;--dl:-${(Math.random()).toFixed(2)}s"></span></i>`).join('');
+
+/* Timer para dormir */
+let sleepEnd = 0, sleepTick = null;
+function setSleep(min) {
+  clearInterval(sleepTick); sleepEnd = min ? Date.now() + min * 60e3 : 0;
+  $('#btn-timer').classList.toggle('on', !!min);
+  if (!min) { $('#timer-lbl').textContent = 'Timer'; return; }
+  if (player.state !== 'playing' && player.state !== 'loading') player.play(onAir().cur.t);
+  const tick = () => {
+    const left = sleepEnd - Date.now();
+    if (left <= 0) { clearInterval(sleepTick); fadeOut(); return; }
+    $('#timer-lbl').textContent = Math.ceil(left / 60e3) + ' min';
+  };
+  tick(); sleepTick = setInterval(tick, 15e3);
+}
+function fadeOut() {
+  const a = player.audio; if (!a) return;
+  const v0 = a.volume; let k = 0;
+  const f = setInterval(() => { k++; a.volume = Math.max(0, v0 * (1 - k / 20)); if (k >= 20) { clearInterval(f); player.stop(); a.volume = v0; setSleep(0); toast('Boa noite! A rádio foi desligada pelo timer 🌙'); } }, 500);
+}
+$('#btn-timer').addEventListener('click', () => {
+  haptic();
+  const cur = sleepEnd ? Math.ceil((sleepEnd - Date.now()) / 60e3) : 0;
+  openSheet(`<h3>Timer para dormir 🌙</h3><p>A rádio vai baixando o volume devagar e desliga sozinha.</p>
+    <div class="opts">${[15, 30, 45, 60].map(m => `<button data-min="${m}">${m} min</button>`).join('')}${cur ? `<button class="wide" data-min="0">Desligar timer (${cur} min restantes)</button>` : ''}</div>`);
+});
+$('#sheet-body').addEventListener('click', e => {
+  const b = e.target.closest('[data-min]'); if (!b) return;
+  haptic(); setSleep(+b.dataset.min); closeSheet(); toast(+b.dataset.min ? `A rádio desliga em ${b.dataset.min} minutos` : 'Timer desligado');
+});
+
+/* Ao vivo: dados */
+function renderLive() {
+  const o = onAir(), b = brNow();
+  $('#lv-clock').textContent = `${pad(Math.floor(b.min / 60))}:${pad(b.min % 60)}`;
+  $('#lv-title').textContent = o.cur.t; $('#lv-desc').textContent = o.cur.d; $('#mini-title').textContent = o.cur.t;
+  $('#lv-when').textContent = o.cur.live ? 'Programa no ar' : 'Entre um programa e outro';
+  $('#lv-start').textContent = o.start; $('#lv-end').textContent = o.end;
+  $('#lv-bar').style.width = (o.pct * 100).toFixed(1) + '%';
+  $('#lv-next').textContent = `${o.next.h} · ${o.next.t}`;
+  $('#lv-bell').onclick = () => { haptic(); icsProgram(o.next); markBell(o.next.h); toast(`Lembrete diário de “${o.next.t}” criado — confirme na sua agenda`); };
+  if (player.state === 'playing') player.meta(o.cur.t);
+}
+$('#qa-oracao').href = waLink('Olá, Rádio Conexão Católica! Meu pedido de oração é: ');
+$('#qa-musica').href = waLink('Olá, Rádio Conexão Católica! Quero pedir a música: ');
+$('#qa-msg').href = waLink('Olá, Rádio Conexão Católica! Estou ouvindo pelo app e quero mandar um recado: ');
+$('#btn-share-live').addEventListener('click', () => share(`Estou ouvindo “${onAir().cur.t}” na Rádio Conexão Católica. Ouça também 🙏`));
+
+/* ---------- Hoje ---------- */
+const bells = new Set(store.get('bells', []));
+function markBell(h) { bells.add(h); store.set('bells', [...bells]); renderTimeline(); }
+function renderToday() {
+  const L = todayLiturgy();
+  $('#lit-date').textContent = fmtToday(L.date);
+  $('#lit-label').textContent = L.label; $('#lit-season').textContent = L.season; $('#lit-color').textContent = L.color;
+  $('#lit-dot').style.background = LIT_COLORS[L.color]; $('#lit-glow').style.background = LIT_COLORS[L.color];
+  renderTimeline();
+  $('#form-row').innerHTML = FORMACAO.map(f => `<a class="fcard" style="background:linear-gradient(150deg,${f.c},${f.c}aa)" href="${CONFIG.site + f.u}" target="_blank" rel="noopener"><i>${svg(f.ic)}</i><b>${f.t}</b><small>${f.d}</small></a>`).join('');
+}
+function renderTimeline() {
+  const now = brNow().min;
+  $('#tl').innerHTML = SCHEDULE.map((s, i) => {
+    const st = now >= mins(s.end) ? 'past' : now >= mins(s.h) ? 'now' : '';
+    return `<li class="${st}"><time>${s.h}</time><div><b>${esc(s.t)}</b><small>${esc(s.d)}</small></div><button class="mini-bell${bells.has(s.h) ? ' on' : ''}" data-i="${i}" aria-label="Lembrete diário: ${esc(s.t)}">${svg(BELL)}</button></li>`;
+  }).join('');
+}
+$('#tl').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; haptic(); const p = SCHEDULE[+b.dataset.i]; icsProgram(p); markBell(p.h); toast(`Lembrete diário de “${p.t}” criado`); });
+
+/* ---------- Notícias (stories + feed personalizado) ---------- */
+const CATS = ['smp', 'santos', 'radio', 'igreja'];
+const seen = new Set(store.get('seen', []));
+const dio = () => store.get('dio', 'todas');
+function orderedCats() { const d = dio(); const com = CATS.filter(c => NEWS.some(n => n.f === c)); return d === 'todas' || !com.includes(d) ? com : [d, ...com.filter(c => c !== d)]; }
+function renderStories() {
+  $('#stories').innerHTML = orderedCats().map(c => `<button class="sty${seen.has(c) ? ' seen' : ''}" data-c="${c}" role="listitem"><span class="sty-ring"><span class="sty-in g-${c}">${svg(NEWS_ICON[c])}</span></span>${FILTER_LABEL[c]}</button>`).join('');
+}
+let feedF = 'all';
+function renderFeed() {
+  $('#chips').innerHTML = [['all', 'Para você'], ...orderedCats().map(c => [c, FILTER_LABEL[c]])].map(([k, n]) => `<button role="tab" data-f="${k}" aria-selected="${k === feedF}">${n}</button>`).join('');
+  let list = NEWS.filter(n => feedF === 'all' || n.f === feedF);
+  const d = dio(); // diocese escolhida primeiro, mantendo a ordem cronológica
+  if (feedF === 'all' && d !== 'todas') list = [...list].sort((a, b) => (a.f === d ? 0 : 1) - (b.f === d ? 0 : 1));
+  $('#feed').innerHTML = list.map((n, i) => i === 0
+    ? `<a class="nlead g-${n.f}" href="${n.u}">${svg(NEWS_ICON[n.f], 'big-ic')}<span class="src">${esc(FILTER_LABEL[n.f])}</span><h3>${esc(n.t)}</h3><time>${esc(n.src)} · ${esc(n.when)}</time></a>`
+    : `<a class="nrow glass" href="${n.u}" style="animation-delay:${i * 35}ms"><span class="th g-${n.f}">${svg(NEWS_ICON[n.f])}</span><span><b>${esc(n.t)}</b><small>${esc(n.src)} · ${esc(n.when)}</small></span></a>`).join('');
+}
+$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; haptic(); feedF = b.dataset.f; renderFeed(); });
+
+/* Visualizador de stories */
+let stCats = [], stCat = 0, stIdx = 0, stTimer = null;
+const story = $('#story');
+function openStory(c) {
+  stCats = orderedCats(); stCat = stCats.indexOf(c); stIdx = 0; story.hidden = false; showStory(); haptic(10);
+}
+function showStory() {
+  const c = stCats[stCat], items = NEWS.filter(n => n.f === c), n = items[stIdx];
+  seen.add(c); store.set('seen', [...seen]);
+  story.className = 'story g-' + c;
+  $('#st-av').innerHTML = svg(NEWS_ICON[c]); $('#st-name').textContent = FILTER_LABEL[c];
+  $('#st-bars').innerHTML = items.map((_, i) => `<span class="${i < stIdx ? 'done' : i === stIdx ? 'cur' : ''}"><i></i></span>`).join('');
+  $('#st-body').innerHTML = `${svg(NEWS_ICON[c], 'big')}<small>${esc(n.src)} · ${esc(n.when)}</small><h2>${esc(n.t)}</h2><a class="btn-w" href="${n.u}">Ler a matéria ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>')}</a>`;
+  clearTimeout(stTimer); stTimer = setTimeout(nextStory, 5500);
+}
+function nextStory() {
+  const items = NEWS.filter(n => n.f === stCats[stCat]);
+  if (stIdx < items.length - 1) stIdx++; else if (stCat < stCats.length - 1) { stCat++; stIdx = 0; } else return closeStory();
+  showStory();
+}
+function prevStory() { if (stIdx > 0) stIdx--; else if (stCat > 0) { stCat--; stIdx = NEWS.filter(n => n.f === stCats[stCat]).length - 1; } showStory(); }
+function closeStory() { clearTimeout(stTimer); story.hidden = true; renderStories(); }
+$('#stories').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) openStory(b.dataset.c); });
+$('#st-next').addEventListener('click', () => { haptic(5); nextStory(); });
+$('#st-prev').addEventListener('click', () => { haptic(5); prevStory(); });
+$('#st-x').addEventListener('click', closeStory);
+let sy = null;
+story.addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
+story.addEventListener('touchend', e => { if (sy != null && e.changedTouches[0].clientY - sy > 90) closeStory(); sy = null; }, { passive: true });
+addEventListener('keydown', e => { if (story.hidden) return; if (e.key === 'Escape') closeStory(); if (e.key === 'ArrowRight') nextStory(); if (e.key === 'ArrowLeft') prevStory(); });
+
+/* ---------- Agenda ---------- */
+function renderEvents() {
+  const up = upcomingEvents();
+  $('#evs').innerHTML = up.map(e => { const [y, m, d] = e.d.slice(0, 10).split('-'); return `<li><a class="glass" href="${e.u}" target="_blank" rel="noopener"><span class="ev-d"><b>${+d}</b><small>${MES[+m - 1]}${+y !== brNow().y ? ' ' + y.slice(2) : ''}</small></span><span><span class="who">${esc(e.who)}</span><strong>${esc(e.t)}</strong><span class="when">${esc(e.when)}</span></span></a></li>`; }).join('');
+}
+function tick() {
+  let s = Math.max(0, Math.floor((CAMINHADA - Date.now()) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60;
+  $('#cd-d').textContent = d; $('#cd-h').textContent = pad(h); $('#cd-m').textContent = pad(m); $('#cd-s').textContent = pad(s);
+}
+$('#cal-cami').addEventListener('click', () => { haptic(); icsCaminhada(); toast('Evento salvo — abra o arquivo para adicionar à agenda'); });
+
+/* ---------- Mais ---------- */
+function renderMais() {
+  $$('#seg-dio button').forEach(b => b.setAttribute('aria-checked', b.dataset.dio === dio()));
+  $('#soc').innerHTML = SOCIALS.map(s => `<a href="${s.u}" target="_blank" rel="noopener"><span style="background:${s.c}">${s.s}</span>${s.n}</a>`).join('');
+}
+function setDio(d) { store.set('dio', d); feedF = 'all'; renderMais(); renderStories(); renderFeed(); }
+$('#seg-dio').addEventListener('click', e => { const b = e.target.closest('[data-dio]'); if (!b) return; haptic(); setDio(b.dataset.dio); toast('Notícias personalizadas para ' + (b.dataset.dio === 'todas' ? 'as duas dioceses' : FILTER_LABEL[b.dataset.dio])); });
+async function share(text = 'Baixe o app da Rádio Conexão Católica: rádio ao vivo, liturgia do dia e notícias das dioceses 🙏') {
+  haptic();
+  const data = { title: 'Rádio Conexão Católica', text, url: CONFIG.appUrl };
+  if (navigator.share) { try { await navigator.share(data); } catch {} } else { try { await navigator.clipboard.writeText(text + ' ' + data.url); toast('Link copiado!'); } catch { toast(data.url); } }
+}
+$('#hdr-share').addEventListener('click', () => share()); $('#mais-share').addEventListener('click', () => share());
+
+/* ---------- Instalação (sem loja) ---------- */
+let deferred = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function refreshInstall() { const show = !standalone() && (!!deferred || ios()); $('#hdr-install').hidden = !show; $('#mais-install').hidden = !show; }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; refreshInstall(); });
+addEventListener('appinstalled', () => { deferred = null; refreshInstall(); toast('App instalado! Procure o ícone na tela inicial 🙏'); });
+async function install() {
+  haptic();
+  if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; refreshInstall(); return; }
+  openSheet(`<h3>Instalar no iPhone</h3><p>Leva 10 segundos — sem App Store:</p>
+    <div class="steps"><div><b>1</b>Toque em <strong>Compartilhar</strong> (quadrado com seta) no Safari</div><div><b>2</b>Escolha <strong>Adicionar à Tela de Início</strong></div><div><b>3</b>Toque em <strong>Adicionar</strong> — pronto!</div></div>
+    <button class="btn-w" data-close>Entendi</button>`);
+}
+$('#hdr-install').addEventListener('click', install); $('#mais-install').addEventListener('click', install);
+
+/* ---------- Sheet ---------- */
+function openSheet(html) { $('#sheet-body').innerHTML = html; $('#sheet').hidden = false; $('#bd').hidden = false; }
+function closeSheet() { $('#sheet').hidden = true; $('#bd').hidden = true; }
+$('#bd').addEventListener('click', closeSheet);
+$('#sheet').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+
+/* ---------- Início ---------- */
+route(); renderLive(); renderToday(); renderStories(); renderFeed(); renderEvents(); renderMais(); tick(); refreshInstall();
+// troca os dados de reserva pelos do portal assim que chegam
+carregarDadosDoPortal().then(() => { renderLive(); renderToday(); renderStories(); renderFeed(); renderEvents(); });
+setInterval(tick, 1000);
+setInterval(() => { renderLive(); renderTimeline(); $('#hdr-hi').textContent = hi(); }, 20000);
+setTimeout(() => $('#splash').classList.add('hide'), 900);
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
