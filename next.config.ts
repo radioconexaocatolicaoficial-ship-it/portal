@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
+// Versão de cada publicação: troca o cache do service worker (/sw.js) a cada build.
+const VERSAO_SITE = new Date().toISOString().replace(/\D/g, "").slice(0, 12);
+
 const nextConfig: NextConfig = {
+  env: { VERSAO_SITE },
   cacheComponents: true,
   partialPrefetching: true,
   // Build mais leve em memória: a hospedagem compartilhada da Hostinger encerra o build sem mensagem quando falta memória.

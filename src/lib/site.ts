@@ -14,7 +14,9 @@ export const SITE = {
   email: "radioconexaocatolicaoficial@gmail.com",
   whatsapp: "https://wa.me/5511961605164",
   whatsappLabel: "(11) 96160-5164",
-  app: "https://play.google.com/store/apps/details?id=hoostcomv2.ogvopund",
+  // App novo (PWA, sem loja). O app antigo da Play Store fica só como menção discreta no rodapé.
+  app: "/app",
+  appAndroidAntigo: "https://play.google.com/store/apps/details?id=hoostcomv2.ogvopund",
   founded: "2013-12-05",
   social: {
     instagram: "https://www.instagram.com/radioconexaocatolicaoficial/",

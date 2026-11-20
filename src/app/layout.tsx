@@ -8,6 +8,7 @@ import { PlayerBar } from "@/components/player/PlayerBar";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { ForaDoPainel } from "@/components/ForaDoPainel";
 import { PlayerFixo } from "@/components/player/PlayerFixo";
+import { RegistrarSW } from "@/components/app/RegistrarSW";
 import { A11Y_BOOT } from "@/components/a11y/prefs";
 import { SecoesAcessiveis } from "@/components/a11y/SecoesAcessiveis";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
@@ -33,9 +34,16 @@ export const metadata: Metadata = {
   },
   description:
     "conexão+, o portal católico: notícias da Igreja, do Brasil, do mundo, esporte, cinema, entretenimento e educação pelo olhar da fé. Web Rádio Conexão Católica ao vivo, eventos, liturgia diária e podcasts.",
-  icons: { icon: "/icon-192.png", apple: "/apple-icon.png" },
-  appleWebApp: { capable: true, title: "conexão+", statusBarStyle: "default" },
-  openGraph: { siteName: "conexão+", locale: "pt_BR", type: "website" },
+  icons: { icon: "/icons/favicon.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Conexão Católica", statusBarStyle: "black-translucent" },
+  openGraph: {
+    siteName: "conexão+",
+    locale: "pt_BR",
+    type: "website",
+    // Imagem padrão 1200x630 do modelo (as notícias usam a foto da matéria)
+    images: [{ url: "/modelo/og-image.jpg", width: 1200, height: 630, alt: "Rádio Conexão Católica: a sintonia de vida no ar" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/modelo/og-image.jpg"] },
 };
 
 export const viewport: Viewport = { themeColor: "#061a4a", viewportFit: "cover" };
@@ -72,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <PlayerFixo />
             <AbasCelular />
             <CartaoApp />
+            <RegistrarSW />
             <SecoesAcessiveis />
           </ForaDoPainel>
         </PlayerProvider>

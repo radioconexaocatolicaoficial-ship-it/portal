@@ -856,3 +856,5 @@ main:has(> .nd-pg-hero) {
 .card-link img.rounded-md {
   border-radius: 16px;
 }
+.nd-foot-antigo{opacity:.7;font-size:.8rem}
+.nd-foot-antigo a{color:inherit!important;font-weight:600!important;text-decoration:underline}

@@ -16,6 +16,8 @@ import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { brl, PRODUTOS } from "@/lib/loja";
 import { MATERIAS } from "@/lib/materias";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
+import { JsonLd, radioStationLd } from "@/lib/seo";
+import { STATIONS } from "@/lib/site";
 import "./home.css";
 
 const QUANTAS = 8; // 1 manchete grande + 7 cartões (fecha as linhas de 3 colunas)
@@ -103,6 +105,7 @@ export default async function Home() {
 
   return (
     <main className="nd-home pt-0">
+      <JsonLd data={radioStationLd(STATIONS["sao-paulo"])} />
       <NewsUpdates knownIds={news.slice(0, 30).map((a) => a.id)} since={news[0]?.date} />
 
       <HeroRadio />
