@@ -1,48 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-
-type PedidoInstalacao = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
-
-const ehIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+import { useEffect, useState } from "react";
+import { aoInstalar, instalarApp } from "../app/instalar";
 
 /** Seção do app (modelo): instalar direto do site, sem loja, abrir o app e compartilhar. */
 export function AppSecao() {
-  const pedido = useRef<PedidoInstalacao | null>(null);
   const [dica, setDica] = useState("");
-
-  useEffect(() => {
-    const guardar = (e: Event) => {
-      e.preventDefault();
-      pedido.current = e as PedidoInstalacao;
-    };
-    const instalado = () => {
-      pedido.current = null;
-      setDica("App instalado! Procure o ícone na sua tela inicial.");
-    };
-    addEventListener("beforeinstallprompt", guardar);
-    addEventListener("appinstalled", instalado);
-    return () => {
-      removeEventListener("beforeinstallprompt", guardar);
-      removeEventListener("appinstalled", instalado);
-    };
-  }, []);
+  useEffect(() => aoInstalar(() => setDica("App instalado! Procure o ícone na sua tela inicial.")), []);
 
   const instalar = async () => {
-    const p = pedido.current;
-    if (p) {
-      await p.prompt();
-      const r = await p.userChoice;
-      pedido.current = null;
-      if (r.outcome === "accepted") setDica("Instalando o app…");
-      return;
-    }
-    setDica(
-      ehIos()
-        ? "No iPhone: toque em Compartilhar (quadrado com seta) e depois em Adicionar à Tela de Início."
-        : "No menu do navegador (⋮), toque em Instalar app ou Adicionar à tela inicial.",
-    );
+    const r = await instalarApp();
+    if (r.dica) setDica(r.dica);
   };
 
   const compartilhar = async () => {

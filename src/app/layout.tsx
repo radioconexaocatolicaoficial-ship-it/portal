@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, Nunito, Source_Serif_4 } from "next/font/google";
 import { Footer } from "@/components/Footer";
-import { BottomNav } from "@/components/BottomNav";
+import { AbasCelular } from "@/components/AbasCelular";
+import { CartaoApp } from "@/components/app/CartaoApp";
 import { Header } from "@/components/Header";
 import { PlayerBar } from "@/components/player/PlayerBar";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { ForaDoPainel } from "@/components/ForaDoPainel";
-import { RadioBolha } from "@/components/player/RadioBolha";
+import { PlayerFixo } from "@/components/player/PlayerFixo";
 import { A11Y_BOOT } from "@/components/a11y/prefs";
 import { SecoesAcessiveis } from "@/components/a11y/SecoesAcessiveis";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
@@ -16,6 +17,7 @@ import { SITE } from "@/lib/site";
 import "./globals.css";
 import "./celular.css";
 import "./tema.css";
+import "./app-celular.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", display: "swap" });
@@ -67,8 +69,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ForaDoPainel>
             <Footer />
             <PlayerBar />
-            <RadioBolha />
-            <BottomNav />
+            <PlayerFixo />
+            <AbasCelular />
+            <CartaoApp />
             <SecoesAcessiveis />
           </ForaDoPainel>
         </PlayerProvider>

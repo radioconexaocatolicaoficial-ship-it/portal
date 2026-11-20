@@ -569,7 +569,7 @@ h4,
 }
 @media (width < 48rem) {
   .nd-foot {
-    padding: 40px 0 calc(24px + var(--tabbar-h) + env(safe-area-inset-bottom));
+    padding-top: 40px;
   }
   .nd-foot-grid {
     grid-template-columns: 1fr;

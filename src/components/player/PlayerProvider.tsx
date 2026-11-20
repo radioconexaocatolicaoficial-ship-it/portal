@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { installMediaCoordinator, registerPortalAudio } from "@/lib/media-coordinator";
+import { noAr } from "@/lib/programacao";
 import { liveTrack, nowPlayingApiOf, type StationSlug, STATIONS, streamOf } from "@/lib/site";
 import { setStationPref, useStationPref } from "@/lib/station-pref";
 
@@ -245,8 +246,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const st = track.kind === "live" ? STATIONS[track.station] : null;
     const meta = st
       ? {
-          title: nowPlaying?.title ?? "Ao vivo",
-          artist: nowPlaying?.artist ?? st.name,
+          // Nome do programa no ar (programação real, horário de Brasília); a música tocando vem como artista.
+          title: noAr(new Date()).nome,
+          artist: nowPlaying?.title ? `${nowPlaying.title}${nowPlaying.artist ? ` · ${nowPlaying.artist}` : ""}` : st.name,
           album: st.name,
           artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }],
         }
