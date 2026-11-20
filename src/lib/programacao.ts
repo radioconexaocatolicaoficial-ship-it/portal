@@ -32,3 +32,43 @@ export function programaAgora(agora: Date): { nome: string; desc: string; hora?:
   const p = PROGRAMACAO.find((x) => x.dia === dia && Number(x.hora.slice(0, 2)) === h);
   return p ?? MUSICAL;
 }
+
+export type FaixaHoje = { hora: string; fim: string; nome: string; desc: string; estado: "past" | "now" | "" };
+
+const diaDe = (dow: number): Dia => (dow === 0 ? "Domingo" : dow === 6 ? "Sábado" : "Seg-Sex");
+const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
+/** Hora e dia da semana em Brasília. */
+export function agoraBrasilia(agora: Date) {
+  const sp = new Date(agora.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+  return { dow: sp.getDay(), min: sp.getHours() * 60 + sp.getMinutes() + sp.getSeconds() / 60, data: sp };
+}
+
+/** Programas de hoje (cada um dura 1 hora), marcados como encerrado, no ar ou a seguir. */
+export function programacaoDeHoje(agora: Date): FaixaHoje[] {
+  const { dow, min } = agoraBrasilia(agora);
+  return PROGRAMACAO.filter((p) => p.dia === diaDe(dow)).map((p) => {
+    const ini = minutos(p.hora);
+    const fim = ini + 60;
+    return { hora: p.hora, fim: hhmm(fim), nome: p.nome, desc: p.desc, estado: min >= fim ? "past" : min >= ini ? "now" : "" };
+  });
+}
+
+/** O que está no ar agora, o que vem a seguir e quanto do programa atual já passou (0 a 1). */
+export function noAr(agora: Date) {
+  const { dow, min } = agoraBrasilia(agora);
+  const hoje = PROGRAMACAO.filter((p) => p.dia === diaDe(dow)).map((p) => ({ ...p, ini: minutos(p.hora) }));
+  const atual = hoje.find((p) => min >= p.ini && min < p.ini + 60);
+  const prox = hoje.find((p) => p.ini > min) ?? (() => {
+    const amanha = PROGRAMACAO.find((p) => p.dia === diaDe((dow + 1) % 7));
+    return amanha ? { ...amanha, ini: minutos(amanha.hora) + 1440 } : undefined;
+  })();
+  if (atual) {
+    return { nome: atual.nome, desc: atual.desc, aoVivo: true, faixa: `${atual.hora} – ${hhmm(atual.ini + 60)}`, pct: (min - atual.ini) / 60, prox };
+  }
+  const anterior = [...hoje].reverse().find((p) => p.ini + 60 <= min);
+  const ini = anterior ? anterior.ini + 60 : 0;
+  const fim = prox ? prox.ini : 1440;
+  return { nome: MUSICAL.nome, desc: MUSICAL.desc, aoVivo: false, faixa: prox ? `até ${prox.hora}` : "", pct: Math.min(1, (min - ini) / Math.max(1, fim - ini)), prox };
+}
