@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 import { CatalogoFilmes } from "@/components/filmes/CatalogoFilmes";
 import { FormacaoGrid } from "@/components/formacao/FormacaoGrid";
 import { AppSecao } from "@/components/home/AppSecao";
@@ -46,6 +47,8 @@ function comFotoNaFrente(l: NoticiaCapa[]) {
 }
 
 export default async function Home() {
+  // A foto do estúdio é o fundo do topo (maior elemento da primeira tela): baixa primeiro.
+  preload("/modelo/estudio.webp", { as: "image", fetchPriority: "high" });
   const [news, lit, igrejaNaMidia, agendaSantos] = await Promise.all([
     getAllNews(),
     getLiturgia(),

@@ -65,7 +65,6 @@ export function OuvirAoVivo({ className = "" }: { className?: string }) {
       onClick={() => toggle(live)}
       className={`nd-live-btn ${tocando ? "is-playing" : ""} ${className}`}
       aria-pressed={tocando}
-      aria-label={tocando ? "Pausar a rádio" : "Ouvir a rádio ao vivo"}
     >
       <span className="nd-eq" aria-hidden="true">
         <i />

@@ -248,3 +248,9 @@
 .nd-home .hero .kicker{color:#fff;font:600 .85rem var(--font-inter),Inter,sans-serif;text-transform:none;letter-spacing:0}
 .nd-home .t-card small{line-height:1.35;display:block}
 .nd-home .ouvir-secao{display:none}
+
+/* Acessibilidade (Lighthouse): contraste AA no selo ao vivo e nas etiquetas da programação */
+.nd-home .badge-live{background:#c42f26}
+.nd-home .sched li.past{opacity:1}
+.nd-home .sched li.past time,.nd-home .sched li.past b{color:var(--muted)}
+.nd-home .sched .tag{color:var(--ink-2)}
