@@ -12,14 +12,12 @@ export const metadata: Metadata = {
 export default function BibliaPage() {
   return (
     <main className="max-w-site pt-6 md:pt-8">
-      <div className="grid gap-6 lg:grid-cols-[1fr_420px] lg:items-start">
-        <PageHeader selo="Formação"
-          title="Bíblia Sagrada"
-          intro="Os 73 livros da Bíblia católica. Toque em um versículo para copiar ou compartilhar; o portal lembra onde você parou."
-          color="var(--lit)"
-        />
-        <VerseOfDay tone="dark" />
-      </div>
+      <PageHeader
+        selo="Formação"
+        title="Bíblia Sagrada"
+        intro="Os 73 livros da Bíblia católica. Toque em um versículo para copiar ou compartilhar; o portal lembra onde você parou."
+      />
+      <VerseOfDay tone="dark" />
       <div className="mt-8">
         <BibleApp />
       </div>

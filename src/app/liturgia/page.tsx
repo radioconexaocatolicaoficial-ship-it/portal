@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLiturgia, liturgicalColor, verses } from "@/lib/liturgia";
+import { PaginaHero } from "@/components/PaginaHero";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
 export const metadata: Metadata = {
@@ -42,15 +43,13 @@ export default async function LiturgiaPage() {
 
   return (
     <main>
-      <header className="text-white" style={{ background: "var(--lit)" }}>
-        <div className="mx-auto max-w-[760px] px-4 py-12">
-          <p className="text-white">Liturgia diária, {lit.data}</p>
-          <h1 className="headline mt-2 text-[2.4rem] font-extrabold leading-[1] text-balance sm:text-[3.2rem]">{lit.liturgia}</h1>
-          <p className="mt-3 text-white">Cor litúrgica {color.label}. Nesta data, todo o portal acompanha essa cor.</p>
-        </div>
-      </header>
+      <PaginaHero
+        selo={`Liturgia diária, ${lit.data}`}
+        titulo={lit.liturgia}
+        intro={`Cor litúrgica ${color.label}. Nesta data, todo o portal acompanha essa cor.`}
+      />
 
-      <div className="mx-auto max-w-[760px] space-y-10 px-4 pt-10">
+      <div className="mx-auto max-w-[760px] space-y-10 px-4 pt-2">
         {lit.antifonas?.entrada && (
           <p className="reading italic text-[var(--tinta-2)]">
             <span className="font-semibold not-italic text-[var(--tinta)]">Antífona de entrada.</span> {lit.antifonas.entrada}

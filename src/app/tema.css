@@ -921,3 +921,19 @@ main:has(> .nd-pg-hero) {
     margin: 14px auto 10px;
   }
 }
+
+/* Banner da página inicial usado no topo de todas as páginas: largura total da tela,
+   mesmo quando a página está dentro do contêiner do site */
+html {
+  overflow-x: clip;
+}
+.nd-hero-pg {
+  margin-inline: calc(50% - 50vw);
+  margin-bottom: 2rem;
+}
+main:has(> .nd-hero-pg) {
+  padding-top: 0;
+}
+.nd-hero-pg .hero-extra {
+  margin-top: 18px;
+}

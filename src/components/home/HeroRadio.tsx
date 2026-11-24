@@ -6,15 +6,29 @@ import { CartaoAoVivo } from "./CartaoAoVivo";
 
 const PEDIDO = `${SITE.whatsapp}?text=${encodeURIComponent("Olá, Rádio Conexão Católica! Quero fazer um pedido: ")}`;
 
-/** Topo da página inicial (modelo): a rádio ao vivo com o cartão "Ao vivo agora / A seguir". */
-export function HeroRadio() {
+/**
+ * Banner do modelo (topo da página inicial): foto do estúdio, selo, título, texto, botões
+ * "Ouvir agora" e "Pedido de oração ou música" e o cartão "Ao vivo agora / A seguir".
+ * As páginas internas usam o mesmo banner, trocando só o título (e o selo e o texto, quando têm).
+ */
+export function HeroRadio({
+  titulo,
+  selo,
+  intro,
+  children,
+}: {
+  titulo?: React.ReactNode;
+  selo?: string;
+  intro?: React.ReactNode;
+  children?: React.ReactNode;
+} = {}) {
   const { toggle, isPlaying, isCurrent, status, live } = usePlayer();
   const tocando = isPlaying(live);
   const carregando = isCurrent(live) && status === "loading";
   const estado = `${tocando ? "playing" : ""} ${carregando ? "loading" : ""}`;
 
   return (
-    <section className={`hero ${estado}`} id="inicio" aria-labelledby="hero-titulo">
+    <section className={`hero ${estado}`} id={titulo ? undefined : "inicio"} aria-labelledby="hero-titulo">
       <div className="hero-bg" aria-hidden="true" />
       <div className="rings" aria-hidden="true">
         <i />
@@ -25,16 +39,18 @@ export function HeroRadio() {
         <div className="hero-txt">
           <span className="kicker">
             <b className="dot" />
-            Web rádio católica 24 horas · desde 2013
+            {selo ?? "Web rádio católica 24 horas · desde 2013"}
           </span>
           <h1 id="hero-titulo">
-            A sintonia
-            <br />
-            de Vida <em>No Ar</em>
+            {titulo ?? (
+              <>
+                A sintonia
+                <br />
+                de Vida <em>No Ar</em>
+              </>
+            )}
           </h1>
-          <p>
-            Música católica, oração e Palavra de Deus o dia inteiro.
-          </p>
+          <p>{intro ?? "Música católica, oração e Palavra de Deus o dia inteiro."}</p>
           <div className="hero-ctas">
             <button type="button" className="btn btn-gold btn-lg" onClick={() => toggle(live)} aria-pressed={tocando}>
               {tocando ? (
@@ -55,6 +71,7 @@ export function HeroRadio() {
               Pedido de oração ou música
             </a>
           </div>
+          {children && <div className="hero-extra">{children}</div>}
         </div>
 
         <CartaoAoVivo />
