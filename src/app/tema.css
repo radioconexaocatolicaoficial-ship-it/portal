@@ -858,3 +858,24 @@ main:has(> .nd-pg-hero) {
 }
 .nd-foot-antigo{opacity:.7;font-size:.8rem}
 .nd-foot-antigo a{color:inherit!important;font-weight:600!important;text-decoration:underline}
+
+/* Menu de 7 itens (24/11): cada item numa linha só; abaixo de 1280px vira o botão de menu */
+.nd-nav > ul > li > a {
+  white-space: nowrap;
+  padding: 8px 11px;
+  font-size: 0.93rem;
+}
+.nd-top-in {
+  gap: 14px;
+}
+@media (width < 80rem) {
+  .nd-nav {
+    display: none;
+  }
+  .nd-tools {
+    margin-left: auto;
+  }
+  .nd-top .nd-menu-btn {
+    display: inline-grid;
+  }
+}

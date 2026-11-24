@@ -10,10 +10,45 @@ import { usePlayer } from "./player/PlayerProvider";
 
 type Pagina = { href: string; label: string; d: string; filhos?: Pagina[] };
 
-/** Menu principal: 6 seções, como no modelo. As páginas que ficam dentro de cada uma aparecem no menu lateral e no "Formação". */
+/**
+ * Menu principal (pedido do cliente em 24/11): Início | Conexão São Paulo | Conexão Santos | A Rádio | Eventos | Formação | Loja.
+ * As páginas de cada seção aparecem no submenu (computador) e no menu lateral (celular).
+ */
 export const MENU: Pagina[] = [
-  { href: "/radio", label: "Rádio", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
-  { href: "/noticias", label: "Notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
+  { href: "/", label: "Início", d: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
+  {
+    href: "/noticias/sao-paulo",
+    label: "Conexão São Paulo",
+    d: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5",
+    filhos: [
+      { href: "/noticias/sao-paulo", label: "Notícias de São Paulo e São Miguel Paulista", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
+      { href: "/missas", label: "Missas", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
+      { href: "/dioceses", label: "Dioceses do Brasil e do mundo", d: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z" },
+      { href: "/noticias", label: "Todas as notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
+    ],
+  },
+  {
+    href: "/baixada-santista",
+    label: "Conexão Santos",
+    d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4",
+    filhos: [
+      { href: "/baixada-santista", label: "Diocese de Santos", d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4" },
+      { href: "/noticias/litoral", label: "Notícias do litoral", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
+      { href: "/radio/litoral", label: "Conexão Católica Litoral", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
+    ],
+  },
+  {
+    href: "/radio",
+    label: "A Rádio",
+    d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5",
+    filhos: [
+      { href: "/radio", label: "Rádios Conexão Católica", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
+      { href: "/radio/sao-paulo", label: "Rádio São Paulo ao vivo", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
+      { href: "/radio/litoral", label: "Rádio Litoral ao vivo", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
+      { href: "/podcasts", label: "Podcasts", d: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" },
+    ],
+  },
+  { href: "/eventos", label: "Eventos", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M8 14h3" },
   {
     href: "/formacao",
     label: "Formação",
@@ -27,16 +62,6 @@ export const MENU: Pagina[] = [
       { href: "/musicas", label: "Espaço do Músico", d: "M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
       { href: "/espaco-liturgico", label: "Espaço Litúrgico", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M12 13v5M9.5 15.5h5" },
       { href: "/biblia", label: "Bíblia", d: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" },
-    ],
-  },
-  { href: "/eventos", label: "Eventos", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M8 14h3" },
-  {
-    href: "/dioceses",
-    label: "Dioceses",
-    d: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5",
-    filhos: [
-      { href: "/dioceses", label: "Dioceses do Brasil e do mundo", d: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5" },
-      { href: "/baixada-santista", label: "Diocese de Santos", d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4" },
     ],
   },
   { href: "/loja", label: "Loja", d: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" },
@@ -117,7 +142,7 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
 
           <nav aria-label="Páginas" className="nd-menu-nav">
             <ul>
-              {([{ href: "/", label: "Início", d: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" }, ...MENU] as Pagina[]).map((m, i) => (
+              {MENU.map((m, i) => (
                 <li key={m.href + m.label} style={{ "--i": i } as React.CSSProperties}>
                   <Link href={m.href} className="nd-menu-link" aria-current={ativoEm(path, m.href) ? "page" : undefined}>
                     <span className="nd-menu-ic">
@@ -170,6 +195,8 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
 /** Topo azul-marinho com desfoque (modelo MKTCenter): marca, 6 seções, busca e "Ouvir ao vivo". */
 export function Header({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLabel: string }) {
   const path = usePathname();
+  // Uma seção acesa por vez: primeiro a que é a própria página; senão, a primeira que tem a página no submenu.
+  const secaoAtual = MENU.find((m) => ativoEm(path, m.href) && (m.href !== "/" || path === "/")) ?? MENU.find((m) => m.filhos?.some((f) => ativoEm(path, f.href)));
 
   return (
     <header className="site-header nd-top">
@@ -182,7 +209,7 @@ export function Header({ editorias, liturgyLabel }: { editorias: NavEditoria[]; 
           <ul>
             {MENU.map((m) => (
               <li key={m.href} className={m.filhos ? "nd-tem-sub" : undefined}>
-                <Link href={m.href} aria-current={ativoEm(path, m.href) || m.filhos?.some((f) => ativoEm(path, f.href)) ? "page" : undefined}>
+                <Link href={m.href} aria-current={m === secaoAtual ? "page" : undefined}>
                   {m.label}
                 </Link>
                 {m.filhos && (

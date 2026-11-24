@@ -27,7 +27,7 @@ export function AbasCelular() {
   const path = usePathname();
   const folha = useRef<HTMLDialogElement>(null);
   const fechar = () => folha.current?.close();
-  const outras = MENU.filter((m) => !["/noticias", "/radio", "/eventos"].includes(m.href));
+  const outras = MENU.filter((m) => !["/", "/eventos"].includes(m.href));
 
   return (
     <>
