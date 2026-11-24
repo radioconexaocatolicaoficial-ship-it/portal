@@ -84,10 +84,10 @@ function ModalTransito({ cidade, destino, onFechar }: { cidade: string; destino:
 }
 
 const SECOES = [
+  { id: "paroquias", label: "Missas na Catedral" },
   { id: "eventos", label: "Eventos" },
   { id: "noticias", label: "Notícias" },
   { id: "bispo", label: "Bispo" },
-  { id: "paroquias", label: "Catedral" },
 ];
 
 export type Clerigo = {

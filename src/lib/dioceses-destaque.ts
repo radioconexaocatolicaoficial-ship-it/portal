@@ -36,7 +36,7 @@ export type DioceseDestaque = {
   vacante: { administrador: string | null } | null;
 };
 
-type Conhecida = { catedral: string; endereco: string; horarios: string[]; confissoes?: string; bispo: Bispo; lat?: number; lon?: number; horariosConfirmados?: boolean };
+type Conhecida = { catedral: string; endereco: string; horarios: string[]; confissoes?: string; bispo: Bispo; lat?: number; lon?: number; horariosConfirmados?: boolean; telefone?: string; fonte?: string };
 
 /** Dados que o portal já tem das catedrais e dos bispos das dioceses que acompanha. */
 const CONHECIDAS: Record<string, Conhecida> = {
@@ -51,9 +51,16 @@ const CONHECIDAS: Record<string, Conhecida> = {
     lon: -46.4392,
   },
   Q876196: {
-    catedral: "Catedral de Santos",
-    endereco: "Praça Patriarca José Bonifácio, Centro, Santos",
-    horarios: [],
+    // Horários, telefone e coordenadas do site oficial da Diocese de Santos (página da Catedral, conferida em 24/11/2026):
+    // https://diocesedesantos.org.br/paroquias/catedral-nossa-senhora-do-rosario-santos-sp
+    catedral: "Catedral Nossa Senhora do Rosário",
+    endereco: "Praça Patriarca José Bonifácio, s/nº, Centro, Santos",
+    horarios: ["Segunda a sexta: 12h", "Domingo: 10h"],
+    horariosConfirmados: true,
+    telefone: "(13) 3224-1593",
+    fonte: "site oficial da Diocese de Santos",
+    lat: -23.9368,
+    lon: -46.3244,
     bispo: { nome: "Dom Joaquim Giovani Mol Guimarães", foto: "/destaques/perfil-dom-joaquim-mol.webp" },
   },
 };
@@ -122,8 +129,8 @@ export async function montarDiocese(id: string, km: number | null): Promise<Dioc
     endereco: extra?.endereco ?? (mt?.endereco ? [mt.endereco, mt.cidade].filter(Boolean).join(", ") : [d.sede, d.estado, d.pais].filter(Boolean).join(", ")),
     horarios: doSite ? doSite.horarios : mt ? horariosEmTexto(mt.horarios) : (extra?.horarios ?? []),
     confissoes: doSite ? (doSite.confissoes ?? null) : mt ? (mt.confissoes.length ? horariosEmTexto(mt.confissoes).join("; ") : null) : (extra?.confissoes ?? null),
-    telefone: doSite?.telefone ?? mt?.telefone ?? null,
-    fonte: doSite ? (doSite.rotulo ?? `site da ${d.nome}`) : mt ? `MassTimes${ano ? `, atualizado em ${mes}/${ano}` : ""}` : null,
+    telefone: extra?.telefone ?? doSite?.telefone ?? mt?.telefone ?? null,
+    fonte: extra?.horariosConfirmados && extra.fonte ? extra.fonte : doSite ? (doSite.rotulo ?? `site da ${d.nome}`) : mt ? `MassTimes${ano ? `, atualizado em ${mes}/${ano}` : ""}` : null,
     bispo: extra ? { ...extra.bispo, desde: BISPOS_BR[id]?.desde } : (BISPOS_BR[id] ? (BISPOS_BR[id].nome ? { nome: BISPOS_BR[id].nome, foto: BISPOS_BR[id].foto, desde: BISPOS_BR[id].desde } : null) : await bispoWikidata(id)),
     vacante: !extra && BISPOS_BR[id]?.vacante ? { administrador: BISPOS_BR[id].administrador ?? null } : null,
   };

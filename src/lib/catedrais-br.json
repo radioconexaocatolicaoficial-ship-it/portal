@@ -68,11 +68,12 @@
  },
  "Q876196": {
   "horarios": [
-   "Domingo: 9h",
-   "Segunda, quarta, quinta e sexta: 17h"
+   "Segunda a sexta: 12h",
+   "Domingo: 10h"
   ],
-  "fonte": "https://www.gazetasp.com.br/estado/catedral-sera-totalmente-restaurada-em-2024-em-celebracao-aos-100/",
-  "rotulo": "Gazeta SP (2024)"
+  "fonte": "https://diocesedesantos.org.br/paroquias/catedral-nossa-senhora-do-rosario-santos-sp",
+  "rotulo": "site oficial da Diocese de Santos",
+  "telefone": "(13) 3224-1593"
  },
  "Q1364014": {
   "horarios": [

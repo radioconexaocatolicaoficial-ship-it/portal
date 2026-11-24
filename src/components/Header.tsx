@@ -29,7 +29,7 @@ export const MENU: Pagina[] = [
     ],
   },
   {
-    href: "/baixada-santista",
+    href: "/noticias/litoral",
     label: "Conexão Santos",
     d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4",
     filhos: [
@@ -70,7 +70,10 @@ export const MENU: Pagina[] = [
 
 export type NavEditoria = { slug: string; name: string; color: string };
 
-const ativoEm = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
+const ativoEm = (path: string, link: string) => {
+  const href = link.split("#")[0]; // "/baixada-santista#paroquias" vale para a página /baixada-santista
+  return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
+};
 
 function Icone({ d, className = "" }: { d: string; className?: string }) {
   return (

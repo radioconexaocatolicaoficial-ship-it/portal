@@ -33,8 +33,18 @@ export default async function BaixadaSantistaPage() {
 
       <div className="max-w-site">
 
+        <section id="paroquias" className="dio-secao dio-secao-topo" aria-labelledby="bs-paroquias-t">
+          <div className="section-title" style={{ "--ed": "#0e7490" } as React.CSSProperties}>
+            <h2 id="bs-paroquias-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
+              Missas na Catedral de Santos
+            </h2>
+            <OuvirSecao />
+          </div>
+          {sede && <DiocesesDestaque fixa rotuloFixo="Sede da Diocese de Santos" inicial={[sede]} />}
+        </section>
+
         {/* Agenda da diocese */}
-        <section id="eventos" className="dio-secao dio-secao-topo" aria-labelledby="bs-eventos-t">
+        <section id="eventos" className="dio-secao" aria-labelledby="bs-eventos-t">
           <div className="section-title" style={{ "--ed": "#0e7490" } as React.CSSProperties}>
             <h2 id="bs-eventos-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
               Eventos da Diocese de Santos
@@ -144,15 +154,6 @@ export default async function BaixadaSantistaPage() {
 
         <ConteudoBaixada />
 
-        <section id="paroquias" className="dio-secao" aria-labelledby="bs-paroquias-t">
-          <div className="section-title" style={{ "--ed": "#0e7490" } as React.CSSProperties}>
-            <h2 id="bs-paroquias-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
-              Catedral de Santos, sede da diocese
-            </h2>
-            <OuvirSecao />
-          </div>
-          {sede && <DiocesesDestaque fixa semBispo rotuloFixo="Sede da Diocese de Santos" inicial={[sede]} />}
-        </section>
       </div>
     </main>
   );
