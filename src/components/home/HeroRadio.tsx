@@ -1,17 +1,14 @@
 "use client";
 
-import { noAr } from "@/lib/programacao";
 import { SITE } from "@/lib/site";
 import { usePlayer } from "../player/PlayerProvider";
-import { useRelogio } from "./useRelogio";
+import { CartaoAoVivo } from "./CartaoAoVivo";
 
 const PEDIDO = `${SITE.whatsapp}?text=${encodeURIComponent("Olá, Rádio Conexão Católica! Quero fazer um pedido: ")}`;
 
 /** Topo da página inicial (modelo): a rádio ao vivo com o cartão "Ao vivo agora / A seguir". */
 export function HeroRadio() {
   const { toggle, isPlaying, isCurrent, status, live } = usePlayer();
-  const agora = useRelogio(30_000);
-  const oa = agora ? noAr(agora) : null;
   const tocando = isPlaying(live);
   const carregando = isCurrent(live) && status === "loading";
   const estado = `${tocando ? "playing" : ""} ${carregando ? "loading" : ""}`;
@@ -60,34 +57,7 @@ export function HeroRadio() {
           </div>
         </div>
 
-        <article className="onair" aria-live="polite" aria-label="No ar na rádio">
-          <div className="onair-top">
-            <span className="badge-live">
-              <b />
-              Ao vivo agora
-            </span>
-            <span className="onair-time">{oa?.faixa ?? ""}</span>
-          </div>
-          <h2>{oa?.nome ?? "Conexão Musical"}</h2>
-          <p>{oa?.desc ?? "Música católica 24 horas, entre um programa e outro."}</p>
-          <div className="progress">
-            <i style={{ width: `${((oa?.pct ?? 0) * 100).toFixed(1)}%` }} />
-          </div>
-          <button type="button" className="big-play" onClick={() => toggle(live)} aria-pressed={tocando} aria-label={tocando ? "Pausar a rádio" : "Ouvir a rádio ao vivo"}>
-            <span className="pulse" aria-hidden="true" />
-            <svg className="i-play" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-            <svg className="i-pause" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
-            </svg>
-            <span className="spin" aria-hidden="true" />
-          </button>
-          <div className="onair-next">
-            <small>A seguir</small>
-            <b>{oa?.prox ? `${oa.prox.hora} · ${oa.prox.nome}` : "—"}</b>
-          </div>
-        </article>
+        <CartaoAoVivo />
       </div>
     </section>
   );

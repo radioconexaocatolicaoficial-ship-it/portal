@@ -757,7 +757,7 @@ main:has(> .nd-pg-hero) {
   border-radius: 4px;
   background: linear-gradient(90deg, var(--gold-400), var(--sky-400));
 }
-.nd-pg-hero h1 {
+.nd-pg-txt > h1 {
   margin-top: 12px;
   font-size: clamp(2.2rem, 4.6vw, 3.6rem);
   font-weight: 900;
@@ -765,7 +765,7 @@ main:has(> .nd-pg-hero) {
   color: #fff;
   text-wrap: balance;
 }
-.nd-pg-hero p {
+.nd-pg-txt > p {
   margin-top: 14px;
   max-width: 640px;
   font-size: 1.1rem;
@@ -784,7 +784,7 @@ main:has(> .nd-pg-hero) {
   .nd-pg-aneis {
     display: none;
   }
-  .nd-pg-hero p {
+  .nd-pg-txt > p {
     font-size: 1rem;
   }
 }
@@ -883,4 +883,41 @@ main:has(> .nd-pg-hero) {
 /* Só o cartão da catedral (Conexão Santos): ocupa a largura toda */
 .mi-diocese-regiao.mi-so-catedral {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Topo das páginas internas: texto à esquerda, cartão "Ao vivo agora" à direita (como no topo da página inicial) */
+.nd-pg-in {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+.nd-pg-aovivo {
+  background: none;
+}
+.nd-pg-aovivo .onair {
+  max-width: 460px;
+  margin-inline: auto;
+}
+@media (width >= 64rem) {
+  .nd-pg-in {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 48px;
+  }
+  .nd-pg-aovivo .onair {
+    margin-right: 0;
+  }
+}
+@media (width < 48rem) {
+  .nd-pg-aovivo .onair {
+    padding: 20px;
+    border-radius: 22px;
+  }
+  .nd-pg-aovivo .onair h2 {
+    font-size: 1.5rem;
+  }
+  .nd-pg-aovivo .big-play {
+    width: 76px;
+    height: 76px;
+    margin: 14px auto 10px;
+  }
 }

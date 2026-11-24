@@ -69,7 +69,11 @@
  "Q876196": {
   "horarios": [
    "Domingo: 10h",
-   "Segunda a sexta: 12h"
+   "Segunda: 12h",
+   "Terça: 12h",
+   "Quarta: 12h",
+   "Quinta: 12h",
+   "Sexta: 12h"
   ],
   "fonte": "https://diocesedesantos.org.br/paroquias/catedral-nossa-senhora-do-rosario-santos-sp",
   "rotulo": "site oficial da Diocese de Santos",

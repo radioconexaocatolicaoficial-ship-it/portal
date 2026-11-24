@@ -27,7 +27,7 @@ export default async function BaixadaSantistaPage() {
 
   return (
     <main>
-      <PaginaHero selo="Dioceses" titulo="Diocese de Santos" intro="Notícias, agenda, o bispo e a Catedral de Nossa Senhora do Rosário, sede da Diocese de Santos." />
+      <PaginaHero selo="Dias e horários" titulo="Diocese de Santos" intro="Notícias, agenda, o bispo e a Catedral de Nossa Senhora do Rosário, sede da Diocese de Santos." />
 
       <div className="max-w-site">
 

@@ -56,7 +56,8 @@ const CONHECIDAS: Record<string, Conhecida> = {
     catedral: "Catedral Nossa Senhora do Rosário",
     endereco: "Praça Patriarca José Bonifácio, s/nº, Centro, Santos",
     // Mesma ordem da Catedral de São Miguel Paulista: domingo primeiro, depois os dias da semana
-    horarios: ["Domingo: 10h", "Segunda a sexta: 12h"],
+    // Dia a dia (pedido do cliente); no sábado não há missa na catedral
+    horarios: ["Domingo: 10h", "Segunda: 12h", "Terça: 12h", "Quarta: 12h", "Quinta: 12h", "Sexta: 12h"],
     horariosConfirmados: true,
     telefone: "(13) 3224-1593",
     lat: -23.9368,

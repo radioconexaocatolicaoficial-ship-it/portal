@@ -54,7 +54,7 @@ export default async function MissasPage() {
 
   return (
     <main>
-      <PaginaHero selo="Formação" titulo="Missas" intro="Horários das missas e confissões na Catedral de São Miguel Arcanjo, sede da Diocese de São Miguel Paulista, com cantos para a missa, liturgia do dia, novenas e notícias." />
+      <PaginaHero selo="Dias e horários" titulo="Missas" intro="Horários das missas e confissões na Catedral de São Miguel Arcanjo, sede da Diocese de São Miguel Paulista, com cantos para a missa, liturgia do dia, novenas e notícias." />
 
       <div className="max-w-site">
 
