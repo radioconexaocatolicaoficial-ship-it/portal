@@ -173,7 +173,6 @@ export default async function Home() {
                           <path d="M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5" />
                         </svg>
                       )}
-                      <span className="n-src">{n.fonte}</span>
                     </div>
                     <div className="n-body">
                       <h3>{n.title}</h3>
