@@ -289,3 +289,7 @@
   .nd-home .nd-infobar .cc-info-lista > li.ib-rodo{flex:1 1 0;min-width:180px}
   .nd-home .nd-infobar .cc-info-lista .cc-info-plain{width:100%;justify-content:flex-start}
 }
+
+/* Sombra dos 3 cartões mais curta e suave: não cai mais sobre a barra de informações logo abaixo */
+.nd-home .today .t-card{box-shadow:0 10px 24px -16px rgba(6,26,74,.30)}
+.nd-home .nd-infobar{margin-top:22px}
