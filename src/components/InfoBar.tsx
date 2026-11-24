@@ -130,7 +130,11 @@ function Seta() {
   );
 }
 
-export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
+/**
+ * Barra de informações em tempo real. Com `pedirLocalizacao` (página inicial), pede a localização do aparelho
+ * ao abrir, para o tempo, o trânsito, o transporte e as rodoviárias serem os do lugar onde a pessoa está.
+ */
+export function InfoBar({ liturgyLabel, pedirLocalizacao = false }: { liturgyLabel: string; pedirLocalizacao?: boolean }) {
   // "5ª feira da 31ª Semana do Tempo Comum, cor litúrgica verde" -> celebração e cor
   const [liturgiaNome, liturgiaCor] = liturgyLabel.split(", cor litúrgica ");
   const [local, setLocal] = useState<Local | null>(null);
@@ -255,24 +259,43 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
   };
 
   // Se o aparelho já autorizou a localização, usa o GPS sozinho a cada visita (sem perguntar de novo).
+  // Na página inicial (pedirLocalizacao), pede a permissão na primeira visita; se a pessoa negar, fica a aproximada.
   useEffect(() => {
     let vivo = true;
-    navigator.permissions
-      ?.query({ name: "geolocation" as PermissionName })
-      .then((st) => {
-        if (vivo && st.state === "granted") {
-          obterLocalGps()
-            .then((novo) => vivo && setLocal(novo))
-            .catch(() => {});
-        }
-      })
+    const usar = () =>
+      obterLocalGps()
+        .then((novo) => vivo && setLocal(novo))
+        .catch(() => {});
+    if (!navigator.permissions) {
+      if (pedirLocalizacao && "geolocation" in navigator) usar();
+    } else {
+      navigator.permissions
+        .query({ name: "geolocation" as PermissionName })
+        .then((st) => {
+          if (!vivo) return;
+          if (st.state === "granted" || (st.state === "prompt" && pedirLocalizacao)) usar();
+        })
+        .catch(() => {});
+    }
+    return () => {
+      vivo = false;
+    };
+  }, [pedirLocalizacao]);
+
+  const l = local ?? PADRAO;
+  // Rodoviária mais próxima do lugar onde a pessoa está (mostrada no próprio cartão)
+  const [rodo, setRodo] = useState<{ nome: string; km: number } | null>(null);
+  useEffect(() => {
+    if (!local) return;
+    let vivo = true;
+    fetch(`/api/rodoviarias?lat=${local.lat}&lon=${local.lon}`)
+      .then((r) => r.json())
+      .then((d: { rodoviarias?: { nome: string; km: number }[] }) => vivo && setRodo(d.rodoviarias?.[0] ?? null))
       .catch(() => {});
     return () => {
       vivo = false;
     };
-  }, []);
-
-  const l = local ?? PADRAO;
+  }, [local]);
   const aeroportos = useAeroportoProximo(l.lat, l.lon, Boolean(local));
   const aero = resumoAeroporto(aeroportos);
   const c = tempo ? clima(tempo.code) : null;
@@ -282,7 +305,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
       ? comAlteracao.length
         ? `${comAlteracao.length} ${comAlteracao.length === 1 ? "linha alterada" : "linhas alteradas"}`
         : "Normal"
-      : "Ônibus, trem e metrô";
+      : `Em ${l.cidade}`;
   const rotuloTransporte = reg === "sp" && metro?.linhas.length ? "Metrô" : "Transporte público";
 
   const abrir = (j: NonNullable<typeof janela>) => {
@@ -420,7 +443,7 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
             <Traco nome="carro" />
             <span className="ib-texto">
               <span className="ib-rotulo">Trânsito</span>
-              <span className="ib-valor">{reg === "sp" && cet?.totalKm ? `${cet.totalKm.toLocaleString("pt-BR")} km lentos` : "Ver agora"}</span>
+              <span className="ib-valor">{reg === "sp" && cet?.totalKm ? `${cet.totalKm.toLocaleString("pt-BR")} km lentos` : `Em ${l.cidade}`}</span>
             </span>
             <Seta />
           </button>
@@ -453,12 +476,12 @@ export function InfoBar({ liturgyLabel }: { liturgyLabel: string }) {
         </li>
 
         {/* Rodoviárias */}
-        <li className="ib-extra">
+        <li className="ib-extra ib-rodo">
           <button type="button" onClick={() => abrir("rodoviarias")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
             <Traco nome="onibus" />
             <span className="ib-texto">
-              <span className="ib-rotulo">Rodoviárias</span>
-              <span className="ib-valor">Perto de você</span>
+              <span className="ib-rotulo">{rodo ? `Rodoviária a ${rodo.km.toLocaleString("pt-BR")} km` : "Rodoviárias"}</span>
+              <span className="ib-valor">{rodo ? rodo.nome.replace(/^Terminal Rodovi[aá]rio\s+(d[eo]s?\s+)?/i, "").replace(/\s*\(.*\)\s*$/, "") : "Perto de você"}</span>
             </span>
             <Seta />
           </button>

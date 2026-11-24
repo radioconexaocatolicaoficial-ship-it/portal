@@ -116,7 +116,7 @@ export default async function Home() {
       <HojeFaixa liturgia={lit?.liturgia ?? null} cor={cor.label} hex={cor.hex} />
       {/* Barra de informações em tempo real (tempo, liturgia, câmbio, trânsito, metrô, aeroporto, rodoviárias): cada item abre uma janela */}
       <div className="nd-infobar">
-        <InfoBar liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
+        <InfoBar pedirLocalizacao liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
       </div>
 
       <section className="sec" id="noticias" aria-labelledby="noticias-titulo">

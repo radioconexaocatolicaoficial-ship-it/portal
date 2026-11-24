@@ -261,3 +261,31 @@
 /* Barra de informações em tempo real logo abaixo dos 3 cartões (cada item abre uma janela) */
 .nd-home .nd-infobar{margin-top:18px}
 .nd-home .nd-infobar .cc-info{background:none;border-bottom:0}
+
+/* Computador e tablet: todos os itens na mesma linha, sem contorno interno ao passar o mouse */
+@media (min-width:768px){
+  .nd-home .nd-infobar .cc-info-lista{flex-wrap:nowrap;overflow:visible;justify-content:space-between;gap:8px}
+  .nd-home .nd-infobar .cc-info-lista > li{flex:0 1 auto;min-width:0;padding-inline:0;border-left:0}
+  .nd-home .nd-infobar .cc-info-plain{min-width:0;max-width:100%}
+  .nd-home .nd-infobar .ib-texto{min-width:0}
+  .nd-home .nd-infobar .ib-texto > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nd-home .nd-infobar .cc-info-lista .cc-info-plain:hover,.nd-home .nd-infobar .cc-info-drop:hover{border-color:color-mix(in srgb,var(--linha) 70%,transparent);background:var(--papel);outline:0}
+  .nd-home .nd-infobar .cc-info-plain:hover .cc-moeda,.nd-home .nd-infobar .cc-info-plain:hover strong{text-decoration:none;background:none;outline:0}
+  .nd-home .nd-infobar .cc-info-plain:hover{box-shadow:0 8px 18px -12px rgba(6,26,74,.45)}
+}
+@media (min-width:768px){
+  .nd-home .nd-infobar .cc-info-lista > li{flex:0 0 auto}
+  .nd-home .nd-infobar .cc-info-lista > li.ib-rodo{flex:0 1 auto;min-width:0}
+}
+
+/* Barra da página inicial: sem o cartão Liturgia (já está no cartão "Hoje"), cartões ocupando a largura do site
+   e o texto em destaque abaixo de cada título um pouco menor */
+.nd-home .nd-infobar .cc-info-lista > li:has(.ib-lit){display:none}
+.nd-home .nd-infobar .ib-valor,.nd-home .nd-infobar .cc-moeda .ib-valor{font-size:.9rem;font-weight:700}
+.nd-home .nd-infobar .ib-rotulo{font-size:.76rem}
+@media (min-width:768px){
+  .nd-home .nd-infobar .cc-info-lista > li{flex:1 1 auto}
+  .nd-home .nd-infobar .cc-info-lista > li:first-child{flex:0 0 auto}
+  .nd-home .nd-infobar .cc-info-lista > li.ib-rodo{flex:1 1 0;min-width:180px}
+  .nd-home .nd-infobar .cc-info-lista .cc-info-plain{width:100%;justify-content:flex-start}
+}
