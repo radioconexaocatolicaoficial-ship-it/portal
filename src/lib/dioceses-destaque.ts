@@ -55,10 +55,10 @@ const CONHECIDAS: Record<string, Conhecida> = {
     // https://diocesedesantos.org.br/paroquias/catedral-nossa-senhora-do-rosario-santos-sp
     catedral: "Catedral Nossa Senhora do Rosário",
     endereco: "Praça Patriarca José Bonifácio, s/nº, Centro, Santos",
-    horarios: ["Segunda a sexta: 12h", "Domingo: 10h"],
+    // Mesma ordem da Catedral de São Miguel Paulista: domingo primeiro, depois os dias da semana
+    horarios: ["Domingo: 10h", "Segunda a sexta: 12h"],
     horariosConfirmados: true,
     telefone: "(13) 3224-1593",
-    fonte: "site oficial da Diocese de Santos",
     lat: -23.9368,
     lon: -46.3244,
     bispo: { nome: "Dom Joaquim Giovani Mol Guimarães", foto: "/destaques/perfil-dom-joaquim-mol.webp" },
