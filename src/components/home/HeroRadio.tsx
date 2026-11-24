@@ -31,11 +31,12 @@ export function HeroRadio() {
             Web rádio católica 24 horas · desde 2013
           </span>
           <h1 id="hero-titulo">
-            A sintonia de vida <em>no ar</em>
+            A sintonia
+            <br />
+            de Vida <em>No Ar</em>
           </h1>
           <p>
-            Música católica, oração e Palavra de Deus o dia inteiro, com as notícias das Dioceses de <strong>São Miguel Paulista</strong> e de{" "}
-            <strong>Santos</strong>.
+            Música católica, oração e Palavra de Deus o dia inteiro.
           </p>
           <div className="hero-ctas">
             <button type="button" className="btn btn-gold btn-lg" onClick={() => toggle(live)} aria-pressed={tocando}>
