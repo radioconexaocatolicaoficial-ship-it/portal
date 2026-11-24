@@ -204,14 +204,10 @@ export default async function Home() {
                   src="/videos/convite-padre-radio-conexao-catolica.mp4"
                   poster="/videos/convite-padre-radio-conexao-catolica.jpg"
                   controls
-                  muted
-                  autoPlay
-                  loop
                   playsInline
                   preload="metadata"
                   aria-label="Vídeo: convite especial do Papa Leão XIV para a visita do Núncio Apostólico, 5 de dezembro, 19h, na Catedral de São Miguel Arcanjo"
                 />
-                <figcaption>Convite especial · Rádio Conexão Católica</figcaption>
               </figure>
             </div>
           </div>
