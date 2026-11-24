@@ -59,6 +59,8 @@ export default async function Home() {
 
   // Notícias: foco nas Dioceses de São Miguel Paulista e de Santos e na rádio; depois a Igreja no mundo.
   const smp = news.filter((a) => a.source === "Diocese de São Miguel Paulista").map((a) => paraCapa(a, "smp"));
+  // Destaque "Conexão São Paulo": as 4 mais recentes da diocese, com foto primeiro
+  const smpDestaque = [...smp.filter((n) => n.image), ...smp.filter((n) => !n.image)].slice(0, 4);
   const santos = news.filter((a) => a.source === "Diocese de Santos").map((a) => paraCapa(a, "santos"));
   const radio = MATERIAS.map((a) => paraCapa(a, "radio"));
   const igreja = news.filter((a) => IGREJA.test(a.source) && (a.editoria === "igreja" || a.editoria === "sao-paulo")).map((a) => paraCapa(a, "igreja"));
@@ -118,6 +120,45 @@ export default async function Home() {
       <div className="nd-infobar">
         <InfoBar pedirLocalizacao liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
       </div>
+
+      {/* Conexão São Paulo: as 4 notícias principais da Diocese de São Miguel Paulista (com foto primeiro) */}
+      {smpDestaque.length > 0 && (
+        <section className="sec sec-conexao" id="conexao-sao-paulo" aria-labelledby="conexao-sp-titulo">
+          <div className="max-w-site">
+            <div className="sec-head">
+              <div>
+                <span className="eyebrow">Notícias</span>
+                <h2 id="conexao-sp-titulo">Conexão São Paulo</h2>
+              </div>
+              <Link className="more" href="/noticias/sao-paulo">
+                Todas as notícias
+              </Link>
+            </div>
+            <ul className="news4">
+              {smpDestaque.map((n, i) => (
+                <li key={n.id}>
+                  <Link className="n-card" href={n.href}>
+                    <div className={`n-cover smp${n.image ? " foto" : ""}`}>
+                      {n.image ? (
+                        <img src={n.image} alt="" loading={i < 2 ? "eager" : "lazy"} referrerPolicy="no-referrer" />
+                      ) : (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5" />
+                        </svg>
+                      )}
+                      <span className="n-src">São Miguel Paulista</span>
+                    </div>
+                    <div className="n-body">
+                      <h3>{n.title}</h3>
+                      <time>{n.when}</time>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="sec" id="noticias" aria-labelledby="noticias-titulo">
         <div className="max-w-site">
