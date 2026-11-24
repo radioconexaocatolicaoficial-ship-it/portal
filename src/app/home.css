@@ -254,3 +254,6 @@
 .nd-home .sched li.past{opacity:1}
 .nd-home .sched li.past time,.nd-home .sched li.past b{color:var(--muted)}
 .nd-home .sched .tag{color:var(--ink-2)}
+
+/* Faixa abaixo do banner: Caminhada | Programação | Hoje (o cartão da liturgia, mais largo, fica por último) */
+@media (min-width:901px){.nd-home .today.today-ordem{grid-template-columns:1fr 1fr 1.4fr}}

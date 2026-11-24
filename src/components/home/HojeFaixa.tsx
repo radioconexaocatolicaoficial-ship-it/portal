@@ -9,26 +9,13 @@ type Props = { liturgia: string | null; cor: string; hex: string };
 
 const DATA = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" });
 
-/** Faixa "Hoje" do modelo: liturgia do dia, dias para a Caminhada e a programação. */
+/** Faixa abaixo do banner: 1º a Caminhada da Ressurreição, 2º a programação e 3º o "Hoje" (liturgia do dia). */
 export function HojeFaixa({ liturgia, cor, hex }: Props) {
   const agora = useRelogio(60_000);
   const dias = agora ? Math.max(0, Math.ceil((CAMINHADA_INICIO - agora.getTime()) / 864e5)) : null;
 
   return (
-    <section className="today max-w-site" aria-label="Hoje">
-      <article className="t-card litur" id="liturgia">
-        <span className="lit-color" style={{ background: hex }} aria-hidden="true" />
-        <div>
-          <small>{agora ? `Hoje, ${DATA.format(agora)}` : "Hoje"}</small>
-          <h3>{liturgia ?? "Liturgia do dia"}</h3>
-          <p>
-            cor litúrgica <b>{cor}</b>
-          </p>
-        </div>
-        <Link className="btn btn-soft" href="/liturgia">
-          Leituras de hoje
-        </Link>
-      </article>
+    <section className="today today-ordem max-w-site" aria-label="Hoje">
       <a className="t-card cami" href="#eventos">
         <Image src="/modelo/caminhada.webp" alt="" width={64} height={64} />
         <div>
@@ -48,6 +35,19 @@ export function HojeFaixa({ liturgia, cor, hex }: Props) {
           <p>Missa, terços, Ângelus e louvor</p>
         </div>
       </a>
+      <article className="t-card litur" id="liturgia">
+        <span className="lit-color" style={{ background: hex }} aria-hidden="true" />
+        <div>
+          <small>{agora ? `Hoje, ${DATA.format(agora)}` : "Hoje"}</small>
+          <h3>{liturgia ?? "Liturgia do dia"}</h3>
+          <p>
+            cor litúrgica <b>{cor}</b>
+          </p>
+        </div>
+        <Link className="btn btn-soft" href="/liturgia">
+          Leituras de hoje
+        </Link>
+      </article>
     </section>
   );
 }
