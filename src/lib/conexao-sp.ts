@@ -34,6 +34,12 @@ export const EVENTOS_SMP: EventoSP[] = [
 
 export type NoticiaInstagram = { id: string; date: string; title: string; summary: string; u: string };
 
+/**
+ * Foto de cada notícia do Instagram: salve a imagem do post em public/conexao-sp/<código do post>.jpg
+ * (ex.: public/conexao-sp/DfUh2ZFMa19.jpg). Sem o arquivo, o cartão usa a capa ilustrada.
+ */
+export const codigoDoPost = (u: string) => u.match(/\/(?:p|reel)\/([^/]+)/)?.[1] ?? null;
+
 /** Notícias recentes publicadas só no Instagram da diocese (mais novas que as do site). */
 export const NOTICIAS_INSTAGRAM_SMP: NoticiaInstagram[] = [
   {

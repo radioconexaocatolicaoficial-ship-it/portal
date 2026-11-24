@@ -18,11 +18,23 @@ import { getIgrejaNaMidia } from "@/lib/igreja-na-midia";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { brl, PRODUTOS } from "@/lib/loja";
 import { MATERIAS } from "@/lib/materias";
-import { EVENTOS_SMP, NOTICIAS_INSTAGRAM_SMP } from "@/lib/conexao-sp";
+import { codigoDoPost, EVENTOS_SMP, NOTICIAS_INSTAGRAM_SMP } from "@/lib/conexao-sp";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
 import { JsonLd, radioStationLd } from "@/lib/seo";
 import { STATIONS } from "@/lib/site";
 import "./home.css";
+
+/** Foto salva do post do Instagram (public/conexao-sp/<código>.jpg/.webp/.png), se existir. */
+function fotoDoPost(u: string): string | null {
+  const codigo = codigoDoPost(u);
+  if (!codigo) return null;
+  for (const ext of ["webp", "jpg", "jpeg", "png"]) {
+    if (existsSync(path.join(process.cwd(), "public", "conexao-sp", `${codigo}.${ext}`))) return `/conexao-sp/${codigo}.${ext}`;
+  }
+  return null;
+}
 
 const QUANTAS = 8; // 1 manchete grande + 7 cartões (fecha as linhas de 3 colunas)
 const DATA_CURTA = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", timeZone: "America/Sao_Paulo" });
@@ -74,7 +86,7 @@ export default async function Home() {
       href: n.u,
       externo: true,
       title: n.title,
-      image: null,
+      image: fotoDoPost(n.u),
       when: DATA_CURTA.format(new Date(n.date)).replace(".", ""),
       date: new Date(n.date).toISOString(),
       fonte: "São Miguel Paulista",
