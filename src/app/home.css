@@ -313,3 +313,10 @@
 @media (max-width:1100px){.nd-home .news4{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.nd-home .news4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.nd-home .news4{grid-template-columns:1fr;gap:12px}}
+
+/* Conexão São Paulo: fonte e data menores; fotos mais altas e alinhadas pelo alto, para não cortar a cabeça das pessoas
+   (a foto continua preenchendo toda a área da prévia) */
+.nd-home .news4 .n-body time{font-size:.72rem;letter-spacing:.01em}
+.nd-home .news4 .n-src{font-size:.64rem;padding:4px 8px}
+.nd-home .news4 .n-cover{aspect-ratio:4/3}
+.nd-home .news4 .n-cover img{object-fit:cover;object-position:center 22%}
