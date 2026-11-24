@@ -8,6 +8,7 @@ import { HeroRadio } from "@/components/home/HeroRadio";
 import { HojeFaixa } from "@/components/home/HojeFaixa";
 import { type FiltroNoticia, type NoticiaCapa, NoticiasAbas } from "@/components/home/NoticiasAbas";
 import { ProgramacaoHoje } from "@/components/home/ProgramacaoHoje";
+import { InfoBar } from "@/components/InfoBar";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
 import { PregadoresSection } from "@/components/PregadoresSection";
 import { getAgendaSantos } from "@/lib/agenda-santos";
@@ -113,6 +114,10 @@ export default async function Home() {
 
       <HeroRadio />
       <HojeFaixa liturgia={lit?.liturgia ?? null} cor={cor.label} hex={cor.hex} />
+      {/* Barra de informações em tempo real (tempo, liturgia, câmbio, trânsito, metrô, aeroporto, rodoviárias): cada item abre uma janela */}
+      <div className="nd-infobar">
+        <InfoBar liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
+      </div>
 
       <section className="sec" id="noticias" aria-labelledby="noticias-titulo">
         <div className="max-w-site">

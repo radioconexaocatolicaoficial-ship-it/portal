@@ -257,3 +257,7 @@
 
 /* Faixa abaixo do banner: Caminhada | Programação | Hoje (o cartão da liturgia, mais largo, fica por último) */
 @media (min-width:901px){.nd-home .today.today-ordem{grid-template-columns:1fr 1fr 1.4fr}}
+
+/* Barra de informações em tempo real logo abaixo dos 3 cartões (cada item abre uma janela) */
+.nd-home .nd-infobar{margin-top:18px}
+.nd-home .nd-infobar .cc-info{background:none;border-bottom:0}
