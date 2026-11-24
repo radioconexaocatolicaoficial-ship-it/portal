@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
-import { SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
 import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard";
 import { DiocesesDestaque } from "@/components/missas/DiocesesDestaque";
 import { NovenasDoCalendario } from "@/components/missas/NovenasDoCalendario";
@@ -19,13 +18,6 @@ export const metadata: Metadata = {
     "Horários das missas e confissões na Catedral de São Miguel Arcanjo, sede da Diocese de São Miguel Paulista, com cantos para a missa, leituras do dia, novenas e notícias sobre a Eucaristia.",
   alternates: { canonical: "/missas" },
 };
-
-const SECOES = [
-  { id: "catedrais", label: "Catedral" },
-  { id: "cantos", label: "Cantos e liturgia" },
-  { id: "novenas", label: "Novenas" },
-  { id: "noticias", label: "Notícias" },
-];
 
 const TEMA = /\bmissa|eucarist|santíssimo|adoração|celebração eucarística/i;
 const NOVENA = /\bnovenas?\b/i;
@@ -62,7 +54,6 @@ export default async function MissasPage() {
 
   return (
     <main>
-      <SubMenuBaixada secoes={SECOES} marca="Missas" />
       <PaginaHero selo="Formação" titulo="Missas" intro="Horários das missas e confissões na Catedral de São Miguel Arcanjo, sede da Diocese de São Miguel Paulista, com cantos para a missa, liturgia do dia, novenas e notícias." />
 
       <div className="max-w-site">

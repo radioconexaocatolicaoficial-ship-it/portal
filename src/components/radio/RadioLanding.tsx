@@ -11,7 +11,7 @@ import { ScheduleToday } from "../ScheduleToday";
 import { ShopShowcase } from "../loja/ShopShowcase";
 import { RequestForms } from "./RequestForms";
 import type { Liturgia } from "@/lib/liturgia";
-import { AdvertiseBlock, ContactBlock, LiturgyBible, MediaSection, type Photo, Praca, SectionHead, SectionNav, type Utility, type Video } from "./sections";
+import { AdvertiseBlock, ContactBlock, LiturgyBible, MediaSection, type Photo, Praca, SectionHead, type Utility, type Video } from "./sections";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
 type Props = {
@@ -51,21 +51,6 @@ export function RadioLanding(props: Props) {
   const { station, banner, liveNote, regionNews, regionEvents, regionLabel, regionHref, mascot, heroPhoto } = props;
   const isSP = station.slug === "sao-paulo";
 
-  const nav = [
-    { id: "ao-vivo", label: "Ao vivo" },
-    { id: "praca", label: "Praça" },
-    { id: "programacao", label: "Programação" },
-    { id: "pedidos", label: "Pedidos" },
-    { id: "sobre", label: "Sobre" },
-    { id: "comunidade", label: props.communityTitle },
-    ...(props.partners ? [{ id: "parceiros", label: "Parceiros" }] : []),
-    { id: "liturgia", label: "Liturgia e Bíblia" },
-    { id: "midia", label: "Mídia" },
-    { id: "loja", label: "Loja" },
-    { id: "noticias", label: "Notícias" },
-    { id: "anuncie", label: "Anuncie" },
-    { id: "contato", label: "Contato" },
-  ];
 
   return (
     <main>
@@ -124,7 +109,6 @@ export function RadioLanding(props: Props) {
         </div>
       </section>
 
-      <SectionNav items={nav} color={station.color} />
 
       <div className="max-w-site space-y-16 pt-10">
         {/* Praça: tempo e serviços (topo do site da rádio) */}

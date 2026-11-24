@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
-import { SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
 import { DiocesesDestaque } from "@/components/missas/DiocesesDestaque";
 import { ConteudoBaixada } from "@/components/baixada/ConteudoBaixada";
 import { TopCard } from "@/components/news/Cards";
@@ -28,7 +27,6 @@ export default async function BaixadaSantistaPage() {
 
   return (
     <main>
-      <SubMenuBaixada extras={[{ id: "avisos", label: "Avisos" }]} />
       <PaginaHero selo="Dioceses" titulo="Diocese de Santos" intro="Notícias, agenda, o bispo e a Catedral de Nossa Senhora do Rosário, sede da Diocese de Santos." />
 
       <div className="max-w-site">

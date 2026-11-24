@@ -1,10 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { SecoesCelular } from "../SecoesCelular";
+import { useCallback, useEffect, useState } from "react";
 import type { Diocese, DioceseComDistancia } from "@/lib/dioceses";
-import { PauseIcon, PlayIcon } from "../icons";
-import { usePlayer } from "../player/PlayerProvider";
 
 type Aba = "cidade" | "municipio" | "estado" | "pais";
 const ABAS: { id: Aba; label: string }[] = [
@@ -12,10 +9,6 @@ const ABAS: { id: Aba; label: string }[] = [
   { id: "municipio", label: "Município" },
   { id: "estado", label: "Estado" },
   { id: "pais", label: "País" },
-];
-const SECOES = [
-  { id: "sua-diocese", label: "Sua diocese" },
-  { id: "destaques", label: "Destaques" },
 ];
 
 type Destaque = Diocese & { texto: string; cor: string; noticias?: string };
@@ -84,50 +77,6 @@ function Lista({ dioceses, vazio, destacarPrimeira = true }: { dioceses: (Dioces
         <CartaoDiocese key={d.id} d={d} km={"km" in d ? d.km : undefined} destaque={destacarPrimeira && "km" in d && i === 0} />
       ))}
     </ul>
-  );
-}
-
-/* ---------- Submenu fixo, no estilo do site da rádio ---------- */
-function SubMenu({ atual, aba, irPara }: { atual: string; aba: Aba; irPara: (alvo: string) => void }) {
-  const itens = [...SECOES, ...ABAS.map((a) => ({ id: a.id, label: a.label })), { id: "noticias", label: "Notícias" }];
-  const ativo = atual === "buscar" ? aba : atual;
-  const lista = useRef<HTMLUListElement>(null);
-  const { toggle, isPlaying, isCurrent, status, live } = usePlayer();
-  const tocando = isPlaying(live);
-  useEffect(() => {
-    const ul = lista.current;
-    const el = ul?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (ul && el) ul.scrollTo({ left: el.offsetLeft - (ul.clientWidth - el.clientWidth) / 2, behavior: "smooth" });
-  }, [ativo]);
-  return (
-    <nav aria-label="Navegação das dioceses" className="dio-sub">
-      <div className="dio-sub-inner max-w-site">
-        <span className="dio-sub-marca">
-          <Icone d={I.cruz} className="size-4" /> Dioceses
-        </span>
-        <SecoesCelular itens={itens} atual={ativo} titulo="Dioceses" onIr={irPara} />
-        <ul ref={lista} className="dio-sub-lista">
-          {itens.map((i, n) => (
-            <li key={i.id} className={n === SECOES.length ? "dio-sub-divisor" : undefined}>
-              <a
-                href={`#${i.id}`}
-                className="dio-sub-link"
-                aria-current={ativo === i.id ? "true" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  irPara(i.id);
-                }}
-              >
-                {i.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <button type="button" onClick={() => toggle(live)} className="dio-sub-play" aria-pressed={tocando} aria-label={tocando ? "Pausar a rádio" : "Ouvir a rádio ao vivo"}>
-          {isCurrent(live) && status === "loading" ? <span className="spinner" /> : tocando ? <PauseIcon className="size-4" /> : <PlayIcon className="ml-0.5 size-4" />}
-        </button>
-      </div>
-    </nav>
   );
 }
 
@@ -771,7 +720,6 @@ export function DiocesesMundo({
   children?: React.ReactNode;
 }) {
   const [aba, setAba] = useState<Aba>("cidade");
-  const [atual, setAtual] = useState("sua-diocese");
 
   const irPara = useCallback((alvo: string) => {
     const ehAba = ABAS.some((a) => a.id === alvo);
@@ -805,25 +753,9 @@ export function DiocesesMundo({
     };
   }, [irPara]);
 
-  useEffect(() => {
-    const ids = ["sua-diocese", "destaques", "buscar", "noticias"];
-    const obs = new IntersectionObserver(
-      (entradas) => {
-        const v = entradas.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (v) setAtual(v.target.id);
-      },
-      { rootMargin: "-35% 0px -55% 0px" },
-    );
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) obs.observe(el);
-    });
-    return () => obs.disconnect();
-  }, []);
 
   return (
     <>
-      <SubMenu atual={atual} aba={aba} irPara={irPara} />
       {banner}
       <div className="max-w-site">
         <SuaDiocese totalDioceses={totalDioceses} totalPaises={totalPaises} />
