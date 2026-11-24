@@ -147,7 +147,7 @@ export default async function Home() {
                     </div>
                     <div className="n-body">
                       <h3>{n.title}</h3>
-                      <time>{n.when}</time>
+                      <time>São Miguel Paulista · {n.when}</time>
                     </div>
                   </Link>
                 </li>
