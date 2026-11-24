@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { getAgendaSantos } from "@/lib/agenda-santos";
+import { EVENTOS_SMP } from "@/lib/conexao-sp";
 import { getLiturgia } from "@/lib/liturgia";
 import { MATERIAS } from "@/lib/materias";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
@@ -40,6 +41,13 @@ async function dadosDoApp() {
       t: e.titulo,
       when: `${DIA.format(new Date(`${e.inicio}T12:00:00Z`))}${e.hora ? `, ${hora(e.hora)}` : ""}`,
       u: e.link,
+    })),
+    ...EVENTOS_SMP.map((e) => ({
+      d: `${e.d}T${e.hora.replace(/h(\d*)$/, (_, m: string) => `:${m || "00"}`).padStart(5, "0")}`,
+      who: "Diocese de São Miguel Paulista",
+      t: e.titulo,
+      when: `${DIA.format(new Date(`${e.d}T12:00:00Z`))}, ${e.hora} · ${e.local}`,
+      u: e.u,
     })),
     {
       d: "2027-03-27T00:00",

@@ -320,3 +320,12 @@
 .nd-home .news4 .n-src{font-size:.64rem;padding:4px 8px}
 .nd-home .news4 .n-cover{aspect-ratio:4/3}
 .nd-home .news4 .n-cover img{object-fit:cover;object-position:center 22%}
+
+/* Conexão São Paulo: próximos eventos da diocese abaixo das notícias */
+.nd-home .ev-sp{margin-top:28px}
+.nd-home .ev-sp-titulo{font:900 1.25rem var(--font-nunito),Nunito,sans-serif;color:var(--navy-ink);margin-bottom:12px}
+.nd-home .ev-sp-lista{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nd-home .ev-sp-lista a{height:100%}
+.nd-home .ev-sp-lista .who{text-transform:none;letter-spacing:0;font-size:.78rem}
+.nd-home .ev-sp-lista .when{font-size:.78rem}
+@media (max-width:980px){.nd-home .ev-sp-lista{grid-template-columns:1fr}}

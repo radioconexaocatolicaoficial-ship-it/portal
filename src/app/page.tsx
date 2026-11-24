@@ -6,6 +6,7 @@ import { AppSecao } from "@/components/home/AppSecao";
 import { type EventoItem, EventosCapa } from "@/components/home/EventosCapa";
 import { HeroRadio } from "@/components/home/HeroRadio";
 import { HojeFaixa } from "@/components/home/HojeFaixa";
+import { EventosSP } from "@/components/home/EventosSP";
 import { type FiltroNoticia, type NoticiaCapa, NoticiasAbas } from "@/components/home/NoticiasAbas";
 import { ProgramacaoHoje } from "@/components/home/ProgramacaoHoje";
 import { InfoBar } from "@/components/InfoBar";
@@ -17,6 +18,7 @@ import { getIgrejaNaMidia } from "@/lib/igreja-na-midia";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { brl, PRODUTOS } from "@/lib/loja";
 import { MATERIAS } from "@/lib/materias";
+import { EVENTOS_SMP, NOTICIAS_INSTAGRAM_SMP } from "@/lib/conexao-sp";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
 import { JsonLd, radioStationLd } from "@/lib/seo";
 import { STATIONS } from "@/lib/site";
@@ -59,17 +61,27 @@ export default async function Home() {
 
   // Notícias: foco nas Dioceses de São Miguel Paulista e de Santos e na rádio; depois a Igreja no mundo.
   const smp = news.filter((a) => a.source === "Diocese de São Miguel Paulista").map((a) => paraCapa(a, "smp"));
-  // Destaque "Conexão São Paulo": as 5 mais recentes da diocese, com foto primeiro
-  // Conexão São Paulo: as notícias mais recentes da Diocese de São Miguel Paulista (site oficial)
-  // e da própria rádio, da mais nova para a mais antiga; com foto primeiro
-  const recentesSP = [
-    ...news.filter((a) => a.source === "Diocese de São Miguel Paulista").map((a) => ({ a, fonte: "São Miguel Paulista", f: "smp" as const })),
-    ...MATERIAS.map((a) => ({ a, fonte: "Rádio Conexão Católica", f: "radio" as const })),
-  ].sort((x, y) => y.a.date.localeCompare(x.a.date));
-  const smpDestaque = [...recentesSP.filter((x) => x.a.image), ...recentesSP.filter((x) => !x.a.image)]
-    .slice(0, 5)
-    .sort((x, y) => y.a.date.localeCompare(x.a.date))
-    .map((x) => ({ ...paraCapa(x.a, x.f), fonte: x.fonte }));
+  // Conexão São Paulo: as notícias mais recentes da Diocese de São Miguel Paulista (site oficial e Instagram)
+  // e da própria rádio, da mais nova para a mais antiga.
+  type CartaoSP = { id: string; href: string; externo: boolean; title: string; image: string | null; when: string; date: string; fonte: string; f: "smp" | "radio" };
+  const recentesSP: CartaoSP[] = [
+    ...news
+      .filter((a) => a.source === "Diocese de São Miguel Paulista")
+      .map((a) => ({ ...paraCapa(a, "smp"), externo: false, date: a.date, fonte: "São Miguel Paulista", f: "smp" as const })),
+    ...MATERIAS.map((a) => ({ ...paraCapa(a, "radio"), externo: false, date: a.date, fonte: "Rádio Conexão Católica", f: "radio" as const })),
+    ...NOTICIAS_INSTAGRAM_SMP.map((n) => ({
+      id: n.id,
+      href: n.u,
+      externo: true,
+      title: n.title,
+      image: null,
+      when: DATA_CURTA.format(new Date(n.date)).replace(".", ""),
+      date: new Date(n.date).toISOString(),
+      fonte: "São Miguel Paulista",
+      f: "smp" as const,
+    })),
+  ];
+  const smpDestaque = recentesSP.sort((x, y) => new Date(y.date).getTime() - new Date(x.date).getTime()).slice(0, 5);
   const santos = news.filter((a) => a.source === "Diocese de Santos").map((a) => paraCapa(a, "santos"));
   const radio = MATERIAS.map((a) => paraCapa(a, "radio"));
   const igreja = news.filter((a) => IGREJA.test(a.source) && (a.editoria === "igreja" || a.editoria === "sao-paulo")).map((a) => paraCapa(a, "igreja"));
@@ -103,6 +115,15 @@ export default async function Home() {
       who: "Diocese de Santos",
       title: e.titulo,
       when: `${DIA_EVENTO.format(new Date(`${e.inicio}T12:00:00Z`))}${e.hora ? `, ${e.hora.replace(/^0/, "").replace(":00", "h").replace(":", "h")}` : ""}`,
+    })),
+    ...EVENTOS_SMP.map((e) => ({
+      key: `smp-${e.d}-${e.titulo}`,
+      href: e.u,
+      externo: true,
+      d: e.d,
+      who: "Diocese de São Miguel Paulista",
+      title: e.titulo,
+      when: `${DIA_EVENTO.format(new Date(`${e.d}T12:00:00Z`))}, ${e.hora} · ${e.local}`,
     })),
     {
       key: "caminhada-2027",
@@ -143,7 +164,7 @@ export default async function Home() {
             <ul className="news4">
               {smpDestaque.map((n, i) => (
                 <li key={n.id}>
-                  <Link className="n-card" href={n.href}>
+                  <Link className="n-card" href={n.href} {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}>
                     <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>
                       {n.image ? (
                         <img src={n.image} alt="" loading={i < 2 ? "eager" : "lazy"} referrerPolicy="no-referrer" />
@@ -162,6 +183,7 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+            <EventosSP eventos={EVENTOS_SMP} />
           </div>
         </section>
       )}
