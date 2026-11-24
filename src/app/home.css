@@ -293,3 +293,6 @@
 /* Sombra dos 3 cartões mais curta e suave: não cai mais sobre a barra de informações logo abaixo */
 .nd-home .today .t-card{box-shadow:0 10px 24px -16px rgba(6,26,74,.30)}
 .nd-home .nd-infobar{margin-top:22px}
+
+/* Sem o alfinete de localização na barra (a página já pede a localização ao abrir; as janelas têm o botão) */
+.nd-home .nd-infobar .cc-info-btn{display:none}
