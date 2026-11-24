@@ -72,7 +72,6 @@ export function AbasCelular() {
               {m.filhos && (
                 <ul>
                   {m.filhos
-                    .filter((f) => f.href !== m.href)
                     .map((f) => (
                       <li key={f.href}>
                         <Link href={f.href}>{f.label}</Link>

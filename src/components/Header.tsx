@@ -16,15 +16,16 @@ type Pagina = { href: string; label: string; d: string; filhos?: Pagina[] };
  */
 export const MENU: Pagina[] = [
   { href: "/", label: "Início", d: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
+  // Conexão São Paulo e Conexão Santos com o mesmo modelo: Notícias, Missas na Catedral, Espaço do Músico, Espaço Litúrgico
   {
     href: "/noticias/sao-paulo",
     label: "Conexão São Paulo",
     d: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5",
     filhos: [
-      { href: "/noticias/sao-paulo", label: "Notícias de São Paulo e São Miguel Paulista", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
+      { href: "/noticias/sao-paulo", label: "Notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
       { href: "/missas", label: "Missas na Catedral", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
-      { href: "/dioceses", label: "Dioceses do Brasil e do mundo", d: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z" },
-      { href: "/noticias", label: "Todas as notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
+      { href: "/musicas", label: "Espaço do Músico", d: "M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
+      { href: "/espaco-liturgico", label: "Espaço Litúrgico", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M12 13v5M9.5 15.5h5" },
     ],
   },
   {
@@ -32,8 +33,10 @@ export const MENU: Pagina[] = [
     label: "Conexão Santos",
     d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4",
     filhos: [
-      { href: "/baixada-santista", label: "Diocese de Santos", d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4" },
-      { href: "/noticias/litoral", label: "Notícias de Santos", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
+      { href: "/noticias/litoral", label: "Notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
+      { href: "/baixada-santista#paroquias", label: "Missas na Catedral", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
+      { href: "/musicas", label: "Espaço do Músico", d: "M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
+      { href: "/espaco-liturgico", label: "Espaço Litúrgico", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M12 13v5M9.5 15.5h5" },
     ],
   },
   {
@@ -151,7 +154,6 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
                   {m.filhos && (
                     <ul className="nd-menu-sub">
                       {m.filhos
-                        .filter((f) => f.href !== m.href)
                         .map((f) => (
                           <li key={f.href}>
                             <Link href={f.href} aria-current={ativoEm(path, f.href) ? "page" : undefined}>
