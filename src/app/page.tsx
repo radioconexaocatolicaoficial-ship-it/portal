@@ -93,7 +93,7 @@ export default async function Home() {
       f: "smp" as const,
     })),
   ];
-  const smpDestaque = recentesSP.sort((x, y) => new Date(y.date).getTime() - new Date(x.date).getTime()).slice(0, 5);
+  const smpDestaque = recentesSP.sort((x, y) => new Date(y.date).getTime() - new Date(x.date).getTime()).slice(0, 4);
   const santos = news.filter((a) => a.source === "Diocese de Santos").map((a) => paraCapa(a, "santos"));
   const radio = MATERIAS.map((a) => paraCapa(a, "radio"));
   const igreja = news.filter((a) => IGREJA.test(a.source) && (a.editoria === "igreja" || a.editoria === "sao-paulo")).map((a) => paraCapa(a, "igreja"));
@@ -173,6 +173,8 @@ export default async function Home() {
                 <h2 id="conexao-sp-titulo">Conexão São Paulo</h2>
               </div>
             </div>
+            <div className="conexao-grid">
+              <div className="conexao-esq">
             <ul className="news4">
               {smpDestaque.map((n, i) => (
                 <li key={n.id}>
@@ -195,6 +197,23 @@ export default async function Home() {
               ))}
             </ul>
             <EventosSP eventos={EVENTOS_SMP} />
+              </div>
+              {/* Vídeo vertical da rádio: convite para a visita do Núncio Apostólico (05/12, 19h) */}
+              <figure className="conexao-video">
+                <video
+                  src="/videos/convite-padre-radio-conexao-catolica.mp4"
+                  poster="/videos/convite-padre-radio-conexao-catolica.jpg"
+                  controls
+                  muted
+                  autoPlay
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label="Vídeo: convite especial do Papa Leão XIV para a visita do Núncio Apostólico, 5 de dezembro, 19h, na Catedral de São Miguel Arcanjo"
+                />
+                <figcaption>Convite especial · Rádio Conexão Católica</figcaption>
+              </figure>
+            </div>
           </div>
         </section>
       )}

@@ -329,3 +329,21 @@
 .nd-home .ev-sp-lista .who{text-transform:none;letter-spacing:0;font-size:.78rem}
 .nd-home .ev-sp-lista .when{font-size:.78rem}
 @media (max-width:980px){.nd-home .ev-sp-lista{grid-template-columns:1fr}}
+
+/* Conexão São Paulo: 4 notícias + próximos eventos à esquerda, vídeo vertical da rádio à direita */
+.nd-home .conexao-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.nd-home .conexao-esq{min-width:0}
+.nd-home .conexao-esq .news4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nd-home .conexao-esq .ev-sp-lista{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nd-home .conexao-video{position:sticky;top:calc(var(--topo-h) + 16px);margin:0}
+.nd-home .conexao-video video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:var(--radius);background:var(--navy-900);box-shadow:var(--shadow)}
+.nd-home .conexao-video figcaption{margin-top:8px;font-size:.74rem;color:var(--muted);text-align:center}
+@media (max-width:1100px){
+  .nd-home .conexao-grid{grid-template-columns:minmax(0,1fr) 240px}
+  .nd-home .conexao-esq .news4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nd-home .conexao-esq .ev-sp-lista{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .nd-home .conexao-grid{grid-template-columns:1fr}
+  .nd-home .conexao-video{position:static;max-width:340px;margin:8px auto 0;width:100%}
+}
