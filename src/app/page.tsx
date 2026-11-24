@@ -75,7 +75,7 @@ export default async function Home() {
   const smp = news.filter((a) => a.source === "Diocese de São Miguel Paulista").map((a) => paraCapa(a, "smp"));
   // Conexão São Paulo: as notícias mais recentes da Diocese de São Miguel Paulista (site oficial e Instagram)
   // e da própria rádio, da mais nova para a mais antiga.
-  type CartaoSP = { id: string; href: string; externo: boolean; title: string; image: string | null; when: string; date: string; fonte: string; f: "smp" | "radio" };
+  type CartaoSP = { id: string; href: string; externo: boolean; title: string; summary: string; image: string | null; when: string; date: string; fonte: string; f: "smp" | "radio" };
   const recentesSP: CartaoSP[] = [
     ...news
       .filter((a) => a.source === "Diocese de São Miguel Paulista")
@@ -86,6 +86,7 @@ export default async function Home() {
       href: n.u,
       externo: true,
       title: n.title,
+      summary: n.summary,
       image: fotoDoPost(n.u),
       when: DATA_CURTA.format(new Date(n.date)).replace(".", ""),
       date: new Date(n.date).toISOString(),
@@ -190,6 +191,7 @@ export default async function Home() {
                     </div>
                     <div className="n-body">
                       <h3>{n.title}</h3>
+                      {n.summary && <p>{n.summary}</p>}
                       <time>{n.fonte} · {n.when}</time>
                     </div>
                   </Link>

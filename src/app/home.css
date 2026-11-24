@@ -347,3 +347,7 @@
   .nd-home .conexao-grid{grid-template-columns:1fr}
   .nd-home .conexao-video{position:static;max-width:340px;margin:8px auto 0;width:100%}
 }
+
+/* Conexão São Paulo: título e descrição em todos os cartões */
+.nd-home .news4 .n-body p{font-size:.84rem;line-height:1.45;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:620px){.nd-home .conexao-esq .news4{grid-template-columns:1fr}}

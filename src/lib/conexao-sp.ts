@@ -43,6 +43,27 @@ export const codigoDoPost = (u: string) => u.match(/\/(?:p|reel)\/([^/]+)/)?.[1]
 /** Notícias recentes publicadas só no Instagram da diocese (mais novas que as do site). */
 export const NOTICIAS_INSTAGRAM_SMP: NoticiaInstagram[] = [
   {
+    id: "ig-DgAR9yhBbMK",
+    date: "2026-11-21T12:00:00-03:00",
+    title: "Diocese convida para a 2ª Cantata Diocesana de Natal",
+    summary: "Organizada pela Pastoral da Música Litúrgica, no dia 10 de dezembro, às 19h30, na Catedral de São Miguel Arcanjo. Entrada mediante 1 kg de alimento não perecível.",
+    u: "https://www.instagram.com/p/DgAR9yhBbMK/",
+  },
+  {
+    id: "ig-Df2D45JMmK_",
+    date: "2026-11-17T12:00:00-03:00",
+    title: "Diácono Adamo Fernando Valeque será ordenado presbítero",
+    summary: "A ordenação, por Dom Algacir Munhak, será no sábado, 12 de dezembro, às 10h, na Catedral de São Miguel Arcanjo.",
+    u: "https://www.instagram.com/p/Df2D45JMmK_/",
+  },
+  {
+    id: "ig-Dfrvtl7pr18",
+    date: "2026-11-13T12:00:00-03:00",
+    title: "Núncio Apostólico Dom Giambattista Diquattro visita a diocese",
+    summary: "O representante do Papa no Brasil celebra a Santa Missa no dia 5 de dezembro, às 19h, na Catedral de São Miguel Arcanjo.",
+    u: "https://www.instagram.com/p/Dfrvtl7pr18/",
+  },
+  {
     id: "ig-DfUh2ZFMa19",
     date: "2026-11-04T12:00:00-03:00",
     title: "Dom Algacir Munhak celebra 31 anos de Profissão Religiosa",
