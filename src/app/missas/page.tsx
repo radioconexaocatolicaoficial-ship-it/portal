@@ -3,7 +3,6 @@ import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
 import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard";
 import { DiocesesDestaque } from "@/components/missas/DiocesesDestaque";
-import { MissasPerto, type ParoquiaMissa } from "@/components/missas/MissasPerto";
 import { NovenasDoCalendario } from "@/components/missas/NovenasDoCalendario";
 import { MusicasCard } from "@/components/musicas/MusicasCard";
 import { TopCard } from "@/components/news/Cards";
@@ -11,21 +10,18 @@ import { PaginaHero } from "@/components/PaginaHero";
 import { getAgendaSantos } from "@/lib/agenda-santos";
 import { montarDiocese, PADRAO } from "@/lib/dioceses-destaque";
 import { getLiturgia } from "@/lib/liturgia";
-import { horaTexto, lerHorarios, NOMES_DIA } from "@/lib/missas-horarios";
 import { getCalendario } from "@/lib/musicas";
 import { getAllNews } from "@/lib/news";
-import paroquias from "@/lib/paroquias-santos.json";
 
 export const metadata: Metadata = {
-  title: "Missas: horários perto de você, cantos, liturgia e novenas",
+  title: "Missas na Catedral de São Miguel Paulista: horários, cantos e liturgia",
   description:
-    "Encontre missas perto de você por dia, horário, bairro, cidade ou país. Cantos para cada missa, leituras do dia, novenas das paróquias e notícias sobre a Eucaristia.",
+    "Horários das missas e confissões na Catedral de São Miguel Arcanjo, sede da Diocese de São Miguel Paulista, com cantos para a missa, leituras do dia, novenas e notícias sobre a Eucaristia.",
   alternates: { canonical: "/missas" },
 };
 
 const SECOES = [
-  { id: "catedrais", label: "Sua diocese" },
-  { id: "perto", label: "Perto de você" },
+  { id: "catedrais", label: "Catedral" },
   { id: "cantos", label: "Cantos e liturgia" },
   { id: "novenas", label: "Novenas" },
   { id: "noticias", label: "Notícias" },
@@ -35,41 +31,6 @@ const TEMA = /\bmissa|eucarist|santíssimo|adoração|celebração eucarística/
 const NOVENA = /\bnovenas?\b/i;
 const WHATSAPP_RADIO = "https://wa.me/5511961605164";
 
-const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-/** "Rua X, 28, Jardim Casqueiro - Cubatão - SP | CEP" -> "Jardim Casqueiro" */
-function bairroDe(endereco: string | null, cidade: string) {
-  if (!endereco) return null;
-  const partes = endereco
-    .split("|")[0]
-    .split(/\s+[-–]\s+|,/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const c = semAcento(cidade);
-  const i = partes.findIndex((p) => semAcento(p).startsWith(c));
-  const antes = i >= 0 ? partes.slice(0, i) : partes;
-  return (
-    [...antes]
-      .reverse()
-      .find(
-        (p) =>
-          /[a-zà-ú]{3}/i.test(p) && !/^(rua|r\.|av\.?|avenida|pra[cç]a|travessa|alameda|estrada|rodovia|largo)\b/i.test(p) && !/^(n[º°o.]|\d)/i.test(p) && !/cep|sp\b/i.test(p),
-      ) ?? null
-  );
-}
-
-type Paroquia = {
-  nome: string;
-  cidade: string;
-  telefone: string | null;
-  endereco: string | null;
-  missas: string[];
-  foto?: string | null;
-  link?: string | null;
-  lat?: number;
-  lng?: number;
-};
-
 export default async function MissasPage() {
   const [news, lit, calendario, agenda, diocesesPadrao] = await Promise.all([
     getAllNews(),
@@ -78,39 +39,11 @@ export default async function MissasPage() {
     getAgendaSantos(),
     Promise.all(PADRAO.slice(0, 1).map((id) => montarDiocese(id, null))),
   ]);
-  const lista = paroquias as Paroquia[];
-
-  const perto: ParoquiaMissa[] = lista.map((p) => ({
-    nome: p.nome.trim(),
-    cidade: p.cidade,
-    bairro: bairroDe(p.endereco, p.cidade),
-    endereco: p.endereco?.split("|")[0].trim() ?? null,
-    telefone: p.telefone,
-    foto: p.foto ?? null,
-    link: p.link ?? null,
-    lat: p.lat ?? null,
-    lng: p.lng ?? null,
-    horarios: lerHorarios(p.missas),
-  }));
 
   const noticias = news.filter((a) => TEMA.test(`${a.title} ${a.summary}`));
   const cardsNoticias = [...noticias.filter((a) => a.image), ...noticias.filter((a) => !a.image)].slice(0, 8);
 
-  // Novenas: as semanais das paróquias, as da agenda da diocese e as que estão nas notícias
-  const semanais = lista.flatMap((p) =>
-    p.missas
-      .filter((l) => NOVENA.test(l))
-      .map((l) => {
-        const dia = NOMES_DIA.findIndex((d) => semAcento(l).includes(semAcento(d)));
-        const hora = l.match(/(\d{1,2})\s*h\s*(\d{2})?/);
-        return {
-          titulo: l.split(/,|:/)[0].trim(),
-          onde: `${p.nome.trim()}, ${p.cidade}`,
-          quando: `${dia >= 0 ? `Toda ${NOMES_DIA[dia].toLowerCase()}${dia > 0 && dia < 6 ? "-feira" : ""}` : "Toda semana"}${hora ? `, às ${horaTexto(Number(hora[1]) * 60 + Number(hora[2] ?? 0))}` : ""}`,
-          link: null as string | null,
-        };
-      }),
-  );
+  // Novenas: as da agenda da diocese e as que estão nas notícias
   const daAgenda = agenda
     .filter((e) => NOVENA.test(e.titulo))
     .slice(0, 6)
@@ -124,35 +57,24 @@ export default async function MissasPage() {
         link: e.link as string | null,
       };
     });
-  const novenas = [...daAgenda, ...semanais];
+  const novenas = daAgenda;
   const noticiasNovena = news.filter((a) => NOVENA.test(`${a.title} ${a.summary}`)).slice(0, 4);
 
   return (
     <main>
       <SubMenuBaixada secoes={SECOES} marca="Missas" />
-      <PaginaHero selo="Formação" titulo="Missas" intro="Horários das missas na diocese da sua região e nas igrejas perto de você, cantos para a missa, liturgia do dia, novenas e notícias." />
+      <PaginaHero selo="Formação" titulo="Missas" intro="Horários das missas e confissões na Catedral de São Miguel Arcanjo, sede da Diocese de São Miguel Paulista, com cantos para a missa, liturgia do dia, novenas e notícias." />
 
       <div className="max-w-site">
 
         <section id="catedrais" className="dio-secao dio-secao-topo" aria-labelledby="mi-catedrais-t">
           <div className="section-title" style={{ "--ed": "var(--ouro-2)" } as React.CSSProperties}>
             <h2 id="mi-catedrais-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
-              Missas na diocese da sua região
+              Missas na Catedral de São Miguel Paulista
             </h2>
             <OuvirSecao />
           </div>
-          <DiocesesDestaque inicial={diocesesPadrao.filter((d) => d !== null)} />
-        </section>
-
-        <section id="perto" className="dio-secao" aria-labelledby="mi-perto-t">
-          <div className="section-title" style={{ "--ed": "var(--lit)" } as React.CSSProperties}>
-            <h2 id="mi-perto-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
-              Missas perto de você
-            </h2>
-            <OuvirSecao />
-          </div>
-          <p className="mt-2 max-w-[62ch] text-[var(--tinta-2)]">Escolha o dia e o horário e busque pelo bairro, pela cidade, pelo município ou pelo país.</p>
-          <MissasPerto paroquias={perto} />
+          <DiocesesDestaque fixa inicial={diocesesPadrao.filter((d) => d !== null)} />
         </section>
 
         <section id="cantos" className="dio-secao" aria-labelledby="mi-cantos-t">
@@ -171,7 +93,7 @@ export default async function MissasPage() {
         <section id="novenas" className="dio-secao" aria-labelledby="mi-novenas-t">
           <div className="section-title" style={{ "--ed": "var(--ouro-2)" } as React.CSSProperties}>
             <h2 id="mi-novenas-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
-              Novenas nas paróquias
+              Novenas
             </h2>
             <OuvirSecao />
           </div>

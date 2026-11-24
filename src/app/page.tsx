@@ -173,8 +173,8 @@ export default async function Home() {
             <Link className="dio santos" href="/baixada-santista">
               <span className="dio-tag">Baixada Santista</span>
               <h3>Diocese de Santos</h3>
-              <p>Agenda, formação e a vida das comunidades do litoral, com a Conexão Católica Litoral.</p>
-              <span className="dio-go">Ver notícias e paróquias</span>
+              <p>Notícias, agenda, o bispo e a Catedral de Nossa Senhora do Rosário, sede da diocese.</p>
+              <span className="dio-go">Ver notícias e a catedral</span>
             </Link>
           </div>
         </div>

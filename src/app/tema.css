@@ -879,3 +879,8 @@ main:has(> .nd-pg-hero) {
     display: inline-grid;
   }
 }
+
+/* Só o cartão da catedral (Conexão Santos): ocupa a largura toda */
+.mi-diocese-regiao.mi-so-catedral {
+  grid-template-columns: minmax(0, 1fr);
+}

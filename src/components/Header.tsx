@@ -22,7 +22,7 @@ export const MENU: Pagina[] = [
     d: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5",
     filhos: [
       { href: "/noticias/sao-paulo", label: "Notícias de São Paulo e São Miguel Paulista", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
-      { href: "/missas", label: "Missas", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
+      { href: "/missas", label: "Missas na Catedral", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
       { href: "/dioceses", label: "Dioceses do Brasil e do mundo", d: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z" },
       { href: "/noticias", label: "Todas as notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
     ],
@@ -33,8 +33,7 @@ export const MENU: Pagina[] = [
     d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4",
     filhos: [
       { href: "/baixada-santista", label: "Diocese de Santos", d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4" },
-      { href: "/noticias/litoral", label: "Notícias do litoral", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
-      { href: "/radio/litoral", label: "Conexão Católica Litoral", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
+      { href: "/noticias/litoral", label: "Notícias de Santos", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
     ],
   },
   {
@@ -43,8 +42,7 @@ export const MENU: Pagina[] = [
     d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5",
     filhos: [
       { href: "/radio", label: "Rádios Conexão Católica", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
-      { href: "/radio/sao-paulo", label: "Rádio São Paulo ao vivo", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
-      { href: "/radio/litoral", label: "Rádio Litoral ao vivo", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
+      { href: "/radio/sao-paulo", label: "Rádio ao vivo", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
       { href: "/podcasts", label: "Podcasts", d: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" },
     ],
   },

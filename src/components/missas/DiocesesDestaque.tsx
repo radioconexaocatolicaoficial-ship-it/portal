@@ -139,7 +139,19 @@ function CardBispo({ d }: { d: DioceseDestaque }) {
 }
 
 /** A diocese da cidade do aparelho: a catedral à esquerda e o bispo à direita. */
-export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
+export function DiocesesDestaque({
+  inicial,
+  fixa = false,
+  rotuloFixo,
+  semBispo = false,
+}: {
+  inicial: DioceseDestaque[];
+  fixa?: boolean;
+  /** Texto acima do nome da catedral (ex.: "Sede da Diocese de Santos"). */
+  rotuloFixo?: string;
+  /** Esconde o cartão do bispo (quando a página já tem a seção do bispo). */
+  semBispo?: boolean;
+}) {
   const [dioceses, setDioceses] = useState(inicial);
   const [cidade, setCidade] = useState<string | null>(null);
   const [origem, setOrigem] = useState<Origem | null>(null);
@@ -152,7 +164,8 @@ export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
   }, [janela]);
 
   useEffect(() => {
-    if (!("geolocation" in navigator)) return;
+    // Modo fixo: mostra só a diocese recebida, sem pedir a localização.
+    if (fixa || !("geolocation" in navigator)) return;
     let vivo = true;
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
@@ -176,22 +189,22 @@ export function DiocesesDestaque({ inicial }: { inicial: DioceseDestaque[] }) {
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [fixa]);
 
   const d = dioceses[0];
   if (!d) return null;
   // Sem a localização, mostra a diocese da rádio
-  const rotulo = cidade ? "Sua diocese" : "Casa da Rádio Conexão Católica";
+  const rotulo = rotuloFixo ?? (cidade ? "Sua diocese" : "Casa da Rádio Conexão Católica");
 
   return (
     <>
-      <div className="mi-diocese-regiao">
+      <div className={`mi-diocese-regiao${semBispo ? " mi-so-catedral" : ""}`}>
         <CardCatedral
           d={{ ...d, km: null }}
           rotulo={rotulo}
           abrir={(tipo) => setJanela({ tipo, destino: { nome: d.catedral, lat: d.lat, lon: d.lon, cidade: d.sede, endereco: d.endereco } })}
         />
-        <CardBispo d={d} />
+        {!semBispo && <CardBispo d={d} />}
       </div>
       <dialog ref={ref} className="mp-sub-modal" onClick={(e) => e.target === ref.current && setJanela(null)} onClose={() => setJanela(null)}>
         {janela && (

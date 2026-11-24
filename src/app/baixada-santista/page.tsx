@@ -1,35 +1,35 @@
 import type { Metadata } from "next";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
-import { type Paroquia, Paroquias, SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
+import { SubMenuBaixada } from "@/components/baixada/BaixadaSantista";
+import { DiocesesDestaque } from "@/components/missas/DiocesesDestaque";
 import { ConteudoBaixada } from "@/components/baixada/ConteudoBaixada";
 import { TopCard } from "@/components/news/Cards";
 import { PaginaHero } from "@/components/PaginaHero";
 import { getAgendaSantos } from "@/lib/agenda-santos";
 import { getAllNews } from "@/lib/news";
-import paroquias from "@/lib/paroquias-santos.json";
+import { montarDiocese } from "@/lib/dioceses-destaque";
 
 export const metadata: Metadata = {
-  title: "Diocese de Santos: notícias e paróquias da Baixada Santista",
+  title: "Diocese de Santos: notícias, agenda, bispo e catedral",
   description:
-    "Notícias da Diocese de Santos e todas as paróquias da Baixada Santista: Santos, São Vicente, Guarujá, Praia Grande, Cubatão, Bertioga, Itanhaém, Mongaguá e Peruíbe, com endereços e horários de missas.",
+    "Notícias e agenda da Diocese de Santos, o bispo Dom Joaquim Mol e os horários de missa da Catedral de Nossa Senhora do Rosário, sede da diocese.",
   alternates: { canonical: "/baixada-santista" },
 };
 
 const SITE_DIOCESE = "https://www.diocesedesantos.org.br/";
 
 export default async function BaixadaSantistaPage() {
-  const [news, agenda] = await Promise.all([getAllNews(), getAgendaSantos()]);
+  // Diocese de Santos no Wikidata (Q876196): catedral, horários e endereço da sede
+  const [news, agenda, sede] = await Promise.all([getAllNews(), getAgendaSantos(), montarDiocese("Q876196", null)]);
   const hora = (h: string) => h.replace(/^0/, "").replace(":00", "h").replace(":", "h");
   const santos = news.filter((a) => a.source === "Diocese de Santos");
   const comFoto = [...santos.filter((a) => a.image), ...santos.filter((a) => !a.image)];
   const cards = comFoto.slice(0, comFoto.length >= 8 ? 8 : comFoto.length >= 4 ? 4 : comFoto.length);
-  const lista = paroquias as Paroquia[];
-  const cidades = new Set(lista.map((p) => p.cidade)).size;
 
   return (
     <main>
       <SubMenuBaixada extras={[{ id: "avisos", label: "Avisos" }]} />
-      <PaginaHero selo="Dioceses" titulo="Diocese de Santos" intro={<>Notícias, agenda e as {lista.length} paróquias das {cidades} cidades da Baixada Santista, com a Conexão Católica Litoral.</>} />
+      <PaginaHero selo="Dioceses" titulo="Diocese de Santos" intro="Notícias, agenda, o bispo e a Catedral de Nossa Senhora do Rosário, sede da Diocese de Santos." />
 
       <div className="max-w-site">
 
@@ -147,12 +147,11 @@ export default async function BaixadaSantistaPage() {
         <section id="paroquias" className="dio-secao" aria-labelledby="bs-paroquias-t">
           <div className="section-title" style={{ "--ed": "#0e7490" } as React.CSSProperties}>
             <h2 id="bs-paroquias-t" className="headline text-[1.6rem] font-extrabold leading-none text-[var(--tinta)]">
-              Paróquias da Diocese de Santos
+              Catedral de Santos, sede da diocese
             </h2>
             <OuvirSecao />
           </div>
-          <p className="text-sm text-[var(--tinta-3)]">Dados do site oficial da Diocese de Santos. Confirme os horários com a paróquia, que podem mudar em feriados e festas.</p>
-          <Paroquias paroquias={lista} />
+          {sede && <DiocesesDestaque fixa semBispo rotuloFixo="Sede da Diocese de Santos" inicial={[sede]} />}
         </section>
       </div>
     </main>
