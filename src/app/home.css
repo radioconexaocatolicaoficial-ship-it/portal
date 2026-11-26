@@ -2008,3 +2008,32 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
   .nd-home .nd-infobar .cc-info-plain .ib-texto{flex:1 1 auto;min-width:0;overflow:hidden}
   .nd-home .nd-infobar .cc-info-plain .ib-texto > span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* =====================================================================
+   Celular (26/11): notícias em cartões grandes, um embaixo do outro, e respiro depois do banner do topo.
+   Usa !important só nas propriedades que regras antigas (cartão em linha com foto de 88px) disputavam.
+   ===================================================================== */
+@media (max-width:760px){
+  .nd-home .n-card{flex-direction:column !important;align-items:stretch !important;border-radius:20px}
+  .nd-home .n-card .n-cover{width:auto !important;margin:0 !important;border-radius:0 !important;aspect-ratio:16/9 !important;flex:none !important;min-height:0 !important;height:auto !important}
+  .nd-home .n-card .n-cover img{object-position:center 30%}
+  .nd-home .n-card:not(.lead-card) .n-src{display:revert}
+  .nd-home .n-card .n-body{padding:16px 16px 18px !important;gap:6px}
+  .nd-home .n-card h3{font-size:1.14rem !important;line-height:1.3}
+  .nd-home .n-card p{font-size:.92rem;line-height:1.5}
+  /* listas de notícias: uma coluna, cartões espaçados */
+  .nd-home :is(.news,.news4,.mundo-lado,.mundo-grid,.evp-sp-grade){display:grid !important;grid-template-columns:1fr !important;grid-template-rows:none !important;gap:16px !important}
+  .nd-home .sec-mundo .mundo-lado > li:nth-child(n+5){display:none}
+  /* carrosséis de notícias: viram lista (até 4 cartões), sem as setas */
+  .nd-home .nc-janela{overflow:visible;margin:0;padding:0}
+  .nd-home .nc-trilho{flex-direction:column;gap:16px;transform:none !important}
+  .nd-home .nc-trilho > li{flex:none !important;width:100%}
+  .nd-home .nc-trilho > li:nth-child(n+5){display:none}
+  .nd-home .nc-trilho .n-cover{aspect-ratio:16/9 !important}
+  .nd-home .shop-acoes:has(.nc-seta){display:none}
+  /* respiro entre o banner do topo e o primeiro bloco */
+  .nd-hero-pg + main section.sec:first-of-type,
+  .nd-hero-pg ~ section.sec:first-of-type,
+  main.nd-home .nd-hero-pg + section.sec{padding-top:36px}
+  .cel-central{margin:20px 12px 0}
+}

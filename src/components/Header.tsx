@@ -96,8 +96,11 @@ export function OuvirAoVivo({ className = "" }: { className?: string }) {
   );
 }
 
-/** Menu lateral (celular e tablet): as 6 seções e as páginas de cada uma. */
-function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLabel: string }) {
+/**
+ * Menu lateral (celular e tablet), minimalista: as seções em lista, e as que têm páginas internas
+ * abrem e fecham numa seta (todas começam fechadas).
+ */
+function Menu({ editorias }: { editorias: NavEditoria[] }) {
   const ref = useRef<HTMLDialogElement>(null);
   const path = usePathname();
   const fechar = () => ref.current?.close();
@@ -129,32 +132,38 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
 
           <OuvirAoVivo className="mt-5 w-full justify-center" />
 
-          <Link href="/liturgia" className="nd-menu-lit">
-            <span className="nd-lit-dot" aria-hidden="true" />
-            {liturgyLabel}
-          </Link>
-
           <nav aria-label="Páginas" className="nd-menu-nav">
             <ul>
               {MENU.map((m, i) => (
                 <li key={m.href + m.label} style={{ "--i": i } as React.CSSProperties}>
-                  <Link href={m.href} className="nd-menu-link" aria-current={ativoEm(path, m.href) ? "page" : undefined}>
-                    <span className="nd-menu-ic">
-                      <Icone d={m.d} />
-                    </span>
-                    {m.label}
-                  </Link>
-                  {m.filhos && (
-                    <ul className="nd-menu-sub">
-                      {m.filhos
-                        .map((f) => (
+                  {m.filhos ? (
+                    <details className="nd-mn-grupo">
+                      <summary className="nd-menu-link" aria-current={ativoEm(path, m.href) || m.filhos.some((f) => ativoEm(path, f.href)) ? "page" : undefined}>
+                        <span className="nd-menu-ic">
+                          <Icone d={m.d} />
+                        </span>
+                        <span className="nd-mn-rotulo">{m.label}</span>
+                        <svg className="nd-mn-seta" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </summary>
+                      <ul className="nd-menu-sub">
+                        {m.filhos.map((f) => (
                           <li key={f.href}>
                             <Link href={f.href} aria-current={ativoEm(path, f.href) ? "page" : undefined}>
                               {f.label}
                             </Link>
                           </li>
                         ))}
-                    </ul>
+                      </ul>
+                    </details>
+                  ) : (
+                    <Link href={m.href} className="nd-menu-link" aria-current={ativoEm(path, m.href) ? "page" : undefined}>
+                      <span className="nd-menu-ic">
+                        <Icone d={m.d} />
+                      </span>
+                      <span className="nd-mn-rotulo">{m.label}</span>
+                    </Link>
                   )}
                 </li>
               ))}
@@ -186,7 +195,7 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
 }
 
 /** Topo azul-marinho com desfoque (modelo MKTCenter): marca, 6 seções, busca e "Ouvir ao vivo". */
-export function Header({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLabel: string }) {
+export function Header({ editorias }: { editorias: NavEditoria[]; liturgyLabel?: string }) {
   const path = usePathname();
   // Uma seção acesa por vez: primeiro a que é a própria página; senão, a primeira que tem a página no submenu.
   const secaoAtual = MENU.find((m) => ativoEm(path, m.href) && (m.href !== "/" || path === "/")) ?? MENU.find((m) => m.filhos?.some((f) => ativoEm(path, f.href)));
@@ -237,7 +246,7 @@ export function Header({ editorias, liturgyLabel }: { editorias: NavEditoria[]; 
             <A11yButton compact className="nd-icone" />
           </span>
           <OuvirAoVivo />
-          <Menu editorias={editorias} liturgyLabel={liturgyLabel} />
+          <Menu editorias={editorias} />
         </div>
       </div>
     </header>

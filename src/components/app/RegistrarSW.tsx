@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+// Carrega em todas as páginas o instalador do app (pedido nativo e links data-instalar)
+import "./instalar";
 
 /** Intervalo mínimo entre duas conferências de versão nova (ao voltar para o app ou à aba). */
 const CONFERIR_A_CADA = 10 * 60_000;

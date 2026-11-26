@@ -974,3 +974,123 @@ main:has(> .nd-hero-pg) {
 .nd-hero-pg .hero-extra {
   margin-top: 18px;
 }
+
+/* ===================== Menu lateral minimalista (26/11) =====================
+   Lista limpa com divisórias finas, ícones sem caixa, submenus fechados atrás de uma seta
+   e as páginas internas em lista simples (sem botões em forma de pílula). */
+dialog.nd-menu .nd-live-btn {
+  min-height: 48px;
+  margin-top: 1rem;
+}
+dialog.nd-menu .nd-menu-nav {
+  margin-top: 1.1rem;
+}
+dialog.nd-menu .nd-menu-nav > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+dialog.nd-menu .nd-menu-nav > ul > li {
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+dialog.nd-menu .nd-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 56px;
+  padding: 0 0.25rem;
+  border-radius: 0;
+  background: none;
+  color: rgb(255 255 255 / 0.92);
+  font-weight: 700;
+  font-size: 1.02rem;
+  cursor: pointer;
+  list-style: none;
+}
+dialog.nd-menu summary.nd-menu-link::-webkit-details-marker {
+  display: none;
+}
+dialog.nd-menu .nd-menu-link:hover,
+dialog.nd-menu .nd-menu-link[aria-current="page"] {
+  background: none;
+  color: var(--gold-300, #ffe07a);
+}
+dialog.nd-menu .nd-menu-ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gold-400, #ffc61a);
+}
+dialog.nd-menu .nd-menu-ic svg {
+  width: 21px;
+  height: 21px;
+}
+dialog.nd-menu .nd-mn-rotulo {
+  flex: 1;
+  min-width: 0;
+}
+dialog.nd-menu .nd-mn-seta {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  opacity: 0.6;
+  transition: rotate 0.2s;
+}
+dialog.nd-menu .nd-mn-grupo[open] .nd-mn-seta {
+  rotate: 180deg;
+  opacity: 1;
+}
+dialog.nd-menu .nd-menu-sub {
+  display: block;
+  list-style: none;
+  margin: -0.25rem 0 0.6rem;
+  padding: 0 0 0 2.15rem;
+}
+dialog.nd-menu .nd-menu-sub li {
+  display: block;
+}
+dialog.nd-menu .nd-menu-sub a {
+  display: block;
+  padding: 0.62rem 0.25rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: rgb(255 255 255 / 0.68);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+dialog.nd-menu .nd-menu-sub a:hover,
+dialog.nd-menu .nd-menu-sub a[aria-current="page"] {
+  background: none;
+  color: var(--gold-300, #ffe07a);
+}
+dialog.nd-menu .nd-menu-editorias {
+  margin-top: 0.4rem;
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 0;
+  background: none;
+}
+dialog.nd-menu .nd-menu-editorias summary {
+  padding: 1rem 0.25rem;
+  color: rgb(255 255 255 / 0.7);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+dialog.nd-menu .nd-menu-ferramentas {
+  margin-top: 1rem;
+  padding-top: 0;
+  border-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.nd-menu .nd-mn-seta {
+    transition: none;
+  }
+}

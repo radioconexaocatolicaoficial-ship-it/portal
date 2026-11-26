@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, Nunito, Source_Serif_4 } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { AbasCelular } from "@/components/AbasCelular";
-import { CartaoApp } from "@/components/app/CartaoApp";
 import { Header } from "@/components/Header";
 import { PlayerBar } from "@/components/player/PlayerBar";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
@@ -85,7 +84,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <PlayerBar />
             <PlayerFixo />
             <AbasCelular />
-            <CartaoApp />
             <RegistrarSW />
             <SecoesAcessiveis />
           </ForaDoPainel>
