@@ -3,7 +3,7 @@ import { metaDe } from "@/lib/seo-paginas";
 import { PaginaConexao, type SecaoConexao } from "@/components/news/PaginaConexao";
 import type { Article } from "@/lib/news";
 
-export const metadata: Metadata = metaDe("/noticias/sao-paulo");
+export const metadata: Metadata = metaDe("/conexaosaopaulo");
 
 const SECOES: SecaoConexao[] = [
   { id: "cnbb", eyebrow: "Igreja no Brasil", titulo: "CNBB", fontes: ["CNBB"], site: "https://www.cnbb.org.br/", rotuloSite: "Site da CNBB" },

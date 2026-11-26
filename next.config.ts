@@ -11,7 +11,11 @@ const nextConfig: NextConfig = {
   experimental: { cpus: 2, webpackMemoryOptimizations: true },
   // O Tailwind é processado pelo postcss.config.mjs (padrão do Next.js), sem regra especial do Turbopack.
   async redirects() {
-    return [{ source: "/diocese-de-santos", destination: "/baixada-santista", permanent: false }];
+    return [
+      { source: "/diocese-de-santos", destination: "/baixada-santista", permanent: false },
+      // Conexão São Paulo ganhou endereço próprio; links antigos e o Google seguem para o novo (permanente).
+      { source: "/noticias/sao-paulo", destination: "/conexaosaopaulo", permanent: true },
+    ];
   },
   // App (PWA) do modelo em /app: página estática em public/app, com os dados do portal via /api/app.
   async rewrites() {

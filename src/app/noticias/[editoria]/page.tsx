@@ -5,7 +5,7 @@ import { EDITORIAS, getNewsByEditoria } from "@/lib/news";
 
 
 export function generateStaticParams() {
-  // São Paulo e Santos (litoral) têm páginas próprias (noticias/sao-paulo e noticias/litoral).
+  // São Paulo e Santos (litoral) têm páginas próprias (/conexaosaopaulo e /noticias/litoral).
   return EDITORIAS.filter((e) => e.slug !== "sao-paulo" && e.slug !== "litoral").map((e) => ({ editoria: e.slug }));
 }
 

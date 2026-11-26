@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { articleHref, EDITORIAS, getAllNews } from "@/lib/news";
 import { PODCASTS } from "@/lib/podcasts";
 import { SITE } from "@/lib/site";
+import { editoriaHref } from "@/lib/rotas";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const news = await getAllNews();
@@ -30,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ).map((e) => ({ ...e, lastModified: agora }));
   return [
     ...fixed,
-    ...EDITORIAS.map((e) => ({ url: url(`/noticias/${e.slug}`), changeFrequency: "hourly" as const, priority: 0.7 })),
+    ...EDITORIAS.map((e) => ({ url: url(editoriaHref(e.slug)), changeFrequency: "hourly" as const, priority: 0.7 })),
     ...PODCASTS.map((p) => ({ url: url(`/podcasts/${p.slug}`), changeFrequency: "weekly" as const, priority: 0.5 })),
     ...news.map((a) => ({ url: url(articleHref(a)), lastModified: a.date, changeFrequency: "weekly" as const, priority: 0.6 })),
   ];

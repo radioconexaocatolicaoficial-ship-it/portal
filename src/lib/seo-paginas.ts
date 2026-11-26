@@ -18,7 +18,7 @@ export const PAGINAS = {
     titulo: "Notícias católicas de hoje",
     descricao: "Notícias católicas atualizadas: Papa e Vaticano, CNBB, dioceses de São Miguel Paulista e Santos, Brasil e mundo pelo olhar da fé. Atualizado a todo momento.",
   },
-  "/noticias/sao-paulo": {
+  "/conexaosaopaulo": {
     titulo: "Notícias católicas de São Paulo",
     descricao: "Notícias católicas de São Paulo: CNBB, Renovação Carismática, Canção Nova SP, Santuário de Aparecida e lançamentos de música católica, atualizadas sempre.",
   },

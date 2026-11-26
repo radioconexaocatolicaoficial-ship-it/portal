@@ -7,6 +7,7 @@ import { useRef } from "react";
 import { A11yButton, ThemeToggle } from "./a11y/Acessibilidade";
 import { SearchIcon } from "./icons";
 import { usePlayer } from "./player/PlayerProvider";
+import { editoriaHref } from "@/lib/rotas";
 
 type Pagina = { href: string; label: string; d: string; filhos?: Pagina[] };
 
@@ -18,11 +19,11 @@ export const MENU: Pagina[] = [
   { href: "/", label: "Início", d: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
   // Conexão São Paulo e Conexão Santos com o mesmo modelo: Notícias, Missas na Catedral, Espaço do Músico, Espaço Litúrgico
   {
-    href: "/noticias/sao-paulo",
+    href: "/conexaosaopaulo",
     label: "Conexão São Paulo",
     d: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5",
     filhos: [
-      { href: "/noticias/sao-paulo", label: "Notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
+      { href: "/conexaosaopaulo", label: "Notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
       { href: "/missas", label: "Missas na Catedral", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
       { href: "/musicas", label: "Espaço do Músico", d: "M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
       { href: "/espaco-liturgico", label: "Espaço Litúrgico", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M12 13v5M9.5 15.5h5" },
@@ -161,7 +162,7 @@ function Menu({ editorias, liturgyLabel }: { editorias: NavEditoria[]; liturgyLa
             <ul>
               {editorias.map((e) => (
                 <li key={e.slug}>
-                  <Link href={`/noticias/${e.slug}`}>
+                  <Link href={editoriaHref(e.slug)}>
                     <span className="size-2.5 shrink-0 rounded-full" style={{ background: e.color }} aria-hidden="true" />
                     {e.name}
                   </Link>

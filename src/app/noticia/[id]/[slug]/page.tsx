@@ -11,6 +11,7 @@ import { SITE } from "@/lib/site";
 import { ReadAloudButton } from "@/components/a11y/Acessibilidade";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { VideoDestaque } from "@/components/destaques/VideoDestaque";
+import { editoriaHref } from "@/lib/rotas";
 
 export async function generateStaticParams() {
   return (await getAllNews()).map((a) => ({ id: a.id, slug: a.slug }));
@@ -42,7 +43,7 @@ export default async function ArticlePage({ params }: PageProps<"/noticia/[id]/[
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[1fr_320px]">
         <article className="min-w-0">
           <nav aria-label="Caminho" className="text-sm">
-            <Link href={`/noticias/${ed.slug}`} className="hover:underline">
+            <Link href={editoriaHref(ed.slug)} className="hover:underline">
               <Kicker article={article} />
             </Link>
           </nav>

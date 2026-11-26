@@ -18,7 +18,7 @@ const TEXTOS: Record<string, { texto: string; cor: string; noticias?: string; si
 };
 
 const NOTICIAS = [
-  { id: "sao-miguel", nome: "Diocese de São Miguel Paulista", regiao: "Zona Leste de São Paulo", site: "https://www.diocesesaomiguel.org.br/", cor: "var(--manto)", regional: "/noticias/sao-paulo" },
+  { id: "sao-miguel", nome: "Diocese de São Miguel Paulista", regiao: "Zona Leste de São Paulo", site: "https://www.diocesesaomiguel.org.br/", cor: "var(--manto)", regional: "/conexaosaopaulo" },
   { id: "santos", nome: "Diocese de Santos", regiao: "Baixada Santista", site: "https://www.diocesedesantos.org.br/", cor: "var(--radio)", regional: "/noticias/litoral" },
 ];
 

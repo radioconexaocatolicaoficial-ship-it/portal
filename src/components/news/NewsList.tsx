@@ -4,6 +4,7 @@ import { ScheduleCard } from "../Rail";
 import { RowCard } from "./Cards";
 import { NewsUpdates } from "./NewsUpdates";
 import { PageHeader } from "../PageHeader";
+import { editoriaHref } from "@/lib/rotas";
 
 export function NewsList({
   title,
@@ -28,7 +29,7 @@ export function NewsList({
           Todas
         </Link>
         {EDITORIAS.map((e) => (
-          <Link key={e.slug} href={`/noticias/${e.slug}`} aria-current={active === e.slug ? "page" : undefined} className="chip">
+          <Link key={e.slug} href={editoriaHref(e.slug)} aria-current={active === e.slug ? "page" : undefined} className="chip">
             {e.name}
           </Link>
         ))}

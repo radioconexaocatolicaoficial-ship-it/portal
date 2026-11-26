@@ -223,7 +223,7 @@ export default async function RadioSaoPauloPage() {
         regionNews={news.filter((a) => !a.isEvent)}
         regionEvents={news.filter((a) => a.isEvent)}
         regionLabel="Notícias de São Paulo"
-        regionHref="/noticias/sao-paulo"
+        regionHref="/conexaosaopaulo"
         mascot="fone"
         heroPhoto={{ src: "/brand/estudio.webp", alt: "Os mascotes da Rádio Conexão Católica no estúdio, com microfones, a Bíblia aberta e a mesa de som" }}
         about={<About />}
