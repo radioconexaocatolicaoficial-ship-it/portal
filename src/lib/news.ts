@@ -110,6 +110,8 @@ const SOURCES: Source[] = [
   { name: "Aleteia", url: "https://pt.aleteia.org/feed/", editoria: "igreja" },
   // Os feeds por seção da Canção Nova repetem o geral; a editoria vem da categoria de cada matéria.
   { name: "Canção Nova", url: "https://noticias.cancaonova.com/feed/", editoria: "brasil", useCategories: true },
+  // Os artigos (notícias mais recentes) são um tipo de publicação à parte, fora do feed principal do site
+  { name: "Canção Nova São Paulo", url: "https://saopaulo.cancaonova.com/artigos/feed/", editoria: "sao-paulo" },
   { name: "Canção Nova São Paulo", url: "https://saopaulo.cancaonova.com/feed/", editoria: "sao-paulo" },
   { name: "Canção Nova São Paulo", url: "https://saopaulo.cancaonova.com/category/eventos/feed/", editoria: "sao-paulo", events: true },
   { name: "Arquidiocese de São Paulo", url: "https://www.arquisp.org.br/feed", editoria: "sao-paulo" },
@@ -436,20 +438,36 @@ async function enrich(list: Article[]): Promise<Article[]> {
   return list.map((a) => prontas.get(a.id) ?? a);
 }
 
+const hostDe = (link: string) => {
+  try {
+    return new URL(link).hostname;
+  } catch {
+    return "";
+  }
+};
+
 async function enrichOne(a: Article): Promise<Article> {
   let link = a.link;
   if (link.includes("news.google.com/")) link = (await resolveGoogleNewsUrl(link)) ?? link;
+  // Sites com listagem conhecida: a miniatura da listagem vale mais que a 1ª imagem do texto (às vezes um enfeite)
+  if (a.image && LISTINGS[hostDe(link)]) {
+    const daListagem = await listingImageFor(link, a.title);
+    if (daListagem) a = { ...a, image: daListagem, imageAlt: null };
+  }
   const needsImage = !a.image;
   const needsSummary = !a.summary;
   if ((!needsImage && !needsSummary) || link.includes("news.google.com/")) return { ...a, link };
   const known = needsImage ? imageFromUrlPattern(link) : null;
   if (known && !needsSummary) return { ...a, link, image: known };
   const meta = await getPageMeta(link);
-  const fromListing = !a.image && !known && !meta.image ? await listingImageFor(link, a.title) : null;
+  // Sites com listagem conhecida (LISTINGS): a miniatura da listagem é a foto certa do post; a imagem de
+  // compartilhamento desses sites costuma ser genérica ou um emoji do texto.
+  const temListagem = Boolean(LISTINGS[hostDe(link)]);
+  const fromListing = !a.image && !known && (temListagem || !meta.image) ? await listingImageFor(link, a.title) : null;
   return {
     ...a,
     link,
-    image: a.image ?? known ?? validImage(meta.image) ?? fromListing,
+    image: a.image ?? known ?? (temListagem ? fromListing ?? validImage(meta.image) : validImage(meta.image) ?? fromListing),
     imageAlt: a.image ? a.imageAlt : !known && meta.image ? meta.imageAlt : null,
     summary: a.summary || (meta.description ? truncate(meta.description, 260) : ""),
   };
@@ -496,6 +514,7 @@ export function articleHref(a: Pick<Article, "id" | "slug">) {
  */
 const LISTINGS: Record<string, string[]> = {
   "saopaulo.cancaonova.com": [
+    "https://saopaulo.cancaonova.com/artigos/",
     "https://saopaulo.cancaonova.com/category/eventos/",
     "https://saopaulo.cancaonova.com/category/eventos/page/2/",
     "https://saopaulo.cancaonova.com/category/noticias/",

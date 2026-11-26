@@ -15,6 +15,8 @@ const SECOES: SecaoConexao[] = [
     fontes: ["Canção Nova São Paulo"],
     site: "https://saopaulo.cancaonova.com/",
     rotuloSite: "Site da Canção Nova SP",
+    // Sempre as notícias mais recentes (feed de artigos do site) e nunca eventos que já passaram
+    semEventosPassados: true,
   },
   { id: "aparecida", eyebrow: "Santuário Nacional", titulo: "Aparecida", fontes: ["A12 Aparecida"], site: "https://www.a12.com/", rotuloSite: "Portal A12" },
   {

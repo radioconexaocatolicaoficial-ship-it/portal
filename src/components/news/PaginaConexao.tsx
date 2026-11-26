@@ -5,6 +5,8 @@ import { type CartaoSP, NoticiasSP } from "@/components/home/NoticiasSP";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
 import { NoticiasCarrossel } from "@/components/news/NoticiasCarrossel";
 import { PaginaHero } from "@/components/PaginaHero";
+import { cacheLife } from "next/cache";
+import { datasDoEvento, diaSP } from "@/lib/data-evento";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
 import { getPageMeta } from "@/lib/page-meta";
 import "../../app/home.css";
@@ -14,6 +16,13 @@ const DATA_CURTA = new Intl.DateTimeFormat("pt-BR", {
   month: "short",
   timeZone: "America/Sao_Paulo",
 });
+
+/** Dia de hoje em São Paulo (AAAA-MM-DD), com o mesmo cache das notícias, para tirar eventos que já passaram. */
+async function hojeEmSP() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 120, expire: 3600 });
+  return diaSP(Date.now());
+}
 
 export type SecaoConexao = {
   id: string;
@@ -28,6 +37,8 @@ export type SecaoConexao = {
   carrossel?: boolean;
   /** Fontes que aparecem antes das outras na seção, mesmo sendo mais antigas. */
   primeiro?: string[];
+  /** Tira da seção as matérias de eventos cuja data (lida no texto) já passou. */
+  semEventosPassados?: boolean;
 };
 
 /** Matérias que não estão na lista geral do portal (ex.: lidas direto do site da diocese): abrem no site de origem. */
@@ -148,13 +159,14 @@ export async function PaginaConexao({
   /** Reordena as matérias de uma seção (ex.: lançamentos de música antes das aulas). */
   ajustar?: (id: string, lista: Article[]) => Article[];
 }) {
-  const news = await getAllNews();
+  const [news, hoje] = await Promise.all([getAllNews(), hojeEmSP()]);
   const FONTES = SECOES.flatMap((s) => s.fontes);
 
   const porFonte = new Map<string, Article[]>(
     await Promise.all(
       SECOES.map(async (s) => {
         const vistos = new Set<string>();
+        const recente = new Date(Date.parse(`${hoje}T00:00:00Z`) - 45 * 86_400_000).toISOString().slice(0, 10);
         const daFonte = [
           ...extras.filter((a) => s.fontes.includes(a.source)),
           ...news.filter((a) => s.fontes.includes(a.source)),
@@ -164,6 +176,15 @@ export async function PaginaConexao({
             if (vistos.has(k)) return false;
             vistos.add(k);
             return true;
+          })
+          // Anúncio de evento que já aconteceu não entra (a data vem do texto: "15 de março", "25/04"...).
+          // A reportagem sobre o evento (publicada no dia ou depois) fica, se for recente.
+          .filter((a) => {
+            if (!s.semEventosPassados) return true;
+            const d = datasDoEvento(a);
+            if (!d || d.fim >= hoje) return true;
+            const pub = diaSP(a.date);
+            return pub >= d.inicio && pub >= recente;
           })
           .sort((a, b) => Number(Boolean(s.primeiro?.includes(b.source))) - Number(Boolean(s.primeiro?.includes(a.source))) || b.date.localeCompare(a.date))
           .slice(0, CANDIDATAS);
