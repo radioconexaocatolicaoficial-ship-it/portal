@@ -35,7 +35,7 @@ export const MENU: Pagina[] = [
     d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4",
     filhos: [
       { href: "/conexaosantos", label: "Notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
-      { href: "/baixada-santista#paroquias", label: "Missas na Catedral", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
+      { href: "/missassantos", label: "Missas na Catedral", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
       { href: "/musicos", label: "Espaço do Músico", d: "M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
       { href: "/liturgia", label: "Espaço Litúrgico", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M12 13v5M9.5 15.5h5" },
     ],

@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/app", destination: "/app/index.html" },
       { source: "/app/", destination: "/app/index.html" },
+      // Missas na Catedral de Santos: a página da Diocese de Santos, que abre na seção de missas, com endereço próprio
+      { source: "/missassantos", destination: "/baixada-santista" },
     ];
   },
   async headers() {

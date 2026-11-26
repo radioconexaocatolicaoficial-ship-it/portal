@@ -108,9 +108,10 @@ export async function Footer() {
         <div className="nd-foot-legal max-w-site">
           <span>© {ano} Rádio Conexão Católica</span>
           <span className="nd-foot-antigo">
-            Já usa o app antigo?{" "}
-            <a href={SITE.appAndroidAntigo} target="_blank" rel="noopener">
-              Versão Android na Play Store
+            Experimente a nova versão{" "}
+            {/* Instala o app ou abre o guia do aparelho (src/components/app/instalar.ts); sem JavaScript, abre /app */}
+            <a href="/app#instalar" data-instalar="">
+              baixando aqui
             </a>
           </span>
           <span>
