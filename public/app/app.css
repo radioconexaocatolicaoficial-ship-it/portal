@@ -361,3 +361,6 @@ h1,h2,h3{font-family:Nunito,sans-serif;line-height:1.1;letter-spacing:-.01em}
 .hc-mapa .leaflet-container{background:#0b1838}
 .hc-credito{margin:0;padding:6px 12px 8px;font-size:.68rem;color:var(--muted)}
 .hc-credito a{color:inherit;text-decoration:underline}
+
+/* Número de ouvintes não aparece no app (nem no cabeçalho do mapa) */
+.hc-mapa [data-hc="mcount"]{display:none}

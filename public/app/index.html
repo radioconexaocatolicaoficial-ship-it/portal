@@ -74,15 +74,15 @@
           <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
           <span class="spin" aria-hidden="true"></span>
         </button>
-        <button class="ctl" id="btn-share-live" aria-label="Compartilhar a rádio"><svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg><small>Enviar</small></button>
+        <button class="ctl" id="btn-share-live" aria-label="Enviar o app da rádio para alguém"><svg viewBox="0 0 24 24"><path d="M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 15V7.5M9 10.5l3-3 3 3M11 18.5h2"/></svg><small>Enviar app</small></button>
       </div>
       <div class="glass next-card">
         <div><small>A seguir</small><b id="lv-next">—</b></div>
         <button class="bell" id="lv-bell" aria-label="Criar lembrete diário deste programa"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Lembrar</button>
       </div>
-      <!-- Dados ao vivo do servidor da rádio (widgets HoostCast): música tocando com capa e ouvintes agora -->
+      <!-- Dados ao vivo do servidor da rádio (widget HoostCast): música tocando com a capa (sem o número de ouvintes) -->
       <div class="glass hc-card hc-agora" aria-live="polite">
-        <div class="hc-cab"><small>Tocando agora</small><div class="hoostcast" data-widget="listeners" data-color="#ffc61a"></div></div>
+        <div class="hc-cab"><small>Tocando agora</small></div>
         <div class="hoostcast" data-widget="song" data-color="#ffc61a"></div>
       </div>
       <div class="qa">

@@ -135,7 +135,8 @@ function arrumarTitulos(raiz) {
   });
 }
 new MutationObserver(() => arrumarTitulos(document)).observe($('#screens'), { childList: true, subtree: true, characterData: true });
-$('#btn-share-live').addEventListener('click', () => share(`Estou ouvindo “${onAir().cur.t}” na Rádio Conexão Católica. Ouça também 🙏`));
+// Enviar app: convida para baixar o app; o link abre o /app já oferecendo a instalação
+$('#btn-share-live').addEventListener('click', () => share(`Baixe o app da Rádio Conexão Católica e ouça “${onAir().cur.t}” ao vivo. É grátis e não precisa de loja 🙏`, CONFIG.appUrl + '#instalar'));
 
 /* ---------- Hoje ---------- */
 const bells = new Set(store.get('bells', []));
@@ -227,9 +228,9 @@ function renderMais() {
 }
 function setDio(d) { store.set('dio', d); feedF = 'all'; renderMais(); renderStories(); renderFeed(); }
 $('#seg-dio').addEventListener('click', e => { const b = e.target.closest('[data-dio]'); if (!b) return; haptic(); setDio(b.dataset.dio); toast('Notícias personalizadas para ' + (b.dataset.dio === 'todas' ? 'as duas dioceses' : FILTER_LABEL[b.dataset.dio])); });
-async function share(text = 'Baixe o app da Rádio Conexão Católica: rádio ao vivo, liturgia do dia e notícias das dioceses 🙏') {
+async function share(text = 'Baixe o app da Rádio Conexão Católica: rádio ao vivo, liturgia do dia e notícias das dioceses 🙏', url = CONFIG.appUrl) {
   haptic();
-  const data = { title: 'Rádio Conexão Católica', text, url: CONFIG.appUrl };
+  const data = { title: 'Rádio Conexão Católica', text, url };
   if (navigator.share) { try { await navigator.share(data); } catch {} } else { try { await navigator.clipboard.writeText(text + ' ' + data.url); toast('Link copiado!'); } catch { toast(data.url); } }
 }
 $('#hdr-share').addEventListener('click', () => share()); $('#mais-share').addEventListener('click', () => share());
