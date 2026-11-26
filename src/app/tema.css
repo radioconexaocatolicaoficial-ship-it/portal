@@ -1094,3 +1094,23 @@ dialog.nd-menu .nd-menu-ferramentas {
     transition: none;
   }
 }
+/* Ferramentas do menu (tema e acessibilidade): botões redondos iguais, fundo escuro translúcido e ícone dourado */
+dialog.nd-menu .nd-menu-ferramentas > :is(.a11y-btn, .a11y-icon-btn) {
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  color: var(--gold-300, #ffe07a);
+}
+dialog.nd-menu .nd-menu-ferramentas > :is(.a11y-btn, .a11y-icon-btn):hover {
+  background: rgb(255 255 255 / 0.14);
+}
+/* A janela de acessibilidade abre a partir do menu: mantém as cores dela (sem herdar o texto branco do menu) */
+dialog.nd-menu .nd-menu-ferramentas > .a11y-panel {
+  color: var(--tinta);
+}
