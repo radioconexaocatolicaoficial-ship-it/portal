@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       { source: "/musicas", destination: "/musicos", permanent: true },
       // A Liturgia diária virou o Espaço Litúrgico, em /liturgia (leituras, oração do dia, santo e homilia)
       { source: "/espaco-liturgico", destination: "/liturgia", permanent: true },
+      // Aba Espaço do Músico da Formação: a grafia com acento leva ao endereço sem acento
+      { source: "/forma%C3%A7%C3%A3omusicos", destination: "/formacaomusicos", permanent: true },
     ];
   },
   // App (PWA) do modelo em /app: página estática em public/app, com os dados do portal via /api/app.

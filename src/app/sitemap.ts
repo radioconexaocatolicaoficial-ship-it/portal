@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/catequese"), changeFrequency: "weekly", priority: 0.7 },
     { url: url("/pastorais"), changeFrequency: "weekly", priority: 0.7 },
     { url: url("/formacao"), changeFrequency: "weekly", priority: 0.7 },
+    ...["/liturgiadiaria", "/bibliacatolica", "/missascatedrais", "/formacaomusicos"].map((p) => ({ url: url(p), changeFrequency: "daily" as const, priority: 0.7 })),
     { url: url("/terco"), changeFrequency: "daily", priority: 0.8 },
     ] as MetadataRoute.Sitemap
   ).map((e) => ({ ...e, lastModified: agora }));

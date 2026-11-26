@@ -56,7 +56,11 @@ export const MENU: Pagina[] = [
 
 export type NavEditoria = { slug: string; name: string; color: string };
 
+// Endereços das abas da Formação: o item "Formação" do menu fica marcado neles também
+const ABAS_FORMACAO = ["/liturgiadiaria", "/bibliacatolica", "/missascatedrais", "/catequese", "/podcasts", "/formacaomusicos"];
+
 const ativoEm = (path: string, link: string) => {
+  if (link === "/formacao" && ABAS_FORMACAO.some((a) => path === a || path.startsWith(a + "/"))) return true;
   const href = link.split("#")[0]; // "/baixada-santista#paroquias" vale para a página /baixada-santista
   return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
 };

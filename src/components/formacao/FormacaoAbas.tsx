@@ -3,8 +3,10 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 export type AbaFormacao = {
-  /** Âncora da primeira seção da aba: vira o endereço (#id) ao abrir a aba. */
+  /** Âncora da primeira seção da aba (links como #id abrem a aba). */
   id: string;
+  /** Endereço próprio da aba (ex.: /bibliacatolica): vira o endereço ao abrir a aba. */
+  rota?: string;
   rotulo: string;
   /** Frase curta do card. */
   descricao: string;
@@ -19,21 +21,32 @@ export type AbaFormacao = {
 const EVENTO = "formacao:aba";
 const assinar = (avisar: () => void) => {
   window.addEventListener("hashchange", avisar);
+  window.addEventListener("popstate", avisar);
   window.addEventListener(EVENTO, avisar);
   return () => {
     window.removeEventListener("hashchange", avisar);
+    window.removeEventListener("popstate", avisar);
     window.removeEventListener(EVENTO, avisar);
   };
 };
-const lerHash = () => decodeURIComponent(window.location.hash.slice(1));
+/** Endereço atual: caminho + "#" + âncora (o caminho escolhe a aba; a âncora, a seção). */
+const lerEndereco = () => `${window.location.pathname}#${decodeURIComponent(window.location.hash.slice(1))}`;
 
 /**
  * Abas da página Formação: cada área fica num painel e só a aba aberta aparece.
  * Os painéis fechados continuam montados (escondidos), para não perder o que a pessoa preencheu.
  */
-export function FormacaoAbas({ abas }: { abas: AbaFormacao[] }) {
-  const hash = useSyncExternalStore(assinar, lerHash, () => "");
-  const ativa = abas.find((a) => a.ancoras.includes(hash)) ?? abas[0];
+export function FormacaoAbas({ abas, inicial }: { abas: AbaFormacao[]; inicial?: string }) {
+  const endereco = useSyncExternalStore(assinar, lerEndereco, () => "#");
+  const i = endereco.indexOf("#");
+  const caminho = endereco.slice(0, i);
+  const hash = endereco.slice(i + 1);
+  // Âncora de uma seção (#biblia) > endereço da aba (/bibliacatolica) > aba pedida pela página > primeira aba
+  const ativa =
+    abas.find((a) => hash && a.ancoras.includes(hash)) ??
+    abas.find((a) => a.rota && a.rota === caminho) ??
+    abas.find((a) => a.id === inicial) ??
+    abas[0];
   const barra = useRef<HTMLDivElement>(null);
   const botoes = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -56,6 +69,13 @@ export function FormacaoAbas({ abas }: { abas: AbaFormacao[] }) {
   }, [hash]);
 
   const abrir = (a: AbaFormacao) => {
+    if (a.rota) {
+      if (a.id !== ativa.id || hash) history.pushState(null, "", a.rota);
+      window.dispatchEvent(new Event(EVENTO));
+      // Sem âncora no endereço, leva até a seção da aba aqui mesmo
+      requestAnimationFrame(() => document.getElementById(a.id)?.scrollIntoView({ block: "start" }));
+      return;
+    }
     if (a.id === ativa.id && hash) return;
     history.pushState(null, "", `#${a.id}`);
     window.dispatchEvent(new Event(EVENTO));

@@ -42,6 +42,22 @@ export const PAGINAS = {
     titulo: "Formação católica",
     descricao: "Formação católica gratuita: liturgia diária, Bíblia, catequese, devocionário, podcasts e Espaço do Músico. Tudo para crescer na fé, num lugar só.",
   },
+  "/liturgiadiaria": {
+    titulo: "Liturgia diária: leituras, santo do dia e orações",
+    descricao: "Liturgia diária de hoje na Formação: leituras da missa, salmo e Evangelho, o santo do dia, o terço e as orações. Para rezar com a Igreja todos os dias.",
+  },
+  "/bibliacatolica": {
+    titulo: "Bíblia católica: os 73 livros para ler e ouvir",
+    descricao: "Bíblia Sagrada católica na Formação: os 73 livros para ler, ouvir e compartilhar, com versículo do dia e os Evangelhos em destaque. Grátis, sem cadastro.",
+  },
+  "/missascatedrais": {
+    titulo: "Missas nas catedrais de São Miguel e de Santos",
+    descricao: "Horários de missa nas catedrais de São Miguel Paulista e de Santos, novenas do calendário e missas perto de você. Para participar da Eucaristia.",
+  },
+  "/formacaomusicos": {
+    titulo: "Formação para músicos católicos",
+    descricao: "Formação litúrgica para músicos: o canto na missa, cada parte da celebração e a busca de mais de 5 mil cantos com letra e cifra. Para ministérios de música.",
+  },
   "/musicos": {
     titulo: "Espaço do Músico: cifras e cantos da missa",
     descricao: "Cantos da missa de cada domingo, cifras que mudam de tom, versão simplificada, salmos com vídeo e repertório para imprimir. Para ministérios de música.",
