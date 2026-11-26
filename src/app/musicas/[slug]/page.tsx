@@ -33,7 +33,7 @@ export default async function MusicaPage({ params }: { params: Promise<{ slug: s
   return (
     <main className="max-w-site pt-6">
       <nav aria-label="Caminho" className="text-sm text-[var(--tinta-2)]">
-        <Link href="/musicas" className="font-semibold text-[var(--acento)] hover:underline">
+        <Link href="/musicos" className="font-semibold text-[var(--acento)] hover:underline">
           Espaço do Músico
         </Link>
       </nav>

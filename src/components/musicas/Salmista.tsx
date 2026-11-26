@@ -175,7 +175,7 @@ export function Salmista({
                 ) : (
                   <p className="mt-4 text-[var(--tinta-2)]">
                     Ainda não há melodias para o salmo deste dia. Use “Salmodiar” ou procure o salmo na{" "}
-                    <Link href="/musicas" className="font-bold text-[var(--acento)] underline">
+                    <Link href="/musicos" className="font-bold text-[var(--acento)] underline">
                       busca de músicas
                     </Link>
                     .

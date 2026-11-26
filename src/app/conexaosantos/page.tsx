@@ -14,7 +14,7 @@ function fotoDoPost(u: string): string | null {
   return null;
 }
 
-export const metadata: Metadata = metaDe("/noticias/litoral");
+export const metadata: Metadata = metaDe("/conexaosantos");
 
 // Diocese de Santos, Vaticano, CNBB e Aparecida: uma linha de 4 cards em carrossel.
 const SECOES: SecaoConexao[] = [

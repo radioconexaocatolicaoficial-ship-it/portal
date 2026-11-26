@@ -22,7 +22,7 @@ export const PAGINAS = {
     titulo: "Notícias católicas de São Paulo",
     descricao: "Notícias católicas de São Paulo: CNBB, Renovação Carismática, Canção Nova SP, Santuário de Aparecida e lançamentos de música católica, atualizadas sempre.",
   },
-  "/noticias/litoral": {
+  "/conexaosantos": {
     titulo: "Notícias da Diocese de Santos",
     descricao: "Notícias da Diocese de Santos e da Baixada Santista, com Vatican News, CNBB, Renovação Carismática e Santuário de Aparecida. Atualizadas a todo momento.",
   },
@@ -42,17 +42,13 @@ export const PAGINAS = {
     titulo: "Formação católica",
     descricao: "Formação católica gratuita: liturgia diária, Bíblia, catequese, devocionário, podcasts e Espaço do Músico. Tudo para crescer na fé, num lugar só.",
   },
-  "/musicas": {
+  "/musicos": {
     titulo: "Espaço do Músico: cifras e cantos da missa",
     descricao: "Cantos da missa de cada domingo, cifras que mudam de tom, versão simplificada, salmos com vídeo e repertório para imprimir. Para ministérios de música.",
   },
-  "/espaco-liturgico": {
-    titulo: "Espaço Litúrgico: leituras e santo do dia",
-    descricao: "Leituras da missa de hoje, salmo, Evangelho, santo e homilia do dia, como no Lecionário, e formação para leitores e comentaristas. Para quem serve no altar.",
-  },
   "/liturgia": {
-    titulo: "Liturgia diária de hoje",
-    descricao: "Liturgia diária de hoje: primeira leitura, salmo responsorial, segunda leitura e Evangelho da missa, com antífonas e orações. Tradução oficial da CNBB.",
+    titulo: "Liturgia diária de hoje: leituras, santo e homilia",
+    descricao: "Liturgia diária de hoje: leituras da missa, salmo, Evangelho, antífonas e oração do dia, santo e homilia, e o Espaço Litúrgico para leitores e comentaristas.",
   },
   "/biblia": {
     titulo: "Bíblia Sagrada católica online",

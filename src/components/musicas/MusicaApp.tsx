@@ -177,7 +177,7 @@ export function MusicaApp({ slug, emJanela = false }: { slug: string; emJanela?:
     return (
       <div className="mt-8 rounded-2xl bg-[var(--nevoa)] p-6">
         <p className="font-semibold">Não encontramos esta música.</p>
-        <Link href="/musicas" className="pill-btn mt-4">
+        <Link href="/musicos" className="pill-btn mt-4">
           Buscar outra música
         </Link>
       </div>
@@ -375,7 +375,7 @@ export function MusicaApp({ slug, emJanela = false }: { slug: string; emJanela?:
             </section>
           )}
           {!emJanela && (
-            <Link href="/musicas" className="pill-btn w-full justify-center">
+            <Link href="/musicos" className="pill-btn w-full justify-center">
               Buscar outra música
             </Link>
           )}

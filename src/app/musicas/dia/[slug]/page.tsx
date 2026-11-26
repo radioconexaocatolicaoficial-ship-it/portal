@@ -30,7 +30,7 @@ export default async function DiaPage({ params }: { params: Promise<{ slug: stri
   return (
     <main className="max-w-site pt-6">
       <nav aria-label="Caminho" className="text-sm">
-        <Link href="/musicas" className="font-semibold text-[var(--acento)] hover:underline">
+        <Link href="/musicos" className="font-semibold text-[var(--acento)] hover:underline">
           Espaço do Músico
         </Link>
       </nav>

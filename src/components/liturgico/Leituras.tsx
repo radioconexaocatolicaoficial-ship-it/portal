@@ -149,6 +149,22 @@ export function Leituras({
         </section>
       ),
     });
+  // Oração do dia (coleta): vinha da antiga página /liturgia, que agora é o Espaço Litúrgico
+  if (dados.oracoes?.coleta)
+    blocos.push({
+      chave: "oracao-dia",
+      conteudo: (
+        <section id="oracao-do-dia" className="el-bloco" aria-labelledby="t-oracao-dia">
+          <div className="el-bloco-cab">
+            <h2 id="t-oracao-dia">Oração do dia</h2>
+            <span className="el-quem">Sacerdote</span>
+            <OuvirSecao />
+          </div>
+          <p className="el-nota">A coleta, rezada pelo sacerdote antes da Liturgia da Palavra.</p>
+          <p className="el-antifona">{dados.oracoes.coleta}</p>
+        </section>
+      ),
+    });
   if (dados.primeira)
     blocos.push({
       chave: "primeira",

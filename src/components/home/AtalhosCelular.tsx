@@ -21,7 +21,7 @@ const ATALHOS: { href: string; nome: string; icone: string; cor: string }[] = [
   { href: "/biblia", nome: "Bíblia", cor: "#8a5a2b", icone: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" },
   { href: "/missas", nome: "Missas", cor: "#e2463b", icone: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5" },
   { href: "/eventos", nome: "Eventos", cor: "#0b8fa3", icone: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
-  { href: "/musicas", nome: "Músicas", cor: "#f5a400", icone: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
+  { href: "/musicos", nome: "Músicas", cor: "#f5a400", icone: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
   { href: "/conexaosaopaulo", nome: "Notícias", cor: "#1b5fd1", icone: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
 ];
 

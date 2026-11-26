@@ -43,10 +43,10 @@ const EVENTS = [
 const CAMINHADA = new Date('2027-03-27T00:00:00-03:00');
 
 const FORMACAO = [
-  { t: 'Liturgia diária', d: 'Leituras, salmo e Evangelho de cada dia.', u: '/espaco-liturgico', c: '#1aa65a', ic: '<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 8h6M8 12h6"/>' },
+  { t: 'Liturgia diária', d: 'Leituras, salmo e Evangelho de cada dia.', u: '/liturgia#leituras', c: '#1aa65a', ic: '<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 8h6M8 12h6"/>' },
   { t: 'Catequese', d: 'A fé explicada de forma simples, para todas as idades.', u: '/catequese', c: '#1b5fd1', ic: '<circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>' },
   { t: 'Podcasts', d: 'Formação para ouvir no caminho, enquanto navega.', u: '/podcasts', c: '#7a3fb8', ic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/>' },
-  { t: 'Espaço do Músico', d: 'Cantos da missa de cada domingo e festa.', u: '/musicas', c: '#f5a400', ic: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
+  { t: 'Espaço do Músico', d: 'Cantos da missa de cada domingo e festa.', u: '/musicos', c: '#f5a400', ic: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
   { t: 'Missas', d: 'Horários de missas nas paróquias das dioceses.', u: '/missas', c: '#e2463b', ic: '<path d="M12 2v6M9 5h6"/><path d="M5 22V12l7-4 7 4v10"/><path d="M10 22v-5h4v5"/>' },
   { t: 'Pastorais', d: 'Encontre sua pastoral e sirva na sua comunidade.', u: '/pastorais', c: '#0b8fa3', ic: '<circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.2c3 .2 6 1.8 6 5.8"/>' },
 ];

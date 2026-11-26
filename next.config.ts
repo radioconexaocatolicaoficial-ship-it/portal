@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
       { source: "/diocese-de-santos", destination: "/baixada-santista", permanent: false },
       // Conexão São Paulo ganhou endereço próprio; links antigos e o Google seguem para o novo (permanente).
       { source: "/noticias/sao-paulo", destination: "/conexaosaopaulo", permanent: true },
+      { source: "/noticias/litoral", destination: "/conexaosantos", permanent: true },
+      // Espaço do Músico em /musicos (as páginas de cada música continuam em /musicas/<nome>, junto dos dados)
+      { source: "/musicas", destination: "/musicos", permanent: true },
+      // A Liturgia diária virou o Espaço Litúrgico, em /liturgia (leituras, oração do dia, santo e homilia)
+      { source: "/espaco-liturgico", destination: "/liturgia", permanent: true },
     ];
   },
   // App (PWA) do modelo em /app: página estática em public/app, com os dados do portal via /api/app.

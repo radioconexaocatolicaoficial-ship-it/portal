@@ -38,7 +38,7 @@ export function FormacaoCapa({ episodios, programas }: { episodios: Episode[]; p
       <ul className="nd-form-grid">
         <li>
           <button type="button" className="nd-f-card nd-f-botao" onClick={() => setAberta("liturgia")} aria-haspopup="dialog">
-            <Conteudo f={item("/liturgia")} />
+            <Conteudo f={item("/liturgia#leituras")} />
           </button>
         </li>
         <li>
@@ -47,13 +47,13 @@ export function FormacaoCapa({ episodios, programas }: { episodios: Episode[]; p
           </button>
         </li>
         <li>
-          <Link href="/musicas" className="nd-f-card">
-            <Conteudo f={item("/musicas")} />
+          <Link href="/musicos" className="nd-f-card">
+            <Conteudo f={item("/musicos")} />
           </Link>
         </li>
         <li>
-          <Link href="/espaco-liturgico" className="nd-f-card">
-            <Conteudo f={item("/espaco-liturgico")} />
+          <Link href="/liturgia" className="nd-f-card">
+            <Conteudo f={item("/liturgia")} />
           </Link>
         </li>
       </ul>

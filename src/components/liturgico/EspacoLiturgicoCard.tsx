@@ -32,15 +32,15 @@ export function EspacoLiturgicoCard({ lit }: { lit: Liturgia | null }) {
             )}
           </p>
           <div className="ec-card-botoes">
-            <Link href="/espaco-liturgico#leituras" className="pill-btn pill-gold">
+            <Link href="/liturgia#leituras" className="pill-btn pill-gold">
               Leituras de hoje
             </Link>
           </div>
           <p className="el-card-links">
-            <Link href="/espaco-liturgico#formacao" className="ec-card-busca">
+            <Link href="/liturgia#formacao" className="ec-card-busca">
               Formação do leitor
             </Link>
-            <Link href="/espaco-liturgico#lecionario" className="ec-card-busca">
+            <Link href="/liturgia#lecionario" className="ec-card-busca">
               Como no Lecionário
             </Link>
           </p>

@@ -68,7 +68,7 @@ export function MusicasCard({ dias }: { dias: DiaCalendario[] }) {
               </button>
             )}
           </div>
-          <Link href="/musicas" className="ec-card-busca">
+          <Link href="/musicos" className="ec-card-busca">
             Buscar música
           </Link>
         </div>
@@ -204,7 +204,7 @@ function MissaDoDia({
           ) : cel === "erro" || !momentos.length ? (
             <p className="mt-5 text-[var(--tinta-2)]">
               Ainda não há sugestões de cantos para este dia. Procure na{" "}
-              <Link href="/musicas" className="font-bold text-[var(--acento)] underline">
+              <Link href="/musicos" className="font-bold text-[var(--acento)] underline">
                 busca de músicas
               </Link>
               .
@@ -238,7 +238,7 @@ function MissaDoDia({
             <Link href={`/musicas/dia/${dia.s}`} className="pill-btn pill-gold">
               Abrir a missa completa
             </Link>
-            <Link href="/musicas" className="pill-btn">
+            <Link href="/musicos" className="pill-btn">
               Buscar música
             </Link>
           </div>

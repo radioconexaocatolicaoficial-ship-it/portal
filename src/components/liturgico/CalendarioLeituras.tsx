@@ -73,7 +73,7 @@ export function CalendarioLeituras() {
                 return (
                   <Link
                     key={iso}
-                    href={`/espaco-liturgico?dia=${iso}#leituras`}
+                    href={`/liturgia?dia=${iso}#leituras`}
                     className={`ec-card-dia tem${grau ? ` grau-${grau}` : ""}${ehFimDeSemana(iso) ? " fds" : ""}${iso === hoje ? " hoje" : ""}${hoje && iso < hoje ? " antes" : ""}`}
                     aria-label={`${quando}${NOMES_SEMANA[dt.getDay()]}, ${j + 1} de ${MESES[dias.m - 1]}${cel ? `: ${cel}` : ""}${festa && grau ? ` (${NOME_GRAU[grau]})` : ""}. Ver as leituras`}
                   >

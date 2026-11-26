@@ -47,7 +47,7 @@ export function EspacoLiturgico({ soLeituras = false }: { soLeituras?: boolean }
   useEffect(() => {
     const ler = () => {
       setParte(parteDoEndereco());
-      // Dia escolhido no calendário da capa: /espaco-liturgico?dia=aaaa-mm-dd
+      // Dia escolhido no calendário da capa: /liturgia?dia=aaaa-mm-dd
       const dia = new URLSearchParams(window.location.search).get("dia");
       if (dia && /^\d{4}-\d{2}-\d{2}$/.test(dia)) setEscolhido(dia);
     };

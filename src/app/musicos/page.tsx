@@ -9,7 +9,7 @@ import { PaginaHero } from "@/components/PaginaHero";
 import { getCalendario } from "@/lib/musicas";
 import "../home.css";
 
-export const metadata: Metadata = metaDe("/musicas");
+export const metadata: Metadata = metaDe("/musicos");
 
 const ATALHOS = [
   ["#calendario", "Calendário"],
