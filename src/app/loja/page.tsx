@@ -21,7 +21,7 @@ export default function LojaPage() {
         <LojaApp />
 
         <aside className="mt-12 flex flex-col gap-4 rounded-xl bg-[var(--nevoa)] p-6 md:flex-row md:items-center">
-          <MascotAvatar who="sorriso" className="size-16" />
+          <MascotAvatar who="roberto" className="size-16 bg-[linear-gradient(160deg,#2f6bdc,#061a4a)] object-top" />
           <div className="flex-1">
             <h2 className="headline text-xl font-extrabold">Dúvidas sobre um produto?</h2>
             <OuvirSecao />

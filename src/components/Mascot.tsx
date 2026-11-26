@@ -1,8 +1,13 @@
 import { SITE } from "@/lib/site";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
-/** Os dois mascotes da Rádio Conexão Católica. */
+/** Os mascotes da Rádio Conexão Católica. O Roberto é o mascote oficial da rádio. */
 export const MASCOTS = {
+  roberto: {
+    full: "/brand/mascote-roberto.webp",
+    portrait: "/brand/mascote-roberto-retrato.webp",
+    alt: "Roberto, mascote oficial da Rádio Conexão Católica, com camisa polo azul da rádio",
+  },
   fone: {
     full: "/brand/mascote-fone.webp",
     portrait: "/brand/mascote-fone-retrato.webp",
