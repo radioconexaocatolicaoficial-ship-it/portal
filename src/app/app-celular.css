@@ -552,3 +552,43 @@
     animation: none;
   }
 }
+
+/* Player em bolinha no celular (26/11): cápsula mais alta, com respiro nas bordas e entre o texto e os botões */
+@media (width < 48rem) {
+  .nd-bolha-btn {
+    width: 56px;
+    height: 56px;
+  }
+  .nd-bolha-painel {
+    top: -6px;
+    height: 68px;
+    width: calc(100vw - 24px);
+    padding: 0 72px 0 20px;
+    gap: 12px;
+    border-radius: 24px;
+  }
+  .nd-bolha .nd-pl-info {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    line-height: 1.2;
+  }
+  .nd-bolha .nd-pl-info strong {
+    font-size: 0.98rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nd-bolha .nd-pl-info small {
+    font-size: 0.76rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nd-bolha .nd-pl-btn {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+}

@@ -1267,3 +1267,104 @@ dialog.nd-menu .nd-menu-ferramentas > .a11y-panel {
     transition: none;
   }
 }
+
+/* =====================================================================
+   Menu do computador (26/11), no mesmo estilo do menu lateral: ícone em quadradinho azul em cada item,
+   dourado na seção atual; submenu branco com ícones azuis e a página atual em amarelo.
+   ===================================================================== */
+.nd-nav > ul {
+  gap: 4px;
+}
+.nd-nav > ul > li > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+}
+.nd-nav-ic {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: linear-gradient(150deg, #2f7bf0, #1b5fd1);
+  box-shadow: 0 6px 12px -8px rgb(27 95 209 / 0.9);
+  color: #fff;
+}
+.nd-nav-ic svg {
+  width: 16px;
+  height: 16px;
+}
+.nd-nav > ul > li > a[aria-current="page"] .nd-nav-ic {
+  background: linear-gradient(150deg, #ffc934, #f5a400);
+  box-shadow: 0 6px 12px -8px rgb(245 164 0 / 0.9);
+}
+.nd-tem-sub > a::after {
+  margin-left: 2px;
+}
+/* submenu */
+.nd-sub ul {
+  min-width: 280px;
+  padding: 10px;
+  border-radius: 20px;
+  border-color: #e6ecf6;
+}
+.nd-sub a {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: 14px;
+  color: #0b1633;
+}
+.nd-sub a:hover,
+.nd-sub a:focus-visible {
+  background: #f3f6fc;
+}
+.nd-sub-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(150deg, #1b5fd1, #0a2a6e);
+  box-shadow: 0 8px 16px -10px rgb(27 95 209 / 0.9);
+  color: #fff;
+}
+.nd-sub a[aria-current="page"] {
+  background: #fff4d1;
+}
+.nd-sub a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 4px;
+  background: #f5a400;
+}
+.nd-sub a[aria-current="page"] .nd-sub-ic {
+  background: linear-gradient(150deg, #ffc934, #f5a400);
+  box-shadow: 0 8px 16px -10px rgb(245 164 0 / 0.9);
+}
+/* Telas de 1280 a 1599px: mais compacto para os 7 itens e os botões caberem numa linha */
+@media (width < 100rem) {
+  .nd-nav > ul {
+    gap: 0;
+  }
+  .nd-nav > ul > li > a {
+    gap: 5px;
+    padding: 4px 7px 4px 4px;
+    font-size: 0.86rem;
+  }
+  .nd-nav-ic {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+  }
+  .nd-nav-ic svg {
+    width: 14px;
+    height: 14px;
+  }
+  .nd-tem-sub > a::after {
+    margin-left: 0;
+  }
+}

@@ -134,7 +134,32 @@ function arrumarTitulos(raiz) {
     t.textContent = 'Vinheta · Rádio Conexão Católica';
   });
 }
-new MutationObserver(() => arrumarTitulos(document)).observe($('#screens'), { childList: true, subtree: true, characterData: true });
+// Capas: quando o servidor da rádio não tem a capa da música, ele manda o logo da estação. Nesses casos o app
+// busca a capa na internet pelo portal (/api/capa, catálogos do iTunes e do Deezer). As capas já achadas ficam
+// guardadas aqui e são reaplicadas na hora, porque o servidor redesenha a lista a cada 15 segundos.
+const CAPAS = new Map();     // "artista|título" -> url (ou null: sem capa)
+const BUSCANDO = new Map();  // "artista|título" -> promessa
+const semCapa = img => /\/stations\/[^/]+\/logo|notFound\.jpg/i.test(img.getAttribute('src') || '');
+function buscarCapa(a, m) {
+  const k = a + '|' + m;
+  if (!BUSCANDO.has(k)) BUSCANDO.set(k, fetch('/api/capa?' + new URLSearchParams({ a, m }))
+    .then(r => (r.ok ? r.json() : {})).then(d => { CAPAS.set(k, d.capa || null); return d.capa || null; })
+    .catch(() => { BUSCANDO.delete(k); return null; }));
+  return BUSCANDO.get(k);
+}
+function porCapa(img, a, m) {
+  if (!img || !semCapa(img) || !m || /^Vinheta ·/.test(m)) return;
+  const k = a + '|' + m;
+  if (CAPAS.has(k)) { const c = CAPAS.get(k); if (c) img.src = c; return; }
+  img.dataset.capaK = k;
+  buscarCapa(a, m).then(c => { if (c && img.dataset.capaK === k && semCapa(img)) img.src = c; });
+}
+function completarCapas() {
+  document.querySelectorAll('.hc-song').forEach(b => porCapa(b.querySelector('.hc-song-cover'), b.querySelector('.hc-song-artist')?.textContent.trim() || '', b.querySelector('.hc-song-title')?.textContent.trim() || ''));
+  document.querySelectorAll('.hc-lastsongs-item').forEach(li => porCapa(li.querySelector('.hc-lastsongs-cover'), li.querySelector('.hc-lastsongs-art')?.textContent.trim() || '', li.querySelector('.hc-lastsongs-name')?.textContent.trim() || ''));
+}
+new MutationObserver(() => { arrumarTitulos(document); completarCapas(); })
+  .observe($('#screens'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['src'] });
 // Enviar app: convida para baixar o app; o link abre o /app já oferecendo a instalação
 $('#btn-share-live').addEventListener('click', () => share(`Baixe o app da Rádio Conexão Católica e ouça “${onAir().cur.t}” ao vivo. É grátis e não precisa de loja 🙏`, CONFIG.appUrl + '#instalar'));
 

@@ -231,6 +231,9 @@ export function Header({ editorias }: { editorias: NavEditoria[]; liturgyLabel?:
             {MENU.map((m) => (
               <li key={m.href} className={m.filhos ? "nd-tem-sub" : undefined}>
                 <Link href={m.href} aria-current={m === secaoAtual ? "page" : undefined}>
+                  <span className="nd-nav-ic" aria-hidden="true">
+                    <Icone d={m.d} />
+                  </span>
                   {m.label}
                 </Link>
                 {m.filhos && (
@@ -238,7 +241,7 @@ export function Header({ editorias }: { editorias: NavEditoria[]; liturgyLabel?:
                     <ul>
                       {m.filhos.map((f) => (
                         <li key={f.href}>
-                          <Link href={f.href}>
+                          <Link href={f.href} aria-current={ativoEm(path, f.href) ? "page" : undefined}>
                             <span className="nd-sub-ic">
                               <Icone d={f.d} />
                             </span>
