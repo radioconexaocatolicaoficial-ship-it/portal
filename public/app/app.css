@@ -364,3 +364,8 @@ h1,h2,h3{font-family:Nunito,sans-serif;line-height:1.1;letter-spacing:-.01em}
 
 /* Número de ouvintes não aparece no app (nem no cabeçalho do mapa) */
 .hc-mapa [data-hc="mcount"]{display:none}
+
+/* Regra de cores dos botões (26/11): dourado com texto e ícone brancos; branco com ícone azul */
+.portal-btn, .play-xl, .mini-play, .chips button[aria-selected="true"]{color:#fff !important;text-shadow:0 1px 2px rgba(110,55,0,.55);background:linear-gradient(180deg,#ffc934,#f5a400 55%,#e08e00) !important}
+.portal-btn svg, .play-xl svg, .mini-play svg{color:#fff;filter:drop-shadow(0 1px 1px rgba(110,55,0,.45))}
+.btn-w svg{color:#1b5fd1}

@@ -7,6 +7,7 @@ import { useRef } from "react";
 import { A11yButton, ThemeToggle } from "./a11y/Acessibilidade";
 import { SearchIcon } from "./icons";
 import { usePlayer } from "./player/PlayerProvider";
+import { REDES } from "./redes";
 import { editoriaHref } from "@/lib/rotas";
 
 type Pagina = { href: string; label: string; d: string; filhos?: Pagina[] };
@@ -169,6 +170,24 @@ function Menu({ editorias }: { editorias: NavEditoria[] }) {
               ))}
             </ul>
           </nav>
+
+          <section className="nd-mn-redes" aria-labelledby="nd-mn-redes-t">
+            <h2 id="nd-mn-redes-t">Siga a rádio</h2>
+            <ul>
+              {REDES.map((r) => (
+                <li key={r.n}>
+                  <a href={r.u} target="_blank" rel="noopener" className={`nd-mn-rede rede-${r.n.toLowerCase()}`}>
+                    <span className="nd-mn-rede-ic" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" className={r.f ? "f" : undefined}>
+                        {r.s}
+                      </svg>
+                    </span>
+                    {r.n}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
 
           <details className="nd-menu-editorias">
             <summary>Editorias de notícias</summary>

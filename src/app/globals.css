@@ -10202,3 +10202,26 @@ a.mi-novena:hover {
     width: 1.45rem;
   }
 }
+
+/* =====================================================================
+   Regra de cores dos botões (26/11), em todo o portal:
+   - botão colorido (dourado): texto e ícone brancos. Para o branco ficar legível no dourado, a base do
+     degradê fica um pouco mais escura e o texto ganha uma sombra leve;
+   - botão branco: ícone em azul.
+   ===================================================================== */
+:is(.btn-gold, .pill-gold, .nd-live-btn, .big-play, .cel-sug-btn, .banner-radio-btn.ouro, .sl2-play, .ph-play) {
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgb(110 55 0 / 0.55);
+  background-image: linear-gradient(180deg, #ffc934, #f5a400 55%, #e08e00) !important;
+}
+:is(.btn-gold, .pill-gold, .nd-live-btn, .big-play, .cel-sug-btn, .banner-radio-btn.ouro, .sl2-play, .ph-play) svg {
+  color: #fff;
+  filter: drop-shadow(0 1px 1px rgb(110 55 0 / 0.45));
+}
+:is(.shop-seta, .nc-seta, .ib-mais-btn, .carrossel-seta-cal, .btn-soft, .go-aba, .cc-info-plain, .a11y-btn, .chip:not([aria-pressed="true"]):not([aria-selected="true"])) svg {
+  color: #1b5fd1;
+}
+/* ícone dentro de um selo colorido (abas da Formação): branco */
+.nd-home .fm-aba .fm-aba-icone {
+  color: #fff;
+}
