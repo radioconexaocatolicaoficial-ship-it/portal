@@ -19,7 +19,7 @@ const REDES = [
 
 const RADIO = "https://radio.conexaocatolica.com";
 
-const COLUNAS: { titulo: string; links: { nome: string; href: string }[] }[] = [
+const COLUNAS: { titulo: string; links: { nome: string; href: string; instalar?: true }[] }[] = [
   {
     titulo: "Ouça e reze",
     links: [
@@ -47,7 +47,7 @@ const COLUNAS: { titulo: string; links: { nome: string; href: string }[] }[] = [
       { nome: `WhatsApp ${SITE.whatsappLabel}`, href: SITE.whatsapp },
       { nome: "Caminhada da Ressurreição", href: `${RADIO}/caminhada` },
       { nome: "Loja", href: "/loja" },
-      { nome: "Instalar o app", href: "/app" },
+      { nome: "Instalar o app", href: "/app#instalar", instalar: true },
     ],
   },
 ];
@@ -89,6 +89,11 @@ export async function Footer() {
               {c.links.map((l) =>
                 externo(l.href) ? (
                   <a key={l.nome} href={l.href} target="_blank" rel="noopener">
+                    {l.nome}
+                  </a>
+                ) : l.instalar ? (
+                  // Instala o app ou abre o guia do aparelho (src/components/app/instalar.ts); sem JavaScript, abre /app.
+                  <a key={l.nome} href={l.href} data-instalar="">
                     {l.nome}
                   </a>
                 ) : (

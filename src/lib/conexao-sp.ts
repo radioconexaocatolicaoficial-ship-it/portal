@@ -5,7 +5,7 @@
  * Para atualizar: acrescente/retire itens aqui (os eventos que já passaram somem sozinhos da página).
  */
 
-export type EventoSP = { d: string; hora: string; titulo: string; local: string; u: string };
+export type EventoSP = { d: string; hora: string; titulo: string; local: string; u: string; fonte?: string };
 
 /** Próximos eventos anunciados pela diocese (data no formato AAAA-MM-DD). */
 export const EVENTOS_SMP: EventoSP[] = [
@@ -32,6 +32,26 @@ export const EVENTOS_SMP: EventoSP[] = [
   },
 ];
 
+/** Próximos eventos anunciados no Instagram do Padre PH (@padreph_oficial), lidos em 25/11/2026. */
+export const EVENTOS_PADRE_PH: EventoSP[] = [
+  {
+    d: "2026-11-25",
+    hora: "20h",
+    titulo: "Cerco de Jericó: sete voltas com o Santíssimo Sacramento",
+    local: "R. Olho d'Água do Borges, 448, Vila Sílvia",
+    u: "https://www.instagram.com/reel/DgIO5MyRZLI/",
+    fonte: "Padre PH",
+  },
+  {
+    d: "2026-12-06",
+    hora: "12h",
+    titulo: "5ª Marcha com Maria",
+    local: "Concentração na Paróquia Bom Jesus do Cangaíba e saída às 14h para a Basílica de Nossa Senhora da Penha",
+    u: "https://www.instagram.com/p/DfBPz8QN8ef/",
+    fonte: "Padre PH · Paróquia Santa Rita de Cássia",
+  },
+];
+
 export type NoticiaInstagram = { id: string; date: string; title: string; summary: string; u: string };
 
 /**
@@ -39,6 +59,17 @@ export type NoticiaInstagram = { id: string; date: string; title: string; summar
  * (ex.: public/conexao-sp/DfUh2ZFMa19.jpg). Sem o arquivo, o cartão usa a capa ilustrada.
  */
 export const codigoDoPost = (u: string) => u.match(/\/(?:p|reel)\/([^/]+)/)?.[1] ?? null;
+
+/** Último post do Instagram da rádio (@radioconexaocatolicaoficial), usado quando a API ainda não tem chave. */
+export const NOTICIAS_INSTAGRAM_RADIO: NoticiaInstagram[] = [
+  {
+    id: "ig-Df0UbOoRBOq",
+    date: "2026-11-16T21:29:35.000Z",
+    title: "Vigília em São Paulo",
+    summary: "Que noite abençoada na Basílica Nossa Senhora da Penha, em São Paulo, na grande Vigília Canção Nova. A Rádio Conexão Católica fez a cobertura.",
+    u: "https://www.instagram.com/reel/Df0UbOoRBOq/",
+  },
+];
 
 /** Notícias recentes publicadas só no Instagram da diocese (mais novas que as do site). */
 export const NOTICIAS_INSTAGRAM_SMP: NoticiaInstagram[] = [

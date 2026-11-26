@@ -80,11 +80,18 @@
         <div><small>A seguir</small><b id="lv-next">—</b></div>
         <button class="bell" id="lv-bell" aria-label="Criar lembrete diário deste programa"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Lembrar</button>
       </div>
+      <!-- Dados ao vivo do servidor da rádio (widgets HoostCast): música tocando com capa e ouvintes agora -->
+      <div class="glass hc-card hc-agora" aria-live="polite">
+        <div class="hc-cab"><small>Tocando agora</small><div class="hoostcast" data-widget="listeners" data-color="#ffc61a"></div></div>
+        <div class="hoostcast" data-widget="song" data-color="#ffc61a"></div>
+      </div>
       <div class="qa">
         <a class="glass" id="qa-oracao" target="_blank" rel="noopener"><i style="background:linear-gradient(135deg,#7a3fb8,#b56be0)"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></i>Pedir oração</a>
         <a class="glass" id="qa-musica" target="_blank" rel="noopener"><i style="background:linear-gradient(135deg,#f5a400,#ffd24d)"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i>Pedir música</a>
         <a class="glass" id="qa-msg" target="_blank" rel="noopener"><i style="background:linear-gradient(135deg,#1aa65a,#4bd78b)"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg></i>Falar no ar</a>
       </div>
+      <div class="sh"><h3>Últimas músicas</h3><small>tocadas na rádio</small></div>
+      <div class="glass hc-card"><div class="hoostcast" data-widget="lastsongs" data-value="10" data-color="#ffc61a"></div></div>
     </section>
 
     <!-- ===== HOJE ===== -->
@@ -136,6 +143,8 @@
       <div class="seg" id="seg-dio" role="radiogroup">
         <button data-dio="smp" role="radio">São Miguel</button><button data-dio="santos" role="radio">Santos</button><button data-dio="todas" role="radio">As duas</button>
       </div>
+      <div class="sh"><h3>Quem está ouvindo agora</h3><small>ouvintes pelo mundo</small></div>
+      <div class="glass hc-card hc-mapa" id="hc-mapa"></div>
       <div class="sh"><h3>Siga a rádio</h3></div>
       <div class="soc" id="soc"></div>
       <div class="sh"><h3>Mais da Conexão</h3></div>
@@ -191,6 +200,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 <script src="/app/nucleo.js" defer></script>
+<script src="/app/guia-instalar.js" defer></script>
 <script src="/app/app.js" defer></script>
+<script src="https://cast5.hoost.com.br/w/ogvopund/widgets.js" defer></script>
 </body>
 </html>

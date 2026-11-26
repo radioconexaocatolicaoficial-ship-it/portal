@@ -3498,6 +3498,78 @@ body {
   }
 }
 
+/* Folha de impressão das músicas: na tela não aparece; ao imprimir, só ela aparece (sem site, banners nem menus) */
+.folha-impressao {
+  display: none;
+}
+@media print {
+  body:has(> .folha-impressao) > :not(.folha-impressao) {
+    display: none !important;
+  }
+  body:has(> .folha-impressao) {
+    background: #fff !important;
+  }
+  .folha-impressao {
+    display: block;
+    padding: 0;
+    color: #000;
+    background: #fff;
+  }
+  /* Uma música por folha A4: a altura da folha útil limita a música, que se divide em colunas */
+  .fi-musica {
+    box-sizing: border-box;
+    height: 296mm;
+    padding: 14mm 16mm;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+  }
+  .fi-musica:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .fi-musica h2 {
+    flex: none;
+    margin: 0 0 5mm;
+    font: 700 15pt Georgia, serif;
+    color: #000;
+  }
+  .fi-musica h2 span {
+    font-weight: 400;
+    font-size: 11pt;
+  }
+  .fi-colunas {
+    flex: 1;
+    min-height: 0;
+    column-gap: 7mm;
+    column-rule: 1px solid #ddd;
+    column-fill: balance;
+  }
+  .fi-estrofe {
+    margin: 0 0 1.1em;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1em;
+    line-height: 1.3;
+    white-space: pre;
+    overflow: hidden;
+    color: #000;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .fi-letra .fi-estrofe {
+    font-family: Georgia, serif;
+    line-height: 1.45;
+  }
+  .fi-ac {
+    font-weight: 700;
+  }
+  .fi-rf {
+    font-weight: 700;
+  }
+}
+
 /* Celebração do calendário */
 .mp-secao {
   padding: 1.1rem 1.2rem;
@@ -4959,7 +5031,7 @@ details[open] > summary.el-bloco-cab::after {
    Filmes da fé: fileira de capas (6 por tela no computador)
    ===================================================================== */
 .ff {
-  margin-top: 2.5rem;
+  margin-top: 20px;
 }
 .ff-cab {
   display: flex;
@@ -6075,7 +6147,8 @@ details[open] > summary.el-bloco-cab::after {
 .banners-rodape {
   display: grid;
   gap: 1.5rem;
-  margin-top: 4rem;
+  margin-top: 20px;
+  padding-bottom: 40px;
 }
 @media (width >= 48rem) {
   .banners-rodape {

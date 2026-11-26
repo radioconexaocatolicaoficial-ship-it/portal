@@ -23,6 +23,24 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Proteções em todas as páginas. Sem "includeSubDomains" no HSTS para não afetar outros subdomínios.
+        // A política de permissões só libera o que o portal usa (localização para clima e trânsito, tela cheia,
+        // tela acesa do terço, área de transferência e compartilhar), libera o microfone só para o gravador de recados
+        // do servidor da rádio (HoostCast, no app) e bloqueia câmera e pagamentos.
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+          {
+            key: "Permissions-Policy",
+            value: 'camera=(), microphone=(self "https://cast5.hoost.com.br"), payment=(), usb=(), browsing-topics=(), geolocation=(self), fullscreen=(self), screen-wake-lock=(self)',
+          },
+        ],
+      },
+      {
         // O site da rádio (radio.conexaocatolica.com) usa os mesmos cards do topo e lê estas APIs públicas, só de leitura.
         source: "/api/:rota(local|cidade|transporte|transito|liturgia|fluxo|aeroportos|rodoviarias)",
         headers: [

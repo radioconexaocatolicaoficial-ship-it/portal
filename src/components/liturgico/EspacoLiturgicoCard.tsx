@@ -40,8 +40,8 @@ export function EspacoLiturgicoCard({ lit }: { lit: Liturgia | null }) {
             <Link href="/espaco-liturgico#formacao" className="ec-card-busca">
               Formação do leitor
             </Link>
-            <Link href="/espaco-liturgico#paroquia" className="ec-card-busca">
-              Da paróquia
+            <Link href="/espaco-liturgico#lecionario" className="ec-card-busca">
+              Como no Lecionário
             </Link>
           </p>
         </div>

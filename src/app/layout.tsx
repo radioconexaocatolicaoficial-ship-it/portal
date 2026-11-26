@@ -8,6 +8,7 @@ import { PlayerBar } from "@/components/player/PlayerBar";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { ForaDoPainel } from "@/components/ForaDoPainel";
 import { PlayerFixo } from "@/components/player/PlayerFixo";
+import { BannerNasPaginas } from "@/components/home/BannerNasPaginas";
 import { RegistrarSW } from "@/components/app/RegistrarSW";
 import { A11Y_BOOT } from "@/components/a11y/prefs";
 import { SecoesAcessiveis } from "@/components/a11y/SecoesAcessiveis";
@@ -21,7 +22,7 @@ import "./tema.css";
 import "./app-celular.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
-const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", display: "swap" });
+const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serifa", display: "swap" });
 // Identidade do modelo MKTCenter: Nunito nos títulos, Inter no texto.
 const nunito = Nunito({ subsets: ["latin"], weight: ["700", "800", "900"], variable: "--font-nunito", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -29,15 +30,19 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "conexão+ | Portal católico: notícias, rádios ao vivo, Bíblia e liturgia",
-    template: "%s | conexão+",
+    default: "Rádio Conexão Católica ao vivo: web rádio católica 24h",
+    template: "%s | Rádio Conexão Católica",
   },
   description:
-    "conexão+, o portal católico: notícias da Igreja, do Brasil, do mundo, esporte, cinema, entretenimento e educação pelo olhar da fé. Web Rádio Conexão Católica ao vivo, eventos, liturgia diária e podcasts.",
+    "Ouça a Rádio Conexão Católica ao vivo, 24h: música católica, terço, missa e notícias da Igreja, liturgia diária, Bíblia Ave-Maria e eventos em SP e Santos.",
+  applicationName: "Rádio Conexão Católica",
+  keywords: ["rádio católica", "rádio católica ao vivo", "web rádio católica", "Rádio Conexão Católica", "liturgia diária", "terço online", "Bíblia Ave-Maria", "notícias católicas", "Diocese de São Miguel Paulista", "Diocese de Santos"],
+  formatDetection: { telephone: false },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   icons: { icon: "/icons/favicon.png", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Conexão Católica", statusBarStyle: "black-translucent" },
   openGraph: {
-    siteName: "conexão+",
+    siteName: "Rádio Conexão Católica",
     locale: "pt_BR",
     type: "website",
     // Imagem padrão 1200x630 do modelo (as notícias usam a foto da matéria)
@@ -74,6 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Header editorias={EDITORIAS.map(({ slug, name, color }) => ({ slug, name, color }))} liturgyLabel={label} />
           </ForaDoPainel>
           <div id="conteudo">{children}</div>
+          <BannerNasPaginas />
           <ForaDoPainel>
             <Footer />
             <PlayerBar />

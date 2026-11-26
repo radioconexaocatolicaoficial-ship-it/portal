@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import { NewsList } from "@/components/news/NewsList";
 import { getAllNews } from "@/lib/news";
 
-export const metadata: Metadata = {
-  title: "Notícias",
-  description: "Notícias do Vaticano, da Igreja no Brasil, da RCC e da vida de fé, atualizadas ao longo do dia.",
-};
+export const metadata: Metadata = metaDe("/noticias");
 
 export default async function NoticiasPage() {
   const news = await getAllNews();

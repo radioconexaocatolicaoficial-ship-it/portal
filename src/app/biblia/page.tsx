@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import { BibleApp } from "@/components/biblia/BibleApp";
 import { VerseOfDay } from "@/components/biblia/VerseOfDay";
 import { PageHeader } from "@/components/PageHeader";
 
-export const metadata: Metadata = {
-  title: "Bíblia Sagrada católica online",
-  description: "Leia a Bíblia Sagrada católica completa, com os 73 livros: escolha o livro e o capítulo, ajuste a letra e compartilhe versículos no WhatsApp.",
-  alternates: { canonical: "/biblia" },
-};
+export const metadata: Metadata = metaDe("/biblia");
 
 export default function BibliaPage() {
   return (

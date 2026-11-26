@@ -1,0 +1,194 @@
+import { cacheLife } from "next/cache";
+import type { EventoSP, NoticiaInstagram } from "@/lib/conexao-sp";
+
+const SITE = "https://diocesedesantos.org.br";
+
+/**
+ * Últimas publicações do Instagram da Diocese de Santos (@diocesedesantossp),
+ * lidas em 24/11/2026. O perfil público não entrega os posts para o servidor;
+ * a foto de cada um está em public/conexao-santos/<código>.jpg.
+ */
+export const NOTICIAS_INSTAGRAM_SANTOS: NoticiaInstagram[] = [
+  {
+    id: "ig-DgIjHHDFQUr",
+    date: "2026-11-24T18:00:00.000Z",
+    title: "Assembleia do Museu de Arte Sacra de Santos",
+    summary:
+      "A Assembleia Geral Ordinária do Museu de Arte Sacra de Santos foi realizada nesta terça-feira (24), na Cúria Diocesana, com Dom Joaquim Mol e a diretoria da instituição.",
+    u: "https://www.instagram.com/p/DgIjHHDFQUr/",
+  },
+  {
+    id: "ig-DgH569mQ2-a",
+    date: "2026-11-24T12:00:00.000Z",
+    title: "Aniversário natalício do padre Roberto",
+    summary: "A Diocese de Santos celebrou o aniversário natalício do padre Roberto.",
+    u: "https://www.instagram.com/p/DgH569mQ2-a/",
+  },
+];
+
+export type NoticiaSiteSantos = {
+  id: string;
+  href: string;
+  title: string;
+  summary: string;
+  image: string | null;
+  date: string;
+};
+
+const MESES: Record<string, number> = {
+  janeiro: 0,
+  fevereiro: 1,
+  março: 2,
+  marco: 2,
+  abril: 3,
+  maio: 4,
+  junho: 5,
+  julho: 6,
+  agosto: 7,
+  setembro: 8,
+  outubro: 9,
+  novembro: 10,
+  dezembro: 11,
+};
+
+function decodificar(s: string) {
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&hellip;/g, "…");
+}
+
+function dataPt(texto: string) {
+  const m = texto.match(/(\d{1,2}) de ([a-zç]+) de (\d{4})/i);
+  if (!m) return new Date().toISOString();
+  const mes = MESES[m[2].toLowerCase()];
+  if (mes === undefined) return new Date().toISOString();
+  return new Date(Date.UTC(Number(m[3]), mes, Number(m[1]), 15, 0, 0)).toISOString();
+}
+
+function absoluto(src: string) {
+  try {
+    return new URL(src, SITE).href;
+  } catch {
+    return src;
+  }
+}
+
+async function resumoDaMateria(href: string) {
+  try {
+    const r = await fetch(href, { signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
+    if (!r.ok) return "";
+    const html = await r.text();
+    const og = html.match(/property="og:description" content="([^"]*)"/);
+    const texto = decodificar(og?.[1] ?? "").replace(/\s+/g, " ").trim();
+    if (texto.length < 40 || /portal oficial/i.test(texto)) return "";
+    return texto.length > 180 ? `${texto.slice(0, 177).trimEnd()}…` : texto;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * As notícias mais novas do site da Diocese de Santos (a listagem /noticias).
+ * Com `busca`, usa a busca do próprio site (ex.: "carismática" traz as notícias da RCC na diocese).
+ */
+export async function noticiasSiteSantos(busca?: string, limite = 2): Promise<NoticiaSiteSantos[]> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 120, expire: 3600 });
+  try {
+    const r = await fetch(`${SITE}/noticias${busca ? `?q=${encodeURIComponent(busca)}` : ""}`, { signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
+    if (!r.ok) return [];
+    const html = await r.text();
+    const vistas = new Set<string>();
+    const achadas: NoticiaSiteSantos[] = [];
+    for (const bloco of html.matchAll(/<article[\s\S]*?<\/article>/g)) {
+      const href = bloco[0].match(/href="(\/noticias\/[^"?#]+)"/)?.[1];
+      const titulo = bloco[0].match(/<h[23][^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/)?.[1];
+      if (!href || !titulo || vistas.has(href)) continue;
+      vistas.add(href);
+      const img = bloco[0].match(/<img[^>]+src="([^"]+)"/)?.[1] ?? null;
+      const quando = bloco[0].match(/(\d{1,2} de [a-zç]+ de \d{4})/i)?.[1] ?? "";
+      achadas.push({
+        id: href,
+        href: absoluto(href),
+        title: decodificar(titulo.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(),
+        summary: "",
+        image: img ? absoluto(img) : null,
+        date: dataPt(quando),
+      });
+      if (achadas.length >= limite) break;
+    }
+    const resumos = await Promise.all(achadas.map((a) => resumoDaMateria(a.href)));
+    return achadas.map((a, i) => ({ ...a, summary: resumos[i] }));
+  } catch {
+    return [];
+  }
+}
+
+function horaCurta(texto: string) {
+  const m = texto.match(/·\s*(\d{1,2}):(\d{2})/);
+  if (!m) return "o dia todo";
+  const h = Number(m[1]);
+  return m[2] === "00" ? `${h}h` : `${h}h${m[2]}`;
+}
+
+/** Próximos eventos da agenda da Diocese de Santos (este mês e o seguinte). */
+export async function eventosAgendaSantos(): Promise<EventoSP[]> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 120, expire: 3600 });
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const [anoTxt, mesTxt] = hoje.split("-");
+  const ano = Number(anoTxt);
+  const mes = Number(mesTxt);
+  const proxAno = mes === 12 ? ano + 1 : ano;
+  const proxMes = mes === 12 ? 1 : mes + 1;
+  const urls = [mes, proxMes].map((m, i) => {
+    const a = i === 0 ? ano : proxAno;
+    return `${SITE}/eventos?mes=${a}-${String(m).padStart(2, "0")}`;
+  });
+  try {
+    const paginas = await Promise.all(
+      urls.map(async (url) => {
+        const r = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
+        if (!r.ok) return [];
+        const html = await r.text();
+        const inicio = html.indexOf("Eventos de");
+        if (inicio < 0) return [];
+        const fim = html.indexOf("</ul>", inicio);
+        const trecho = html.slice(inicio, fim > inicio ? fim : inicio + 20000);
+        const itens: EventoSP[] = [];
+        for (const bloco of trecho.matchAll(/<li>([\s\S]*?)<\/li>/g)) {
+          const item = bloco[1];
+          const titulo = item.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1];
+          const local = item.match(/text-diocese-gold-dark">([^<]+)</)?.[1];
+          const quando = item.match(/text-stone-500">([^<]+)</)?.[1];
+          if (!titulo || !quando || !/ de [a-zç]+ de \d{4}/i.test(quando)) continue;
+          itens.push({
+            d: dataPt(decodificar(quando)).slice(0, 10),
+            hora: horaCurta(quando),
+            titulo: decodificar(titulo.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(),
+            local: decodificar(local ?? "Diocese de Santos").trim(),
+            u: `${SITE}/eventos`,
+          });
+        }
+        return itens;
+      }),
+    );
+    const vistos = new Set<string>();
+    return paginas
+      .flat()
+      .filter((e) => {
+        const chave = `${e.d}|${e.titulo}`;
+        if (e.d < hoje || vistos.has(chave)) return false;
+        vistos.add(chave);
+        return true;
+      })
+      .sort((a, b) => a.d.localeCompare(b.d) || a.titulo.localeCompare(b.titulo, "pt"));
+  } catch {
+    return [];
+  }
+}

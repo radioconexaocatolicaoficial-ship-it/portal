@@ -81,6 +81,60 @@ function renderLive() {
 $('#qa-oracao').href = waLink('Olá, Rádio Conexão Católica! Meu pedido de oração é: ');
 $('#qa-musica').href = waLink('Olá, Rádio Conexão Católica! Quero pedir a música: ');
 $('#qa-msg').href = waLink('Olá, Rádio Conexão Católica! Estou ouvindo pelo app e quero mandar um recado: ');
+// Pedir música e Falar no ar: abrem aqui mesmo o formulário e o gravador de recado do servidor da rádio (HoostCast).
+// O WhatsApp continua na mesma janela, como opção. Sem o script dos widgets, o link segue para o WhatsApp.
+function abrirWidget(e, tipo, titulo, texto, alt) {
+  if (!window.HoostCast && !document.querySelector('script[src*="hoost.com.br/w/"]')) return;
+  e.preventDefault(); haptic();
+  openSheet(`<h3>${titulo}</h3><p>${texto}</p>
+    <div class="hoostcast hc-form" data-widget="${tipo}" data-color="#f5a400" data-bgcolor="#061a4a" data-height="${tipo === 'listeneraudio' ? 430 : 520}"></div>
+    <a class="btn-o hc-alt" href="${e.currentTarget.href}" target="_blank" rel="noopener">${alt}</a>`);
+  if (tipo === 'listeneraudio') liberarMicrofone();
+}
+// O gravador vem num quadro (iframe) do servidor da rádio, que não pede o microfone: libera só para ele e recarrega o quadro.
+function liberarMicrofone(tentativas = 40) {
+  const f = document.querySelector('#sheet-body .hc-form iframe');
+  if (!f) { if (tentativas > 0) setTimeout(() => liberarMicrofone(tentativas - 1), 100); return; }
+  if (f.getAttribute('allow')) return;
+  f.setAttribute('allow', 'microphone; autoplay');
+  f.src = f.src;
+}
+$('#qa-musica').addEventListener('click', e => abrirWidget(e, 'songrequest', 'Pedir uma música', 'Escolha a música e mande o seu pedido para a rádio.', 'Prefiro pedir pelo WhatsApp'));
+$('#qa-msg').addEventListener('click', e => abrirWidget(e, 'listeneraudio', 'Falar no ar', 'Grave um recado de voz para a rádio. Ele pode ir ao ar!', 'Prefiro mandar pelo WhatsApp'));
+// Mapa de ouvintes: só é montado quando a aba Mais abre (o mapa precisa estar visível para desenhar).
+// O widget usa o fundo de mapa da CARTO, que passou a exigir chave e mostra "API KEY REQUIRED". Por isso o app
+// carrega o Leaflet antes (mesma versão do widget) e troca esse fundo pelo OpenStreetMap, gratuito, com o crédito visível.
+function carregarLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, erro) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = ok; js.onerror = erro; document.head.appendChild(js);
+  });
+}
+function montarMapa() {
+  const m = $('#hc-mapa');
+  if (!m || m.dataset.ok) return;
+  m.dataset.ok = '1';
+  carregarLeaflet().then(() => {
+    const original = L.tileLayer;
+    L.tileLayer = (url, op) => /cartocdn\.com/.test(url) ? original('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }) : original(url, op);
+  }).catch(() => {}).finally(() => {
+    m.innerHTML = '<div class="hoostcast" data-widget="listenersmap" data-color="#ffc61a"></div>' +
+      '<p class="hc-credito">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a></p>';
+  });
+}
+addEventListener('hashchange', () => { if (/^#\/mais/.test(location.hash)) montarMapa(); });
+if (/^#\/mais/.test(location.hash)) addEventListener('load', montarMapa);
+
+// Quando toca uma vinheta, o servidor manda o nome do arquivo ("VH-RADIO-....mp3"): mostra um título legível.
+const ARQUIVO = /\.(mp3|aac|m4a|ogg|wav)\s*$/i;
+function arrumarTitulos(raiz) {
+  raiz.querySelectorAll('.hc-song-title, .hc-lastsongs-name').forEach(t => {
+    if (!ARQUIVO.test(t.textContent)) return;
+    t.textContent = 'Vinheta · Rádio Conexão Católica';
+  });
+}
+new MutationObserver(() => arrumarTitulos(document)).observe($('#screens'), { childList: true, subtree: true, characterData: true });
 $('#btn-share-live').addEventListener('click', () => share(`Estou ouvindo “${onAir().cur.t}” na Rádio Conexão Católica. Ouça também 🙏`));
 
 /* ---------- Hoje ---------- */
@@ -181,18 +235,30 @@ async function share(text = 'Baixe o app da Rádio Conexão Católica: rádio ao
 $('#hdr-share').addEventListener('click', () => share()); $('#mais-share').addEventListener('click', () => share());
 
 /* ---------- Instalação (sem loja) ---------- */
+// O botão aparece sempre que o app não está instalado. Com o pedido nativo do navegador (Android, Chrome, Edge)
+// instala com um toque; nos demais casos (iPhone, Mac, Firefox, Samsung, WhatsApp/Instagram/Facebook…)
+// abre o guia ilustrado do aparelho (/app/guia-instalar.js, o mesmo do portal).
 let deferred = null;
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-function refreshInstall() { const show = !standalone() && (!!deferred || ios()); $('#hdr-install').hidden = !show; $('#mais-install').hidden = !show; }
+const interno = () => !!(window.CCGuia && window.CCGuia.detectar().nav === 'interno');
+function refreshInstall() { const show = !standalone(); $('#hdr-install').hidden = !show; $('#mais-install').hidden = !show; }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; refreshInstall(); });
 addEventListener('appinstalled', () => { deferred = null; refreshInstall(); toast('App instalado! Procure o ícone na tela inicial 🙏'); });
+async function instalarNativo() { const d = deferred; deferred = null; await d.prompt(); await d.userChoice; refreshInstall(); }
 async function install() {
   haptic();
-  if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; refreshInstall(); return; }
-  openSheet(`<h3>Instalar no iPhone</h3><p>Leva 10 segundos — sem App Store:</p>
-    <div class="steps"><div><b>1</b>Toque em <strong>Compartilhar</strong> (quadrado com seta) no Safari</div><div><b>2</b>Escolha <strong>Adicionar à Tela de Início</strong></div><div><b>3</b>Toque em <strong>Adicionar</strong> — pronto!</div></div>
-    <button class="btn-w" data-close>Entendi</button>`);
+  if (deferred && !interno()) { await instalarNativo(); return; }
+  if (window.CCGuia) window.CCGuia.abrir({ destino: '/app#instalar' });
+  else openSheet(`<h3>Instalar o app</h3><p>No menu do navegador, toque em <strong>Instalar app</strong> ou <strong>Adicionar à Tela de Início</strong>.</p><button class="btn-w" data-close>Entendi</button>`);
+}
+// Chegou por /app#instalar (botão do portal ou "Abrir no Chrome"): oferece a instalação assim que a página abre.
+if (location.hash === '#instalar') {
+  history.replaceState(null, '', '/app#/aovivo');
+  if (!standalone()) setTimeout(() => {
+    if (!window.CCGuia) return;
+    // O pedido nativo precisa de um toque da pessoa: o guia mostra o botão "Instalar agora"
+    window.CCGuia.abrir({ destino: '/app#instalar', instalarAgora: deferred && !interno() ? instalarNativo : undefined });
+  }, 1200);
 }
 $('#hdr-install').addEventListener('click', install); $('#mais-install').addEventListener('click', install);
 
@@ -210,4 +276,19 @@ carregarDadosDoPortal().then(() => { renderLive(); renderToday(); renderStories(
 setInterval(tick, 1000);
 setInterval(() => { renderLive(); renderTimeline(); $('#hdr-hi').textContent = hi(); }, 20000);
 setTimeout(() => $('#splash').classList.add('hide'), 900);
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+/* ---------- Service worker e atualização automática ---------- */
+// Ao voltar para o app (ou quando a internet volta) confere se há versão nova; se houver e a rádio não estiver
+// tocando, recarrega na próxima volta ao app. Com a rádio no ar, nunca interrompe: atualiza quando ela parar.
+if ('serviceWorker' in navigator) {
+  let reg = null, ultima = Date.now(), novaVersao = false;
+  const controlado = !!navigator.serviceWorker.controller;
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(r => { reg = r; }).catch(() => {}));
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (controlado) novaVersao = true; });
+  const conferir = () => {
+    if (document.visibilityState !== 'visible') return;
+    if (novaVersao && player.state !== 'playing' && player.state !== 'loading') { location.reload(); return; }
+    if (reg && Date.now() - ultima > 10 * 60000) { ultima = Date.now(); reg.update().catch(() => {}); }
+  };
+  document.addEventListener('visibilitychange', conferir);
+  addEventListener('online', conferir);
+}

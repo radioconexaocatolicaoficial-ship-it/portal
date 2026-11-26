@@ -5,13 +5,22 @@ import { EDITORIAS, getNewsByEditoria } from "@/lib/news";
 
 
 export function generateStaticParams() {
-  return EDITORIAS.map((e) => ({ editoria: e.slug }));
+  // São Paulo e Santos (litoral) têm páginas próprias (noticias/sao-paulo e noticias/litoral).
+  return EDITORIAS.filter((e) => e.slug !== "sao-paulo" && e.slug !== "litoral").map((e) => ({ editoria: e.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/noticias/[editoria]">): Promise<Metadata> {
   const { editoria } = await params;
   const ed = EDITORIAS.find((e) => e.slug === editoria);
-  return ed ? { title: ed.name, description: ed.description } : {};
+  if (!ed) return {};
+  const titulo = `Notícias católicas: ${ed.name}`;
+  const descricao = `${ed.description} Notícias atualizadas a todo momento na Rádio Conexão Católica.`.slice(0, 160);
+  return {
+    title: titulo,
+    description: descricao,
+    alternates: { canonical: `/noticias/${ed.slug}` },
+    openGraph: { title: `${titulo} | Rádio Conexão Católica`, description: descricao, url: `/noticias/${ed.slug}`, images: ["/modelo/og-image.jpg"] },
+  };
 }
 
 export default async function EditoriaPage({ params }: PageProps<"/noticias/[editoria]">) {

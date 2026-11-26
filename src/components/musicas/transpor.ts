@@ -15,6 +15,23 @@ export const ACORDE = /^([A-G])([#b]?)([^/\s]*)(?:\/([A-G])([#b]?))?$/;
 /** Uma "palavra" de linha de acordes é acorde? (aceita sufixos como m7, 7M, sus4, (9), º) */
 export const ehAcorde = (tok: string) => ACORDE.test(tok.replace(/[()]/g, "").replace(/[,.]$/, "")) || /^\(?[A-G][#b]?[^\s]*\)?$/.test(tok);
 
+/** Acorde de verdade (não aceita palavras da letra em maiúsculas como "ELE" ou "DE"). */
+const ACORDE_ESTRITO = /^\(?[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|º|°|\+|-|\d|\(|\)|\/[A-G][#b]?)*\)?[,.]?$/;
+const ROTULO = /^(intro(?:du[cç][aã]o)?|final|solo|ponte|interl[uú]dio|riff|base)\s*[:.-]?\s*/i;
+
+/** Linha guardada como letra que na verdade só tem acordes (INTRO, FINAL, solo...). */
+export function ehLinhaDeAcordes(linha: string): boolean {
+  const rotulo = ROTULO.test(linha.trim());
+  const toks = linha.trim().replace(ROTULO, "").split(/\s+/).filter(Boolean);
+  if (!toks.length || !toks.every((t) => ACORDE_ESTRITO.test(t))) return false;
+  return rotulo || toks.some((t) => t.length > 1) || toks.length >= 3;
+}
+
+/** Marca como acordes (instrumentais: i = 1) as linhas de INTRO/FINAL que vieram como letra. */
+export function normalizarLinhas<L extends { k: "a" | "l"; x: string }>(linhas: L[]): (L & { i?: 1 })[] {
+  return linhas.map((l) => (l.k === "l" && l.x.trim() && ehLinhaDeAcordes(l.x) ? { ...l, k: "a" as const, i: 1 as const } : l));
+}
+
 function moverNota(nota: string, acid: string, passos: number, bemol: boolean) {
   const i = INDICE[nota + acid];
   if (i === undefined) return nota + acid;

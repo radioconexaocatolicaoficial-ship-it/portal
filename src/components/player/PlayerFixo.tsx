@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { noAr } from "@/lib/programacao";
 import { useRelogio } from "../home/useRelogio";
 import { usePlayer } from "./PlayerProvider";
@@ -9,14 +9,33 @@ import { usePlayer } from "./PlayerProvider";
 const CHAVE_VOLUME = "cc:vol";
 
 /**
- * Player fixo do modelo: no rodapé de todas as páginas, continua tocando ao navegar
- * (fica no layout, que não recarrega). No celular fica acima da barra de abas.
- * Some quando um podcast está tocando (aí aparece a faixa do podcast).
+ * Player da rádio: uma bolinha discreta no canto direito de todas as páginas, que continua tocando ao navegar
+ * (fica no layout, que não recarrega). Ao passar o mouse (ou tocar, no celular) abre o painel com o play.
+ * No celular fica acima da barra de abas. Some quando um podcast está tocando (aí aparece a faixa do podcast).
  */
 export function PlayerFixo() {
   const { toggle, isPlaying, isCurrent, status, live, track, nowPlaying, volume, setVolume, pedindoToque } = usePlayer();
   const agora = useRelogio(30_000);
   const volumeLido = useRef(false);
+  const raiz = useRef<HTMLDivElement>(null);
+  const [aberto, setAberto] = useState(false);
+
+  // Aberto pelo toque (celular): fecha ao tocar fora ou no Esc.
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e: PointerEvent) => {
+      if (!raiz.current?.contains(e.target as Node)) setAberto(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAberto(false);
+    };
+    document.addEventListener("pointerdown", fora);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", fora);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [aberto]);
 
   // Volume salvo neste aparelho
   useEffect(() => {
@@ -47,8 +66,13 @@ export function PlayerFixo() {
           : "Ao vivo";
 
   return (
-    <div className={`nd-player ${tocando ? "is-playing" : ""} ${carregando ? "is-loading" : ""}`} role="region" aria-label="Player da rádio">
-      <Image className="nd-pl-art" src="/modelo/symbol.webp" alt="" width={44} height={44} />
+    <div
+      ref={raiz}
+      className={`nd-bolha ${tocando ? "is-playing" : ""} ${carregando ? "is-loading" : ""} ${aberto || pedindoToque ? "is-aberto" : ""}`}
+      role="region"
+      aria-label="Player da rádio"
+    >
+      <div className="nd-bolha-painel" id="nd-bolha-painel">
       <div className="nd-pl-info">
         <span className="nd-pl-state">
           <b aria-hidden="true" />
@@ -86,6 +110,17 @@ export function PlayerFixo() {
           </svg>
         )}
         <span className="nd-pl-spin" aria-hidden="true" />
+      </button>
+      </div>
+      <button
+        type="button"
+        className="nd-bolha-btn"
+        onClick={() => setAberto((a) => !a)}
+        aria-expanded={aberto}
+        aria-controls="nd-bolha-painel"
+        aria-label={tocando ? "Rádio tocando: abrir o player" : "Abrir o player da rádio"}
+      >
+        <Image src="/modelo/symbol.webp" alt="" width={34} height={34} />
       </button>
     </div>
   );

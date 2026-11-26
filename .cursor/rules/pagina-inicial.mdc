@@ -1,0 +1,31 @@
+---
+description: Padrão visual e organização da página inicial (Conexão São Paulo, Mundo e Santos). Usar ao editar a home ou novas seções no mesmo estilo.
+globs: portal/src/**/*.{tsx,css}
+alwaysApply: false
+---
+
+# Página inicial
+
+Ordem em `src/app/page.tsx`, dentro de `main.nd-home`: Hero, Hoje, InfoBar, **Conexão São Paulo**, **Conexão Mundo**, **Conexão Santos**, depois o restante. Não inverter São Paulo, Mundo e Santos.
+
+Visual só em `src/app/home.css`, aninhado em `.nd-home`. Paleta em `src/app/tema.css`: navy `#061a4a`, dourado `#ffc61a`, fundo `#f3f6fc`, cartão branco, `--radius` 22px. Título da seção: `.eyebrow` + `h2`. Botão principal `.btn.btn-gold`; secundário `.btn.btn-soft`.
+
+## Conexão São Paulo e Conexão Santos
+
+As duas usam `.conexao-grid`: conteúdo à esquerda e coluna fixa à direita (300px; 240px abaixo de 1100px; uma coluna abaixo de 760px).
+
+- Esquerda: `.conexao-esq` > `NoticiasSP` (`.news4`, 4 cards) e, abaixo, `EventosSP` (`.ev-sp`, **uma linha de 3**). Santos passa `limite={3}`.
+- Direita de São Paulo: `.conexao-video` (vídeo 9/16, largura da coluna).
+- Direita de Santos: `.conexao-biblia` > `.biblia-home`, **a mesma largura da coluna do vídeo** (`width: 100%` na coluna). Não esticar o card além da seção.
+
+Não mudar o recorte das fotos: `.news4 .n-cover` é 4/3, `object-fit: cover`, `object-position: center 22%`.
+
+São Paulo: 1 Instagram da rádio, 1 da diocese, 2 do site. Santos: 2 do Instagram `@diocesedesantossp` e 2 de diocesedesantos.org.br. Eventos de Santos vêm de `/eventos`.
+
+## Conexão Mundo
+
+Entre São Paulo e Santos. Classe `.sec-mundo`: manchete à esquerda e, à direita, duas linhas de 3 cards (`.news-mundo`). Não usar o grid de São Paulo aqui.
+
+## Ao criar outra seção
+
+Reaproveitar `.conexao-grid`, `.news4`, `.ev-sp` e `.n-card`. Não criar card, grade ou cor novos se um desses já resolve.

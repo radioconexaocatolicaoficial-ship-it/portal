@@ -250,7 +250,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           title: noAr(new Date()).nome,
           artist: nowPlaying?.title ? `${nowPlaying.title}${nowPlaying.artist ? ` · ${nowPlaying.artist}` : ""}` : st.name,
           album: st.name,
-          artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }],
+          artwork: [
+            { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+          ],
         }
       : {
           title: (track as EpisodeTrack).title,
@@ -258,10 +261,40 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           album: "Podcasts Conexão Católica",
           artwork: [{ src: (track as EpisodeTrack).artwork, sizes: "600x600", type: "image/jpeg" }],
         };
-    navigator.mediaSession.metadata = new MediaMetadata(meta);
-    navigator.mediaSession.setActionHandler("play", () => play(track));
-    navigator.mediaSession.setActionHandler("pause", () => stop());
-  }, [track, nowPlaying, play, stop]);
+    const ms = navigator.mediaSession;
+    ms.metadata = new MediaMetadata(meta);
+    // Alguns navegadores não aceitam todas as ações: cada uma é registrada à parte, sem derrubar as outras.
+    const acao = (nome: MediaSessionAction, f: MediaSessionActionHandler | null) => {
+      try {
+        ms.setActionHandler(nome, f);
+      } catch {
+        /* ação não suportada neste aparelho */
+      }
+    };
+    acao("play", () => play(track));
+    acao("pause", () => stop());
+    acao("stop", () => stop());
+    // Ao vivo não tem como voltar ou avançar; no podcast, 15 s para trás e 30 s para frente e a barra de posição.
+    const ep = track.kind !== "live";
+    const a = audioRef.current;
+    acao("seekbackward", ep ? (d) => a && seek(a.currentTime - (d.seekOffset ?? 15)) : null);
+    acao("seekforward", ep ? (d) => a && seek(a.currentTime + (d.seekOffset ?? 30)) : null);
+    acao("seekto", ep ? (d) => d.seekTime != null && seek(d.seekTime) : null);
+  }, [track, nowPlaying, play, stop, seek]);
+
+  // Estado na central de mídia (tocando/pausado) e, nos podcasts, a posição do episódio.
+  useEffect(() => {
+    if (!("mediaSession" in navigator)) return;
+    navigator.mediaSession.playbackState = status === "playing" || status === "loading" ? "playing" : track ? "paused" : "none";
+  }, [status, track]);
+  useEffect(() => {
+    if (!("mediaSession" in navigator) || !track || track.kind === "live" || !progress.duration) return;
+    try {
+      navigator.mediaSession.setPositionState({ duration: progress.duration, position: Math.min(progress.current, progress.duration), playbackRate: 1 });
+    } catch {
+      /* posição inválida durante a troca de episódio */
+    }
+  }, [track, progress]);
 
   const value = useMemo<Ctx>(() => {
     const isCurrent = (t: Track) => sameTrack(track, t);

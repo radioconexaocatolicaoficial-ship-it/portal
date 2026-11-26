@@ -2,6 +2,8 @@
 
 import { upload } from "@vercel/blob/client";
 import { useEffect, useState } from "react";
+import { Janela } from "@/components/InfoModais";
+import { type Bloco, DuasColunas } from "./DuasColunas";
 import { VideoYoutube } from "./Formacao";
 
 /**
@@ -47,7 +49,32 @@ export function useMateriais(): Lista {
 const idYoutube = (url = "") => url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/)?.[1] ?? null;
 const dataBr = (iso = "") => iso.split("-").reverse().join("/");
 
-export function Paroquia() {
+const extensao = (m: Material) => (m.nome ?? m.url ?? "").split("?")[0].split(".").pop()?.toLowerCase() ?? "";
+
+/** Arquivo da paróquia aberto numa janela do portal: PDF e imagem aparecem ali; os outros formatos, para baixar. */
+function JanelaArquivo({ arquivo, onFechar }: { arquivo: Material | null; onFechar: () => void }) {
+  const ext = arquivo ? extensao(arquivo) : "";
+  return (
+    <Janela aberta={Boolean(arquivo)} onFechar={onFechar} titulo={arquivo?.titulo ?? "Arquivo"} subtitulo={arquivo?.nome} className="el-janela">
+      {arquivo?.url &&
+        (ext === "pdf" ? (
+          <iframe className="el-arquivo-ver" src={arquivo.url} title={arquivo.titulo} />
+        ) : /^(png|jpe?g|webp|gif)$/.test(ext) ? (
+          <img className="el-arquivo-img" src={arquivo.url} alt={arquivo.titulo} />
+        ) : (
+          <p className="el-card-texto">Este tipo de arquivo não pode ser mostrado aqui. Baixe para abrir no seu aparelho.</p>
+        ))}
+      {arquivo?.descricao && <p className="mt-3 text-[0.95rem] text-[var(--tinta-2)]">{arquivo.descricao}</p>}
+      {arquivo?.url && (
+        <a className="btn btn-soft mt-4" href={arquivo.url} download={arquivo.nome ?? true}>
+          Baixar o arquivo
+        </a>
+      )}
+    </Janela>
+  );
+}
+
+export function Paroquia({ antes = [] }: { antes?: Bloco[] }) {
   const { ativo, itens } = useMateriais();
   // A aba só é montada no navegador (depois de escolhida), então dá para ler a sessão direto
   const [senha, setSenha] = useState<string | null>(() => {
@@ -57,6 +84,7 @@ export function Paroquia() {
       return null; // sem armazenamento: pede a senha de novo
     }
   });
+  const [arquivo, setArquivo] = useState<Material | null>(null);
   const formacoes = itens.filter((m) => m.tipo !== "comentario");
   const comentarios = itens.filter((m) => m.tipo === "comentario").sort((a, b) => (b.data ?? "").localeCompare(a.data ?? ""));
 
@@ -67,8 +95,9 @@ export function Paroquia() {
     recarregar();
   };
 
-  return (
-    <div className="el-paroquia">
+  const conteudo = (
+    <div className="el-paroquia el-bloco">
+      <JanelaArquivo arquivo={arquivo} onFechar={() => setArquivo(null)} />
       <section aria-labelledby="t-form-par">
         <h2 id="t-form-par" className="headline text-[1.5rem] font-extrabold">
           Formações da paróquia
@@ -90,7 +119,7 @@ export function Paroquia() {
                   {yt ? (
                     <VideoYoutube video={{ id: yt, titulo: m.titulo, canal: "Formação da paróquia" }} />
                   ) : (
-                    <a href={m.url} target="_blank" rel="noopener noreferrer" className="el-arquivo">
+                    <button type="button" onClick={() => setArquivo(m)} className="el-arquivo">
                       <span className="el-arquivo-tipo" aria-hidden="true">
                         {(m.nome ?? m.url ?? "").split(".").pop()?.slice(0, 4).toUpperCase()}
                       </span>
@@ -98,7 +127,7 @@ export function Paroquia() {
                         <strong>{m.titulo}</strong>
                         <span className="block text-sm text-[var(--tinta-2)]">Abrir arquivo{m.nome ? `: ${m.nome}` : ""}</span>
                       </span>
-                    </a>
+                    </button>
                   )}
                   {m.descricao && <p className="mt-2 text-[0.95rem] text-[var(--tinta-2)]">{m.descricao}</p>}
                   {senha && (
@@ -153,6 +182,7 @@ export function Paroquia() {
       />
     </div>
   );
+  return <DuasColunas blocos={[...antes, { chave: "paroquia", conteudo }]} />;
 }
 
 function AreaDaEquipe({ ativo, senha, onEntrar, onSair }: { ativo: boolean | null; senha: string | null; onEntrar: (s: string) => void; onSair: () => void }) {

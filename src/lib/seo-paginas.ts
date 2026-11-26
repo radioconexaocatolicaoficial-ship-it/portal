@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+
+/**
+ * Título e descrição de cada página para o Google e as redes sociais, num lugar só.
+ * Título: até ~36 caracteres (o modelo acrescenta " | Rádio Conexão Católica" e o total fica perto de 60).
+ * Descrição: entre 120 e 160 caracteres, com as palavras que as pessoas buscam.
+ */
+type Pagina = { titulo: string; descricao: string };
+
+export const MARCA = "Rádio Conexão Católica";
+
+export const PAGINAS = {
+  "/": {
+    titulo: "Rádio Conexão Católica ao vivo: web rádio católica 24h",
+    descricao: "Ouça a Rádio Conexão Católica ao vivo, 24h: música católica, terço, missa e notícias da Igreja, liturgia diária, Bíblia Ave-Maria e eventos em SP e Santos.",
+  },
+  "/noticias": {
+    titulo: "Notícias católicas de hoje",
+    descricao: "Notícias católicas atualizadas: Papa e Vaticano, CNBB, dioceses de São Miguel Paulista e Santos, Brasil e mundo pelo olhar da fé. Atualizado a todo momento.",
+  },
+  "/noticias/sao-paulo": {
+    titulo: "Notícias católicas de São Paulo",
+    descricao: "Notícias católicas de São Paulo: CNBB, Renovação Carismática, Canção Nova SP, Santuário de Aparecida e lançamentos de música católica, atualizadas sempre.",
+  },
+  "/noticias/litoral": {
+    titulo: "Notícias da Diocese de Santos",
+    descricao: "Notícias da Diocese de Santos e da Baixada Santista, com Vatican News, CNBB, Renovação Carismática e Santuário de Aparecida. Atualizadas a todo momento.",
+  },
+  "/radio": {
+    titulo: "A Rádio: história, programação e mídia kit",
+    descricao: "Conheça a Rádio Conexão Católica: nascida da Caminhada da Ressurreição em 2013, web rádio católica 24h com programação, equipe e espaço para anunciantes.",
+  },
+  "/radio/sao-paulo": {
+    titulo: "Ouvir a rádio ao vivo",
+    descricao: "Ouça agora a Rádio Conexão Católica São Paulo ao vivo, 24 horas: terço, Santa Missa, Ângelus, louvor e música católica. Toque o play e continue navegando.",
+  },
+  "/eventos": {
+    titulo: "Eventos católicos perto de você",
+    descricao: "Agenda de eventos católicos: missas especiais, retiros, encontros, shows e romarias em São Paulo, na Baixada Santista e no Brasil. Busque pela sua cidade.",
+  },
+  "/formacao": {
+    titulo: "Formação católica",
+    descricao: "Formação católica gratuita: liturgia diária, Bíblia, catequese, devocionário, podcasts e Espaço do Músico. Tudo para crescer na fé, num lugar só.",
+  },
+  "/musicas": {
+    titulo: "Espaço do Músico: cifras e cantos da missa",
+    descricao: "Cantos da missa de cada domingo, cifras que mudam de tom, versão simplificada, salmos com vídeo e repertório para imprimir. Para ministérios de música.",
+  },
+  "/espaco-liturgico": {
+    titulo: "Espaço Litúrgico: leituras e santo do dia",
+    descricao: "Leituras da missa de hoje, salmo, Evangelho, santo e homilia do dia, como no Lecionário, e formação para leitores e comentaristas. Para quem serve no altar.",
+  },
+  "/liturgia": {
+    titulo: "Liturgia diária de hoje",
+    descricao: "Liturgia diária de hoje: primeira leitura, salmo responsorial, segunda leitura e Evangelho da missa, com antífonas e orações. Tradução oficial da CNBB.",
+  },
+  "/biblia": {
+    titulo: "Bíblia Sagrada católica online",
+    descricao: "Leia a Bíblia Sagrada católica online, tradução Ave-Maria: os 73 livros, busca de passagens, versículo do dia e leitura em modo livro. Grátis e sem cadastro.",
+  },
+  "/loja": {
+    titulo: "Loja católica: terços, livros e camisetas",
+    descricao: "Loja da Rádio Conexão Católica: terços, livros católicos, camisetas e acessórios. Cada compra ajuda a manter a evangelização no ar 24 horas.",
+  },
+  "/podcasts": {
+    titulo: "Podcasts católicos",
+    descricao: "Podcasts católicos para ouvir agora: pregações, meditações, terço, catequese e reflexões diárias. Aperte o play e continue navegando no portal.",
+  },
+  "/dioceses": {
+    titulo: "Dioceses: encontre a sua",
+    descricao: "Encontre a sua diocese no Brasil e no mundo: bispo, catedral, horários de missa e contato. Destaque para as dioceses de São Miguel Paulista e Santos.",
+  },
+  "/missas": {
+    titulo: "Horários de missa na Catedral de São Miguel",
+    descricao: "Horários de missa na Catedral de São Miguel Paulista, cantos e liturgia de cada celebração, novenas e notícias sobre a Santa Missa. Veja como chegar.",
+  },
+  "/baixada-santista": {
+    titulo: "Diocese de Santos: missas e agenda",
+    descricao: "Diocese de Santos: horários de missa na Catedral de Nossa Senhora do Rosário, agenda de eventos, notícias e o bispo diocesano. Baixada Santista.",
+  },
+  "/catequese": {
+    titulo: "Catequese católica",
+    descricao: "Catequese católica para todas as idades: o caminho dos sacramentos, o Catecismo explicado, orações e materiais para catequistas e famílias.",
+  },
+  "/pastorais": {
+    titulo: "Pastorais da Igreja Católica",
+    descricao: "Conheça as pastorais da Igreja Católica: o que cada uma faz, como participar na sua paróquia e as notícias das pastorais das nossas dioceses.",
+  },
+  "/terco": {
+    titulo: "Terço digital: reze o terço online",
+    descricao: "Reze o terço online com o terço digital: mistérios do dia, contas que acompanham cada Ave-Maria, áudio guiado e intenções. Grátis, no celular e no computador.",
+  },
+} satisfies Record<string, Pagina>;
+
+export type CaminhoSeo = keyof typeof PAGINAS;
+
+/** Metadados completos de uma página: título, descrição, endereço canônico, Open Graph e Twitter. */
+export function metaDe(caminho: CaminhoSeo, extra: Metadata = {}): Metadata {
+  const p: Pagina = PAGINAS[caminho];
+  const absoluto = caminho === "/";
+  return {
+    title: absoluto ? { absolute: p.titulo } : p.titulo,
+    description: p.descricao,
+    alternates: { canonical: caminho },
+    // O Open Graph da página substitui o do site inteiro (não se mistura): por isso a imagem vai de novo aqui.
+    openGraph: {
+      title: absoluto ? p.titulo : `${p.titulo} | ${MARCA}`,
+      description: p.descricao,
+      url: caminho,
+      type: "website",
+      locale: "pt_BR",
+      siteName: MARCA,
+      images: [{ url: "/modelo/og-image.jpg", width: 1200, height: 630, alt: `${MARCA}: a sintonia de vida no ar` }],
+    },
+    twitter: { card: "summary_large_image", title: absoluto ? p.titulo : `${p.titulo} | ${MARCA}`, description: p.descricao, images: ["/modelo/og-image.jpg"] },
+    ...extra,
+  };
+}

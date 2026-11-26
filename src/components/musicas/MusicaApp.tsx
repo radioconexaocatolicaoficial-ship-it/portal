@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { acordesDe, melhorCapotraste, simplificarLinha } from "./acordes";
 import { Diagramas } from "./Diagramas";
-import { tomDe, tomTransposto, tonsPossiveis, transporLinha } from "./transpor";
+import { FolhaImpressao, type MusicaImpressa } from "./FolhaImpressao";
+import { normalizarLinhas, tomDe, tomTransposto, tonsPossiveis, transporLinha } from "./transpor";
 
 /**
  * App da música para quem toca na missa:
@@ -15,7 +16,7 @@ import { tomDe, tomTransposto, tonsPossiveis, transporLinha } from "./transpor";
  * - desenhos dos acordes no violão ou no teclado;
  * - tamanho do texto, rolagem automática e vídeo (áudio) do YouTube.
  */
-type Linha = { k: "a" | "l"; x: string; r?: 1 };
+type Linha = { k: "a" | "l"; x: string; r?: 1; i?: 1 };
 type Musica = { s: string; t: string; m: string; para?: string; cr?: string[]; yt: string[]; linhas: Linha[] };
 type Modo = "cifra" | "letra" | "acordes";
 
@@ -63,13 +64,19 @@ const usePref = () =>
     () => PADRAO,
   );
 
-export function MusicaApp({ slug }: { slug: string }) {
+export function MusicaApp({ slug, emJanela = false }: { slug: string; emJanela?: boolean }) {
   const [musica, setMusica] = useState<Musica | null>(null);
   const [erro, setErro] = useState(false);
-  const [passos, setPassos] = useState(0);
+  // "?tom=2" (vindo do Montar minha missa) abre a música já no tom escolhido.
+  const [passos, setPassos] = useState(() => {
+    if (typeof window === "undefined") return 0;
+    const n = Number(new URLSearchParams(window.location.search).get("tom"));
+    return Number.isInteger(n) && n >= -11 && n <= 11 ? n : 0;
+  });
   const [rolando, setRolando] = useState(false);
   const [velocidade, setVelocidade] = useState(2);
   const [video, setVideo] = useState(false);
+  const [imprimirAcordes, setImprimirAcordes] = useState(true);
   const { modo, fonte, simples, instrumento } = usePref();
   const [capoEscolhido, setCapoEscolhido] = useState<number | null>(null);
   const folha = useRef<HTMLDivElement>(null);
@@ -78,7 +85,8 @@ export function MusicaApp({ slug }: { slug: string }) {
     let vivo = true;
     fetch(`/musicas/p/${pacoteDe(slug)}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((p: Record<string, Musica>) => (p[slug] ? vivo && setMusica(p[slug]) : Promise.reject()))
+      // INTRO/FINAL gravados como letra passam a ser acordes: mudam de tom e somem no modo "só a letra".
+      .then((p: Record<string, Musica>) => (p[slug] ? vivo && setMusica({ ...p[slug], linhas: normalizarLinhas(p[slug].linhas) }) : Promise.reject()))
       .catch(() => vivo && setErro(true));
     return () => {
       vivo = false;
@@ -113,7 +121,7 @@ export function MusicaApp({ slug }: { slug: string }) {
   }, [rolando, velocidade]);
 
   const temAcordes = Boolean(musica?.linhas.some((l) => l.k === "a"));
-  const tomOriginal = useMemo(() => (musica ? tomDe(musica.linhas.filter((l) => l.k === "a").map((l) => l.x)) : null), [musica]);
+  const tomOriginal = useMemo(() => (musica ? tomDe(musica.linhas.filter((l) => l.k === "a" && !l.i).map((l) => l.x)) : null), [musica]);
   const atual = tomOriginal ? tomTransposto(tomOriginal, passos) : { tom: "", bemol: false };
   // Cifra simplificada no violão: o capotraste muda as formas (mais fáceis), sem mudar o tom em que se canta
   const acordesOriginais = useMemo(() => acordesDe(musica?.linhas.filter((l) => l.k === "a").map((l) => l.x) ?? []), [musica]);
@@ -148,6 +156,22 @@ export function MusicaApp({ slug }: { slug: string }) {
     return out;
   }, [musica, modo, passos, capo, escrita.bemol, simples, temAcordes]);
   const acordesVisiveis = useMemo(() => [...acordesDe(linhas.filter((l) => l.k === "a").map((l) => l.x)).keys()], [linhas]);
+  // Folha de impressão: a música inteira no tom e na cifra escolhidos na tela.
+  const paraImprimir = useMemo<MusicaImpressa[]>(() => {
+    if (!musica) return [];
+    const tom = atual.tom ? `${atual.tom}${capo ? `, capotraste na ${capo}ª casa` : ""}` : null;
+    return [
+      {
+        t: musica.t,
+        tom,
+        linhas: musica.linhas.map((l) => {
+          if (l.k !== "a") return l;
+          const t = transporLinha(l.x, passos - capo, escrita.bemol);
+          return { ...l, x: simples ? simplificarLinha(t) : t };
+        }),
+      },
+    ];
+  }, [musica, atual.tom, capo, passos, escrita.bemol, simples]);
 
   if (erro) {
     return (
@@ -252,10 +276,18 @@ export function MusicaApp({ slug }: { slug: string }) {
           )}
         </div>
 
-        <button type="button" onClick={() => window.print()} className="mp-opcao">
-          Imprimir
-        </button>
+        <div className="mp-grupo" aria-label="Imprimir">
+          {temAcordes && (
+            <label className="mp-opcao mp-imprimir-acordes">
+              <input type="checkbox" checked={imprimirAcordes} onChange={(e) => setImprimirAcordes(e.target.checked)} /> Com acordes
+            </label>
+          )}
+          <button type="button" onClick={() => window.print()} className="mp-opcao">
+            Imprimir
+          </button>
+        </div>
       </div>
+      <FolhaImpressao musicas={paraImprimir} acordes={temAcordes && imprimirAcordes} />
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
@@ -342,9 +374,11 @@ export function MusicaApp({ slug }: { slug: string }) {
               <p className="mt-2 text-xs text-[var(--tinta-2)]">Ao tocar o vídeo, a rádio é pausada.</p>
             </section>
           )}
-          <Link href="/musicas" className="pill-btn w-full justify-center">
-            Buscar outra música
-          </Link>
+          {!emJanela && (
+            <Link href="/musicas" className="pill-btn w-full justify-center">
+              Buscar outra música
+            </Link>
+          )}
           {musica.cr && musica.cr.length > 0 && (
             <dl className="mp-creditos text-sm">
               {musica.cr.map((c) => {

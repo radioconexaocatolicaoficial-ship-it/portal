@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { EspacoLiturgicoCard } from "@/components/liturgico/EspacoLiturgicoCard";
 import { DiocesesDestaque } from "@/components/missas/DiocesesDestaque";
@@ -12,12 +13,7 @@ import { getLiturgia } from "@/lib/liturgia";
 import { getCalendario } from "@/lib/musicas";
 import { getAllNews } from "@/lib/news";
 
-export const metadata: Metadata = {
-  title: "Missas na Catedral de São Miguel Paulista: horários, cantos e liturgia",
-  description:
-    "Horários das missas e confissões na Catedral de São Miguel Arcanjo, sede da Diocese de São Miguel Paulista, com cantos para a missa, leituras do dia, novenas e notícias sobre a Eucaristia.",
-  alternates: { canonical: "/missas" },
-};
+export const metadata: Metadata = metaDe("/missas");
 
 const TEMA = /\bmissa|eucarist|santíssimo|adoração|celebração eucarística/i;
 const NOVENA = /\bnovenas?\b/i;

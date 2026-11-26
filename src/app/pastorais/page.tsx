@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { RowCard } from "@/components/news/Cards";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllNews } from "@/lib/news";
 
-export const metadata: Metadata = {
-  title: "Pastorais: a Igreja a serviço",
-  description: "Conheça as pastorais da Igreja Católica, da Criança, Familiar, da Juventude, da Saúde, Carcerária e outras, e acompanhe as notícias do trabalho pastoral.",
-  alternates: { canonical: "/pastorais" },
-};
+export const metadata: Metadata = metaDe("/pastorais");
 
 const PASTORAIS: { nome: string; texto: string; site?: string }[] = [
   { nome: "Pastoral da Criança", texto: "Acompanha gestantes e crianças até 6 anos, com foco em saúde, nutrição e educação.", site: "https://www.pastoraldacrianca.org.br/" },

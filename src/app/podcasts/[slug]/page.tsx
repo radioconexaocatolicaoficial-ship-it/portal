@@ -13,7 +13,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/podcasts/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const show = findShow(slug);
-  return show ? { title: show.name, description: `Ouça ${show.name}, de ${show.author}, no portal Conexão Católica.` } : {};
+  if (!show) return {};
+  const descricao = `Ouça o podcast católico ${show.name}, de ${show.author}: todos os episódios para ouvir agora, sem sair do portal da Rádio Conexão Católica.`;
+  return {
+    title: `${show.name}: podcast católico`,
+    description: descricao,
+    alternates: { canonical: `/podcasts/${show.slug}` },
+    openGraph: { title: `${show.name} | Rádio Conexão Católica`, description: descricao, url: `/podcasts/${show.slug}`, images: [show.artwork] },
+  };
 }
 
 export default async function ShowPage({ params }: PageProps<"/podcasts/[slug]">) {

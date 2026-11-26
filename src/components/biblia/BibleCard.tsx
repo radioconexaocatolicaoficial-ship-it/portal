@@ -12,15 +12,23 @@ const livros = LIVROS as Livro[];
  * Card da Bíblia (mesmo formato do site da rádio): escolhe livro e capítulo e abre a leitura.
  * Salmo na numeração da Ave-Maria: Sl 118,105 (= 119,105 na numeração hebraica).
  */
-export function BibleCard({ className = "" }: { className?: string }) {
+export function BibleCard({
+  className = "",
+  aoLer,
+}: {
+  className?: string;
+  /** Quando informado, a leitura abre aqui mesmo, sem trocar de página. */
+  aoLer?: (livro: string, cap: number, modo: "texto" | "livro") => void;
+}) {
   const router = useRouter();
   const [livro, setLivro] = useState("");
   const [cap, setCap] = useState("");
   const atual = livros.find((l) => l.slug === livro);
 
-  const ler = () => {
+  const ler = (modo: "texto" | "livro") => {
     if (!livro) return;
-    router.push(`/biblia?l=${livro}&c=${cap || 1}`);
+    if (aoLer) aoLer(livro, Number(cap || 1), modo);
+    else router.push(`/biblia?l=${livro}&c=${cap || 1}`);
   };
 
   return (
@@ -64,9 +72,14 @@ export function BibleCard({ className = "" }: { className?: string }) {
             {atual && Array.from({ length: atual.capitulos }, (_, i) => <option key={i + 1} value={i + 1}>Capítulo {i + 1}</option>)}
           </select>
         </label>
-        <button type="button" onClick={ler} disabled={!livro} className="mt-3 w-full rounded-xl bg-[var(--ouro)] py-3 font-bold text-[var(--noite)] disabled:opacity-50">
+        <button type="button" onClick={() => ler("texto")} disabled={!livro} className="mt-3 w-full rounded-xl bg-[var(--ouro)] py-3 font-bold text-[var(--noite)] disabled:opacity-50">
           Ler capítulo
         </button>
+        {aoLer && (
+          <button type="button" onClick={() => ler("livro")} disabled={!livro} className="mt-2 w-full rounded-xl border border-white/40 bg-white/10 py-3 font-bold text-white disabled:opacity-50">
+            Ler como livro
+          </button>
+        )}
       </div>
 
       <div className="relative h-44 overflow-hidden">

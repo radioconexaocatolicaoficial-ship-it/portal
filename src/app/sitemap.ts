@@ -6,7 +6,9 @@ import { SITE } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const news = await getAllNews();
   const url = (p: string) => `${SITE.url}${p}`;
-  const fixed: MetadataRoute.Sitemap = [
+  const agora = new Date();
+  const fixed: MetadataRoute.Sitemap = (
+    [
     { url: url("/"), changeFrequency: "hourly", priority: 1 },
     { url: url("/noticias"), changeFrequency: "hourly", priority: 0.9 },
     { url: url("/eventos"), changeFrequency: "daily", priority: 0.8 },
@@ -23,7 +25,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/catequese"), changeFrequency: "weekly", priority: 0.7 },
     { url: url("/pastorais"), changeFrequency: "weekly", priority: 0.7 },
     { url: url("/formacao"), changeFrequency: "weekly", priority: 0.7 },
-  ];
+    { url: url("/terco"), changeFrequency: "daily", priority: 0.8 },
+    ] as MetadataRoute.Sitemap
+  ).map((e) => ({ ...e, lastModified: agora }));
   return [
     ...fixed,
     ...EDITORIAS.map((e) => ({ url: url(`/noticias/${e.slug}`), changeFrequency: "hourly" as const, priority: 0.7 })),

@@ -604,6 +604,43 @@ h4,
   transform: translateY(-4px);
   box-shadow: var(--shadow);
 }
+/* Cartão que abre uma janela (botão) com a mesma aparência do cartão-link */
+.nd-f-botao {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nd-f-botao:focus-visible {
+  outline: 2px solid var(--blue-600, #1b5fd1);
+  outline-offset: 3px;
+}
+/* Janela de podcasts: capas dos programas numa faixa que quebra linha (sem rolar para o lado) */
+.pod-janela-programas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+.pod-janela-programas a {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tinta);
+}
+.pod-janela-programas img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+.pod-janela-programas a:hover span {
+  text-decoration: underline;
+}
 .nd-f-ic {
   flex: none;
   width: 52px;

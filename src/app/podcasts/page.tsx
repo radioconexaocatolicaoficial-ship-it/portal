@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import Link from "next/link";
 import { EpisodeRow } from "@/components/podcasts/EpisodeCard";
 import { getLatestEpisodes, PODCASTS } from "@/lib/podcasts";
 import { PageHeader } from "@/components/PageHeader";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
-export const metadata: Metadata = {
-  title: "Podcasts",
-  description: "Pregações, meditações, terço e catequese para ouvir quando quiser, sem sair do portal.",
-};
+export const metadata: Metadata = metaDe("/podcasts");
 
 export default async function PodcastsPage() {
   const latest = await getLatestEpisodes();

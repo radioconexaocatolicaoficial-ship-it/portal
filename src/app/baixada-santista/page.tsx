@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { DiocesesDestaque } from "@/components/missas/DiocesesDestaque";
 import { ConteudoBaixada } from "@/components/baixada/ConteudoBaixada";
@@ -8,12 +9,7 @@ import { getAgendaSantos } from "@/lib/agenda-santos";
 import { getAllNews } from "@/lib/news";
 import { montarDiocese } from "@/lib/dioceses-destaque";
 
-export const metadata: Metadata = {
-  title: "Diocese de Santos: notícias, agenda, bispo e catedral",
-  description:
-    "Notícias e agenda da Diocese de Santos, o bispo Dom Joaquim Mol e os horários de missa da Catedral de Nossa Senhora do Rosário, sede da diocese.",
-  alternates: { canonical: "/baixada-santista" },
-};
+export const metadata: Metadata = metaDe("/baixada-santista");
 
 const SITE_DIOCESE = "https://www.diocesedesantos.org.br/";
 

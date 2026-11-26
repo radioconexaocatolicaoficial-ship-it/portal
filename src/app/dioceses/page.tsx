@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import Link from "next/link";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { DiocesesMundo } from "@/components/dioceses/DiocesesMundo";
@@ -7,12 +8,7 @@ import { PaginaHero } from "@/components/PaginaHero";
 import { DESTAQUES, DIOCESES, paises, porId } from "@/lib/dioceses";
 import { getAllNews } from "@/lib/news";
 
-export const metadata: Metadata = {
-  title: "Dioceses do mundo: encontre a sua diocese",
-  description:
-    "Todas as dioceses e arquidioceses da Igreja Católica Apostólica Romana no mundo: encontre a sua pela localização, cidade, município, estado ou país. Notícias das dioceses de São Miguel Paulista e de Santos.",
-  alternates: { canonical: "/dioceses" },
-};
+export const metadata: Metadata = metaDe("/dioceses");
 
 const TEXTOS: Record<string, { texto: string; cor: string; noticias?: string; site?: string }> = {
   Q876992: { texto: "Zona Leste de São Paulo. Casa da Rádio Conexão Católica, que nasceu na Catedral de São Miguel Arcanjo.", cor: "#0b2668", noticias: "#sao-miguel", site: "https://www.diocesesaomiguel.org.br/" },

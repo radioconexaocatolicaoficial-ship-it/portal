@@ -101,6 +101,15 @@ function Redes({ titulo, redes, destaque }: { titulo: string; redes: readonly { 
   );
 }
 
+/** Só a contagem regressiva (ou o aviso de "acontecendo agora"), para encaixar em outras páginas. */
+export function ContagemCaminhada() {
+  const agora = useAgora();
+  if (agora !== null && agora >= INICIO) {
+    return <p className="cam27-aovivo">{agora > FIM ? "A Caminhada 2027 já aconteceu. Obrigado por caminhar com a gente!" : "Acontecendo agora: acompanhe ao vivo"}</p>;
+  }
+  return <Contagem agora={agora} variante="banner" />;
+}
+
 /** Faixa de destaque no topo da página inicial. */
 export function CaminhadaBanner() {
   const agora = useAgora();

@@ -5,7 +5,6 @@ import { XMLParser } from "fast-xml-parser";
 import { getListingThumbs, getPageMeta, resolveGoogleNewsUrl } from "./page-meta";
 import { cleanSummary, decodeEntities, hashId, slugify, stripHtml, truncate } from "./text";
 import { MATERIAS } from "./materias";
-
 /* ------------------------------------------------------------------ */
 /* Editorias                                                           */
 /* ------------------------------------------------------------------ */
@@ -114,6 +113,8 @@ const SOURCES: Source[] = [
   { name: "Canção Nova São Paulo", url: "https://saopaulo.cancaonova.com/feed/", editoria: "sao-paulo" },
   { name: "Canção Nova São Paulo", url: "https://saopaulo.cancaonova.com/category/eventos/feed/", editoria: "sao-paulo", events: true },
   { name: "Arquidiocese de São Paulo", url: "https://www.arquisp.org.br/feed", editoria: "sao-paulo" },
+  { name: "A12 Aparecida", url: "https://www.a12.com/rss", editoria: "igreja", alsoIn: ["brasil"] },
+  { name: "Canção Nova Música", url: "https://musica.cancaonova.com/feed/", editoria: "entretenimento" },
   { name: "Diocese de São Miguel Paulista", url: "https://www.diocesesaomiguel.org.br/?format=feed&type=rss", editoria: "sao-paulo" },
   { name: "Diocese de Santos", url: "https://www.diocesedesantos.org.br/?format=feed&type=rss", editoria: "litoral" },
   // O Bing não aceita vários termos com OR: uma busca por termo.

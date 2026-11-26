@@ -332,3 +332,32 @@ h1,h2,h3{font-family:Nunito,sans-serif;line-height:1.1;letter-spacing:-.01em}
 .stories{flex-wrap:wrap;justify-content:space-between;overflow:visible;margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 .hscroll{display:grid;grid-template-columns:1fr 1fr;overflow:visible;scroll-snap-type:none;margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 .hscroll > *{width:auto;min-width:0}
+
+/* ---------- Dados ao vivo do servidor da rádio (widgets HoostCast) ---------- */
+.hc-card{margin-top:12px;padding:6px 6px 4px}
+.hc-card .hoostcast{--hc-radius:14px;color:#fff}
+.hc-agora{padding:12px 14px 6px}
+.hc-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
+.hc-cab small{font:800 .7rem Nunito;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hc-cab .hc-listeners{font-size:.8rem;gap:6px;color:var(--muted)}
+.hc-cab .hc-listeners-count{font-size:1rem}
+.hc-agora .hc-song{padding:10px 0}
+.hc-agora .hc-song-cover{width:64px;height:64px;border-radius:12px}
+.hc-card .hc-song-title{font:900 1rem Nunito}
+.hc-card .hc-lastsongs-title{display:none}
+.hc-card .hc-lastsongs-name{font-weight:700;font-size:.86rem}
+.hc-card .hc-lastsongs-art,.hc-card .hc-lastsongs-time{font-size:.74rem}
+.hc-card .hc-lastsongs-item{border-bottom-color:rgba(255,255,255,.1)}
+.hc-card .hc-loading{list-style:none;opacity:.6;font-size:.85rem;padding:6px 2px}
+.hc-mapa{padding:0;overflow:hidden}
+.hc-mapa .hc-listenersmap-header{color:var(--muted)}
+.hc-mapa .hc-listenersmap-container{height:260px}
+/* Formulários de pedido de música e de recado de voz dentro da janela do app */
+.hc-form{margin-top:14px;border-radius:16px;overflow:hidden;background:#061a4a}
+.hc-form .hc-iframe{display:block}
+.hc-alt{display:flex;width:100%}
+/* Fundo do mapa (OpenStreetMap) escurecido para combinar com o app; os marcadores mantêm a cor */
+.hc-mapa .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+.hc-mapa .leaflet-container{background:#0b1838}
+.hc-credito{margin:0;padding:6px 12px 8px;font-size:.68rem;color:var(--muted)}
+.hc-credito a{color:inherit;text-decoration:underline}

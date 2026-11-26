@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import { getLiturgia, liturgicalColor, verses } from "@/lib/liturgia";
 import { PaginaHero } from "@/components/PaginaHero";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
-export const metadata: Metadata = {
-  title: "Liturgia diária",
-  description: "As leituras da missa de hoje: primeira leitura, salmo, segunda leitura e Evangelho.",
-};
+export const metadata: Metadata = metaDe("/liturgia");
 
 function Reading({ label, r }: { label: string; r: { referencia: string; titulo?: string; texto: string; refrao?: string } }) {
   return (

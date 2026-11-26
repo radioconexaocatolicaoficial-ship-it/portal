@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import { LojaApp } from "@/components/loja/LojaApp";
 import { PaginaHero } from "@/components/PaginaHero";
 import { MascotAvatar } from "@/components/Mascot";
 import { SITE } from "@/lib/site";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 
-export const metadata: Metadata = {
-  title: "Loja da Rádio Conexão Católica",
-  description: "Terços, livros, camisetas e squeezes oficiais da Rádio Conexão Católica. Monte seu pedido e finalize pelo WhatsApp. Cada compra apoia a missão da rádio.",
-  alternates: { canonical: "/loja" },
-};
+export const metadata: Metadata = metaDe("/loja");
 
 export default function LojaPage() {
   return (

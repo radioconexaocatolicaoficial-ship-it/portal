@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import Link from "next/link";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { RowCard } from "@/components/news/Cards";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllNews } from "@/lib/news";
 
-export const metadata: Metadata = {
-  title: "Catequese: formação na fé",
-  description: "Catequese para crianças, jovens e adultos: Catecismo da Igreja Católica, Bíblia, liturgia diária e notícias sobre catequese, Primeira Eucaristia e Crisma.",
-  alternates: { canonical: "/catequese" },
-};
+export const metadata: Metadata = metaDe("/catequese");
 
 const TEMA = /catequ|catecismo|crisma|primeira eucaristia|catecúmen|iniciação cristã|iniciação à vida cristã/i;
 

@@ -43,27 +43,12 @@ export const MENU: Pagina[] = [
     href: "/radio",
     label: "A Rádio",
     d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5",
-    filhos: [
-      { href: "/radio", label: "Rádios Conexão Católica", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
-      { href: "/radio/sao-paulo", label: "Rádio ao vivo", d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5" },
-      { href: "/podcasts", label: "Podcasts", d: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" },
-    ],
   },
   { href: "/eventos", label: "Eventos", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M8 14h3" },
   {
     href: "/formacao",
     label: "Formação",
     d: "M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5ZM12 6v14.5",
-    filhos: [
-      { href: "/liturgia", label: "Liturgia diária", d: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" },
-      { href: "/missas", label: "Missas", d: "M7 3h10c0 4-2 7-5 7S7 7 7 3ZM12 10v8M8 21h8M10 18h4" },
-      { href: "/catequese", label: "Catequese", d: "M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5ZM12 6v14.5" },
-      { href: "/pastorais", label: "Pastorais", d: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20a6 6 0 0 1 12 0M16 5.2a3 3 0 0 1 0 5.6M21 20a6 6 0 0 0-3.5-5.5" },
-      { href: "/podcasts", label: "Podcasts", d: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" },
-      { href: "/musicas", label: "Espaço do Músico", d: "M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
-      { href: "/espaco-liturgico", label: "Espaço Litúrgico", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M12 13v5M9.5 15.5h5" },
-      { href: "/biblia", label: "Bíblia", d: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" },
-    ],
   },
   { href: "/loja", label: "Loja", d: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" },
 ];

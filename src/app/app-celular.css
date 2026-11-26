@@ -7,9 +7,9 @@
   --tab-h: 64px;
   --safe-b: env(safe-area-inset-bottom);
 }
-/* O rodapé (sempre o último bloco) ganha a folga do player, para nada ficar escondido atrás dele */
+/* O player agora é só a bolinha do canto: o rodapé não precisa mais da faixa vazia do player antigo */
 .nd-foot {
-  padding-bottom: calc(24px + var(--player-h) + 24px + var(--safe-b));
+  padding-bottom: calc(28px + var(--safe-b));
 }
 
 /* Botões do modelo usados fora da página inicial */
@@ -153,13 +153,155 @@
   }
 }
 
+/* ----- Player em bolinha no canto direito: o painel abre ao passar o mouse, focar com o teclado ou tocar ----- */
+.nd-bolha {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + var(--safe-b));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  color: #fff;
+}
+.nd-bolha-btn {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(3 13 42 / 0.94);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.nd-bolha-btn:hover {
+  transform: scale(1.06);
+}
+.nd-bolha-btn:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 3px;
+}
+.nd-bolha-btn img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+/* Tocando: um anel dourado pulsa em volta da bolinha */
+.nd-bolha-btn::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-400);
+  opacity: 0;
+}
+.nd-bolha.is-playing .nd-bolha-btn::after {
+  animation: nd-bolha-pulso 2s ease-out infinite;
+}
+@keyframes nd-bolha-pulso {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+.nd-bolha-painel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, calc(100vw - 40px));
+  height: 56px;
+  padding: 0 62px 0 16px;
+  border-radius: 999px;
+  background: rgb(3 13 42 / 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(16px) scale(0.96);
+  transform-origin: right center;
+  transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
+}
+.nd-bolha:hover .nd-bolha-painel,
+.nd-bolha:focus-within .nd-bolha-painel,
+.nd-bolha.is-aberto .nd-bolha-painel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s, transform 0.2s, visibility 0s;
+}
+/* Aberto, a bolinha entra na cápsula: um controle só, sem a segunda borda */
+.nd-bolha:hover .nd-bolha-btn,
+.nd-bolha:focus-within .nd-bolha-btn,
+.nd-bolha.is-aberto .nd-bolha-btn {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.nd-bolha .nd-pl-btn {
+  width: 44px;
+  height: 44px;
+}
+.nd-bolha .nd-pl-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.nd-bolha .nd-pl-vol {
+  width: 80px;
+}
+.nd-bolha.is-playing .nd-pl-state b {
+  animation: nd-pisca 1.4s infinite;
+}
+.nd-bolha.is-loading .nd-pl-spin {
+  display: block;
+}
+@media (width < 48rem) {
+  .nd-bolha {
+    right: 12px;
+    bottom: calc(var(--tab-h) + var(--safe-b) + 12px);
+  }
+  .nd-bolha-btn {
+    width: 50px;
+    height: 50px;
+  }
+  .nd-bolha-painel {
+    right: 0;
+    height: 50px;
+    width: calc(100vw - 24px);
+    padding-right: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nd-bolha.is-playing .nd-bolha-btn::after,
+  .nd-bolha.is-playing .nd-pl-state b {
+    animation: none;
+    opacity: 0.8;
+  }
+  .nd-bolha-painel {
+    transition: none;
+  }
+}
+
 /* ----- Abas do celular ----- */
 .nd-tabbar {
   display: none;
 }
 @media (width < 48rem) {
   .nd-foot {
-    padding-bottom: calc(24px + var(--player-h) + var(--tab-h) + 20px + var(--safe-b));
+    padding-bottom: calc(var(--tab-h) + 16px + var(--safe-b));
   }
   .nd-tabbar {
     display: grid;

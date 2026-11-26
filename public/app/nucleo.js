@@ -155,7 +155,7 @@ function icsProgram(p) {
 /* ---------- Player da rádio (com controles na tela de bloqueio) ---------- */
 function createPlayer(onState) {
   let audio = null, state = 'idle', vol = 1;
-  const set = s => { state = s; onState && onState(s); };
+  const set = s => { state = s; onState && onState(s); if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = s === 'playing' || s === 'loading' ? 'playing' : 'paused'; } catch {} } };
   const meta = title => { if (!('mediaSession' in navigator)) return; try { navigator.mediaSession.metadata = new MediaMetadata({ title, artist: 'Rádio Conexão Católica · Ao vivo', album: 'A sintonia de vida no ar', artwork: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch {} };
   const api = {
     get state() { return state; },

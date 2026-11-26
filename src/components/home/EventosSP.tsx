@@ -7,11 +7,12 @@ const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out
 const DIA = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" });
 const hojeIso = (agora: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
 
-/** Próximos eventos da Conexão São Paulo (diocese e rádio); os que já passaram somem sozinhos. */
-export function EventosSP({ eventos }: { eventos: EventoSP[] }) {
+/** Próximos eventos da diocese; os que já passaram somem sozinhos. `limite` deixa uma linha só. */
+export function EventosSP({ eventos, limite }: { eventos: EventoSP[]; limite?: number }) {
   const agora = useRelogio(60_000);
   const hoje = agora ? hojeIso(agora) : "";
-  const proximos = eventos.filter((e) => !hoje || e.d >= hoje).sort((a, b) => a.d.localeCompare(b.d));
+  const lista = eventos.filter((e) => !hoje || e.d >= hoje).sort((a, b) => a.d.localeCompare(b.d));
+  const proximos = limite ? lista.slice(0, limite) : lista;
   if (!proximos.length) return null;
 
   return (

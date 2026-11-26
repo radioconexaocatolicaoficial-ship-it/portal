@@ -45,7 +45,7 @@ const naCidade = (e: EventoBusca & { n: string }, nome: string, uf: string) => m
 const mapsBusca = (q: string) => `https://www.google.com/maps/search/${encodeURIComponent(q)}`;
 const mapsEmbed = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
 
-export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
+export function BuscaEventos({ eventos, acoes }: { eventos: EventoBusca[]; acoes?: React.ReactNode }) {
   const lista = useMemo(() => eventos.map((e) => ({ ...e, n: norm(`${e.titulo} ${e.resumo} ${e.texto}`) })), [eventos]);
   const [municipios, setMunicipios] = useState<Record<string, string[]> | null>(null);
   const [cidade, setCidade] = useState("");
@@ -81,6 +81,9 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
     return out.sort((a, b) => exato(a) - exato(b) || a.nome.length - b.nome.length || a.nome.localeCompare(b.nome, "pt")).slice(0, 8);
   }, [cidade, municipios]);
 
+  const estadosComEventos = Object.values(porEstado).filter(Boolean).length;
+  const fontes = useMemo(() => new Set(lista.map((e) => e.fonte)).size, [lista]);
+
   const local = municipio || cidade.trim();
   const ativo = Boolean(local || uf);
   const achados = useMemo(() => {
@@ -103,17 +106,19 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
   const ondeTexto = local ? `${local}${uf ? ` (${uf})` : ""}` : nomeUf(uf);
 
   return (
-    <section aria-labelledby="busca-ev-t" className="be on-dark mt-6 rounded-xl bg-[var(--manto)] p-5 text-white sm:p-7">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
-        <div>
-          <h2 id="busca-ev-t" className="headline text-[1.6rem] font-extrabold leading-tight">
-            Encontre eventos perto de você
-          </h2>
-          <p className="mt-1 text-white/80">Pesquise pela cidade, pelo estado e pelo município, ou toque num estado no mapa.</p>
+    <>
+      <div className="rd-duas evp-duas evp-busca">
+        <div className="rd-col-txt">
+          <span className="eyebrow">Busca por lugar</span>
+          <h2 id="busca-ev-t">Encontre eventos perto de você</h2>
+          <p className="lead">
+            Pesquise pela cidade, pelo estado e pelo município, ou toque num estado no mapa para ver os eventos, as paróquias e os
+            locais de lá.
+          </p>
 
-          <form className="mt-5 grid gap-3 sm:grid-cols-3" role="search" aria-label="Pesquisar eventos por lugar" onSubmit={(e) => e.preventDefault()}>
+          <form className="evp-form" role="search" aria-label="Pesquisar eventos por lugar" onSubmit={(e) => e.preventDefault()}>
             <label className="relative block">
-              <span className="mb-1 block text-xs font-bold text-white/75">Cidade</span>
+              <span className="evp-rotulo">Cidade</span>
               <input
                 type="search"
                 value={cidade}
@@ -133,7 +138,7 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
                 aria-expanded={sugerir && sugestoes.length > 0}
                 aria-controls="be-sugestoes"
                 aria-autocomplete="list"
-                className="bible-card-field be-campo"
+                className="evp-campo evp-campo-texto"
               />
               {sugerir && sugestoes.length > 0 && (
                 <ul id="be-sugestoes" role="listbox" className="be-sugestoes">
@@ -148,7 +153,7 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
               )}
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs font-bold text-white/75">Estado</span>
+              <span className="evp-rotulo">Estado</span>
               <select
                 value={uf}
                 onFocus={carregar}
@@ -157,7 +162,7 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
                   setMunicipio("");
                   carregar();
                 }}
-                className="bible-card-field"
+                className="evp-campo"
               >
                 <option value="">Todos os estados</option>
                 {UFS.map((u) => (
@@ -168,7 +173,7 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
               </select>
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs font-bold text-white/75">Município</span>
+              <span className="evp-rotulo">Município</span>
               <select
                 value={municipio}
                 onChange={(e) => {
@@ -176,7 +181,7 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
                   setCidade(e.target.value);
                 }}
                 disabled={!uf || !municipios}
-                className="bible-card-field"
+                className="evp-campo"
               >
                 <option value="">{uf ? "Todos os municípios" : "Escolha o estado"}</option>
                 {uf &&
@@ -189,26 +194,26 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
             </label>
           </form>
 
-          <div className="mt-5" aria-live="polite">
-            {ativo ? (
+          <div className="evp-resultado" aria-live="polite">
+            {ativo && (
               <>
                 <div className="flex flex-wrap items-center gap-3">
-                  <p className="font-semibold">
+                  <p className="font-semibold text-[var(--tinta)]">
                     {achados.length === 0
                       ? `Nenhum evento divulgado em ${ondeTexto} agora.`
                       : `${achados.length} ${achados.length === 1 ? "evento" : "eventos"} em ${ondeTexto}`}
                   </p>
-                  <button type="button" onClick={limpar} className="rounded-full border border-white/40 px-3 py-1 text-sm font-bold hover:bg-white/10">
+                  <button type="button" onClick={limpar} className="evp-pilula">
                     Limpar busca
                   </button>
                   {local && (
-                    <a href={mapsBusca(`paróquia católica em ${local}${uf ? `, ${uf}` : ""}`)} target="_blank" rel="noopener" className="rounded-full bg-white/12 px-3 py-1 text-sm font-bold hover:bg-white/20">
+                    <a href={mapsBusca(`paróquia católica em ${local}${uf ? `, ${uf}` : ""}`)} target="_blank" rel="noopener" className="evp-pilula">
                       Paróquias de {local} no mapa
                     </a>
                   )}
                 </div>
                 {achados.length > 0 && (
-                  <ul className="be-achados mt-4">
+                  <ul className="be-achados be-achados-claro evp-achados mt-4">
                     {achados.slice(0, 8).map((e) => (
                       <li key={e.id}>
                         <Link href={e.href}>
@@ -222,13 +227,32 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
                   </ul>
                 )}
               </>
-            ) : (
-              <p className="text-sm text-white/70">Os estados em dourado no mapa têm eventos divulgados agora.</p>
             )}
           </div>
+
+          <ul className="rd-numeros evp-resumo" aria-label="Resumo da agenda">
+            <li>
+              <b>{lista.length}</b>
+              <span>{lista.length === 1 ? "evento na agenda" : "eventos na agenda"}</span>
+            </li>
+            <li>
+              <b>{estadosComEventos}</b>
+              <span>{estadosComEventos === 1 ? "estado com eventos" : "estados com eventos"}</span>
+            </li>
+            <li>
+              <b>{fontes}</b>
+              <span>{fontes === 1 ? "fonte católica" : "fontes católicas"}</span>
+            </li>
+          </ul>
+
+          {acoes && <div className="evp-acoes">{acoes}</div>}
         </div>
 
-        <figure className="be-mapa">
+        <figure className="be-mapa evp-mapa">
+          <div className="evp-mapa-cab">
+            <b>Mapa de eventos</b>
+            <span>Os estados em dourado têm eventos divulgados agora. Toque num estado para ver os detalhes.</span>
+          </div>
           <svg viewBox={mapa.viewBox} role="group" aria-label="Mapa do Brasil: escolha um estado">
             <g transform="scale(0.0001,-0.0001)">
               {UFS.map((u) => (
@@ -282,7 +306,7 @@ export function BuscaEventos({ eventos }: { eventos: EventoBusca[] }) {
           }}
         />
       )}
-    </section>
+    </>
   );
 }
 

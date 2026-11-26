@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metaDe } from "@/lib/seo-paginas";
 import { RadioLanding } from "@/components/radio/RadioLanding";
 import { JsonLd, radioStationLd } from "@/lib/seo";
 import { getLiturgia } from "@/lib/liturgia";
@@ -7,12 +8,7 @@ import { STATIONS } from "@/lib/site";
 
 const st = STATIONS["sao-paulo"];
 
-export const metadata: Metadata = {
-  title: "Rádio Conexão Católica São Paulo ao vivo",
-  description:
-    "Rádio Conexão Católica São Paulo: ao vivo 24 horas, programação, pedidos de música e oração, história, Catedral de São Miguel Arcanjo, Caminhada da Ressurreição, vídeos e loja.",
-  alternates: { canonical: st.href },
-};
+export const metadata: Metadata = metaDe("/radio/sao-paulo");
 
 /** História da página "Sobre Nós" do site da rádio. */
 const HISTORY = [

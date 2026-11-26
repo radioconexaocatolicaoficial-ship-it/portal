@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useClock } from "@/lib/useClock";
+import { abrirBiblia } from "./leitor/estado";
 
 /**
  * Passagens conhecidas; o versículo do dia gira por esta lista conforme a data.
@@ -41,9 +42,10 @@ const REFS: [slug: string, nome: string, cap: number, from: number, to?: number]
   ["i-sao-joao", "1Jo", 4, 16],
 ];
 
-export function VerseOfDay({ tone = "light" }: { tone?: "light" | "dark" }) {
+/** `modal`: "Ler o capítulo" abre o leitor da página (abrirBiblia) em vez de ir para /biblia. */
+export function VerseOfDay({ tone = "light", modal = false }: { tone?: "light" | "dark"; modal?: boolean }) {
   const clock = useClock();
-  const [verse, setVerse] = useState<{ text: string; ref: string; href: string } | null>(null);
+  const [verse, setVerse] = useState<{ text: string; ref: string; href: string; slug: string; cap: number; from: number } | null>(null);
 
   const dayIndex = clock ? Math.floor((clock.getTime() - 3 * 3600_000) / 86_400_000) % REFS.length : null;
 
@@ -56,8 +58,11 @@ export function VerseOfDay({ tone = "light" }: { tone?: "light" | "dark" }) {
       .then((d: { capitulos: [number, string][][] }) => {
         if (!alive) return;
         const end = to ?? from;
-        const text = d.capitulos[cap - 1].filter(([n]) => n >= from && n <= end).map(([, t]) => t).join(" ");
-        setVerse({ text, ref: `${abrev} ${cap},${from}${to ? `-${to}` : ""}`, href: `/biblia?l=${slug}&c=${cap}` });
+        const text = d.capitulos[cap - 1]
+          .filter(([n]) => n >= from && n <= end)
+          .map(([, t]) => t)
+          .join(" ");
+        setVerse({ text, ref: `${abrev} ${cap},${from}${to ? `-${to}` : ""}`, href: `/biblia?l=${slug}&c=${cap}`, slug, cap, from });
       })
       .catch(() => {});
     return () => {
@@ -69,15 +74,19 @@ export function VerseOfDay({ tone = "light" }: { tone?: "light" | "dark" }) {
   return (
     <section className={`rounded-lg p-5 ${dark ? "bg-[var(--manto)] text-white" : "border border-[var(--linha)]"}`} aria-label="Versículo do dia">
       <p className={`text-sm font-semibold ${dark ? "text-[var(--ouro)]" : "text-[var(--lit-texto)]"}`}>Versículo do dia</p>
-      <blockquote className="reading mt-2 min-h-[4.5rem] text-[1.08rem] leading-relaxed">
-        {verse ? `“${verse.text}”` : <span className="opacity-60">Abrindo a Palavra…</span>}
-      </blockquote>
+      <blockquote className="reading mt-2 min-h-[4.5rem] text-[1.08rem] leading-relaxed">{verse ? `“${verse.text}”` : <span className="opacity-60">Abrindo a Palavra…</span>}</blockquote>
       {verse && (
         <div className="mt-3 flex items-center justify-between gap-3">
           <span className="font-bold">{verse.ref}</span>
-          <Link href={verse.href} className={`text-sm font-semibold hover:underline ${dark ? "text-[var(--ouro)]" : "text-[var(--acento)]"}`}>
-            Ler o capítulo
-          </Link>
+          {modal ? (
+            <button type="button" onClick={() => abrirBiblia(verse.slug, verse.cap, verse.from)} className={`text-sm font-semibold hover:underline ${dark ? "text-[var(--ouro)]" : "text-[var(--acento)]"}`}>
+              Ler o capítulo
+            </button>
+          ) : (
+            <Link href={verse.href} className={`text-sm font-semibold hover:underline ${dark ? "text-[var(--ouro)]" : "text-[var(--acento)]"}`}>
+              Ler o capítulo
+            </Link>
+          )}
         </div>
       )}
     </section>

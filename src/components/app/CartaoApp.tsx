@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { aoInstalar, instalarApp, jaInstalado } from "./instalar";
+import { aoInstalar, jaInstalado, pedirInstalacao, useAppInstalado } from "./instalar";
 
 /** Celular, ou tablet na vertical com toque. Tablet na horizontal e computador não veem o cartão. */
 const TOQUE_VERTICAL = "(max-width: 760px), (orientation: portrait) and (max-width: 1200px) and (pointer: coarse)";
@@ -22,7 +22,7 @@ const fechadoHaPouco = () => {
 export function CartaoApp() {
   const path = usePathname();
   const [visivel, setVisivel] = useState(false);
-  const [instalado, setInstalado] = useState(false);
+  const instalado = useAppInstalado();
   const [dica, setDica] = useState("");
 
   useEffect(() => {
@@ -30,7 +30,6 @@ export function CartaoApp() {
     const mq = matchMedia(TOQUE_VERTICAL);
     const standalone = jaInstalado();
     const t = setTimeout(() => {
-      setInstalado(standalone);
       if (standalone || mq.matches) setVisivel(true);
     }, 2500);
     // Girou o tablet para a horizontal: recolhe o cartão
@@ -77,20 +76,25 @@ export function CartaoApp() {
         </button>
       </div>
       <div className={`nd-ab-btns ${instalado ? "um" : ""}`}>
-        <a className="btn btn-glass" href="/app">
-          Abrir o app
-        </a>
-        {!instalado && (
-          <button
-            type="button"
-            className="btn btn-gold"
-            onClick={async () => {
-              const r = await instalarApp();
-              if (r.dica) setDica(r.dica);
-            }}
-          >
-            Instalar
-          </button>
+        {instalado ? (
+          <a className="btn btn-gold" href="/app">
+            Abrir a rádio
+          </a>
+        ) : (
+          <>
+            <a className="btn btn-glass" href="/app">
+              Abrir o app
+            </a>
+            <button
+              type="button"
+              className="btn btn-gold"
+              onClick={async () => {
+                if ((await pedirInstalacao()) === "instalando") setDica("Instalando o app…");
+              }}
+            >
+              Instalar
+            </button>
+          </>
         )}
       </div>
     </aside>

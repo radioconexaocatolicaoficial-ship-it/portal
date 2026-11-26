@@ -39,6 +39,8 @@ export function MascotFigure({ who, className = "" }: { who: MascotId; className
       alt={MASCOTS[who].alt}
       width={768}
       height={1152}
+      loading="lazy"
+      decoding="async"
       className={`mascot-fade pointer-events-none select-none object-contain object-bottom ${className}`}
     />
   );

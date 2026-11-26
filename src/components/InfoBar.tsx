@@ -477,7 +477,7 @@ export function InfoBar({ liturgyLabel, pedirLocalizacao = false }: { liturgyLab
 
         {/* Rodoviárias */}
         <li className="ib-extra ib-rodo">
-          <button type="button" onClick={() => abrir("rodoviarias")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog">
+          <button type="button" onClick={() => abrir("rodoviarias")} className="cc-info-plain cc-info-drop" aria-haspopup="dialog" title={rodo ? `Rodoviária: ${rodo.nome}` : undefined}>
             <Traco nome="onibus" />
             <span className="ib-texto">
               <span className="ib-rotulo">{rodo ? `Rodoviária a ${rodo.km.toLocaleString("pt-BR")} km` : "Rodoviárias"}</span>
