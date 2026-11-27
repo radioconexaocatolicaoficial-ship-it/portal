@@ -5,6 +5,9 @@ import { type CartaoSP, NoticiasSP } from "@/components/home/NoticiasSP";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
 import { NoticiasCarrossel } from "@/components/news/NoticiasCarrossel";
 import { PaginaHero } from "@/components/PaginaHero";
+import { HojeFaixa } from "@/components/home/HojeFaixa";
+import { InfoBar } from "@/components/InfoBar";
+import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { cacheLife } from "next/cache";
 import { datasDoEvento, diaSP } from "@/lib/data-evento";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
@@ -159,7 +162,8 @@ export async function PaginaConexao({
   /** Reordena as matérias de uma seção (ex.: lançamentos de música antes das aulas). */
   ajustar?: (id: string, lista: Article[]) => Article[];
 }) {
-  const [news, hoje] = await Promise.all([getAllNews(), hojeEmSP()]);
+  const [news, hoje, lit] = await Promise.all([getAllNews(), hojeEmSP(), getLiturgia().catch(() => null)]);
+  const cor = liturgicalColor(lit?.cor);
   const FONTES = SECOES.flatMap((s) => s.fontes);
 
   const porFonte = new Map<string, Article[]>(
@@ -233,6 +237,11 @@ export async function PaginaConexao({
         fontes={FONTES}
       />
       <PaginaHero selo={selo} titulo="Notícias" intro={intro} />
+      {/* Como na página inicial: os cards de hoje sobre o banner e a barra de tempo, câmbio e trânsito */}
+      <HojeFaixa liturgia={lit?.liturgia ?? null} cor={cor.label} hex={cor.hex} />
+      <div className="nd-infobar">
+        <InfoBar pedirLocalizacao liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
+      </div>
 
       {manchete && (
         <section

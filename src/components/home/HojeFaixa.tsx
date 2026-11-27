@@ -53,7 +53,7 @@ export function HojeFaixa({ liturgia, cor, hex }: Props) {
           <p>27 de março · 43ª edição</p>
         </div>
       </a>
-      <a className="t-card prog-link" href="#programacao">
+      <a className="t-card prog-link" href="/#programacao">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
           <path d="M12 7v5l3 2" />
