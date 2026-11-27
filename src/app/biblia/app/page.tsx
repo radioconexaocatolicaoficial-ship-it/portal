@@ -6,7 +6,7 @@ import "./biblia-app.css";
 export const metadata: Metadata = {
   title: "App da Bíblia Sagrada: ler, ouvir, Catecismo e documentos da Igreja",
   description:
-    "Bíblia católica completa para ler e ouvir com voz masculina ou feminina e música para meditar, organizada por livros e pela história da salvação. Com o Catecismo, os concílios, os documentos dos Papas e livros indicados.",
+    "Bíblia católica completa para ler e ouvir narrada (todos os 73 livros) com música para meditar, organizada por livros e pela história da salvação. Com o Catecismo, os concílios, os documentos dos Papas e livros indicados.",
   alternates: { canonical: "/biblia/app" },
 };
 

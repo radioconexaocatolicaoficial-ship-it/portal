@@ -9,7 +9,7 @@ import { CIC_INDICE, CIC_INICIO, CIC_PROLOGO, PARTES } from "./catecismo";
 import { CONCILIOS, MAGISTERIO, REFERENCIA, VATICANO_II, type Documento } from "./documentos";
 import { EPOCAS, ESTANTES, PLANOS } from "./estantes";
 import { INDICACOES, NIVEIS, type Nivel, PADRES, PADRES_LINKS, SEPTUAGINTA } from "./leituras";
-import { carregarIndiceVoz, lerCapitulo, liberarAudio, type Genero } from "./voz";
+import { capituloNoTempo, carregarYoutube, CREDITO, EVENTO_OUVIR, fimDe, inicioDe, marcarNarrando, type PlayerYT, videoDe } from "./narracao";
 
 /* ---------- abas ---------- */
 
@@ -81,25 +81,6 @@ const HARMONIA: Record<string, [string, string]> = {
   apocalipse: ["gloriosos", "Em tom de esperança final"],
 };
 const estanteDe = (slug: string) => [...ESTANTES.AT, ...ESTANTES.NT].find((e) => e.slugs.includes(slug));
-
-/* ---------- preferências da voz (as mesmas do leitor) ---------- */
-
-export const CHAVE_VOZ = "cc-biblia-voz";
-export type PrefVoz = { genero: Genero; velocidade: number };
-export function lerPrefVoz(): PrefVoz {
-  try {
-    return { genero: "feminina", velocidade: 0.95, ...JSON.parse(localStorage.getItem(CHAVE_VOZ) ?? "{}") };
-  } catch {
-    return { genero: "feminina", velocidade: 0.95 };
-  }
-}
-export function gravarPrefVoz(p: PrefVoz) {
-  try {
-    localStorage.setItem(CHAVE_VOZ, JSON.stringify(p));
-  } catch {
-    /* navegação privada */
-  }
-}
 
 const Icone = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -282,7 +263,7 @@ function AbaBiblia({ aoOuvir }: { aoOuvir: () => void }) {
           <Icone d={ABAS[1].d} />
           <span>
             <b>Ouvir a Bíblia</b>
-            <small>Voz masculina ou feminina, com música para meditar</small>
+            <small>Os 73 livros narrados, com música para meditar</small>
           </span>
         </button>
       </div>
@@ -406,47 +387,58 @@ function AbaBiblia({ aoOuvir }: { aoOuvir: () => void }) {
   );
 }
 
-/* ---------- Ouvir: leitura em voz alta com música ---------- */
+/* ---------- Ouvir: a Bíblia narrada (vídeos do canal Bíblia Católica Online), com música ---------- */
+
+const VELOCIDADES: [number, string][] = [
+  [0.75, "Devagar"],
+  [1, "Normal"],
+  [1.25, "Mais rápida"],
+  [1.5, "Bem rápida"],
+];
 
 function AbaOuvir() {
   const ultima = useUltimaLeitura();
   const [livro, setLivro] = useState("genesis");
   const [cap, setCap] = useState(1);
   const [versos, setVersos] = useState<Verso[]>([]);
-  const [pref, setPref] = useState<PrefVoz>({ genero: "feminina", velocidade: 0.95 });
-  const [lendo, setLendo] = useState<number | null>(null);
   const [tocando, setTocando] = useState(false);
-  const [fonte, setFonte] = useState<"gravada" | "aparelho" | null>(null);
+  const [pronto, setPronto] = useState(false);
+  const [erro, setErro] = useState(false);
+  const [tempo, setTempo] = useState(0);
+  const [velocidade, setVelocidade] = useState(1);
+  const caixa = useRef<HTMLDivElement>(null);
+  const player = useRef<PlayerYT | null>(null);
+  const atual = useRef({ livro: "genesis", cap: 1 });
+  // capítulo que mudou sozinho (o vídeo seguiu tocando): a tela acompanha, sem pular o vídeo
+  const mudouSozinho = useRef<string | null>(null);
+  const querTocar = useRef(false);
   const [seguir, setSeguir] = useState(true);
-  const [gravados, setGravados] = useState<Set<string>>(new Set());
-  const parar = useRef<() => void>(() => {});
-  const texto = useRef<HTMLDivElement>(null);
-  const continuar = useRef<() => void>(() => {});
+  const seguirRef = useRef(seguir);
+  seguirRef.current = seguir;
 
-  // Preferências e capítulos com voz gravada
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setPref(lerPrefVoz()));
-    void carregarIndiceVoz().then((i) => i && setGravados(new Set(Object.keys(i.capitulos))));
-    window.speechSynthesis?.getVoices();
-    return () => {
-      cancelAnimationFrame(id);
-      parar.current();
-    };
-  }, []);
-
-  // Começa onde a pessoa parou de ler, se não houver nada escolhido
+  // Começa onde a pessoa parou de ler/ouvir
   const iniciou = useRef(false);
   useEffect(() => {
     if (iniciou.current || !ultima) return;
     iniciou.current = true;
-    const id = requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
       setLivro(ultima.livro.slug);
       setCap(ultima.cap);
-      if (ultima.verso > 1) setLendo(ultima.verso);
     });
-    // sem cancelar: "ultima" muda a cada desenho e cancelaria a retomada antes de acontecer
-    void id;
   }, [ultima]);
+
+  // O leitor (janela de leitura) pede para ouvir um capítulo
+  useEffect(() => {
+    const ouvir = (e: Event) => {
+      const d = (e as CustomEvent<{ livro: string; cap: number }>).detail;
+      if (!d) return;
+      querTocar.current = true;
+      setLivro(d.livro);
+      setCap(d.cap);
+    };
+    addEventListener(EVENTO_OUVIR, ouvir);
+    return () => removeEventListener(EVENTO_OUVIR, ouvir);
+  }, []);
 
   useEffect(() => {
     let vivo = true;
@@ -458,57 +450,109 @@ function AbaOuvir() {
     };
   }, [livro, cap]);
 
-  // Mostra o versículo do marcador quando o capítulo retomado carrega
-  const mostrouMarcador = useRef(false);
+  // Cria o player do YouTube uma vez
   useEffect(() => {
-    if (mostrouMarcador.current || tocando || !lendo || !versos.length) return;
-    mostrouMarcador.current = true;
-    texto.current?.querySelector(`[data-v="${lendo}"]`)?.scrollIntoView({ block: "center" });
-  }, [versos, lendo, tocando]);
+    let vivo = true;
+    let relogio = 0;
+    void carregarYoutube()
+      .then((YT) => {
+        if (!vivo || !caixa.current) return;
+        const alvo = document.createElement("div");
+        caixa.current.appendChild(alvo);
+        const { livro: l, cap: c } = atual.current;
+        player.current = new YT.Player(alvo, {
+          host: "https://www.youtube-nocookie.com",
+          videoId: videoDe(l) ?? "",
+          width: "100%",
+          height: "100%",
+          playerVars: { start: Math.floor(inicioDe(l, c)), playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 },
+          events: {
+            onReady: () => vivo && setPronto(true),
+            onError: () => vivo && setErro(true),
+            onStateChange: (e) => {
+              const tocandoAgora = e.data === 1;
+              setTocando(tocandoAgora);
+              marcarNarrando(tocandoAgora);
+              if (e.data === 0) {
+                // fim do vídeo = fim do livro: segue para o próximo livro
+                const k = livros.findIndex((x) => x.slug === atual.current.livro);
+                const prox = livros[k + 1];
+                if (prox && seguirRef.current) {
+                  querTocar.current = true;
+                  setLivro(prox.slug);
+                  setCap(1);
+                }
+              }
+            },
+          },
+        });
+        // Acompanha o tempo: muda o capítulo na tela e para no fim do capítulo, se pedido
+        relogio = window.setInterval(() => {
+          const p = player.current;
+          if (!p || p.getPlayerState?.() !== 1) return;
+          const t = p.getCurrentTime();
+          const { livro: lv, cap: cp } = atual.current;
+          setTempo(t);
+          if (!seguirRef.current && t >= fimDe(lv, cp) - 0.4) {
+            p.pauseVideo();
+            p.seekTo(inicioDe(lv, cp), true);
+            return;
+          }
+          const noTempo = capituloNoTempo(lv, t);
+          if (noTempo !== cp) {
+            mudouSozinho.current = `${lv}-${noTempo}`;
+            setCap(noTempo);
+          }
+        }, 500);
+      })
+      .catch(() => vivo && setErro(true));
+    return () => {
+      vivo = false;
+      window.clearInterval(relogio);
+      marcarNarrando(false);
+      player.current?.destroy();
+      player.current = null;
+    };
+  }, []);
+
+  // Livro/capítulo escolhido: posiciona o vídeo (sem pular quando foi o próprio vídeo que avançou)
+  useEffect(() => {
+    atual.current = { livro, cap };
+    salvarPosicao(livro, cap, 1, "ouvir");
+    const p = player.current;
+    if (!p || !pronto) return;
+    if (mudouSozinho.current === `${livro}-${cap}`) {
+      mudouSozinho.current = null;
+      return;
+    }
+    const videoId = videoDe(livro);
+    if (!videoId) return;
+    const startSeconds = inicioDe(livro, cap);
+    const tocar = querTocar.current || p.getPlayerState() === 1;
+    querTocar.current = false;
+    const mesmo = p.getVideoData?.().video_id === videoId;
+    if (mesmo) {
+      p.seekTo(startSeconds, true);
+      if (tocar) p.playVideo();
+    } else if (tocar) p.loadVideoById({ videoId, startSeconds });
+    else p.cueVideoById({ videoId, startSeconds });
+    setTempo(startSeconds);
+  }, [livro, cap, pronto]);
+
+  useEffect(() => {
+    player.current?.setPlaybackRate(velocidade);
+  }, [velocidade, pronto, livro]);
 
   const info = porSlug.get(livro)!;
   const estante = estanteDe(livro);
   const [harmonia, descricao] = HARMONIA[estante?.id ?? "evangelhos"] ?? HARMONIA.evangelhos;
-
-  const pararTudo = useCallback(() => {
-    parar.current();
-    parar.current = () => {};
-    setTocando(false);
-    setLendo(null);
-  }, []);
-
-  const tocar = useCallback(
-    (desde = 1, p = pref) => {
-      parar.current();
-      if (!versos.length) return;
-      setTocando(true);
-      parar.current = lerCapitulo({
-        livro,
-        nomeLivro: info.nome,
-        cap,
-        versos,
-        genero: p.genero,
-        velocidade: p.velocidade,
-        desde,
-        aoFonte: setFonte,
-        aoVerso: (n) => {
-          setLendo(n);
-          salvarPosicao(livro, cap, n, "ouvir");
-          texto.current?.querySelector(`[data-v="${n}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
-        },
-        aoTerminar: () => {
-          setTocando(false);
-          setLendo(null);
-          continuar.current();
-        },
-      });
-    },
-    [versos, livro, info.nome, cap, pref],
-  );
-
   const indice = livros.findIndex((l) => l.slug === livro);
+  const ini = inicioDe(livro, cap);
+  const fim = fimDe(livro, cap);
+  const progresso = fim > ini ? Math.min(1, Math.max(0, (tempo - ini) / (fim - ini))) : 0;
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
   const passo = (d: 1 | -1) => {
-    pararTudo();
     const c = cap + d;
     if (c >= 1 && c <= info.capitulos) return setCap(c);
     const outro = livros[indice + d];
@@ -518,41 +562,15 @@ function AbaOuvir() {
     }
   };
 
-  // Ao terminar o capítulo, segue para o próximo (quando ligado) e continua lendo
-  const pendente = useRef(false);
-  useEffect(() => {
-    continuar.current = () => {
-      if (!seguir) return;
-      pendente.current = true;
-      passo(1);
-    };
-  });
-  useEffect(() => {
-    if (!pendente.current || !versos.length) return;
-    pendente.current = false;
-    tocar(1);
-  }, [versos, tocar]);
-
-  const mudar = (p: Partial<PrefVoz>) => {
-    const novo = { ...pref, ...p };
-    setPref(novo);
-    gravarPrefVoz(novo);
-    if (tocando) tocar(lendo ?? 1, novo);
-  };
-
-  // Parar guarda o versículo: o play continua dele (e, ao abrir o app, do marcador)
   const alternar = () => {
-    if (tocando) {
-      parar.current();
-      parar.current = () => {};
-      setTocando(false);
-      return;
-    }
-    liberarAudio();
-    tocar(lendo ?? 1);
+    const p = player.current;
+    if (!p) return;
+    if (tocando) return p.pauseVideo();
+    // fora do capítulo escolhido: volta ao começo dele
+    const t = p.getCurrentTime();
+    if (t < ini - 1 || t >= fim - 1) p.seekTo(ini, true);
+    p.playVideo();
   };
-
-  const gravado = gravados.has(`${livro}-${cap}`);
 
   return (
     <div className="ba-secao ba-ouvir">
@@ -564,7 +582,6 @@ function AbaOuvir() {
               <select
                 value={livro}
                 onChange={(e) => {
-                  pararTudo();
                   setLivro(e.target.value);
                   setCap(1);
                 }}
@@ -584,28 +601,33 @@ function AbaOuvir() {
             </label>
             <label>
               <span>Capítulo</span>
-              <select
-                value={cap}
-                onChange={(e) => {
-                  pararTudo();
-                  setCap(Number(e.target.value));
-                }}
-              >
+              <select value={cap} onChange={(e) => setCap(Number(e.target.value))}>
                 {Array.from({ length: info.capitulos }, (_, i) => (
                   <option key={i + 1} value={i + 1}>
                     {i + 1}
-                    {gravados.has(`${livro}-${i + 1}`) ? " (gravado)" : ""}
                   </option>
                 ))}
               </select>
             </label>
           </div>
 
+          <div className="ba-yt" ref={caixa} aria-label={`Narração de ${info.nome} no YouTube`}>
+            {!pronto && !erro && <span className="ba-yt-carregando">Carregando a narração…</span>}
+            {erro && (
+              <span className="ba-yt-carregando">
+                Não foi possível carregar a narração agora.{" "}
+                <a href={`https://www.youtube.com/watch?v=${videoDe(livro)}&t=${Math.floor(ini)}s`} target="_blank" rel="noopener">
+                  Ouvir no YouTube
+                </a>
+              </span>
+            )}
+          </div>
+
           <div className="ba-tocar">
             <button type="button" className="ba-passo" onClick={() => passo(-1)} disabled={cap === 1 && indice === 0} aria-label="Capítulo anterior">
               <Icone d="M15 5l-7 7 7 7" />
             </button>
-            <button type="button" className={`tm-play tm-play-xl ba-play${tocando ? " on" : ""}`} onClick={alternar} aria-label={tocando ? "Parar a leitura" : "Ouvir o capítulo"} disabled={!versos.length}>
+            <button type="button" className={`tm-play tm-play-xl ba-play${tocando ? " on" : ""}`} onClick={alternar} aria-label={tocando ? "Pausar a narração" : "Ouvir o capítulo"} disabled={!pronto}>
               {tocando ? (
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
@@ -620,38 +642,27 @@ function AbaOuvir() {
               <Icone d="M9 5l7 7-7 7" />
             </button>
           </div>
+          <div className="ba-progresso" aria-hidden="true">
+            <span style={{ width: `${progresso * 100}%` }} />
+          </div>
           <p className="ba-agora" aria-live="polite">
             <b>
               {info.nome} {cap}
             </b>
             <span>
-              {tocando && lendo ? `Versículo ${lendo} de ${versos.length}` : `${versos.length} versículos`}
-              {tocando && fonte ? ` · ${fonte === "gravada" ? "voz gravada" : "voz do aparelho"}` : gravado ? " · tem voz gravada" : ""}
+              {tocando ? `${mmss(Math.max(0, tempo - ini))} de ${mmss(fim - ini)}` : `${versos.length} versículos · ${mmss(fim - ini)} de narração`}
             </span>
           </p>
 
-          <div className="ba-voz" role="radiogroup" aria-label="Voz da leitura">
-            {(
-              [
-                ["feminina", "Voz feminina"],
-                ["masculina", "Voz masculina"],
-              ] as const
-            ).map(([g, nome]) => (
-              <button key={g} type="button" role="radio" aria-checked={pref.genero === g} onClick={() => mudar({ genero: g })}>
-                <span className="ba-voz-icone" aria-hidden="true">
-                  {g === "feminina" ? "♀" : "♂"}
-                </span>
-                {nome}
-              </button>
-            ))}
-          </div>
           <div className="ba-ajustes">
             <label>
               <span>Velocidade</span>
-              <select value={pref.velocidade} onChange={(e) => mudar({ velocidade: Number(e.target.value) })}>
-                <option value={0.8}>Devagar</option>
-                <option value={0.95}>Normal</option>
-                <option value={1.1}>Mais rápida</option>
+              <select value={velocidade} onChange={(e) => setVelocidade(Number(e.target.value))}>
+                {VELOCIDADES.map(([v, n]) => (
+                  <option key={v} value={v}>
+                    {n}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="tm-chave">
@@ -659,31 +670,13 @@ function AbaOuvir() {
               <span>Seguir para o próximo capítulo</span>
             </label>
           </div>
-          {gravados.size > 0 && (
-            <div className="ba-gravados">
-              <p>Com voz gravada</p>
-              <div className="ba-chips">
-                {[...gravados].map((k) => {
-                  const i = k.lastIndexOf("-");
-                  const s = k.slice(0, i);
-                  const c = Number(k.slice(i + 1));
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => {
-                        pararTudo();
-                        setLivro(s);
-                        setCap(c);
-                      }}
-                    >
-                      {porSlug.get(s)?.nome} {c}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <p className="ba-credito">
+            Narração da Bíblia Ave-Maria:{" "}
+            <a href={CREDITO.url} target="_blank" rel="noopener">
+              {CREDITO.nome}
+            </a>{" "}
+            (YouTube), em parceria com o catolicaflix.com.
+          </p>
         </div>
 
         <div className="ba-ouvir-lado">
@@ -700,35 +693,19 @@ function AbaOuvir() {
           />
         </div>
 
-        <article className="ba-cartao ba-texto" ref={texto} aria-label={`${info.nome} ${cap}`}>
+        <article className="ba-cartao ba-texto" aria-label={`${info.nome} ${cap}`}>
           <h2>
             <span>{info.nome}</span> <b>{cap}</b>
           </h2>
           <p>
             {versos.map(([n, t]) => (
-              <span
-                key={n}
-                data-v={n}
-                role="button"
-                tabIndex={0}
-                className={lendo === n ? "lendo" : undefined}
-                onClick={() => {
-                  liberarAudio();
-                  tocar(n);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key !== "Enter" && e.key !== " ") return;
-                  e.preventDefault();
-                  tocar(n);
-                }}
-                title="Ouvir a partir daqui"
-              >
+              <span key={n} data-v={n}>
                 <sup>{n}</sup>
                 {t}{" "}
               </span>
             ))}
           </p>
-          <p className="ba-dica">Toque num versículo para ouvir a partir dele.</p>
+          <p className="ba-dica">Acompanhe o texto enquanto ouve. A narração segue a tradução Ave-Maria.</p>
         </article>
       </div>
     </div>

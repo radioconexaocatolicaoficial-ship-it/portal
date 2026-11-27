@@ -4,17 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fecharBiblia, salvarPosicao, useAbertura, type Abertura } from "./estado";
 import { carregarLivro, corDoLivro, livros, porSlug, type LivroJson } from "./livros";
-import { lerCapitulo, liberarAudio, type Genero } from "../app/voz";
-
-/** Mesma escolha de voz do app da Bíblia. */
-const CHAVE_VOZ = "cc-biblia-voz";
-function lerVoz(): { genero: Genero; velocidade: number } {
-  try {
-    return { genero: "feminina", velocidade: 0.95, ...JSON.parse(localStorage.getItem(CHAVE_VOZ) ?? "{}") };
-  } catch {
-    return { genero: "feminina", velocidade: 0.95 };
-  }
-}
+import { EVENTO_OUVIR } from "../app/narracao";
 
 type Tema = "claro" | "sepia" | "noite";
 type Fonte = "serifa" | "sem";
@@ -55,7 +45,6 @@ function Leitor({ abertura }: { abertura: Abertura }) {
   const [copiado, setCopiado] = useState(false);
   const [lendo, setLendo] = useState<number | null>(null);
   const [progresso, setProgresso] = useState(0);
-  const [genero, setGenero] = useState<Genero>(() => lerVoz().genero);
   const pararLeitura = useRef<() => void>(() => {});
   const corpo = useRef<HTMLDivElement>(null);
   const janela = useRef<HTMLDivElement>(null);
@@ -173,37 +162,16 @@ function Leitor({ abertura }: { abertura: Abertura }) {
     return outro ? `${outro.abrev} ${d === 1 ? 1 : outro.capitulos}` : "";
   };
 
-  // Voz gravada quando houver; no resto, a voz do aparelho (masculina ou feminina)
-  const ouvir = (g: Genero = genero) => {
-    if (!cap || !versos.length) return;
-    pararLeitura.current();
-    liberarAudio();
-    const desde = alvo ?? 1;
-    setLendo(desde);
-    pararLeitura.current = lerCapitulo({
-      livro,
-      nomeLivro: info.nome,
-      cap,
-      versos,
-      genero: g,
-      velocidade: lerVoz().velocidade,
-      desde,
-      aoVerso: (n) => {
-        setLendo(n);
-        salvarPosicao(livro, cap, n);
-        corpo.current?.querySelector(`[data-v="${n}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
-      },
-      aoTerminar: () => setLendo(null),
-    });
-  };
-  const trocarVoz = (g: Genero) => {
-    setGenero(g);
-    try {
-      localStorage.setItem(CHAVE_VOZ, JSON.stringify({ ...lerVoz(), genero: g }));
-    } catch {
-      /* navegação privada */
-    }
-    if (lendo !== null) ouvir(g);
+  // Ouvir: a narração da Bíblia fica na aba Ouvir do app (o vídeo narrado já começa neste capítulo)
+  const ouvir = () => {
+    if (!cap) return;
+    salvarPosicao(livro, cap, 1, "ouvir");
+    if (location.pathname === "/biblia/app") {
+      fecharBiblia();
+      if (location.hash !== "#ouvir") location.hash = "ouvir";
+      // a aba Ouvir pode já estar aberta: avisa para tocar este capítulo
+      setTimeout(() => window.dispatchEvent(new CustomEvent(EVENTO_OUVIR, { detail: { livro, cap } })), 80);
+    } else location.href = "/biblia/app#ouvir";
   };
 
   const teclas = (e: React.KeyboardEvent) => {
@@ -258,9 +226,9 @@ function Leitor({ abertura }: { abertura: Abertura }) {
           </button>
           <div className="bl-topo-acoes">
             {cap && (
-              <button type="button" className="bl-icone" onClick={() => (lendo !== null ? parar() : ouvir())} aria-pressed={lendo !== null} aria-label={lendo !== null ? "Parar a leitura em voz alta" : "Ouvir o capítulo"}>
+              <button type="button" className="bl-icone" onClick={ouvir} aria-label="Ouvir o capítulo narrado">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {lendo !== null ? <path d="M8 6h3v12H8zM13 6h3v12h-3z" /> : <path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />}
+                  <path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
                 </svg>
               </button>
             )}
@@ -287,15 +255,6 @@ function Leitor({ abertura }: { abertura: Abertura }) {
                     {t.nome}
                   </button>
                 ))}
-              </div>
-              <p>Voz da leitura</p>
-              <div className="bl-ajuste-linha">
-                <button type="button" aria-pressed={genero === "feminina"} onClick={() => trocarVoz("feminina")}>
-                  Feminina
-                </button>
-                <button type="button" aria-pressed={genero === "masculina"} onClick={() => trocarVoz("masculina")}>
-                  Masculina
-                </button>
               </div>
               <p>Letra</p>
               <div className="bl-ajuste-linha">

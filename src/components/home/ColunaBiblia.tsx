@@ -6,7 +6,7 @@ import { useUltimaLeitura } from "@/components/biblia/leitor/estado";
 /** Atalhos do card: cada um abre o app da Bíblia direto na aba certa. */
 const ATALHOS = [
   { aba: "biblia", nome: "Ler", texto: "73 livros", d: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11" },
-  { aba: "ouvir", nome: "Ouvir", texto: "Voz e música", d: "M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v6H4a1 1 0 0 1-1-1zM21 14h-3v6h2a1 1 0 0 0 1-1z" },
+  { aba: "ouvir", nome: "Ouvir", texto: "Bíblia narrada", d: "M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v6H4a1 1 0 0 1-1-1zM21 14h-3v6h2a1 1 0 0 0 1-1z" },
   { aba: "catecismo", nome: "Catecismo", texto: "As 4 partes", d: "M12 3 3 8h18zM5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 21h18" },
   { aba: "documentos", nome: "Documentos", texto: "Concílios e Papas", d: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" },
 ];

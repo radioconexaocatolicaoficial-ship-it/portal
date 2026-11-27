@@ -346,3 +346,13 @@
 @media (min-width: 1080px) {
   .ba-padres-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Narração (player do YouTube) */
+.ba-yt { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 4px 0 6px; border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.7); }
+.ba-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ba-yt-carregando { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; color: #c9d6f5; font-weight: 700; text-align: center; }
+.ba-yt-carregando a { color: var(--ba-ouro); }
+.ba-progresso { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.ba-progresso span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd24d, #f5a400); transition: width 0.5s linear; }
+.ba-credito { margin: 2px 0 0; color: var(--ba-suave); font-size: 0.78rem; }
+.ba-credito a { color: var(--ba-ouro); }
