@@ -181,6 +181,13 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
     if (i > 0) gravar(CHAVE, { tipo, conjunto: escolhido, i, dia: hojeEmSaoPaulo() } satisfies Salvo);
   }, [tipo, escolhido, i]);
 
+  // Avisa a página (ex.: a trilha sonora do app) onde a oração está: tipo, mistérios, dezena e se a voz está guiando.
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("cc:terco", { detail: { tipo, conjunto: conjunto.id, misterio: passos[i]?.misterio ?? null, i, total: passos.length, guiado } }),
+    );
+  }, [tipo, conjunto.id, i, passos, guiado]);
+
   const pararVoz = useCallback(() => {
     window.speechSynthesis?.cancel();
     if (tempo.current) window.clearTimeout(tempo.current);

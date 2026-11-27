@@ -288,29 +288,35 @@ if (location.hash === '#instalar') {
 }
 $('#hdr-install').addEventListener('click', install); $('#mais-install').addEventListener('click', install);
 
-/* ---------- Terço digital (a tela do portal /terco/app, aberta em tela cheia aqui dentro) ---------- */
+/* ---------- Terço digital: tela própria (/terco/app, do portal) aberta em tela cheia aqui dentro ---------- */
 (function terco() {
-  const nomes = ['Gloriosos', 'Gozosos', 'Dolorosos', 'Gloriosos', 'Luminosos', 'Dolorosos', 'Gozosos'];
-  const dia = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })).getDay();
-  $('#terco-dia').textContent = 'Hoje: mistérios ' + nomes[dia];
   const tela = $('#terco-tela'), quadro = tela.querySelector('.terco-quadro');
-  function abrir() {
-    haptic();
+  const falar = msg => { const f = quadro.querySelector('iframe'); try { f && f.contentWindow.postMessage({ cc: 'app', ...msg }, location.origin); } catch {} };
+  function abrir(e) {
+    e && e.preventDefault(); haptic();
     if (!quadro.querySelector('iframe')) {
       const f = document.createElement('iframe');
-      f.src = '/terco/app'; f.title = 'Terço digital'; f.setAttribute('allow', 'screen-wake-lock; autoplay');
+      f.src = '/terco/app'; f.title = 'Terço digital'; f.setAttribute('allow', 'screen-wake-lock; autoplay; fullscreen');
       f.addEventListener('load', () => quadro.classList.add('pronto'));
       quadro.appendChild(f);
     }
     tela.hidden = false;
     history.pushState({ terco: 1 }, '');
   }
-  function fechar() { if (tela.hidden) return; tela.hidden = true; if (history.state && history.state.terco) history.back(); }
-  $('#terco-abrir').addEventListener('click', abrir);
+  // Ao voltar para o app, a música do terço para (o progresso da oração fica salvo)
+  function esconder() { if (tela.hidden) return false; tela.hidden = true; falar({ pausar: true }); return true; }
+  function fechar() { if (esconder() && history.state && history.state.terco) history.back(); }
+  $('#qa-terco').addEventListener('click', abrir);
   $('#terco-fechar').addEventListener('click', fechar);
-  // O "voltar" do celular fecha o terço (e não sai do app); o progresso fica salvo no aparelho
-  addEventListener('popstate', () => { tela.hidden = true; });
+  addEventListener('popstate', esconder);
   addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  // A música do terço começou: a rádio pausa para não tocar as duas juntas
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.cc !== 'terco' || !e.data.musica) return;
+    if (player.state === 'playing' || player.state === 'loading') { player.stop(); toast('A rádio pausou para a música do terço'); }
+  });
+  // Tocar a rádio pausa a música do terço
+  document.addEventListener('click', e => { if (e.target.closest('[data-play]')) falar({ pausar: true }); }, true);
 })();
 
 /* ---------- Sheet ---------- */

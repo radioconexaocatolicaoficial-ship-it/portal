@@ -2038,6 +2038,74 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
   .cel-central{margin:20px 12px 0}
 }
 
-/* Terço digital aberto dentro do app (/terco/app): tela cheia, fundo do app, sem molduras */
-.nd-home.terco-app{min-height:100dvh;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 20px);background:#061a4a}
-.nd-home.terco-app .tdg{padding:16px;border-radius:24px;background:linear-gradient(160deg,#0d2c78,#071d52);border-color:rgba(255,255,255,.12)}
+/* ===== Terço digital dentro do app (/terco/app): tela própria, noite mariana ===== */
+.nd-home.terco-app{--ta-ouro:#ffc61a;--ta-azul:#6f9bff;min-height:100dvh;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 96px);background:radial-gradient(120% 60% at 50% 0%,#17408f 0%,#0a2462 38%,#061a4a 70%) fixed,#061a4a;color:#fff}
+.nd-home.terco-app .tdg{padding:16px;border-radius:26px;background:linear-gradient(165deg,rgba(23,64,143,.55),rgba(6,26,74,.75));border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.nd-home.terco-app .tdg-radio{display:none}
+/* topo */
+.ta-topo{position:relative;padding:26px 6px 18px;text-align:center;overflow:hidden}
+.ta-ceu{position:absolute;inset:-20px -40px 0;pointer-events:none;background-image:radial-gradient(1.2px 1.2px at 12% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 28% 70%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 46% 18%,#ffe59a 50%,transparent 51%),radial-gradient(1px 1px at 63% 56%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 78% 26%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90% 64%,#ffe59a 50%,transparent 51%),radial-gradient(1px 1px at 6% 82%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 56% 88%,#fff 50%,transparent 51%);opacity:.75;animation:ta-brilho 7s ease-in-out infinite alternate}
+@keyframes ta-brilho{to{opacity:.35}}
+.ta-sobre{position:relative;margin:0 0 6px;font:800 .78rem var(--font-nunito),Nunito,sans-serif;color:var(--ta-ouro);letter-spacing:.02em}
+.ta-topo h1{position:relative;margin:0;font:700 clamp(1.7rem,7.5vw,2.3rem)/1.1 var(--font-serifa),Georgia,serif;color:#fff;text-wrap:balance}
+.ta-frase{position:relative;margin:8px auto 0;max-width:30ch;font:400 1rem/1.45 var(--font-serifa),Georgia,serif;font-style:italic;color:#c9d6f5}
+/* painel da música */
+.tm{position:relative;margin:4px 0 16px;padding:16px;border-radius:26px;background:linear-gradient(160deg,rgba(255,198,26,.14),rgba(111,155,255,.1) 45%,rgba(6,26,74,.6));border:1px solid rgba(255,198,26,.32)}
+.tm-cab h2{margin:0;font:900 1.08rem var(--font-nunito),Nunito,sans-serif;color:#fff}
+.tm-cab p{margin:2px 0 0;font-size:.8rem;color:#a9bbe6}
+.tm-modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;padding:4px;border-radius:16px;background:rgba(0,0,0,.22)}
+.tm-modos button{min-height:40px;padding:6px 4px;border-radius:12px;font:800 .78rem/1.15 var(--font-nunito),Nunito,sans-serif;color:#c9d6f5;transition:background .2s,color .2s}
+.tm-modos button[aria-checked="true"]{background:linear-gradient(135deg,#ffd24d,#f5a400);color:#0b2668;box-shadow:0 6px 16px -8px rgba(245,164,0,.9)}
+.tm-agora{display:flex;align-items:center;gap:14px;margin-top:16px}
+.tm-aura{position:relative;flex:none;display:grid;place-items:center;width:84px;height:84px}
+.tm-aura i{position:absolute;inset:8px;border-radius:50%;border:2px solid rgba(255,198,26,.45);opacity:0}
+.tm-ativo .tm-aura i{opacity:1;animation:tm-respira 10s ease-in-out infinite}
+.tm-ativo .tm-aura i:nth-child(2){border-color:rgba(111,155,255,.4);animation-delay:-.6s}
+@keyframes tm-respira{0%,100%{transform:scale(.86)}50%{transform:scale(1.16)}}
+.tm-falando .tm-aura i{animation-play-state:paused}
+.tm-play{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ffd24d,#f5a400);color:#0b2668;box-shadow:0 10px 24px -10px rgba(245,164,0,.95)}
+.tm-play svg{width:24px;height:24px;fill:currentColor}
+.tm-play-xl{width:60px;height:60px}
+.tm-play.carregando::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid transparent;border-top-color:#fff;animation:tm-gira .8s linear infinite}
+@keyframes tm-gira{to{transform:rotate(360deg)}}
+.tm-info{flex:1;min-width:0;display:grid;gap:2px}
+.tm-info b{font:900 1.05rem var(--font-nunito),Nunito,sans-serif;color:#fff}
+.tm-info span{font-size:.84rem;color:#c9d6f5}
+.tm-resp{font-style:normal;font-size:.74rem;color:var(--ta-ouro)}
+.tm-prox{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff}
+.tm-prox svg{width:18px;height:18px;fill:currentColor}
+.tm-lista{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:4px}
+.tm-lista button{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:12px;text-align:left;color:#fff}
+.tm-lista button b{font:800 .9rem var(--font-nunito),Nunito,sans-serif}
+.tm-lista button small{grid-column:2;font-size:.76rem;color:#a9bbe6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-lista button span{grid-row:1/3}
+.tm-lista button[aria-current]{background:rgba(255,198,26,.14)}
+.tm-lista button[aria-current] b{color:var(--ta-ouro)}
+.tm-eq{display:flex;align-items:flex-end;gap:2px;height:14px;opacity:.35}
+.tm-eq i{width:3px;height:40%;border-radius:2px;background:currentColor}
+.tm-lista button[aria-current] .tm-eq{opacity:1;color:var(--ta-ouro)}
+.tm-ativo .tm-lista button[aria-current] .tm-eq i{animation:tm-eq 1.1s ease-in-out infinite}
+.tm-ativo .tm-lista button[aria-current] .tm-eq i:nth-child(2){animation-delay:-.4s}
+.tm-ativo .tm-lista button[aria-current] .tm-eq i:nth-child(3){animation-delay:-.75s}
+@keyframes tm-eq{0%,100%{height:30%}50%{height:100%}}
+.tm-ajustes{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.tm-vol{flex:1 1 150px;display:flex;align-items:center;gap:8px;color:#c9d6f5}
+.tm-vol svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tm-vol input{flex:1;accent-color:#ffc61a}
+.tm-chave{display:flex;align-items:center;gap:8px;font:700 .82rem var(--font-nunito),Nunito,sans-serif;color:#c9d6f5}
+.tm-chave input{width:18px;height:18px;accent-color:#ffc61a}
+.tm-credito{margin:10px 0 0;font-size:.7rem;color:#8ea3d6}
+.tm-credito a{color:#c9d6f5;text-decoration:underline}
+/* barrinha fixa com a música, quando o painel sai da tela */
+.tm-mini{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:40;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:999px;background:rgba(9,32,86,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,198,26,.35);box-shadow:0 16px 40px -16px rgba(0,0,0,.8);animation:tm-sobe .3s cubic-bezier(.2,.9,.25,1)}
+@keyframes tm-sobe{from{transform:translateY(120%)}}
+.tm-mini .tm-play{width:44px;height:44px}
+.tm-mini p{flex:1;min-width:0;margin:0;display:grid;line-height:1.2}
+.tm-mini b{font:900 .88rem var(--font-nunito),Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-mini span{font-size:.74rem;color:#a9bbe6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-mini-ir{flex:none;padding:8px 14px;border-radius:999px;background:#fff;color:#0b2668;font:900 .78rem var(--font-nunito),Nunito,sans-serif}
+@media (prefers-reduced-motion:reduce){.tm-ativo .tm-aura i,.ta-ceu,.tm-ativo .tm-lista button[aria-current] .tm-eq i{animation:none}}
+.tm-abrir-lista{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;min-height:40px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;font:800 .84rem var(--font-nunito),Nunito,sans-serif}
+.tm-abrir-lista svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.tm-abrir-lista[aria-expanded="true"] svg{transform:rotate(180deg)}
+.tm-lista{margin-top:8px}
