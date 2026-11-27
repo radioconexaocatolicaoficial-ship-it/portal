@@ -62,7 +62,7 @@ export function BibliaInicio() {
       </form>
 
       {ultima && (
-        <button type="button" className="bl-continuar" onClick={() => abrirBiblia(ultima.livro.slug, ultima.cap)}>
+        <button type="button" className="bl-continuar" onClick={() => abrirBiblia(ultima.livro.slug, ultima.cap, ultima.verso > 1 ? ultima.verso : null)}>
           <span className="bl-continuar-icone" aria-hidden="true">
             <svg viewBox="0 0 24 24">
               <path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11" />

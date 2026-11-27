@@ -90,14 +90,45 @@ function Leitor({ abertura }: { abertura: Abertura }) {
     };
   }, [livro]);
 
+  // Marcador automático: guarda o capítulo e o versículo que está no alto da tela
   useEffect(() => {
-    if (cap) salvarPosicao(livro, cap);
+    if (cap) salvarPosicao(livro, cap, alvo ?? 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [livro, cap]);
+  const marcarVersoVisivel = useRef(0);
+  const ignorarRolagem = useRef(0);
+  const guardarOndeParou = () => {
+    // a rolagem automática (ir ao versículo, voz lendo) não mexe no marcador
+    if (lendo !== null || Date.now() < ignorarRolagem.current) return;
+    window.clearTimeout(marcarVersoVisivel.current);
+    marcarVersoVisivel.current = window.setTimeout(() => {
+      const el = corpo.current;
+      if (!el || !cap) return;
+      const topo = el.getBoundingClientRect().top + 12;
+      let n = 1;
+      for (const v of el.querySelectorAll<HTMLElement>("[data-v]")) {
+        if (v.getBoundingClientRect().bottom > topo) {
+          n = Number(v.dataset.v) || 1;
+          break;
+        }
+      }
+      salvarPosicao(livro, cap, n);
+    }, 400);
+  };
+  useEffect(() => () => window.clearTimeout(marcarVersoVisivel.current), []);
 
   // Versículo pedido na busca (Jo 3,16): leva até ele quando o capítulo abre.
   useEffect(() => {
     if (!alvo || !versos.length) return;
-    corpo.current?.querySelector(`[data-v="${alvo}"]`)?.scrollIntoView({ block: "center" });
+    ignorarRolagem.current = Date.now() + 1500;
+    // depois do desenho do capítulo; rolagem direta (a rolagem suave do leitor é interrompida pela animação de abrir)
+    const id = requestAnimationFrame(() => {
+      const c = corpo.current;
+      const v = c?.querySelector<HTMLElement>(`[data-v="${alvo}"]`);
+      if (!c || !v) return;
+      c.scrollTo({ top: c.scrollTop + v.getBoundingClientRect().top - c.getBoundingClientRect().top - 8, behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(id);
   }, [alvo, versos.length]);
 
   useEffect(() => {
@@ -159,6 +190,7 @@ function Leitor({ abertura }: { abertura: Abertura }) {
       desde,
       aoVerso: (n) => {
         setLendo(n);
+        salvarPosicao(livro, cap, n);
         corpo.current?.querySelector(`[data-v="${n}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
       },
       aoTerminar: () => setLendo(null),
@@ -287,6 +319,7 @@ function Leitor({ abertura }: { abertura: Abertura }) {
           onScroll={(e) => {
             const el = e.currentTarget;
             setProgresso(el.scrollHeight > el.clientHeight ? el.scrollTop / (el.scrollHeight - el.clientHeight) : 1);
+            guardarOndeParou();
           }}
           onTouchStart={(e) => (toque.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
           onTouchEnd={(e) => {

@@ -34,9 +34,13 @@ export const useAbertura = () =>
 const CHAVE_POSICAO = "cc-biblia-pos";
 const EVENTO = "cc-biblia-pos";
 
-export function salvarPosicao(livro: string, cap: number) {
+/** Marcador automático: livro, capítulo, versículo e se a pessoa estava lendo ou ouvindo. */
+export type Modo = "ler" | "ouvir";
+export function salvarPosicao(livro: string, cap: number, verso = 1, modo: Modo = "ler") {
   try {
-    localStorage.setItem(CHAVE_POSICAO, JSON.stringify({ livro, cap }));
+    const bruto = localStorage.getItem(CHAVE_POSICAO);
+    if (bruto === JSON.stringify({ livro, cap, verso, modo, quando: JSON.parse(bruto || "{}").quando })) return;
+    localStorage.setItem(CHAVE_POSICAO, JSON.stringify({ livro, cap, verso, modo, quando: Date.now() }));
     window.dispatchEvent(new Event(EVENTO));
   } catch {
     /* navegação privada */
@@ -63,9 +67,11 @@ export function useUltimaLeitura() {
   const bruto = useSyncExternalStore(assinarPosicao, lerPosicao, () => null);
   if (!bruto) return null;
   try {
-    const p = JSON.parse(bruto) as { livro: string; cap: number };
+    const p = JSON.parse(bruto) as { livro: string; cap: number; verso?: number; modo?: Modo; quando?: number };
     const livro = porSlug.get(p.livro);
-    return livro ? { livro, cap: Math.min(Math.max(1, p.cap), livro.capitulos) } : null;
+    return livro
+      ? { livro, cap: Math.min(Math.max(1, p.cap), livro.capitulos), verso: Math.max(1, p.verso ?? 1), modo: p.modo ?? "ler", quando: p.quando ?? 0 }
+      : null;
   } catch {
     return null;
   }

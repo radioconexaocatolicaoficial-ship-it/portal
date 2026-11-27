@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { abrirBiblia, useUltimaLeitura } from "@/components/biblia/leitor/estado";
+import { abrirBiblia, salvarPosicao, useUltimaLeitura } from "@/components/biblia/leitor/estado";
 import { BibliaInicio } from "@/components/biblia/leitor/BibliaInicio";
 import { carregarLivro, livros, porSlug, type Verso } from "@/components/biblia/leitor/livros";
 import { TrilhaMariana, type Faixa } from "@/components/terco/TrilhaMariana";
 import { CIC_INDICE, CIC_INICIO, CIC_PROLOGO, PARTES } from "./catecismo";
 import { CONCILIOS, MAGISTERIO, REFERENCIA, VATICANO_II, type Documento } from "./documentos";
 import { EPOCAS, ESTANTES, PLANOS } from "./estantes";
-import { INDICACOES, NIVEIS, type Nivel } from "./leituras";
+import { INDICACOES, NIVEIS, type Nivel, PADRES, PADRES_LINKS, SEPTUAGINTA } from "./leituras";
 import { carregarIndiceVoz, lerCapitulo, liberarAudio, type Genero } from "./voz";
 
 /* ---------- abas ---------- */
@@ -141,6 +141,15 @@ export function BibliaApp() {
 
   const topo = TOPOS[aba];
 
+  // Marcador automático: ao abrir o app, oferece voltar de onde a pessoa parou (uma vez por visita)
+  const [aviso, setAviso] = useState(true);
+  const retomar = () => {
+    if (!ultima) return;
+    setAviso(false);
+    if (ultima.modo === "ouvir") irPara("ouvir");
+    else abrirBiblia(ultima.livro.slug, ultima.cap, ultima.verso > 1 ? ultima.verso : null);
+  };
+
   return (
     <div className="ba">
       {solto && (
@@ -175,10 +184,11 @@ export function BibliaApp() {
             ))}
           </nav>
           {ultima && (
-            <button type="button" className="ba-lado-continuar" onClick={() => abrirBiblia(ultima.livro.slug, ultima.cap)}>
-              <small>Continuar lendo</small>
+            <button type="button" className="ba-lado-continuar" onClick={retomar}>
+              <small>{ultima.modo === "ouvir" ? "Continuar ouvindo" : "Continuar lendo"}</small>
               <b>
                 {ultima.livro.nome} {ultima.cap}
+                {ultima.verso > 1 ? `,${ultima.verso}` : ""}
               </b>
             </button>
           )}
@@ -191,6 +201,27 @@ export function BibliaApp() {
             <h1>{topo.titulo}</h1>
             <p className="ta-frase">{topo.frase}</p>
           </header>
+
+          {aviso && ultima && (
+            <div className="ba-marcador" role="status">
+              <span className="ba-marcador-icone" aria-hidden="true">
+                <Icone d="M7 3h10v18l-5-4-5 4z" />
+              </span>
+              <span className="ba-marcador-txt">
+                <small>{ultima.modo === "ouvir" ? "Você parou de ouvir em" : "Você parou em"}</small>
+                <b>
+                  {ultima.livro.nome} {ultima.cap}
+                  {ultima.verso > 1 ? `, versículo ${ultima.verso}` : ""}
+                </b>
+              </span>
+              <button type="button" className="ba-marcador-ir" onClick={retomar}>
+                {ultima.modo === "ouvir" ? "Continuar ouvindo" : "Continuar lendo"}
+              </button>
+              <button type="button" className="ba-marcador-fechar" aria-label="Fechar aviso" onClick={() => setAviso(false)}>
+                ×
+              </button>
+            </div>
+          )}
 
           {aba === "biblia" && <AbaBiblia aoOuvir={() => irPara("ouvir")} />}
           {aba === "ouvir" && <AbaOuvir />}
@@ -389,8 +420,10 @@ function AbaOuvir() {
     const id = requestAnimationFrame(() => {
       setLivro(ultima.livro.slug);
       setCap(ultima.cap);
+      if (ultima.verso > 1) setLendo(ultima.verso);
     });
-    return () => cancelAnimationFrame(id);
+    // sem cancelar: "ultima" muda a cada desenho e cancelaria a retomada antes de acontecer
+    void id;
   }, [ultima]);
 
   useEffect(() => {
@@ -402,6 +435,14 @@ function AbaOuvir() {
       vivo = false;
     };
   }, [livro, cap]);
+
+  // Mostra o versículo do marcador quando o capítulo retomado carrega
+  const mostrouMarcador = useRef(false);
+  useEffect(() => {
+    if (mostrouMarcador.current || tocando || !lendo || !versos.length) return;
+    mostrouMarcador.current = true;
+    texto.current?.querySelector(`[data-v="${lendo}"]`)?.scrollIntoView({ block: "center" });
+  }, [versos, lendo, tocando]);
 
   const info = porSlug.get(livro)!;
   const estante = estanteDe(livro);
@@ -430,6 +471,7 @@ function AbaOuvir() {
         aoFonte: setFonte,
         aoVerso: (n) => {
           setLendo(n);
+          salvarPosicao(livro, cap, n, "ouvir");
           texto.current?.querySelector(`[data-v="${n}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
         },
         aoTerminar: () => {
@@ -476,10 +518,16 @@ function AbaOuvir() {
     if (tocando) tocar(lendo ?? 1, novo);
   };
 
+  // Parar guarda o versículo: o play continua dele (e, ao abrir o app, do marcador)
   const alternar = () => {
-    if (tocando) return pararTudo();
+    if (tocando) {
+      parar.current();
+      parar.current = () => {};
+      setTocando(false);
+      return;
+    }
     liberarAudio();
-    tocar(1);
+    tocar(lendo ?? 1);
   };
 
   const gravado = gravados.has(`${livro}-${cap}`);
@@ -892,6 +940,69 @@ function AbaLeituras() {
         ))}
       </ul>
       <p className="ba-nota">Antes de qualquer livro, a Bíblia: comece por um Evangelho e leia com calma, um capítulo por dia.</p>
+
+      <section className="ba-grupo-docs ba-padres" aria-labelledby="ba-padres-t">
+        <h3 id="ba-padres-t">
+          Padres da Igreja <small>{PADRES.length}</small>
+        </h3>
+        <p>Os patriarcas da fé cristã: bispos, mártires e mestres dos primeiros séculos, que receberam a fé dos Apóstolos e a explicaram à Igreja.</p>
+        <ol className="ba-padres-lista">
+          {PADRES.map((p) => (
+            <li key={p.nome} className="ba-cartao">
+              <small>
+                {p.quando} · {p.onde}
+              </small>
+              <h4>{p.nome}</h4>
+              <p className="ba-autor">Para ler: {p.obra}</p>
+              <p>{p.porque}</p>
+            </li>
+          ))}
+        </ol>
+        <ul className="ba-links">
+          {PADRES_LINKS.map((l) => (
+            <li key={l.url}>
+              <a href={l.url} target="_blank" rel="noopener">
+                <b>{l.nome}</b>
+                <small>{l.texto}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="ba-cartao ba-lxx" aria-labelledby="ba-lxx-t">
+        <h3 id="ba-lxx-t">{SEPTUAGINTA.titulo}</h3>
+        <p>{SEPTUAGINTA.resumo}</p>
+        <dl>
+          {SEPTUAGINTA.pontos.map((p) => (
+            <div key={p.nome}>
+              <dt>{p.nome}</dt>
+              <dd>{p.texto}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="ba-autor">Leia os livros que chegaram até nós pela Septuaginta:</p>
+        <div className="ba-chips">
+          {SEPTUAGINTA.livros.map((slug) => {
+            const l = porSlug.get(slug);
+            return l ? (
+              <button key={slug} type="button" onClick={() => abrirBiblia(slug, 1)}>
+                {l.nome}
+              </button>
+            ) : null;
+          })}
+        </div>
+        <ul className="ba-links">
+          {SEPTUAGINTA.links.map((l) => (
+            <li key={l.url}>
+              <a href={l.url} target="_blank" rel="noopener">
+                <b>{l.nome}</b>
+                <small>{l.texto}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

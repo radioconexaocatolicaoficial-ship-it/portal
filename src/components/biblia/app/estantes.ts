@@ -144,5 +144,6 @@ export const EPOCAS: Epoca[] = [
 export const PLANOS = [
   { id: "comeco", nome: "Para começar", texto: "Conheça Jesus primeiro: Marcos é o Evangelho mais curto e direto.", passos: [["sao-marcos", 1], ["sao-lucas", 15], ["sao-joao", 3], ["atos-dos-apostolos", 2], ["salmos", 22]] as [string, number][] },
   { id: "rezar", nome: "Para rezar", texto: "Salmos que a Igreja reza há séculos, na alegria e na aflição.", passos: [["salmos", 22], ["salmos", 50], ["salmos", 90], ["salmos", 102], ["salmos", 138]] as [string, number][] },
+  { id: "patriarcas", nome: "Os patriarcas", texto: "Abraão, Isaac, Jacó e José: a família pela qual Deus começou a formar o seu povo.", passos: [["genesis", 12], ["genesis", 15], ["genesis", 22], ["genesis", 28], ["genesis", 32], ["genesis", 37], ["genesis", 45]] as [string, number][] },
   { id: "promessa", nome: "A promessa do Messias", texto: "Do anúncio dos profetas ao cumprimento em Cristo.", passos: [["genesis", 3], ["isaias", 7], ["isaias", 53], ["miqueias", 5], ["sao-lucas", 1]] as [string, number][] },
 ];

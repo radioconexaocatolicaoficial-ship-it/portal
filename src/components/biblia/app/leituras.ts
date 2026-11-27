@@ -27,3 +27,51 @@ export const INDICACOES: Indicacao[] = [
   { titulo: "Cartas de Santa Catarina de Sena", autor: "Santa Catarina de Sena", epoca: "Século XIV", nivel: "Para crescer", tema: "Amor à Igreja", porque: "Uma leiga, Doutora da Igreja, escreve a papas, reis e gente simples com coragem e ternura." },
   { titulo: "O Senhor", autor: "Romano Guardini", epoca: "1937", nivel: "Para crescer", tema: "A pessoa de Jesus", porque: "Meditações sobre a vida de Cristo que marcaram gerações de cristãos, inclusive Bento XVI." },
 ];
+
+/* ---------- Padres da Igreja (os "patriarcas" da fé cristã) ---------- */
+
+export type Padre = { nome: string; quando: string; onde: string; obra: string; porque: string };
+
+/** Os primeiros grandes mestres da fé, depois dos Apóstolos. Textos do portal. */
+export const PADRES: Padre[] = [
+  { nome: "Didaqué (Doutrina dos Doze Apóstolos)", quando: "Fim do século I", onde: "Síria", obra: "Didaqué", porque: "O catecismo mais antigo que conhecemos: os dois caminhos, o Batismo, a Eucaristia e o domingo." },
+  { nome: "Santo Inácio de Antioquia", quando: "† c. 107", onde: "Antioquia", obra: "Sete Cartas", porque: "Escritas a caminho do martírio em Roma. É o primeiro a chamar a Igreja de “católica”." },
+  { nome: "São Policarpo de Esmirna", quando: "† c. 155", onde: "Esmirna", obra: "Carta aos Filipenses e o Martírio de Policarpo", porque: "Discípulo do apóstolo João: o elo vivo entre os Apóstolos e a Igreja que veio depois." },
+  { nome: "São Justino, mártir", quando: "† c. 165", onde: "Roma", obra: "Primeira Apologia", porque: "Um filósofo convertido descreve a Missa de domingo como ela era celebrada no século II." },
+  { nome: "Santo Irineu de Lião", quando: "† c. 202", onde: "Lião (Gália)", obra: "Contra as Heresias", porque: "Defende a fé recebida dos Apóstolos e a sucessão dos bispos: “A glória de Deus é o homem vivo”." },
+  { nome: "Santo Atanásio", quando: "† 373", onde: "Alexandria", obra: "A Encarnação do Verbo", porque: "Por que Deus se fez homem. Atanásio defendeu, quase sozinho, a divindade de Cristo proclamada em Niceia." },
+  { nome: "São Basílio Magno", quando: "† 379", onde: "Cesareia (Capadócia)", obra: "Tratado sobre o Espírito Santo", porque: "Um dos Padres capadócios. Explica a divindade do Espírito Santo e organizou a vida monástica do Oriente." },
+  { nome: "São Gregório de Nazianzo", quando: "† c. 390", onde: "Constantinopla", obra: "Discursos teológicos", porque: "Chamado “o Teólogo”: pregou a Santíssima Trindade com clareza e beleza." },
+  { nome: "São Cirilo de Jerusalém", quando: "† 386", onde: "Jerusalém", obra: "Catequeses", porque: "As aulas que preparavam os adultos para o Batismo, a Crisma e a Eucaristia na Páscoa." },
+  { nome: "Santo Ambrósio", quando: "† 397", onde: "Milão", obra: "Sobre os Mistérios", porque: "O bispo que batizou Santo Agostinho explica os sacramentos aos recém-batizados." },
+  { nome: "São João Crisóstomo", quando: "† 407", onde: "Antioquia e Constantinopla", obra: "Homilias sobre o Evangelho de Mateus", porque: "“Boca de ouro”: o maior pregador do Oriente, firme na defesa dos pobres." },
+  { nome: "São Jerônimo", quando: "† 420", onde: "Belém", obra: "Cartas e a Vulgata", porque: "Traduziu a Bíblia para o latim. “Ignorar as Escrituras é ignorar Cristo”." },
+  { nome: "Santo Agostinho", quando: "† 430", onde: "Hipona (África)", obra: "A Cidade de Deus", porque: "A história vista com os olhos da fé: a cidade de Deus e a cidade dos homens caminham juntas até o fim." },
+  { nome: "São Leão Magno", quando: "† 461", onde: "Roma", obra: "Sermões e o Tomo a Flaviano", porque: "O Papa que explicou as duas naturezas de Cristo, acolhidas pelo Concílio de Calcedônia." },
+  { nome: "São Gregório Magno", quando: "† 604", onde: "Roma", obra: "Regra Pastoral", porque: "Como ser um bom pastor. O Papa que enviou missionários à Inglaterra e deu nome ao canto gregoriano." },
+];
+
+export const PADRES_LINKS = [
+  { nome: "Os Padres da Igreja, catequeses de Bento XVI", url: "https://www.vatican.va/content/benedict-xvi/pt/audiences/2007.index.html", texto: "As audiências de quarta-feira em que o Papa apresentou cada Padre, em português." },
+  { nome: "Obras dos Padres da Igreja (New Advent)", url: "https://www.newadvent.org/fathers/", texto: "Os textos completos, em inglês, em traduções antigas de domínio público." },
+];
+
+/* ---------- Septuaginta ---------- */
+
+export const SEPTUAGINTA = {
+  titulo: "A Septuaginta (LXX)",
+  resumo:
+    "A tradução grega do Antigo Testamento, feita por judeus de Alexandria entre os séculos III e I antes de Cristo. Era a Bíblia da maior parte dos primeiros cristãos.",
+  pontos: [
+    { nome: "Por que “dos Setenta”", texto: "Uma antiga tradição conta que setenta e dois sábios fizeram a tradução. Por isso o nome Septuaginta e a sigla LXX." },
+    { nome: "A Bíblia dos Apóstolos", texto: "Quando o Novo Testamento cita o Antigo, muitas vezes cita a Septuaginta. Foi nela que a Igreja nascente leu as promessas do Messias." },
+    { nome: "Os 73 livros", texto: "A Septuaginta traz Tobias, Judite, Sabedoria, Eclesiástico, Baruc, 1 e 2 Macabeus e partes de Ester e Daniel. A Igreja os recebeu e o Concílio de Trento confirmou: por isso a Bíblia católica tem 46 livros no Antigo Testamento." },
+    { nome: "Uma virgem conceberá", texto: "Em Isaías 7,14 a Septuaginta escreve “parthénos”, virgem. É o texto que São Mateus cita ao anunciar o nascimento de Jesus (Mt 1,23)." },
+    { nome: "Até hoje", texto: "As Igrejas orientais rezam com a Septuaginta. As traduções católicas, como a Ave-Maria, a consultam junto com o texto hebraico." },
+  ],
+  livros: ["tobias", "judite", "sabedoria", "eclesiastico", "baruc", "i-macabeus", "ii-macabeus"],
+  links: [
+    { nome: "Septuaginta em inglês (Brenton, 1851)", url: "https://ebible.org/eng-Brenton/", texto: "Tradução clássica de domínio público." },
+    { nome: "Septuaginta em grego", url: "https://ebible.org/grcbrent/", texto: "O texto grego, com os livros deuterocanônicos." },
+  ],
+};
