@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { abrirBiblia, salvarPosicao, useUltimaLeitura } from "@/components/biblia/leitor/estado";
 import { BibliaInicio } from "@/components/biblia/leitor/BibliaInicio";
 import { carregarLivro, livros, porSlug, type Verso } from "@/components/biblia/leitor/livros";
-import { TrilhaMariana, type Faixa } from "@/components/terco/TrilhaMariana";
 import { CIC_INDICE, CIC_INICIO, CIC_PROLOGO, type Parte, PARTES, type Trecho } from "./catecismo";
 import { RESUMOS } from "./catecismo-resumos";
 import { CONCILIOS, MAGISTERIO, REFERENCIA, VATICANO_II, type Documento } from "./documentos";
@@ -31,57 +30,6 @@ const TOPOS: Record<Aba, { sobre: string; titulo: string; frase: string }> = {
   leituras: { sobre: "Leituras indicadas", titulo: "Livros que fortalecem a fé", frase: "Santos e mestres que ajudam a ler a Bíblia com o coração da Igreja." },
 };
 
-/* ---------- músicas para ouvir a Palavra (domínio público e CC0, Wikimedia Commons) ---------- */
-
-const FAIXAS_BIBLIA: Faixa[] = [
-  {
-    arquivo: "/biblia/trilhas/air-bach-cordas.mp3",
-    titulo: "Air",
-    detalhe: "J. S. Bach · cordas",
-    credito: "Air Force Strings, Banda da Força Aérea dos EUA",
-    licenca: "Domínio público",
-    fonte: "https://commons.wikimedia.org/wiki/File:Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3",
-  },
-  {
-    arquivo: "/biblia/trilhas/jesus-alegria-bach.mp3",
-    titulo: "Jesus, alegria dos homens",
-    detalhe: "J. S. Bach · BWV 147",
-    credito: "Orchestra Gli Armonici",
-    licenca: "CC0",
-    fonte: "https://commons.wikimedia.org/wiki/File:Bach,_BWV_147,_10._Jesus_bleibet_meine_Freude.ogg",
-  },
-  {
-    arquivo: "/biblia/trilhas/adagio-albinoni-oboe.mp3",
-    titulo: "Adagio",
-    detalhe: "Tomaso Albinoni · oboé e cordas",
-    credito: "Gravação CC0",
-    licenca: "CC0",
-    fonte: "https://commons.wikimedia.org/wiki/File:Albinoni,_Concerto_for_Oboe_and_Strings_No._2_in_D_minor,_Op._9,_II._Adagio.ogg",
-  },
-  {
-    arquivo: "/biblia/trilhas/panis-angelicus-franck.mp3",
-    titulo: "Panis Angelicus",
-    detalhe: "César Franck",
-    credito: "Mentxuwiki",
-    licenca: "CC0",
-    fonte: "https://commons.wikimedia.org/wiki/File:Panis_Angelicus_Cesar_Frank.webm",
-  },
-];
-
-/** A harmonia da trilha da capela muda com o tipo de livro que se ouve. */
-const HARMONIA: Record<string, [string, string]> = {
-  pentateuco: ["gozosos", "Em tom de criação e aliança"],
-  historicos: ["gloriosos", "Em tom de caminho e promessa"],
-  sapienciais: ["luminosos", "Em tom de salmo e sabedoria"],
-  "profetas-maiores": ["dolorosos", "Em tom de profecia e esperança"],
-  "profetas-menores": ["misericordia", "Em tom de conversão"],
-  evangelhos: ["gloriosos", "Em tom de Evangelho"],
-  atos: ["luminosos", "Em tom de Pentecostes"],
-  paulo: ["gozosos", "Em tom de carta à comunidade"],
-  catolicas: ["misericordia", "Em tom de exortação"],
-  apocalipse: ["gloriosos", "Em tom de esperança final"],
-};
-const estanteDe = (slug: string) => [...ESTANTES.AT, ...ESTANTES.NT].find((e) => e.slugs.includes(slug));
 
 const Icone = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -252,9 +200,6 @@ export function BibliaApp() {
 /* ---------- Bíblia: estantes, épocas e planos ---------- */
 
 function AbaBiblia({ aoOuvir }: { aoOuvir: () => void }) {
-  const ultima = useUltimaLeitura();
-  // A trilha da capela acompanha o tom do livro que a pessoa está lendo
-  const harmoniaLeitura = HARMONIA[estanteDe(ultima?.livro.slug ?? "sao-joao")?.id ?? "evangelhos"] ?? HARMONIA.evangelhos;
   const [vista, setVista] = useState<"livros" | "historia" | "planos">("livros");
   const [testamento, setTestamento] = useState<"AT" | "NT">("AT");
   const [aberta, setAberta] = useState<string | null>(null);
@@ -272,21 +217,6 @@ function AbaBiblia({ aoOuvir }: { aoOuvir: () => void }) {
         </button>
       </div>
 
-      {/* Ler em silêncio ou com música sacra ou trilha da capela (continua tocando com o leitor aberto) */}
-      <div className="ba-ler-musica">
-        <TrilhaMariana
-          faixas={FAIXAS_BIBLIA}
-          chave="cc-biblia-trilha"
-          titulo="Música para ler a Palavra"
-          rotuloMusicas="Música sacra"
-          artista="Bíblia Sagrada · Rádio Conexão Católica"
-          modoCapela={harmoniaLeitura[0]}
-          descricaoCapela={`Gerada ao vivo. ${harmoniaLeitura[1]}`}
-          origem="biblia"
-          verbo="lê"
-          semVoz
-        />
-      </div>
 
       <div className="ba-seg" role="tablist" aria-label="Como ver os livros">
         {(
@@ -564,8 +494,6 @@ function AbaOuvir() {
   }, [velocidade, pronto, livro]);
 
   const info = porSlug.get(livro)!;
-  const estante = estanteDe(livro);
-  const [harmonia, descricao] = HARMONIA[estante?.id ?? "evangelhos"] ?? HARMONIA.evangelhos;
   const indice = livros.findIndex((l) => l.slug === livro);
   const ini = inicioDe(livro, cap);
   const fim = fimDe(livro, cap);

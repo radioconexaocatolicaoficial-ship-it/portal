@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fecharBiblia, salvarPosicao, useAbertura, type Abertura } from "./estado";
 import { carregarLivro, corDoLivro, livros, porSlug, type LivroJson } from "./livros";
+import { TrilhaMariana } from "@/components/terco/TrilhaMariana";
 import { EVENTO_OUVIR } from "../app/narracao";
+import { FAIXAS_BIBLIA, harmoniaDe } from "../app/trilha";
 
 type Tema = "claro" | "sepia" | "noite";
 type Fonte = "serifa" | "sem";
@@ -41,6 +43,9 @@ function Leitor({ abertura }: { abertura: Abertura }) {
   const [erro, setErro] = useState<string | null>(null);
   const [pref, setPref] = useState<Preferencias>(lerPreferencias);
   const [ajustes, setAjustes] = useState(false);
+  // Música para ler: o painel abre e fecha, mas a música continua tocando enquanto a leitura está aberta
+  const [musica, setMusica] = useState(false);
+  const [musicaMontada, setMusicaMontada] = useState(false);
   const [marcados, setMarcados] = useState<number[]>([]);
   const [copiado, setCopiado] = useState(false);
   const [lendo, setLendo] = useState<number | null>(null);
@@ -232,10 +237,45 @@ function Leitor({ abertura }: { abertura: Abertura }) {
                 </svg>
               </button>
             )}
-            <button type="button" className="bl-icone bl-aa" onClick={() => setAjustes((a) => !a)} aria-expanded={ajustes} aria-label="Ajustes de leitura">
+            <button
+              type="button"
+              className={`bl-icone${musica ? " on" : ""}`}
+              onClick={() => {
+                setMusicaMontada(true);
+                setAjustes(false);
+                setMusica((m) => !m);
+              }}
+              aria-expanded={musica}
+              aria-controls="bl-musica"
+              aria-label="Música para ler: silêncio, música sacra ou trilha da capela"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+              </svg>
+            </button>
+            <button type="button" className="bl-icone bl-aa" onClick={() => { setMusica(false); setAjustes((a) => !a); }} aria-expanded={ajustes} aria-label="Ajustes de leitura">
               Aa
             </button>
           </div>
+          {musicaMontada && (
+            <div id="bl-musica" className="bl-musica" hidden={!musica}>
+              <TrilhaMariana
+                faixas={FAIXAS_BIBLIA}
+                chave="cc-biblia-trilha"
+                titulo="Música para ler a Palavra"
+                rotuloMusicas="Música sacra"
+                artista="Bíblia Sagrada · Rádio Conexão Católica"
+                modoCapela={harmoniaDe(livro)[0]}
+                descricaoCapela={`Gerada ao vivo. ${harmoniaDe(livro)[1]}`}
+                origem="biblia"
+                verbo="lê"
+                semVoz
+              />
+              <button type="button" className="bl-musica-ok" onClick={() => setMusica(false)}>
+                Voltar à leitura
+              </button>
+            </div>
+          )}
           {ajustes && (
             <div className="bl-ajustes" role="group" aria-label="Ajustes de leitura">
               <p>Tamanho da letra</p>
