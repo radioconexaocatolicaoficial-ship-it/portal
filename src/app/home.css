@@ -2137,3 +2137,25 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
 .nd-home .tdg .tdg-voz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .nd-home .tdg .tdg-voz label{display:flex;align-items:center;gap:8px}
 .nd-home .tdg .tdg-voz select{max-width:210px;min-height:36px;padding:4px 10px;border-radius:10px;background:#fff;border:1px solid #c9d8f7;color:#1b4fc4;font:700 .82rem var(--font-nunito),Nunito,sans-serif}
+
+/* Terço no celular: mais respiro entre os textos e as bordas de cada quadro */
+@media (max-width:760px){
+  .nd-home .tdg-tipos button{padding:10px 14px;line-height:1.2}
+  .nd-home .tdg-misterios{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .nd-home .tdg-misterios button{align-items:flex-start;padding:11px 14px;gap:2px;border-radius:16px}
+  .nd-home .tdg-misterios b{font-size:.92rem}
+  .nd-home .tdg-misterios span{font-size:.74rem}
+  .nd-home .tdg-cartao{padding:24px 22px 22px}
+  .nd-home .tdg .tdg-dupla{padding:16px 18px;gap:14px}
+  .nd-home .tdg .tdg-dupla-txt{gap:4px}
+  .nd-home .tdg-intencao-campo input{padding:0 16px}
+  .nd-home .tdg-radio{padding:14px 18px}
+  .nd-home.terco-app .tdg{padding:18px}
+  .tm{padding:20px 18px}
+  .tm-modos{gap:6px;padding:5px}
+  .tm-modos button{padding:8px 10px}
+  .tm-lista button{padding:11px 14px}
+  .tm-abrir-lista{padding:0 14px}
+  .tm-mini{padding:8px 12px 8px 8px}
+  .tm-mini p{padding-right:4px}
+}
