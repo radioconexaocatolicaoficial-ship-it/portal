@@ -161,7 +161,7 @@ export function TrilhaMariana() {
     // A voz fala frase por frase, com pausas curtas de respiração: a música só volta depois de 1,5 s de silêncio
     let ultimaFala = 0;
     const t = setInterval(() => {
-      if (window.speechSynthesis?.speaking) ultimaFala = Date.now();
+      if (window.speechSynthesis?.speaking || document.documentElement.dataset.tercoVoz === "1") ultimaFala = Date.now();
       setFalando(Date.now() - ultimaFala < 1500);
     }, 150);
     return () => clearInterval(t);

@@ -2159,3 +2159,17 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
   .tm-mini{padding:8px 12px 8px 8px}
   .tm-mini p{padding-right:4px}
 }
+
+/* Tela do terço aberta direto (fora do app): barra com "Voltar ao portal" */
+.ta-barra{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;margin:0 -14px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:rgba(10,36,98,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,198,26,.25)}
+.ta-barra b{font:900 1rem var(--font-nunito),Nunito,sans-serif;color:#fff}
+.ta-voltar{display:inline-flex;align-items:center;gap:4px;padding:8px 16px 8px 10px;border-radius:999px;background:linear-gradient(135deg,#ffd24d,#f5a400);color:#0b2668;font:900 .86rem var(--font-nunito),Nunito,sans-serif}
+.ta-voltar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* Página /terco: entrada no app do terço */
+.nd-home .tdg-entrar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;margin:0 0 18px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,#0b2668,#1b4fc4);color:#fff}
+.nd-home .tdg-entrar > div:first-child{display:grid;gap:4px;min-width:0;flex:1 1 260px}
+.nd-home .tdg-entrar b{font:900 1.15rem var(--font-nunito),Nunito,sans-serif}
+.nd-home .tdg-entrar span{font-size:.9rem;color:#d3defa}
+.nd-home .tdg-entrar-botoes{display:flex;flex-wrap:wrap;gap:10px}
+.nd-home .tdg-entrar-botoes .btn{flex:1 1 auto;justify-content:center}
+.nd-home .tdg-entrar .btn-soft{background:#fff;color:#1b4fc4}

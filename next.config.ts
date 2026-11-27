@@ -54,6 +54,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Arquivos do app (estilo, código, guia) e vozes do terço: o celular sempre confere se há versão nova
+        // (sem isso guardava 7 dias e o app mostrava a tela nova com o estilo antigo).
+        source: "/app/:arquivo*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
+      },
+      { source: "/terco/voz/:arquivo*", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },
+      {
         // O site da rádio (radio.conexaocatolica.com) usa os mesmos cards do topo e lê estas APIs públicas, só de leitura.
         source: "/api/:rota(local|cidade|transporte|transito|liturgia|fluxo|aeroportos|rodoviarias|programacao)",
         headers: [

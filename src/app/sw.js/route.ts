@@ -8,7 +8,7 @@ const VERSAO = `cc-${process.env.VERSAO_SITE ?? "dev"}`;
 
 const CODIGO = `/* Service worker — Rádio Conexão Católica. Versão: ${VERSAO} */
 const VERSION = ${JSON.stringify(VERSAO)};
-const CORE = ['/', '/app', '/app/app.css', '/app/app.js', '/app/nucleo.js', '/app/guia-instalar.js', '/terco/app', '/manifest.webmanifest',
+const CORE = ['/', '/app', '/app/app.css?v=202611271207', '/app/app.js?v=202611271207', '/app/nucleo.js?v=202611271207', '/app/guia-instalar.js', '/terco/app', '/manifest.webmanifest',
   '/modelo/logo.webp', '/modelo/symbol.webp', '/modelo/caminhada.webp', '/modelo/estudio.webp',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/favicon.png'];
 

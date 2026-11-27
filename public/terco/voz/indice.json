@@ -1,0 +1,13 @@
+{
+  "voz": "Ana Alice (ElevenLabs)",
+  "oracoes": {
+    "ave-maria": {
+      "inteira": ["/terco/voz/ave-maria-1.mp3", "/terco/voz/ave-maria-2.mp3"],
+      "puxa": ["/terco/voz/ave-maria-1-puxa.mp3", "/terco/voz/ave-maria-2-puxa.mp3"]
+    },
+    "pai-nosso": {
+      "inteira": ["/terco/voz/pai-nosso-1.mp3"],
+      "puxa": ["/terco/voz/pai-nosso-1-puxa.mp3"]
+    }
+  }
+}

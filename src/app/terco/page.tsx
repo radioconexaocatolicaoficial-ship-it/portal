@@ -43,6 +43,21 @@ export default function TercoPage() {
       />
       <section className="sec" id="rezar" aria-label="Terço digital">
         <div className="max-w-site">
+          {/* Entrada no app do terço: tela cheia, voz natural, rezar em dupla e música para meditar */}
+          <div className="tdg-entrar">
+            <div>
+              <b>App do terço</b>
+              <span>Tela cheia, voz natural, música para meditar e a opção de rezar em dupla.</span>
+            </div>
+            <div className="tdg-entrar-botoes">
+              <a className="btn btn-gold" href="/terco/app?dupla=1">
+                Reze em dupla
+              </a>
+              <a className="btn btn-soft" href="/terco/app">
+                Entrar no app do terço
+              </a>
+            </div>
+          </div>
           <TercoDigital id="terco-pagina" />
         </div>
       </section>

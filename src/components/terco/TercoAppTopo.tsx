@@ -14,6 +14,12 @@ const FRASES: Record<string, string> = {
 /** Topo da tela do terço no app: os mistérios que estão sendo rezados, sob um céu estrelado mariano. */
 export function TercoAppTopo() {
   const [chave, setChave] = useState<string | null>(null);
+  // Aberto direto no navegador (fora do app da rádio): mostra o "Voltar ao portal"
+  const [solto, setSolto] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setSolto(window.top === window.self));
+    return () => cancelAnimationFrame(id);
+  }, []);
   useEffect(() => {
     const ouvir = (e: Event) => {
       const d = (e as CustomEvent<{ tipo: string; conjunto: string }>).detail;
@@ -24,11 +30,24 @@ export function TercoAppTopo() {
   }, []);
   const titulo = chave === "misericordia" ? "Terço da Misericórdia" : chave ? NOMES[chave] : "Santo Terço";
   return (
+    <>
+      {solto && (
+        <nav className="ta-barra" aria-label="Voltar">
+          <a href="/" className="ta-voltar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            Voltar ao portal
+          </a>
+          <b>Terço digital</b>
+        </nav>
+      )}
     <header className="ta-topo">
       <div className="ta-ceu" aria-hidden="true" />
       <p className="ta-sobre">Terço digital</p>
       <h1>{titulo}</h1>
       <p className="ta-frase">{chave ? FRASES[chave] : "Reze conta por conta, com Nossa Senhora."}</p>
     </header>
+    </>
   );
 }

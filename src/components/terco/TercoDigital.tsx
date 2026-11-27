@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { MISTERIOS, conjuntoDoDia, passosDaMisericordia, passosDoTerco, type Passo } from "@/components/formacao/devocionario/oracoes";
+import { MISTERIOS, ORACAO, conjuntoDoDia, passosDaMisericordia, passosDoTerco, type Passo } from "@/components/formacao/devocionario/oracoes";
 import { hojeEmSaoPaulo } from "@/components/musicas/festas";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { agoraBrasilia, programacaoAtual } from "@/lib/programacao";
@@ -89,8 +89,6 @@ const vibrar = (ms: number | number[]) => {
   }
 };
 
-const CHAVE_VOZ = "cc-terco-voz";
-
 /** Vozes em português do aparelho, das mais naturais (neurais, "online", aprimoradas) para as mais robóticas. */
 function vozesPt() {
   const vozes = window.speechSynthesis?.getVoices() ?? [];
@@ -105,25 +103,11 @@ function vozesPt() {
   };
   return vozes.filter((v) => nota(v) > 0).sort((a, b) => nota(b) - nota(a));
 }
+/** A voz do aparelho mais natural em português do Brasil (reserva para as orações ainda não gravadas). */
 function vozPt() {
   const lista = vozesPt();
-  let escolhida: string | null = null;
-  try {
-    escolhida = localStorage.getItem(CHAVE_VOZ);
-  } catch {
-    /* sem armazenamento */
-  }
-  return lista.find((v) => v.voiceURI === escolhida) ?? lista[0] ?? null;
+  return lista.find((v) => /pt[-_]BR/i.test(v.lang)) ?? lista[0] ?? null;
 }
-/** Nome curto e amigável da voz ("Francisca · natural", "Google português do Brasil"…). */
-const nomeDaVoz = (v: SpeechSynthesisVoice) =>
-  v.name
-    .replace(/^Microsoft\s+/i, "")
-    .replace(/\s*\(.*?\)\s*/g, " ")
-    .replace(/\s*-\s*Portuguese.*$/i, "")
-    .replace(/Online|Natural/gi, "")
-    .replace(/\s+/g, " ")
-    .trim() + (/natural|neural|online|premium|enhanced|aprimorad/i.test(v.name) ? " · natural" : "");
 
 /**
  * Fala como uma pessoa reza: frase por frase, com pausas de respiração nas vírgulas e nos pontos
@@ -166,6 +150,70 @@ function falarComoGente(texto: string, velocidade: number, aoTerminar: () => voi
     parado = true;
     window.clearTimeout(espera);
     voz.cancel();
+  };
+}
+
+/* ---------- voz gravada (Ana Alice): as orações gravadas tocam no lugar da voz do aparelho ---------- */
+
+type Gravacoes = { oracoes: Record<string, { inteira?: string[]; puxa?: string[] }> };
+let gravacoes: Promise<Gravacoes | null> | null = null;
+const carregarGravacoes = () =>
+  (gravacoes ??= fetch("/terco/voz/indice.json")
+    .then((r) => (r.ok ? (r.json() as Promise<Gravacoes>) : null))
+    .catch(() => null));
+
+const ID_DA_ORACAO = new Map<string, string>(Object.values(ORACAO).map((o) => [o.nome, o.id]));
+const ORDINAL = /^(Primeiro|Segundo|Terceiro|Quarto|Quinto) mistério/;
+
+/** A gravação deste passo (inteira ou só a parte de quem puxa), ou null para usar a voz do aparelho. */
+function gravacaoDe(g: Gravacoes | null, p: Passo, conjunto: string, soPuxa: boolean, i: number) {
+  if (!g) return null;
+  const id = ORDINAL.test(p.nome) && p.misterio !== undefined ? `misterio-${conjunto}-${p.misterio + 1}` : ID_DA_ORACAO.get(p.nome);
+  const o = id ? g.oracoes[id] : undefined;
+  const lista = soPuxa ? o?.puxa : o?.inteira;
+  return lista?.length ? lista[i % lista.length] : null; // alterna as versões gravadas (ex.: duas Ave-Marias)
+}
+
+// Um único elemento de áudio, liberado no toque em "Rezar guiado" (o iPhone só deixa tocar depois de um toque).
+let vozEl: HTMLAudioElement | null = null;
+const elVoz = () => (vozEl ??= new Audio());
+const SILENCIO = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+function liberarVoz() {
+  const a = elVoz();
+  if (a.src) return;
+  a.src = SILENCIO;
+  a.play().catch(() => {});
+}
+const marcarVoz = (on: boolean) => {
+  // a música do app abaixa enquanto a voz gravada reza
+  if (on) document.documentElement.dataset.tercoVoz = "1";
+  else delete document.documentElement.dataset.tercoVoz;
+};
+function tocarGravacao(url: string, velocidade: number, proxima: string | null, aoTerminar: () => void) {
+  const a = elVoz();
+  let parado = false;
+  a.onended = () => {
+    marcarVoz(false);
+    if (!parado) aoTerminar();
+  };
+  a.onerror = () => {
+    marcarVoz(false);
+    if (!parado) aoTerminar();
+  };
+  a.src = url;
+  a.playbackRate = Math.min(1.3, Math.max(0.75, velocidade / 0.9));
+  marcarVoz(true);
+  a.play().catch(() => {
+    marcarVoz(false);
+    if (!parado) aoTerminar();
+  });
+  // deixa a próxima oração já baixada, para não haver espera entre uma e outra
+  if (proxima) fetch(proxima).catch(() => {});
+  return () => {
+    parado = true;
+    a.onended = a.onerror = null;
+    a.pause();
+    marcarVoz(false);
   };
 }
 
@@ -223,8 +271,7 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
   const [guiado, setGuiado] = useState(false);
   const [dupla, setDupla] = useState(false);
   const [velocidade, setVelocidade] = useState(0.9);
-  const [vozes, setVozes] = useState<SpeechSynthesisVoice[]>([]);
-  const [vozEscolhida, setVozEscolhida] = useState<string>("");
+  const [grav, setGrav] = useState<Gravacoes | null>(null);
   const [suaVez, setSuaVez] = useState(false);
   const [foco, setFoco] = useState(false);
   const [intencao, setIntencao] = useState("");
@@ -265,28 +312,26 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
 
   const pararVoz = useCallback(() => {
     window.speechSynthesis?.cancel();
+    vozEl?.pause();
+    marcarVoz(false);
     if (tempo.current) window.clearTimeout(tempo.current);
     tempo.current = null;
     setSuaVez(false);
   }, []);
 
-  // Vozes do aparelho (chegam aos poucos em alguns navegadores)
+  // Orações gravadas com voz natural; "?dupla=1" no endereço já abre com o Rezar em dupla ligado
   useEffect(() => {
-    const sintese = window.speechSynthesis;
-    if (!sintese) return;
-    const carregar = () => {
-      setVozes(vozesPt());
-      setVozEscolhida(vozPt()?.voiceURI ?? "");
+    let vivo = true;
+    void carregarGravacoes().then((g) => vivo && setGrav(g));
+    window.speechSynthesis?.getVoices(); // começa a carregar as vozes do aparelho (reserva)
+    const id = requestAnimationFrame(() => {
+      if (new URLSearchParams(location.search).get("dupla") === "1") setDupla(true);
+    });
+    return () => {
+      vivo = false;
+      cancelAnimationFrame(id);
     };
-    carregar();
-    sintese.addEventListener?.("voiceschanged", carregar);
-    return () => sintese.removeEventListener?.("voiceschanged", carregar);
   }, []);
-  const ouvirExemplo = () => {
-    pararVoz();
-    setGuiado(false);
-    falarComoGente("Ave Maria, cheia de graça, o Senhor é convosco.", velocidade, () => {});
-  };
 
   const terminar = useCallback(() => {
     setGuiado(false);
@@ -332,7 +377,7 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
       if (i >= passos.length - 1) return terminar();
       ir(i + 1, false);
     };
-    const parar = falarComoGente(limpar(texto), velocidade, () => {
+    const depois = () => {
       if (dois && responde) {
         setSuaVez(true);
         // Tempo da resposta: o tamanho do texto no ritmo de quem reza em voz alta.
@@ -341,12 +386,15 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
           seguir();
         }, Math.max(2500, (responde.length * 62) / velocidade));
       } else tempo.current = window.setTimeout(seguir, 900);
-    });
+    };
+    const url = gravacaoDe(grav, p, conjunto.id, dois, i);
+    const prox = passos[i + 1] ? gravacaoDe(grav, passos[i + 1], conjunto.id, dupla && EM_DUPLA.has(passos[i + 1].nome), i + 1) : null;
+    const parar = url ? tocarGravacao(url, velocidade, prox, depois) : falarComoGente(limpar(texto), velocidade, depois);
     return () => {
       parar();
       if (tempo.current) window.clearTimeout(tempo.current);
     };
-  }, [guiado, dupla, i, passos, velocidade, ir, terminar, vozEscolhida]);
+  }, [guiado, dupla, i, passos, velocidade, ir, terminar, grav, conjunto.id]);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
@@ -551,6 +599,7 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
                 } else {
                   if (concluido) setI(0);
                   setConcluido(false);
+                  liberarVoz();
                   setGuiado(true);
                 }
               }}
@@ -596,34 +645,6 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
           </button>
 
           <div className="tdg-opcoes">
-            {vozes.length > 0 && (
-              <span className="tdg-voz">
-                <label>
-                  <span>Voz</span>
-                  <select
-                    value={vozEscolhida}
-                    onChange={(e) => {
-                      setVozEscolhida(e.target.value);
-                      try {
-                        localStorage.setItem(CHAVE_VOZ, e.target.value);
-                      } catch {
-                        /* sem armazenamento */
-                      }
-                    }}
-                    aria-label="Escolher a voz que reza"
-                  >
-                    {vozes.map((v) => (
-                      <option key={v.voiceURI} value={v.voiceURI}>
-                        {nomeDaVoz(v)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button type="button" className="tdg-link" onClick={ouvirExemplo}>
-                  Ouvir a voz
-                </button>
-              </span>
-            )}
             <label className="tdg-vel">
               <span>Ritmo</span>
               <input type="range" min={0.7} max={1.2} step={0.05} value={velocidade} onChange={(e) => setVelocidade(Number(e.target.value))} aria-label="Ritmo da voz" />
