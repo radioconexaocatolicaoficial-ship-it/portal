@@ -98,6 +98,8 @@ type Props = {
   origem?: string;
   /** "reza" no terço, "lê" na Bíblia. */
   verbo?: string;
+  /** Sem voz junto (ex.: leitura da Bíblia): esconde o "abaixar com a voz". */
+  semVoz?: boolean;
 };
 
 export function TrilhaMariana({
@@ -110,6 +112,7 @@ export function TrilhaMariana({
   descricaoCapela,
   origem = "terco",
   verbo = "reza",
+  semVoz = false,
 }: Props = {}) {
   const [modo, setModo] = useState<Modo>("silencio");
   const [tocando, setTocando] = useState(false);
@@ -339,7 +342,7 @@ export function TrilhaMariana({
       <section ref={painel} className={`tm${ativo ? " tm-ativo" : ""}${falando && abaixar && ativo ? " tm-falando" : ""}`} aria-labelledby="tm-titulo">
         <header className="tm-cab">
           <h2 id="tm-titulo">{titulo}</h2>
-          <p>{abaixar ? `Abaixa sozinha quando a voz ${verbo}` : "Volume sempre igual"}</p>
+          <p>{semVoz ? "Leia em silêncio ou com música" : abaixar ? `Abaixa sozinha quando a voz ${verbo}` : "Volume sempre igual"}</p>
         </header>
 
         <div className="tm-modos" role="radiogroup" aria-label="O que tocar enquanto reza">
@@ -416,10 +419,12 @@ export function TrilhaMariana({
             </svg>
             <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(Number(e.target.value))} aria-label="Volume da música" />
           </label>
-          <label className="tm-chave">
-            <input type="checkbox" checked={abaixar} onChange={(e) => setAbaixar(e.target.checked)} />
-            <span>Abaixar com a voz</span>
-          </label>
+          {!semVoz && (
+            <label className="tm-chave">
+              <input type="checkbox" checked={abaixar} onChange={(e) => setAbaixar(e.target.checked)} />
+              <span>Abaixar com a voz</span>
+            </label>
+          )}
         </div>
 
         {modo === "marianas" && (

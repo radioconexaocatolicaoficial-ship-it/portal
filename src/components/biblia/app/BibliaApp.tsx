@@ -252,6 +252,9 @@ export function BibliaApp() {
 /* ---------- Bíblia: estantes, épocas e planos ---------- */
 
 function AbaBiblia({ aoOuvir }: { aoOuvir: () => void }) {
+  const ultima = useUltimaLeitura();
+  // A trilha da capela acompanha o tom do livro que a pessoa está lendo
+  const harmoniaLeitura = HARMONIA[estanteDe(ultima?.livro.slug ?? "sao-joao")?.id ?? "evangelhos"] ?? HARMONIA.evangelhos;
   const [vista, setVista] = useState<"livros" | "historia" | "planos">("livros");
   const [testamento, setTestamento] = useState<"AT" | "NT">("AT");
   const [aberta, setAberta] = useState<string | null>(null);
@@ -264,9 +267,25 @@ function AbaBiblia({ aoOuvir }: { aoOuvir: () => void }) {
           <Icone d={ABAS[1].d} />
           <span>
             <b>Ouvir a Bíblia</b>
-            <small>Os 73 livros narrados, com música para meditar</small>
+            <small>Os 73 livros narrados</small>
           </span>
         </button>
+      </div>
+
+      {/* Ler em silêncio ou com música sacra ou trilha da capela (continua tocando com o leitor aberto) */}
+      <div className="ba-ler-musica">
+        <TrilhaMariana
+          faixas={FAIXAS_BIBLIA}
+          chave="cc-biblia-trilha"
+          titulo="Música para ler a Palavra"
+          rotuloMusicas="Música sacra"
+          artista="Bíblia Sagrada · Rádio Conexão Católica"
+          modoCapela={harmoniaLeitura[0]}
+          descricaoCapela={`Gerada ao vivo. ${harmoniaLeitura[1]}`}
+          origem="biblia"
+          verbo="lê"
+          semVoz
+        />
       </div>
 
       <div className="ba-seg" role="tablist" aria-label="Como ver os livros">
@@ -680,19 +699,6 @@ function AbaOuvir() {
           </p>
         </div>
 
-        <div className="ba-ouvir-lado">
-          <TrilhaMariana
-            faixas={FAIXAS_BIBLIA}
-            chave="cc-biblia-trilha"
-            titulo="Música para ouvir a Palavra"
-            rotuloMusicas="Música sacra"
-            artista="Bíblia Sagrada · Rádio Conexão Católica"
-            modoCapela={harmonia}
-            descricaoCapela={`Gerada ao vivo. ${descricao}`}
-            origem="biblia"
-            verbo="lê"
-          />
-        </div>
 
         <article className="ba-cartao ba-texto" aria-label={`${info.nome} ${cap}`}>
           <h2>
@@ -854,10 +860,26 @@ function AbaCatecismo() {
 
 /* ---------- Documentos ---------- */
 
-function CartaoDoc({ d }: { d: Documento }) {
+/** O que é cada tipo de documento (texto do portal). */
+const TIPO_DOC: [RegExp, string][] = [
+  [/Constituição dogmática/, "Uma constituição dogmática apresenta solenemente verdades da fé que a Igreja ensina."],
+  [/Constituição pastoral/, "Uma constituição pastoral aplica a fé às questões do mundo de hoje."],
+  [/Constituição apostólica/, "Uma constituição apostólica é um documento solene do Papa, que regula ou promulga assuntos importantes da Igreja."],
+  [/Constituição/, "Uma constituição é um dos documentos mais importantes de um concílio."],
+  [/Decreto/, "Um decreto dá orientações práticas para a vida e a missão da Igreja."],
+  [/Declaração/, "Uma declaração expõe a posição da Igreja sobre um tema específico."],
+  [/Encíclica/, "Uma encíclica é uma carta do Papa a toda a Igreja, sobre a fé, a moral ou questões sociais."],
+  [/Exortação/, "Uma exortação apostólica é um texto do Papa que anima e orienta os fiéis, muitas vezes depois de um Sínodo."],
+  [/Carta apostólica/, "Uma carta apostólica é um documento do Papa sobre um tema da vida da Igreja."],
+  [/Catecismo|Compêndio/, "Um catecismo reúne de forma organizada o conteúdo da fé católica."],
+  [/Código/, "O Código reúne as leis da Igreja (direito canônico)."],
+];
+const sobreTipo = (t: string) => TIPO_DOC.find(([r]) => r.test(t))?.[1] ?? "";
+
+function CartaoDoc({ d, abrir }: { d: Documento; abrir: (d: Documento) => void }) {
   return (
     <li>
-      <a href={d.url} target="_blank" rel="noopener" className="ba-doc">
+      <button type="button" className="ba-doc" onClick={() => abrir(d)}>
         <span className="ba-doc-ano">{d.ano}</span>
         <span className="ba-doc-txt">
           <b>{d.nome}</b>
@@ -867,9 +889,71 @@ function CartaoDoc({ d }: { d: Documento }) {
           </small>
           <span>{d.tema}</span>
         </span>
-        <Icone d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
-      </a>
+        <Icone d="M9 5l7 7-7 7" />
+      </button>
     </li>
+  );
+}
+
+/** Modal de um documento: do que trata, que tipo de texto é e o caminho para o texto oficial. */
+function ModalDoc({ lista, i, ir, fechar }: { lista: Documento[]; i: number; ir: (n: number) => void; fechar: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const d = lista[i];
+  useEffect(() => {
+    const el = ref.current;
+    if (el && !el.open) el.showModal();
+    const ov = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = ov;
+    };
+  }, []);
+  return (
+    <dialog ref={ref} className="ba-modal" style={{ "--ba-cor": "#ffc61a" } as React.CSSProperties} aria-labelledby="ba-doc-t" onClose={fechar} onClick={(e) => e.target === e.currentTarget && ref.current?.close()}>
+      <div className="ba-modal-caixa">
+        <header className="ba-modal-cab">
+          <span>
+            {d.tipo} · {d.ano}
+          </span>
+          <button type="button" className="ba-modal-fechar" aria-label="Fechar" onClick={() => ref.current?.close()}>
+            <Icone d="M6 6l12 12M18 6 6 18" />
+          </button>
+        </header>
+        <div className="ba-modal-corpo">
+          <h2 id="ba-doc-t">{d.nome}</h2>
+          {d.autor && <p className="ba-modal-par">{d.autor}</p>}
+          <p className="ba-modal-resumo">{d.tema}.</p>
+          {sobreTipo(d.tipo) && (
+            <>
+              <h3>Que tipo de documento é</h3>
+              <ul className="ba-modal-pontos">
+                <li>{sobreTipo(d.tipo)}</li>
+                <li>Publicado em {d.ano}{d.autor ? ` por ${d.autor}` : ""}.</li>
+              </ul>
+            </>
+          )}
+          <a href={d.url} target="_blank" rel="noopener" className="ba-modal-oficial">
+            Ler o documento oficial completo
+            <small>Site da Santa Sé · © Libreria Editrice Vaticana</small>
+          </a>
+        </div>
+        {lista.length > 1 && (
+          <footer className="ba-modal-nav">
+            <button type="button" onClick={() => ir(i - 1)} disabled={i === 0}>
+              <Icone d="M15 5l-7 7 7 7" />
+              Anterior
+            </button>
+            <span>
+              {i + 1} de {lista.length}
+            </span>
+            <button type="button" onClick={() => ir(i + 1)} disabled={i === lista.length - 1}>
+              Próximo
+              <Icone d="M9 5l7 7-7 7" />
+            </button>
+          </footer>
+        )}
+      </div>
+    </dialog>
   );
 }
 
@@ -883,9 +967,13 @@ function AbaDocumentos() {
   const achados = q
     ? [...VATICANO_II.flatMap((g) => g.docs), ...MAGISTERIO, ...REFERENCIA].filter((d) => normal(`${d.nome} ${d.tema} ${d.autor ?? ""} ${d.tipo}`).includes(q))
     : null;
+  // Modal: abre o documento dentro da lista em que ele está (para ir ao anterior e ao próximo)
+  const [modal, setModal] = useState<{ lista: Documento[]; i: number } | null>(null);
+  const abrirEm = (lista: Documento[]) => (d: Documento) => setModal({ lista, i: lista.findIndex((x) => x.url === d.url) });
 
   return (
     <div className="ba-secao">
+      {modal && <ModalDoc lista={modal.lista} i={modal.i} ir={(i) => setModal({ ...modal, i })} fechar={() => setModal(null)} />}
       <label className="ba-procurar">
         <span className="sr-only">Procurar documento</span>
         <Icone d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5" />
@@ -893,7 +981,7 @@ function AbaDocumentos() {
       </label>
 
       {achados ? (
-        <ul className="ba-docs">{achados.length ? achados.map((d) => <CartaoDoc key={d.url} d={d} />) : <li className="ba-nota">Nenhum documento com esse nome ou tema.</li>}</ul>
+        <ul className="ba-docs">{achados.length ? achados.map((d) => <CartaoDoc key={d.url} d={d} abrir={abrirEm(achados)} />) : <li className="ba-nota">Nenhum documento com esse nome ou tema.</li>}</ul>
       ) : (
         <>
           <div className="ba-seg" role="tablist" aria-label="Tipo de documento">
@@ -947,7 +1035,7 @@ function AbaDocumentos() {
                 <p>{g.texto}</p>
                 <ul className="ba-docs">
                   {g.docs.map((d) => (
-                    <CartaoDoc key={d.url} d={d} />
+                    <CartaoDoc key={d.url} d={d} abrir={abrirEm(g.docs)} />
                   ))}
                 </ul>
               </section>
@@ -963,8 +1051,8 @@ function AbaDocumentos() {
                 ))}
               </div>
               <ul className="ba-docs">
-                {MAGISTERIO.filter((d) => papa === "todos" || d.autor!.startsWith(papa)).map((d) => (
-                  <CartaoDoc key={d.url} d={d} />
+                {MAGISTERIO.filter((d) => papa === "todos" || d.autor!.startsWith(papa)).map((d, _k, lista) => (
+                  <CartaoDoc key={d.url} d={d} abrir={abrirEm(lista)} />
                 ))}
               </ul>
             </>
@@ -973,7 +1061,7 @@ function AbaDocumentos() {
           {vista === "referencia" && (
             <ul className="ba-docs">
               {REFERENCIA.map((d) => (
-                <CartaoDoc key={d.url} d={d} />
+                <CartaoDoc key={d.url} d={d} abrir={abrirEm(REFERENCIA)} />
               ))}
             </ul>
           )}

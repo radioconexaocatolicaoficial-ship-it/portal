@@ -206,6 +206,7 @@
 .ba-parte > p { margin: 4px 0 12px; font-size: 0.92rem; line-height: 1.55; color: var(--ba-tinta); }
 .ba-trechos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: trecho; }
 .ba-trechos a, .ba-trechos button, .ba-cic-mais a, .ba-cic-mais button, .ba-doc {
+  width: 100%; font: inherit; text-align: left; cursor: pointer;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center;
   padding: 11px 14px; border-radius: 14px; background: var(--ba-vidro); border: 1px solid var(--ba-borda); color: #fff;
 }
@@ -389,3 +390,9 @@
   @keyframes ba-modal-sobe { from { transform: translateY(40px); opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) { .ba-modal[open] { animation: none; } }
+
+/* Ouvir sem a coluna da música; a música fica na leitura */
+.ba-ouvir-grade .ba-texto { grid-column: auto !important; grid-row: auto !important; }
+@media (min-width: 760px) { .ba-ouvir-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } }
+.ba-ler-musica { margin: 0 0 4px; }
+.ba-ler-musica .tm { margin: 0; }
