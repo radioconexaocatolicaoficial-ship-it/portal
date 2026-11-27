@@ -158,7 +158,12 @@ export function TrilhaMariana() {
   // A música abaixa enquanto a voz do aparelho reza (e volta nos silêncios)
   useEffect(() => {
     if (!tocando) return;
-    const t = setInterval(() => setFalando(Boolean(window.speechSynthesis?.speaking)), 150);
+    // A voz fala frase por frase, com pausas curtas de respiração: a música só volta depois de 1,5 s de silêncio
+    let ultimaFala = 0;
+    const t = setInterval(() => {
+      if (window.speechSynthesis?.speaking) ultimaFala = Date.now();
+      setFalando(Date.now() - ultimaFala < 1500);
+    }, 150);
     return () => clearInterval(t);
   }, [tocando]);
   useEffect(() => {

@@ -2118,3 +2118,22 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
 .nd-home .tdg .tdg-dezenas button[aria-current="step"] span{background:linear-gradient(180deg,#ffd24d,#f5a400);color:#0b2668}
 .nd-home .tdg .tdg-controles .btn-soft{background:#fff;color:#1b4fc4;border:1px solid #d6e0f5}
 .nd-home .tdg .tdg-controles .btn-soft:disabled{opacity:.55}
+
+/* Terço: "Rezar em dupla" como botão em destaque (branco com azul; ligado: azul com branco) e a escolha da voz */
+.nd-home .tdg .tdg-dupla{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 2px;padding:12px 14px;border-radius:18px;text-align:left;cursor:pointer;background:#fff;border:1.5px solid #c9d8f7;color:#0b2668;box-shadow:0 8px 20px -14px rgba(6,26,74,.6);transition:background .2s,border-color .2s,transform .15s}
+.nd-home .tdg .tdg-dupla:active{transform:scale(.985)}
+.nd-home .tdg .tdg-dupla-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#e8effd;color:#1b4fc4}
+.nd-home .tdg .tdg-dupla-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.nd-home .tdg .tdg-dupla-txt{flex:1;min-width:0;display:grid;gap:2px}
+.nd-home .tdg .tdg-dupla-txt b{font:900 1rem var(--font-nunito),Nunito,sans-serif;color:#1b4fc4}
+.nd-home .tdg .tdg-dupla-txt small{font:600 .8rem/1.35 var(--font-inter),Inter,sans-serif;color:#3d5a94}
+.nd-home .tdg .tdg-dupla-chave{flex:none;position:relative;width:46px;height:28px;border-radius:999px;background:#d4def3;transition:background .2s}
+.nd-home .tdg .tdg-dupla-chave i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(6,26,74,.35);transition:transform .2s}
+.nd-home .tdg .tdg-dupla.ligado{background:linear-gradient(135deg,#1b4fc4,#2f6be8);border-color:#1b4fc4}
+.nd-home .tdg .tdg-dupla.ligado .tdg-dupla-ic{background:rgba(255,255,255,.18);color:#fff}
+.nd-home .tdg .tdg-dupla.ligado .tdg-dupla-txt b,.nd-home .tdg .tdg-dupla.ligado .tdg-dupla-txt small{color:#fff}
+.nd-home .tdg .tdg-dupla.ligado .tdg-dupla-chave{background:#ffc61a}
+.nd-home .tdg .tdg-dupla.ligado .tdg-dupla-chave i{transform:translateX(18px)}
+.nd-home .tdg .tdg-voz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.nd-home .tdg .tdg-voz label{display:flex;align-items:center;gap:8px}
+.nd-home .tdg .tdg-voz select{max-width:210px;min-height:36px;padding:4px 10px;border-radius:10px;background:#fff;border:1px solid #c9d8f7;color:#1b4fc4;font:700 .82rem var(--font-nunito),Nunito,sans-serif}

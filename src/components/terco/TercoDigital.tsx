@@ -89,11 +89,84 @@ const vibrar = (ms: number | number[]) => {
   }
 };
 
-/** A voz em português do Brasil mais natural disponível no aparelho. */
-function vozPt() {
+const CHAVE_VOZ = "cc-terco-voz";
+
+/** Vozes em português do aparelho, das mais naturais (neurais, "online", aprimoradas) para as mais robóticas. */
+function vozesPt() {
   const vozes = window.speechSynthesis?.getVoices() ?? [];
-  const pt = vozes.filter((v) => /pt[-_]BR/i.test(v.lang));
-  return pt.find((v) => /natural|neural|google|luciana|francisca|thalita/i.test(v.name)) ?? pt[0] ?? vozes.find((v) => /^pt/i.test(v.lang)) ?? null;
+  const nota = (v: SpeechSynthesisVoice) => {
+    let n = /pt[-_]BR/i.test(v.lang) ? 40 : /^pt/i.test(v.lang) ? 10 : -100;
+    if (/natural|neural|online/i.test(v.name)) n += 50; // vozes neurais (Edge, Windows 11)
+    if (/premium|enhanced|aprimorad|melhorad/i.test(v.name)) n += 40; // vozes aprimoradas (iPhone, Mac)
+    if (/google/i.test(v.name)) n += 30; // Chrome e Android
+    if (/francisca|thalita|luciana|antonio|camila|vitoria|helo|fernanda/i.test(v.name)) n += 10;
+    if (/compact|espeak|robot/i.test(v.name)) n -= 30;
+    return n;
+  };
+  return vozes.filter((v) => nota(v) > 0).sort((a, b) => nota(b) - nota(a));
+}
+function vozPt() {
+  const lista = vozesPt();
+  let escolhida: string | null = null;
+  try {
+    escolhida = localStorage.getItem(CHAVE_VOZ);
+  } catch {
+    /* sem armazenamento */
+  }
+  return lista.find((v) => v.voiceURI === escolhida) ?? lista[0] ?? null;
+}
+/** Nome curto e amigável da voz ("Francisca · natural", "Google português do Brasil"…). */
+const nomeDaVoz = (v: SpeechSynthesisVoice) =>
+  v.name
+    .replace(/^Microsoft\s+/i, "")
+    .replace(/\s*\(.*?\)\s*/g, " ")
+    .replace(/\s*-\s*Portuguese.*$/i, "")
+    .replace(/Online|Natural/gi, "")
+    .replace(/\s+/g, " ")
+    .trim() + (/natural|neural|online|premium|enhanced|aprimorad/i.test(v.name) ? " · natural" : "");
+
+/**
+ * Fala como uma pessoa reza: frase por frase, com pausas de respiração nas vírgulas e nos pontos
+ * e pequenas variações de ritmo e tom (a voz do aparelho falando tudo de uma vez soa robótica).
+ */
+function falarComoGente(texto: string, velocidade: number, aoTerminar: () => void) {
+  const voz = window.speechSynthesis;
+  const frases: { t: string; pausa: number }[] = [];
+  for (const linha of texto.split(/\n+/)) {
+    const pedacos = linha.split(/(?<=[,;:.!?])\s+/);
+    pedacos.forEach((t, k) => {
+      const f = t.trim();
+      if (!f) return;
+      const ultimo = f.slice(-1);
+      const fimDaLinha = k === pedacos.length - 1;
+      frases.push({ t: f, pausa: fimDaLinha || /[.!?]/.test(ultimo) ? 650 : /[;:]/.test(ultimo) ? 420 : 240 });
+    });
+  }
+  let k = 0;
+  let parado = false;
+  let espera: number | undefined;
+  const v = vozPt();
+  const proxima = () => {
+    if (parado) return;
+    if (k >= frases.length) return aoTerminar();
+    const { t, pausa } = frases[k++];
+    const fala = new SpeechSynthesisUtterance(t);
+    fala.lang = "pt-BR";
+    if (v) fala.voice = v;
+    fala.rate = velocidade * (0.97 + Math.random() * 0.05);
+    fala.pitch = 1 + (Math.random() * 0.06 - 0.03);
+    fala.onend = () => {
+      espera = window.setTimeout(proxima, pausa / velocidade);
+    };
+    voz.speak(fala);
+  };
+  voz.cancel();
+  proxima();
+  return () => {
+    parado = true;
+    window.clearTimeout(espera);
+    voz.cancel();
+  };
 }
 
 /** Orações rezadas em dois coros: a 1ª linha é de quem puxa, o resto é a resposta. */
@@ -149,7 +222,9 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
 
   const [guiado, setGuiado] = useState(false);
   const [dupla, setDupla] = useState(false);
-  const [velocidade, setVelocidade] = useState(0.92);
+  const [velocidade, setVelocidade] = useState(0.9);
+  const [vozes, setVozes] = useState<SpeechSynthesisVoice[]>([]);
+  const [vozEscolhida, setVozEscolhida] = useState<string>("");
   const [suaVez, setSuaVez] = useState(false);
   const [foco, setFoco] = useState(false);
   const [intencao, setIntencao] = useState("");
@@ -195,6 +270,24 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
     setSuaVez(false);
   }, []);
 
+  // Vozes do aparelho (chegam aos poucos em alguns navegadores)
+  useEffect(() => {
+    const sintese = window.speechSynthesis;
+    if (!sintese) return;
+    const carregar = () => {
+      setVozes(vozesPt());
+      setVozEscolhida(vozPt()?.voiceURI ?? "");
+    };
+    carregar();
+    sintese.addEventListener?.("voiceschanged", carregar);
+    return () => sintese.removeEventListener?.("voiceschanged", carregar);
+  }, []);
+  const ouvirExemplo = () => {
+    pararVoz();
+    setGuiado(false);
+    falarComoGente("Ave Maria, cheia de graça, o Senhor é convosco.", velocidade, () => {});
+  };
+
   const terminar = useCallback(() => {
     setGuiado(false);
     setConcluido(true);
@@ -230,23 +323,16 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
 
   // Rezar guiado: fala a oração atual e avança sozinho (no modo em dupla, espera a resposta em silêncio).
   useEffect(() => {
-    if (!guiado) return;
-    const voz = window.speechSynthesis;
-    if (!voz) return;
+    if (!guiado || !window.speechSynthesis) return;
     const p = passos[i];
     const dois = dupla && EM_DUPLA.has(p.nome);
     const { puxa, responde } = partes(p);
-    const texto = dois ? puxa : `${p.nome}. ${p.texto}`;
-    const fala = new SpeechSynthesisUtterance(limpar(texto));
-    fala.lang = "pt-BR";
-    fala.rate = velocidade;
-    const v = vozPt();
-    if (v) fala.voice = v;
+    const texto = dois ? puxa : `${p.nome}.\n${p.texto}`;
     const seguir = () => {
       if (i >= passos.length - 1) return terminar();
       ir(i + 1, false);
     };
-    fala.onend = () => {
+    const parar = falarComoGente(limpar(texto), velocidade, () => {
       if (dois && responde) {
         setSuaVez(true);
         // Tempo da resposta: o tamanho do texto no ritmo de quem reza em voz alta.
@@ -254,16 +340,13 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
           setSuaVez(false);
           seguir();
         }, Math.max(2500, (responde.length * 62) / velocidade));
-      } else tempo.current = window.setTimeout(seguir, 650);
-    };
-    voz.cancel();
-    voz.speak(fala);
+      } else tempo.current = window.setTimeout(seguir, 900);
+    });
     return () => {
-      fala.onend = null;
-      voz.cancel();
+      parar();
       if (tempo.current) window.clearTimeout(tempo.current);
     };
-  }, [guiado, dupla, i, passos, velocidade, ir, terminar]);
+  }, [guiado, dupla, i, passos, velocidade, ir, terminar, vozEscolhida]);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
@@ -480,11 +563,67 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
             </button>
           </div>
 
+          {/* Rezar em dupla: botão em destaque, com a explicação de como funciona */}
+          <button
+            type="button"
+            className={`tdg-dupla${dupla ? " ligado" : ""}`}
+            aria-pressed={dupla}
+            onClick={() => {
+              setDupla((d) => !d);
+              setSuaVez(false);
+            }}
+          >
+            <span className="tdg-dupla-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="8" cy="7.5" r="3" />
+                <circle cx="16.5" cy="8.5" r="2.6" />
+                <path d="M2.5 19.5a5.5 5.5 0 0 1 11 0M12.5 15.2a4.8 4.8 0 0 1 9 2.8v1.5" />
+              </svg>
+            </span>
+            <span className="tdg-dupla-txt">
+              <b>{dupla ? "Rezando em dupla" : "Rezar em dupla"}</b>
+              <small>
+                {dupla
+                  ? guiado
+                    ? "A voz puxa a 1ª parte e faz silêncio. Responda em voz alta a parte marcada “Sua vez”."
+                    : "Ligado. Agora aperte Rezar guiado: a voz puxa e você responde."
+                  : "Como na igreja: a voz puxa a 1ª parte da Ave-Maria, do Pai-Nosso e do Glória, e você responde a 2ª em voz alta."}
+              </small>
+            </span>
+            <span className="tdg-dupla-chave" aria-hidden="true">
+              <i />
+            </span>
+          </button>
+
           <div className="tdg-opcoes">
-            <label className="tdg-chave">
-              <input type="checkbox" checked={dupla} onChange={(e) => setDupla(e.target.checked)} />
-              <span>Em dupla (a voz puxa, você responde)</span>
-            </label>
+            {vozes.length > 0 && (
+              <span className="tdg-voz">
+                <label>
+                  <span>Voz</span>
+                  <select
+                    value={vozEscolhida}
+                    onChange={(e) => {
+                      setVozEscolhida(e.target.value);
+                      try {
+                        localStorage.setItem(CHAVE_VOZ, e.target.value);
+                      } catch {
+                        /* sem armazenamento */
+                      }
+                    }}
+                    aria-label="Escolher a voz que reza"
+                  >
+                    {vozes.map((v) => (
+                      <option key={v.voiceURI} value={v.voiceURI}>
+                        {nomeDaVoz(v)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button type="button" className="tdg-link" onClick={ouvirExemplo}>
+                  Ouvir a voz
+                </button>
+              </span>
+            )}
             <label className="tdg-vel">
               <span>Ritmo</span>
               <input type="range" min={0.7} max={1.2} step={0.05} value={velocidade} onChange={(e) => setVelocidade(Number(e.target.value))} aria-label="Ritmo da voz" />
