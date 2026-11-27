@@ -8,7 +8,7 @@ import { CIC_INDICE, CIC_INICIO, CIC_PROLOGO, type Parte, PARTES, type Trecho } 
 import { RESUMOS } from "./catecismo-resumos";
 import { CONCILIOS, MAGISTERIO, REFERENCIA, VATICANO_II, type Documento } from "./documentos";
 import { EPOCAS, ESTANTES, PLANOS } from "./estantes";
-import { INDICACOES, NIVEIS, type Nivel, PADRES, PADRES_LINKS, SEPTUAGINTA } from "./leituras";
+import { capaUrl, INDICACOES, NIVEIS, type Nivel, PADRES, PADRES_LINKS, SEPTUAGINTA } from "./leituras";
 import { capituloNoTempo, carregarYoutube, CREDITO, EVENTO_OUVIR, fimDe, inicioDe, marcarNarrando, type PlayerYT, videoDe } from "./narracao";
 
 /* ---------- abas ---------- */
@@ -1203,6 +1203,19 @@ function AbaDocumentos() {
 
 /* ---------- Leituras ---------- */
 
+/** Capa do livro (Open Library); sem capa ou se a imagem falhar, uma capa desenhada com o título. */
+function CapaLivro({ id, titulo, autor, nivel }: { id?: number; titulo: string; autor: string; nivel?: string }) {
+  const [falhou, setFalhou] = useState(false);
+  if (!id || falhou)
+    return (
+      <span className="ba-capa ba-capa-feita" data-nivel={nivel} aria-hidden="true">
+        <b>{titulo}</b>
+        <small>{autor}</small>
+      </span>
+    );
+  return <img className="ba-capa" src={capaUrl(id)} alt={`Capa de ${titulo}`} loading="lazy" decoding="async" onError={() => setFalhou(true)} />;
+}
+
 function AbaLeituras() {
   const [nivel, setNivel] = useState<Nivel | "todos">("todos");
   return (
@@ -1218,7 +1231,7 @@ function AbaLeituras() {
       <ul className="ba-indicacoes">
         {INDICACOES.filter((l) => nivel === "todos" || l.nivel === nivel).map((l) => (
           <li key={l.titulo} className="ba-cartao ba-livro-ind">
-            <span className="ba-lombada" aria-hidden="true" data-nivel={l.nivel} />
+            <CapaLivro id={l.capa} titulo={l.titulo} autor={l.autor} nivel={l.nivel} />
             <div>
               <small>
                 {l.tema} · {l.nivel}
@@ -1233,6 +1246,13 @@ function AbaLeituras() {
         ))}
       </ul>
       <p className="ba-nota">Antes de qualquer livro, a Bíblia: comece por um Evangelho e leia com calma, um capítulo por dia.</p>
+      <p className="ba-credito">
+        Capas: edições cadastradas na{" "}
+        <a href="https://openlibrary.org" target="_blank" rel="noopener">
+          Open Library
+        </a>
+        ; a edição em português pode ter outra capa.
+      </p>
 
       <section className="ba-grupo-docs ba-padres" aria-labelledby="ba-padres-t">
         <h3 id="ba-padres-t">
@@ -1241,13 +1261,16 @@ function AbaLeituras() {
         <p>Os patriarcas da fé cristã: bispos, mártires e mestres dos primeiros séculos, que receberam a fé dos Apóstolos e a explicaram à Igreja.</p>
         <ol className="ba-padres-lista">
           {PADRES.map((p) => (
-            <li key={p.nome} className="ba-cartao">
-              <small>
-                {p.quando} · {p.onde}
-              </small>
-              <h4>{p.nome}</h4>
-              <p className="ba-autor">Para ler: {p.obra}</p>
-              <p>{p.porque}</p>
+            <li key={p.nome} className="ba-cartao ba-padre">
+              <CapaLivro id={p.capa} titulo={p.obra} autor={p.nome} />
+              <div>
+                <small>
+                  {p.quando} · {p.onde}
+                </small>
+                <h4>{p.nome}</h4>
+                <p className="ba-autor">Para ler: {p.obra}</p>
+                <p>{p.porque}</p>
+              </div>
             </li>
           ))}
         </ol>

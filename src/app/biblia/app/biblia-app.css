@@ -435,3 +435,14 @@
 .ba-modal-estudado { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin: 0 0 10px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 800 0.92rem var(--font-nunito), Nunito, sans-serif; cursor: pointer; }
 .ba-modal-estudado svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .ba-modal-estudado.on { border-color: #3fae63; background: rgba(63, 174, 99, 0.2); color: #b9f0c9; }
+
+/* Capas dos livros indicados */
+.ba-livro-ind { grid-template-columns: 84px minmax(0, 1fr) !important; align-items: start; }
+.ba-capa { display: block; width: 84px; aspect-ratio: 2 / 3; height: auto; border-radius: 6px 10px 10px 6px; object-fit: cover; background: #10295e; box-shadow: -3px 0 0 rgba(0, 0, 0, 0.25) inset, 0 10px 22px -8px rgba(0, 0, 0, 0.6); }
+.ba-capa-feita { display: grid; align-content: center; gap: 6px; padding: 10px 8px; box-sizing: border-box; background: linear-gradient(160deg, #e0a526, #9a6b1f); color: #fff; text-align: center; }
+.ba-capa-feita[data-nivel="Para crescer"] { background: linear-gradient(160deg, #4f86f7, #1d4fd8); }
+.ba-capa-feita[data-nivel="Para aprofundar"] { background: linear-gradient(160deg, #a066c9, #5e2f86); }
+.ba-capa-feita b { font: 800 0.72rem/1.2 var(--font-serifa), Georgia, serif; }
+.ba-capa-feita small { font-size: 0.6rem; opacity: 0.85; }
+.ba-padre { display: grid !important; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: start; }
+.ba-padre .ba-capa { width: 72px; }
