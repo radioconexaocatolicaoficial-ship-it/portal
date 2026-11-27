@@ -295,11 +295,11 @@
   }
 }
 
-/* ----- Abas do celular ----- */
+/* ----- Abas do celular (e do tablet em pé) ----- */
 .nd-tabbar {
   display: none;
 }
-@media (width < 48rem) {
+@media (width < 48rem), (width < 64rem) and (orientation: portrait) {
   .nd-foot {
     padding-bottom: calc(var(--tab-h) + 16px + var(--safe-b));
   }
@@ -590,5 +590,12 @@
     width: 44px;
     height: 44px;
     flex: none;
+  }
+}
+
+/* Tablet em pé: as abas de baixo aparecem, então a bolha do player sobe acima delas */
+@media (48rem <= width < 64rem) and (orientation: portrait) {
+  .nd-bolha {
+    bottom: calc(var(--tab-h) + var(--safe-b) + 12px);
   }
 }
