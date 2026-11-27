@@ -69,7 +69,7 @@ export function RadiosCard() {
 const SHORTCUTS = [
   { href: "/noticias", label: "Notícias", dot: "#c81e1e" },
   { href: "/eventos", label: "Eventos", dot: "var(--radio)" },
-  { href: "/loja", label: "Loja", dot: "var(--ouro-2)" },
+  { href: "https://loja.conexaocatolica.com", label: "Loja", dot: "var(--ouro-2)" },
 ];
 
 /** Celular: rádios e atalhos em formato de app, logo abaixo da manchete. */

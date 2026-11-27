@@ -37,7 +37,7 @@ const COLUNAS: { titulo: string; links: { nome: string; href: string; instalar?:
     links: [
       { nome: `WhatsApp ${SITE.whatsappLabel}`, href: SITE.whatsapp },
       { nome: "Caminhada da Ressurreição", href: `${RADIO}/caminhada` },
-      { nome: "Loja", href: "/loja" },
+      { nome: "Loja", href: "https://loja.conexaocatolica.com" },
       { nome: "Instalar o app", href: "/app#instalar", instalar: true },
     ],
   },

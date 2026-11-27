@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
       // Toda entrada da Bíblia no portal vai para o app da Bíblia (ler, ouvir, Catecismo, documentos)
       { source: "/biblia", destination: "/biblia/app", permanent: false },
       { source: "/bibliacatolica", destination: "/biblia/app", permanent: false },
+      // A loja virtual virou um site próprio
+      { source: "/loja", destination: "https://loja.conexaocatolica.com", permanent: false },
+      { source: "/admin/loja", destination: "https://loja.conexaocatolica.com/admin", permanent: false },
     ];
   },
   // App (PWA) do modelo em /app: página estática em public/app, com os dados do portal via /api/app.

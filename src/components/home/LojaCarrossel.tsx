@@ -79,7 +79,7 @@ export function LojaCarrossel({ itens }: { itens: ItemLoja[] }) {
           <h2 id="loja-titulo">Conexão Shop</h2>
         </div>
         <div className="shop-acoes">
-          <Link className="more" href="/loja">
+          <Link className="more" href="https://loja.conexaocatolica.com">
             Ver a loja
           </Link>
           <button type="button" className="shop-seta" onClick={anterior} aria-label="Produto anterior">
@@ -106,7 +106,7 @@ export function LojaCarrossel({ itens }: { itens: ItemLoja[] }) {
             const copia = k >= n;
             return (
               <li key={`${p.slug}-${k}`} aria-hidden={copia || undefined}>
-                <Link className="p-card" href={`/loja#${p.slug}`} tabIndex={copia ? -1 : undefined}>
+                <Link className="p-card" href={`https://loja.conexaocatolica.com/#${p.slug}`} tabIndex={copia ? -1 : undefined}>
                   <span className="p-img">
                     <img src={p.imagem} alt="" loading="lazy" />
                   </span>

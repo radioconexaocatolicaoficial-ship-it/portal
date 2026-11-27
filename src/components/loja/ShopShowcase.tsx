@@ -4,7 +4,7 @@ import { brl, PRODUTOS, type Produto } from "@/lib/loja";
 /** Card de produto da vitrine: foto em destaque, categoria, selo, preço e botão de compra. */
 export function ProductTile({ p }: { p: Produto }) {
   return (
-    <Link href={`/loja#${p.slug}`} className="product-card product-card--compact group">
+    <Link href={`https://loja.conexaocatolica.com/#${p.slug}`} className="product-card product-card--compact group">
       <div className="product-media">
         <img src={p.imagem} alt={p.nome} loading="lazy" className="product-img" />
         <span className="product-cat">{p.categoria}</span>
@@ -40,7 +40,7 @@ export function ShopShowcase({ count = 4 }: { count?: number }) {
   const destaques = [...PRODUTOS.filter((p) => p.destaque), ...PRODUTOS.filter((p) => !p.destaque)].slice(0, count);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <Link href="/loja" className="shop-hero group">
+      <Link href="https://loja.conexaocatolica.com" className="shop-hero group">
         <img src="/banners/loja.webp" alt="Interior de uma loja de artigos religiosos, com terços, imagens de santos e livros nas prateleiras" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--noite)] via-[var(--noite)]/70 to-[var(--noite)]/10" />
         <div className="relative mt-auto p-6 text-white">

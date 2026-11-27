@@ -53,7 +53,7 @@ export const MENU: Pagina[] = [
     label: "Formação",
     d: "M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5ZM12 6v14.5",
   },
-  { href: "/loja", label: "Loja", d: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" },
+  { href: "https://loja.conexaocatolica.com", label: "Loja", d: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" },
 ];
 
 export type NavEditoria = { slug: string; name: string; color: string };

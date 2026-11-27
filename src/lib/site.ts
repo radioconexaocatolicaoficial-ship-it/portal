@@ -13,6 +13,8 @@ export const SITE = {
   // E-mail divulgado na página de contato do site da rádio.
   email: "radioconexaocatolicaoficial@gmail.com",
   whatsapp: "https://wa.me/5511961605164",
+  /** Loja virtual da rádio (site próprio, repositório "loja"). */
+  loja: "https://loja.conexaocatolica.com",
   whatsappLabel: "(11) 96160-5164",
   // App novo (PWA, sem loja). O app antigo da Play Store fica só como menção discreta no rodapé.
   app: "/app",

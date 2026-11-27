@@ -18,7 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/liturgia"), changeFrequency: "daily", priority: 0.8 },
     { url: url("/podcasts"), changeFrequency: "daily", priority: 0.7 },
     { url: url("/biblia/app"), changeFrequency: "monthly", priority: 0.8 },
-    { url: url("/loja"), changeFrequency: "weekly", priority: 0.7 },
     { url: url("/dioceses"), changeFrequency: "daily", priority: 0.8 },
     { url: url("/missas"), changeFrequency: "daily", priority: 0.8 },
     { url: url("/musicos"), changeFrequency: "daily", priority: 0.8 },
