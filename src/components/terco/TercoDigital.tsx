@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { esperarVozes, vozDoAparelho } from "@/components/biblia/app/voz";
+import { ContasGrandes } from "./ContasGrandes";
 import { MISTERIOS, ORACAO, conjuntoDoDia, passosDaMisericordia, passosDoTerco, type Passo } from "@/components/formacao/devocionario/oracoes";
 import { hojeEmSaoPaulo } from "@/components/musicas/festas";
 import { usePlayer } from "@/components/player/PlayerProvider";
@@ -22,6 +23,7 @@ type Estatisticas = { total: number; dias: string[] };
 const CHAVE = "cc-terco-v1";
 const CHAVE_STATS = "cc-terco-stats";
 const CHAVE_INTENCAO = "cc-terco-intencao";
+const CHAVE_MODO = "cc-terco-modo";
 
 const ler = <T,>(k: string): T | null => {
   try {
@@ -260,6 +262,9 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
   const passo = passos[Math.min(i, passos.length - 1)];
 
   const [guiado, setGuiado] = useState(false);
+  /** Guiado: a voz conduz e avança sozinha. Manual: a pessoa reza no seu ritmo, tocando nas contas. */
+  const [modo, setModo] = useState<"guiado" | "manual">("guiado");
+  const [ouvindo, setOuvindo] = useState(false);
   const [dupla, setDupla] = useState(false);
   const [velocidade, setVelocidade] = useState(0.9);
   const [grav, setGrav] = useState<Gravacoes | null>(null);
@@ -285,6 +290,8 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
         setRestaurado(s.i);
       }
       setIntencao(ler<string>(CHAVE_INTENCAO) ?? "");
+      const m = ler<string>(CHAVE_MODO);
+      if (m === "manual" || m === "guiado") setModo(m);
       setStats(ler<Estatisticas>(CHAVE_STATS) ?? { total: 0, dias: [] });
     });
     return () => cancelAnimationFrame(id);
@@ -308,6 +315,7 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
     if (tempo.current) window.clearTimeout(tempo.current);
     tempo.current = null;
     setSuaVez(false);
+    setOuvindo(false);
   }, []);
 
   // Orações gravadas com voz natural; "?dupla=1" no endereço já abre com o Rezar em dupla ligado
@@ -386,6 +394,24 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
       if (tempo.current) window.clearTimeout(tempo.current);
     };
   }, [guiado, dupla, i, passos, velocidade, ir, terminar, grav, conjunto.id]);
+
+  // Modo manual: "Ouvir esta oração" lê só a conta atual, na voz gravada quando houver, e não avança.
+  useEffect(() => {
+    if (!ouvindo || guiado) return;
+    const p = passos[i];
+    const url = gravacaoDe(grav, p, conjunto.id, false, i);
+    const fim = () => setOuvindo(false);
+    const parar = url ? tocarGravacao(url, velocidade, null, fim) : falarComoGente(limpar(`${p.nome}.
+${p.texto}`), velocidade, fim);
+    return () => parar();
+  }, [ouvindo, guiado, i, passos, grav, conjunto.id, velocidade]);
+
+  const trocarModo = (m: "guiado" | "manual") => {
+    pararVoz();
+    setGuiado(false);
+    setModo(m);
+    gravar(CHAVE_MODO, m);
+  };
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
@@ -517,6 +543,16 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
 
         {/* A oração da vez */}
         <div className="tdg-lado">
+          <div className="tdg-modos" role="radiogroup" aria-label="Como rezar">
+            <button type="button" role="radio" aria-checked={modo === "guiado"} onClick={() => trocarModo("guiado")}>
+              <b>Guiado</b>
+              <small>A voz reza e avança sozinha</small>
+            </button>
+            <button type="button" role="radio" aria-checked={modo === "manual"} onClick={() => trocarModo("manual")}>
+              <b>Manual</b>
+              <small>Você reza no seu ritmo, conta por conta</small>
+            </button>
+          </div>
           {intencao && (
             <p className="tdg-intencao">
               <span>Rezo por</span> {intencao}
@@ -580,6 +616,20 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
             <button type="button" className="btn btn-soft" onClick={() => ir(i - 1)} disabled={i === 0} aria-label="Oração anterior">
               ‹
             </button>
+            {modo === "manual" ? (
+              <button
+                type="button"
+                className={`btn btn-gold tdg-guiar${ouvindo ? " ativo" : ""}`}
+                onClick={() => {
+                  if (ouvindo) return pararVoz();
+                  liberarVoz();
+                  setOuvindo(true);
+                }}
+                aria-pressed={ouvindo}
+              >
+                {ouvindo ? "Parar" : "Ouvir esta oração"}
+              </button>
+            ) : (
             <button
               type="button"
               className={`btn btn-gold tdg-guiar${guiado ? " ativo" : ""}`}
@@ -598,12 +648,29 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
             >
               {guiado ? "Pausar" : "Rezar guiado"}
             </button>
+            )}
             <button type="button" className="btn btn-soft" onClick={() => (i >= passos.length - 1 ? terminar() : ir(i + 1))} aria-label="Próxima oração">
               ›
             </button>
           </div>
 
+          {modo === "manual" && (
+            <ContasGrandes
+              passos={passos}
+              i={i}
+              aoEscolher={(n) => {
+                ir(n);
+                // A oração da conta aparece no cartão: se ele saiu da tela, a tela sobe até ele
+                requestAnimationFrame(() => {
+                  const c = raiz.current?.querySelector<HTMLElement>(".tdg-cartao");
+                  if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+                });
+              }}
+            />
+          )}
+
           {/* Rezar em dupla: botão em destaque, com a explicação de como funciona */}
+          {modo === "guiado" && (
           <button
             type="button"
             className={`tdg-dupla${dupla ? " ligado" : ""}`}
@@ -634,6 +701,7 @@ export function TercoDigital({ tipoInicial = "mariano", id = "terco-digital" }: 
               <i />
             </span>
           </button>
+          )}
 
           <div className="tdg-opcoes">
             <label className="tdg-vel">
