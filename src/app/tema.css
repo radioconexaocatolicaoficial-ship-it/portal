@@ -1362,3 +1362,28 @@ dialog.nd-menu .nd-menu-ferramentas > .a11y-panel {
     color: #6b7fa8;
   }
 }
+
+/* Menu lateral: "Baixar o app" / "Abrir o app" logo abaixo do "Ouvir ao vivo" (botão branco, ícone azul) */
+dialog.nd-menu .nd-mn-app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  margin-top: 0.7rem;
+  border-radius: 16px;
+  background: #fff;
+  border: 1.5px solid #1b5fd1;
+  color: #0a2a6e;
+  font: 900 0.95rem var(--font-nunito), Nunito, sans-serif;
+  transition: transform 0.15s, background 0.2s;
+}
+dialog.nd-menu .nd-mn-app svg {
+  width: 22px;
+  height: 22px;
+  color: #1b5fd1;
+}
+dialog.nd-menu .nd-mn-app:active {
+  transform: scale(0.98);
+  background: #eef3fd;
+}

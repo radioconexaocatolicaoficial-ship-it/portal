@@ -102,11 +102,11 @@ export function OuvirAoVivo({ className = "" }: { className?: string }) {
  * Botão do app ao lado do "Ouvir ao vivo" (só no celular): sem o app, instala ou mostra o guia;
  * com o app instalado, abre a rádio.
  */
-function BotaoApp() {
+function BotaoApp({ noMenu = false }: { noMenu?: boolean }) {
   const instalado = useAppInstalado();
   return (
     <a
-      className="nd-app-btn"
+      className={noMenu ? "nd-mn-app" : "nd-app-btn"}
       href={instalado ? "/app" : "/app#instalar"}
       aria-label={instalado ? "Abrir o app da rádio" : "Baixar o app da rádio"}
       onClick={(e) => {
@@ -120,7 +120,7 @@ function BotaoApp() {
         <path d="M10.5 18.5h3" />
         {instalado ? <path d="M9.5 9.5l5 2.5-5 2.5z" fill="currentColor" /> : <path d="M12 7v6.5M9.3 10.8 12 13.5l2.7-2.7" />}
       </svg>
-      <span>App</span>
+      <span>{noMenu ? (instalado ? "Abrir o app da rádio" : "Baixar o app da rádio") : "App"}</span>
     </a>
   );
 }
@@ -160,6 +160,7 @@ function Menu({ editorias }: { editorias: NavEditoria[] }) {
           </div>
 
           <OuvirAoVivo className="mt-5 w-full justify-center" />
+          <BotaoApp noMenu />
 
           {/* Busca no menu: no celular a lupa do topo dá lugar ao botão do app */}
           <form action="/busca" role="search" className="nd-mn-busca">
