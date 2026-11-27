@@ -446,3 +446,29 @@
 .ba-capa-feita small { font-size: 0.6rem; opacity: 0.85; }
 .ba-padre { display: grid !important; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: start; }
 .ba-padre .ba-capa { width: 72px; }
+
+/* Leitura do Catecismo no modal (como a leitura da Bíblia) */
+.ba-modal-leitura { width: min(780px, 100%); max-height: 94dvh; }
+.ba-modal-leitura .ba-modal-caixa { max-height: 94dvh; }
+.ba-modal-leitura .ba-modal-cab { gap: 8px; }
+.ba-modal-leitura .ba-modal-cab > span:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ba-cic-letra { display: inline-flex; gap: 4px; flex: none; }
+.ba-cic-letra button { min-width: 40px; height: 36px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 800 0.85rem var(--font-nunito), Nunito, sans-serif; cursor: pointer; }
+.ba-cic-resumo { margin: 0 0 18px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+.ba-cic-resumo summary { cursor: pointer; font: 800 0.9rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-cor); }
+.ba-cic-resumo p { margin: 10px 0; color: var(--ba-tinta); line-height: 1.6; }
+.ba-cic-resumo .ba-modal-pontos { margin-bottom: 4px; }
+.ba-cic-texto { font: calc(1.06rem * var(--cic-letra, 1)) / 1.75 var(--font-serifa), Georgia, serif; color: #f3ead7; }
+.ba-cic-texto .cic-h { margin: 26px 0 8px; font: 800 calc(0.82rem * var(--cic-letra, 1)) var(--font-nunito), Nunito, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ba-cor); text-align: center; }
+.ba-cic-texto .cic-s { margin: 22px 0 8px; font: 700 calc(1.05rem * var(--cic-letra, 1)) / 1.35 var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-cic-texto .cic-p, .ba-cic-texto .cic-c { margin: 0 0 14px; }
+.ba-cic-texto .cic-n { display: inline-block; min-width: 2.2em; margin-right: 6px; padding: 0 6px; border-radius: 6px; background: rgba(255, 198, 26, 0.16); color: var(--ba-ouro); font: 800 0.72em var(--font-nunito), Nunito, sans-serif; text-align: center; vertical-align: 0.12em; }
+.ba-cic-texto .cic-q { margin: -4px 0 16px; padding: 8px 0 8px 16px; border-left: 3px solid var(--ba-cor); color: #d9e2f7; font-style: italic; }
+.ba-modal-leitura .ba-modal-estudado { margin-top: 10px; }
+@media (max-width: 640px) {
+  .ba-modal-leitura .ba-modal-corpo { padding: 0 16px 16px; }
+  .ba-cic-texto { font-size: calc(1.02rem * var(--cic-letra, 1)); }
+}
+.ba-cic-resumo h3 { margin: 4px 0 6px; font: 800 0.95rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-cor); }
+.ba-cic-texto-t { margin: 22px 0 6px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); font: 800 0.95rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-cor); }
+.ba-cic-texto .cic-i { margin: 0 0 14px; font-style: italic; color: #d9e2f7; }

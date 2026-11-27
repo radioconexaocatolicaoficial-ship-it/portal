@@ -21,7 +21,7 @@ export const PARTES: Parte[] = [
     paragrafos: "§ 26–1065",
     cor: "#e0a526",
     trechos: [
-      { nome: "O homem é capaz de Deus", paragrafos: "§ 27–49", url: `${CIC}p1s1c1_26-49_po.html` },
+      { nome: "O homem é capaz de Deus", paragrafos: "§ 26–49", url: `${CIC}p1s1c1_26-49_po.html` },
       { nome: "Deus vem ao encontro do homem: a Revelação e a Escritura", paragrafos: "§ 50–141", url: `${CIC}p1s1c2_50-141_po.html` },
       { nome: "A resposta do homem a Deus: a fé", paragrafos: "§ 142–184", url: `${CIC}p1s1c3_142-184_po.html` },
       { nome: "Os símbolos da fé", paragrafos: "§ 185–197", url: `${CIC}p1s2_185-197_po.html` },

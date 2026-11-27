@@ -707,27 +707,80 @@ function AbaOuvir() {
 const TRECHOS: { t: Trecho; parte: Parte | null }[] = [{ t: CIC_PROLOGO, parte: null }, ...PARTES.flatMap((p) => p.trechos.map((t) => ({ t, parte: p })))];
 
 /** Modal de um trecho do Catecismo: a explicação do portal e o caminho para o texto oficial. */
+/** Texto de um capítulo do Catecismo (public/catecismo/<n>.json): títulos, subtítulos, parágrafos (§) e citações. */
+type BlocoCic = { t: "h" | "s" | "p" | "q" | "c" | "i"; n?: number; x: string };
+const textosCic = new Map<number, Promise<BlocoCic[]>>();
+const carregarCic = (i: number) => {
+  if (!textosCic.has(i))
+    textosCic.set(
+      i,
+      fetch(`/catecismo/${i}.json`)
+        .then((r) => (r.ok ? (r.json() as Promise<{ blocos: BlocoCic[] }>) : Promise.reject()))
+        .then((j) => j.blocos)
+        .catch((e) => {
+          textosCic.delete(i);
+          throw e;
+        }),
+    );
+  return textosCic.get(i)!;
+};
+
+/** Leitura de um capítulo do Catecismo num modal, como a leitura da Bíblia. */
 function ModalCatecismo({ i, ir, fechar, estudado, alternarEstudado }: { i: number; ir: (n: number) => void; fechar: () => void; estudado: boolean; alternarEstudado: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const corpo = useRef<HTMLDivElement>(null);
   const { t, parte } = TRECHOS[i];
   const r = RESUMOS[t.nome];
+  const [blocos, setBlocos] = useState<BlocoCic[] | null>(null);
+  const [erro, setErro] = useState(false);
+  const [letra, setLetra] = useState(1);
+
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
     const ov = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    try {
+      setLetra(Number(localStorage.getItem("cc-cic-letra")) || 1);
+    } catch {
+      /* sem dados */
+    }
     return () => {
       document.body.style.overflow = ov;
     };
   }, []);
+
   useEffect(() => {
-    ref.current?.querySelector(".ba-modal-corpo")?.scrollTo({ top: 0 });
+    let vivo = true;
+    setBlocos(null);
+    setErro(false);
+    corpo.current?.scrollTo({ top: 0 });
+    carregarCic(i)
+      .then((b) => vivo && setBlocos(b))
+      .catch(() => vivo && setErro(true));
+    // já deixa o próximo capítulo pronto
+    if (i + 1 < TRECHOS.length) void carregarCic(i + 1).catch(() => {});
+    return () => {
+      vivo = false;
+    };
   }, [i]);
+
+  const mudarLetra = (d: number) =>
+    setLetra((l) => {
+      const n = Math.min(1.5, Math.max(0.9, +(l + d).toFixed(2)));
+      try {
+        localStorage.setItem("cc-cic-letra", String(n));
+      } catch {
+        /* navegação privada */
+      }
+      return n;
+    });
+
   return (
     <dialog
       ref={ref}
-      className="ba-modal"
-      style={{ "--ba-cor": parte?.cor ?? "#ffc61a" } as React.CSSProperties}
+      className="ba-modal ba-modal-leitura"
+      style={{ "--ba-cor": parte?.cor ?? "#ffc61a", "--cic-letra": letra } as React.CSSProperties}
       aria-labelledby="ba-modal-t"
       onClose={fechar}
       onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
@@ -735,32 +788,70 @@ function ModalCatecismo({ i, ir, fechar, estudado, alternarEstudado }: { i: numb
       <div className="ba-modal-caixa">
         <header className="ba-modal-cab">
           <span>{parte ? `${parte.n}ª parte · ${parte.nome}` : "Catecismo da Igreja Católica"}</span>
+          <span className="ba-cic-letra" role="group" aria-label="Tamanho da letra">
+            <button type="button" onClick={() => mudarLetra(-0.1)} aria-label="Diminuir a letra">
+              A−
+            </button>
+            <button type="button" onClick={() => mudarLetra(0.1)} aria-label="Aumentar a letra">
+              A+
+            </button>
+          </span>
           <button type="button" className="ba-modal-fechar" aria-label="Fechar" onClick={() => ref.current?.close()}>
             <Icone d="M6 6l12 12M18 6 6 18" />
           </button>
         </header>
-        <div className="ba-modal-corpo">
+        <div className="ba-modal-corpo" ref={corpo}>
           <h2 id="ba-modal-t">{t.nome}</h2>
           <p className="ba-modal-par">{t.paragrafos}</p>
           {r && (
-            <>
-              <p className="ba-modal-resumo">{r.resumo}</p>
+            <section className="ba-cic-resumo" aria-label="O que você encontra aqui">
               <h3>O que você encontra aqui</h3>
+              <p>{r.resumo}</p>
               <ul className="ba-modal-pontos">
                 {r.pontos.map((x) => (
                   <li key={x}>{x}</li>
                 ))}
               </ul>
-            </>
+            </section>
           )}
-          <button type="button" className={`ba-modal-estudado${estudado ? " on" : ""}`} aria-pressed={estudado} onClick={alternarEstudado}>
-            <Icone d={estudado ? "M5 12l5 5 9-10" : "M12 5v14M5 12h14"} />
-            {estudado ? "Estudado" : "Marcar como estudado"}
-          </button>
-          <a href={t.url} target="_blank" rel="noopener" className="ba-modal-oficial">
-            Ler o texto oficial completo
-            <small>Site da Santa Sé · © Libreria Editrice Vaticana</small>
-          </a>
+          <h3 className="ba-cic-texto-t">Texto completo</h3>
+
+          <article className="ba-cic-texto" aria-busy={!blocos && !erro}>
+            {erro && <p className="ba-nota">Não foi possível abrir este capítulo agora. Verifique a conexão e toque em “Próximo” e “Anterior” para tentar de novo.</p>}
+            {!blocos && !erro && <p className="ba-nota">Abrindo o capítulo…</p>}
+            {blocos?.map((b, k) =>
+              b.t === "h" ? (
+                <h3 key={k} className="cic-h">
+                  {b.x}
+                </h3>
+              ) : b.t === "s" ? (
+                <h4 key={k} className="cic-s">
+                  {b.x}
+                </h4>
+              ) : b.t === "q" ? (
+                <blockquote key={k} className="cic-q">
+                  {b.x}
+                </blockquote>
+              ) : b.t === "p" ? (
+                <p key={k} className="cic-p" id={`cic-${b.n}`}>
+                  <span className="cic-n">{b.n}</span>
+                  {b.x}
+                </p>
+              ) : (
+                <p key={k} className={b.t === "i" ? "cic-i" : "cic-c"}>
+                  {b.x}
+                </p>
+              ),
+            )}
+          </article>
+
+          {blocos && (
+            <button type="button" className={`ba-modal-estudado${estudado ? " on" : ""}`} aria-pressed={estudado} onClick={alternarEstudado}>
+              <Icone d={estudado ? "M5 12l5 5 9-10" : "M12 5v14M5 12h14"} />
+              {estudado ? "Estudado" : "Marcar como estudado"}
+            </button>
+          )}
+          <p className="ba-credito">Catecismo da Igreja Católica · edição em português do Brasil.</p>
         </div>
         <footer className="ba-modal-nav">
           <button type="button" onClick={() => ir(i - 1)} disabled={i === 0}>
@@ -982,7 +1073,7 @@ function AbaCatecismo() {
           <small>598 perguntas e respostas, no site da Santa Sé</small>
         </a>
       </div>
-      <p className="ba-nota">Toque num capítulo para estudar aqui mesmo, sem sair do app. O texto oficial completo do Catecismo fica no site da Santa Sé (© Libreria Editrice Vaticana).</p>
+      <p className="ba-nota">Toque num capítulo para ler o texto do Catecismo aqui mesmo, sem sair do app.</p>
     </div>
   );
 }
