@@ -10225,3 +10225,27 @@ a.mi-novena:hover {
 .nd-home .fm-aba .fm-aba-icone {
   color: #fff;
 }
+
+/* ===================== Painel da programação da rádio (/admin/programacao) ===================== */
+.pg-carregando { padding: 48px 16px; text-align: center; color: var(--tinta-2); }
+.pg-painel { max-width: 920px; margin: 0 auto; padding: 28px 16px 140px; }
+.pg-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.pg-topo h1 { margin: 0; font: 900 1.7rem var(--font-nunito), Nunito, sans-serif; color: var(--navy-900, #061a4a); }
+.pg-topo p { margin: 6px 0 0; max-width: 62ch; color: var(--tinta-2); }
+.pg-dia { margin-top: 20px; padding: 18px; border: 1px solid var(--linha); border-radius: 20px; background: var(--papel); }
+.pg-dia h2 { margin: 0 0 12px; font: 900 1.2rem var(--font-nunito), Nunito, sans-serif; color: var(--navy-900, #061a4a); }
+.pg-dia h2 small { margin-left: 8px; font: 600 0.85rem var(--font-inter), Inter, sans-serif; color: var(--tinta-3); }
+.pg-dia ul { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.pg-linha { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 10px; align-items: end; padding: 12px; border-radius: 14px; background: #f5f8fd; }
+.pg-linha label { display: grid; gap: 4px; min-width: 0; }
+.pg-linha label span { font-size: 0.75rem; font-weight: 700; color: var(--tinta-2); }
+.pg-linha .campo-bs { width: 100%; margin: 0; }
+.pg-remover { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #f1c4c0; background: #fff; color: #b3261e; font-weight: 700; }
+.pg-remover:hover { background: #fdecea; }
+.pg-salvar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-wrap: wrap; padding: 12px max(16px, calc(50% - 444px)); background: rgb(255 255 255 / 0.96); border-top: 1px solid var(--linha); box-shadow: 0 -10px 30px -20px rgb(6 26 74 / 0.5); }
+.pg-salvar p { margin: 0; flex: 1 1 260px; }
+.pg-ok { color: #14502c; font-weight: 700; }
+@media (max-width: 760px) {
+  .pg-linha { grid-template-columns: 1fr; }
+  .pg-topo { flex-direction: column; }
+}

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { MISTERIOS, conjuntoDoDia, passosDaMisericordia, passosDoTerco, type Passo } from "@/components/formacao/devocionario/oracoes";
 import { hojeEmSaoPaulo } from "@/components/musicas/festas";
 import { usePlayer } from "@/components/player/PlayerProvider";
-import { PROGRAMACAO, agoraBrasilia } from "@/lib/programacao";
+import { agoraBrasilia, programacaoAtual } from "@/lib/programacao";
 
 /**
  * Terço digital: rezar conta por conta com o terço desenhado, os mistérios do dia e a meditação de cada um.
@@ -126,7 +126,7 @@ function proximoTerco(agora: Date | null) {
     const diaDe = (d: number) => (d === 0 ? "Domingo" : d === 6 ? "Sábado" : "Seg-Sex");
     for (let k = 0; k < 7; k++) {
       const d = (dow + k) % 7;
-      const lista = PROGRAMACAO.filter((p) => p.dia === diaDe(d) && /ter[cç]o|miseric[oó]rdia/i.test(p.nome));
+      const lista = programacaoAtual().filter((p) => p.dia === diaDe(d) && /ter[cç]o|miseric[oó]rdia/i.test(p.nome));
       for (const p of lista) {
         const ini = Number(p.hora.slice(0, 2)) * 60 + Number(p.hora.slice(3, 5));
         if (k > 0 || ini + 60 > min) return { ...p, aoVivo: k === 0 && min >= ini && min < ini + 60, quando: k === 0 ? "hoje" : k === 1 ? "amanhã" : ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][d] };

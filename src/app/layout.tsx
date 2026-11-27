@@ -9,6 +9,8 @@ import { ForaDoPainel } from "@/components/ForaDoPainel";
 import { PlayerFixo } from "@/components/player/PlayerFixo";
 import { BannerNasPaginas } from "@/components/home/BannerNasPaginas";
 import { RegistrarSW } from "@/components/app/RegistrarSW";
+import { ProgramacaoInicial } from "@/components/ProgramacaoInicial";
+import { lerProgramacao } from "@/lib/programacao-dados";
 import { A11Y_BOOT } from "@/components/a11y/prefs";
 import { SecoesAcessiveis } from "@/components/a11y/SecoesAcessiveis";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
@@ -53,7 +55,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#061a4a", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const lit = await getLiturgia();
+  const [lit, programacao] = await Promise.all([getLiturgia(), lerProgramacao()]);
   const color = liturgicalColor(lit?.cor);
   const label = lit ? `${lit.liturgia}, cor litúrgica ${color.label}` : "Tempo litúrgico";
 
@@ -74,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Pular para o conteúdo
         </a>
         <PlayerProvider>
+          <ProgramacaoInicial lista={programacao} />
           <ForaDoPainel>
             <Header editorias={EDITORIAS.map(({ slug, name, color }) => ({ slug, name, color }))} liturgyLabel={label} />
           </ForaDoPainel>

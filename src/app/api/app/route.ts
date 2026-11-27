@@ -4,7 +4,7 @@ import { EVENTOS_SMP } from "@/lib/conexao-sp";
 import { getLiturgia } from "@/lib/liturgia";
 import { MATERIAS } from "@/lib/materias";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
-import { PROGRAMACAO } from "@/lib/programacao";
+import { lerProgramacao } from "@/lib/programacao-dados";
 
 /**
  * Dados do app /app: as MESMAS fontes do portal (notícias, agenda, programação e liturgia oficial).
@@ -62,7 +62,7 @@ async function dadosDoApp() {
     noticias: feed,
     eventos,
     // Programação real do portal; o app escolhe o dia da semana (horário de Brasília).
-    programacao: PROGRAMACAO.map((p) => ({ dia: p.dia, h: p.hora, t: p.nome, d: p.desc })),
+    programacao: (await lerProgramacao()).map((p) => ({ dia: p.dia, h: p.hora, t: p.nome, d: p.desc })),
     liturgia: lit ? { label: lit.liturgia, cor: lit.cor } : null,
   };
 }
