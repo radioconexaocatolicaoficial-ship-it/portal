@@ -122,9 +122,9 @@ export function metaDe(caminho: CaminhoSeo, extra: Metadata = {}): Metadata {
       type: "website",
       locale: "pt_BR",
       siteName: MARCA,
-      images: [{ url: "/modelo/og-image.jpg", width: 1200, height: 630, alt: `${MARCA}: a sintonia de vida no ar` }],
+      images: [{ url: "/modelo/og-radio.jpg", width: 1200, height: 630, alt: `${MARCA}: a sintonia de vida no ar` }],
     },
-    twitter: { card: "summary_large_image", title: absoluto ? p.titulo : `${p.titulo} | ${MARCA}`, description: p.descricao, images: ["/modelo/og-image.jpg"] },
+    twitter: { card: "summary_large_image", title: absoluto ? p.titulo : `${p.titulo} | ${MARCA}`, description: p.descricao, images: ["/modelo/og-radio.jpg"] },
     ...extra,
   };
 }

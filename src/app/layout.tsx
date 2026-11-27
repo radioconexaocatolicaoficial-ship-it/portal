@@ -45,9 +45,9 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     type: "website",
     // Imagem padrão 1200x630 do modelo (as notícias usam a foto da matéria)
-    images: [{ url: "/modelo/og-image.jpg", width: 1200, height: 630, alt: "Rádio Conexão Católica: a sintonia de vida no ar" }],
+    images: [{ url: "/modelo/og-radio.jpg", width: 1200, height: 630, alt: "Rádio Conexão Católica: a sintonia de vida no ar" }],
   },
-  twitter: { card: "summary_large_image", images: ["/modelo/og-image.jpg"] },
+  twitter: { card: "summary_large_image", images: ["/modelo/og-radio.jpg"] },
 };
 
 export const viewport: Viewport = { themeColor: "#061a4a", viewportFit: "cover" };

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/noticias/[editori
     title: titulo,
     description: descricao,
     alternates: { canonical: `/noticias/${ed.slug}` },
-    openGraph: { title: `${titulo} | Rádio Conexão Católica`, description: descricao, url: `/noticias/${ed.slug}`, images: ["/modelo/og-image.jpg"] },
+    openGraph: { title: `${titulo} | Rádio Conexão Católica`, description: descricao, url: `/noticias/${ed.slug}`, images: ["/modelo/og-radio.jpg"] },
   };
 }
 

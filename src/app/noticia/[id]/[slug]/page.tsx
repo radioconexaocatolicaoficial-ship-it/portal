@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/noticia/[id]/[slu
     title: a.title.length > 70 ? `${a.title.slice(0, 67).trimEnd()}…` : a.title,
     description: (a.summary || a.title).slice(0, 160),
     alternates: { canonical: articleHref(a) },
-    openGraph: { title: a.title, description: a.summary, images: a.image ? [a.image] : ["/modelo/og-image.jpg"], type: "article", publishedTime: a.date, url: articleHref(a) },
+    openGraph: { title: a.title, description: a.summary, images: a.image ? [a.image] : ["/modelo/og-radio.jpg"], type: "article", publishedTime: a.date, url: articleHref(a) },
   };
 }
 
