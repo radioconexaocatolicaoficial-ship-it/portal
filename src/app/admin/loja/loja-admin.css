@@ -248,6 +248,24 @@ textarea.la-input { resize: vertical; line-height: 1.5; }
 .la-salvar-fixo span { margin-right: auto; color: var(--la-tinta-3); font-weight: 700; }
 .la-salvar-fixo.mudou span { color: #9a6b00; }
 
+/* aparência da loja */
+.la-secoes { display: grid; gap: 10px; margin: 14px 0 18px; padding: 0; list-style: none; }
+.la-secao-item { border: 1px solid var(--la-linha); border-radius: 14px; background: #fff; }
+.la-secao-item.desligada { background: #f6f7fa; }
+.la-secao-item.desligada .la-secao-nome b { color: var(--la-tinta-3); }
+.la-secao-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; }
+.la-secao-ordem { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--la-navy); color: #fff; font-weight: 800; font-size: 0.85rem; }
+.la-secao-nome { display: grid; flex: 1 1 180px; min-width: 0; }
+.la-secao-nome small { overflow: hidden; color: var(--la-tinta-3); font-size: 0.82rem; white-space: nowrap; text-overflow: ellipsis; }
+.la-secao-acoes { display: flex; gap: 6px; }
+.la-secao-acoes .la-btn { min-width: 40px; padding: 0 10px; }
+.la-secao-editor { display: grid; gap: 12px; padding: 14px; border-top: 1px solid var(--la-linha); background: #fafbfe; border-radius: 0 0 14px 14px; }
+.la-lista-item { display: grid; gap: 12px; padding: 0 12px 12px; }
+.la-imagem-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.la-imagem-previa { display: grid; place-items: center; width: 96px; height: 72px; border-radius: 10px; overflow: hidden; background: #e8ecf4; color: var(--la-tinta-3); }
+.la-imagem-previa img { width: 100%; height: 100%; object-fit: cover; }
+.la-imagem-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
 /* aviso flutuante */
 .la-aviso { position: fixed; left: 50%; bottom: 76px; z-index: 60; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: var(--la-navy); color: #fff; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); transform: translateX(-50%); }
 .la-aviso.erro { background: var(--la-perigo); }

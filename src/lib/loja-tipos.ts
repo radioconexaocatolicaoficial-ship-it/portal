@@ -201,6 +201,7 @@ export type ConfigLoja = {
     rodape: string;
     modelos: Record<StatusPedido, { ativo: boolean; assunto: string; texto: string }>;
   };
+  aparencia: { secoes: Secao[] };
   avancado: {
     paginaCarrinho: string;
     paginaFinalizar: string;
@@ -217,6 +218,73 @@ export type DadosLoja = {
   pedidos: Pedido[];
   cupons: Cupom[];
   config: ConfigLoja;
+};
+
+/* ---------- aparência da loja: seções editáveis no painel ---------- */
+
+export type CorBloco = "navy" | "azul" | "ouro" | "nevoa" | "creme" | "vinho";
+export const CORES_BLOCO: Record<CorBloco, { nome: string; fundo: string; texto: string }> = {
+  navy: { nome: "Azul noite", fundo: "#0b2668", texto: "#ffffff" },
+  azul: { nome: "Azul rádio", fundo: "#1e5fd8", texto: "#ffffff" },
+  ouro: { nome: "Amarelo cruz", fundo: "#ffc928", texto: "#0b2668" },
+  nevoa: { nome: "Névoa", fundo: "#eef1f7", texto: "#0b2668" },
+  creme: { nome: "Creme", fundo: "#fbf3e0", texto: "#0b2668" },
+  vinho: { nome: "Vinho", fundo: "#6d1b2c", texto: "#ffffff" },
+};
+
+export const ICONES_LOJA = {
+  entrega: "M3 7h11v8H3zM14 10h4l3 3v2h-7M7.5 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M17.5 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3",
+  pix: "M12 3l4 4-4 4-4-4zM12 13l4 4-4 4-4-4zM3 12l4-4 4 4-4 4zM13 12l4-4 4 4-4 4z",
+  loja: "M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M10 20v-5h4v5",
+  whatsapp: "M4 20l1.3-3.9A8 8 0 1 1 8 19zM9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 0 1-2-2l1-1-1-2z",
+  presente: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7S10.5 3 8 4s1 3 4 3M12 7s1.5-4 4-3-1 3-4 3",
+  coracao: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+  cruz: "M10 3h4v5h5v4h-5v9h-4v-9H5V8h5z",
+  escudo: "M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z",
+  livro: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11",
+  estrela: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+} as const;
+export type IconeLoja = keyof typeof ICONES_LOJA;
+
+export type Slide = { id: string; selo: string; titulo: string; texto: string; botao: string; link: string; imagem: string; cor: CorBloco };
+export type BannerPromo = { id: string; selo: string; titulo: string; botao: string; link: string; imagem: string; cor: CorBloco };
+export type Beneficio = { id: string; icone: IconeLoja; titulo: string; texto: string };
+export type Depoimento = { id: string; nome: string; cidade: string; texto: string; foto?: string };
+export type Parceiro = { id: string; nome: string; imagem?: string; link?: string };
+
+type Base = { id: string; ativo: boolean };
+export type Secao = Base &
+  (
+    | { tipo: "aviso"; texto: string; link: string; cor: CorBloco }
+    | { tipo: "hero"; slides: Slide[]; trocarSegundos: number }
+    | { tipo: "categorias"; titulo: string; categorias: string[]; imagens: Record<string, string> }
+    | { tipo: "banners"; banners: BannerPromo[] }
+    | { tipo: "abas"; titulo: string; categorias: string[]; limite: number; banner: BannerPromo | null }
+    | { tipo: "oferta"; titulo: string; texto: string; termina: string; produtos: string[] }
+    | { tipo: "faixa"; selo: string; titulo: string; texto: string; botao: string; link: string; imagem: string; cor: CorBloco }
+    | { tipo: "beneficios"; itens: Beneficio[] }
+    | { tipo: "mais-vendidos"; titulo: string; limite: number }
+    | { tipo: "depoimentos"; titulo: string; itens: Depoimento[] }
+    | { tipo: "parceiros"; titulo: string; itens: Parceiro[] }
+    | { tipo: "whatsapp"; titulo: string; texto: string; botao: string; link: string }
+    | { tipo: "catalogo"; titulo: string; texto: string }
+  );
+export type TipoSecao = Secao["tipo"];
+
+export const NOMES_SECAO: Record<TipoSecao, { nome: string; texto: string }> = {
+  aviso: { nome: "Faixa de aviso", texto: "Uma frase no alto da loja (frete, prazo, campanha)." },
+  hero: { nome: "Banner principal", texto: "Carrossel grande com imagem, título e botão." },
+  categorias: { nome: "Categorias", texto: "Atalhos com foto para cada categoria." },
+  banners: { nome: "Banners de promoção", texto: "Dois a quatro cartões coloridos com chamada." },
+  abas: { nome: "Produtos em abas", texto: "Produtos separados por categoria, com banner ao lado." },
+  oferta: { nome: "Ofertas com contagem regressiva", texto: "Produtos em promoção e um relógio até o fim da oferta." },
+  faixa: { nome: "Faixa larga", texto: "Um banner largo de campanha." },
+  beneficios: { nome: "Benefícios", texto: "Entrega, Pix, retirada, atendimento…" },
+  "mais-vendidos": { nome: "Mais vendidos", texto: "Lista compacta com os produtos que mais saem." },
+  depoimentos: { nome: "Depoimentos", texto: "O que os clientes disseram (use depoimentos reais)." },
+  parceiros: { nome: "Parceiros e editoras", texto: "Logos de editoras, artesãos e parceiros." },
+  whatsapp: { nome: "Chamada para o WhatsApp", texto: "Faixa para receber novidades e falar com a equipe." },
+  catalogo: { nome: "Todos os produtos", texto: "O catálogo completo, com busca e filtros." },
 };
 
 /* ---------- contas ---------- */

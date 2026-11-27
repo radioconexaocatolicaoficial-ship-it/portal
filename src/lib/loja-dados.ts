@@ -12,6 +12,7 @@ import {
   type LinhaCarrinho,
   type Pedido,
   type Produto,
+  type Secao,
   slugify,
   STATUS_PEDIDO,
   type StatusPedido,
@@ -125,6 +126,7 @@ export function configPadrao(): ConfigLoja {
         falhou: MODELO("Pedido {pedido}: pagamento não concluído", "Olá, {nome}. O pagamento do pedido {pedido} não foi concluído. Podemos ajudar?", false),
       },
     },
+    aparencia: { secoes: secoesPadrao() },
     avancado: {
       paginaCarrinho: "/loja",
       paginaFinalizar: "/loja",
@@ -133,6 +135,64 @@ export function configPadrao(): ConfigLoja {
       prefixoPedido: "",
     },
   };
+}
+
+/** Vitrine inicial da loja: todas as seções já preenchidas, editáveis em Aparência da loja. */
+export function secoesPadrao(): Secao[] {
+  const daqui7 = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  const zap = SITE.whatsapp;
+  return [
+    { id: "aviso", tipo: "aviso", ativo: true, texto: "Frete grátis na Baixada Santista acima de R$ 150 · Retire na rádio sem custo", link: "", cor: "navy" },
+    {
+      id: "hero",
+      tipo: "hero",
+      ativo: true,
+      trocarSegundos: 6,
+      slides: [
+        { id: "s1", selo: "Loja oficial da rádio", titulo: "Terços para acompanhar a sua oração", texto: "Peças artesanais com medalhas de Nossa Senhora e de São Miguel Arcanjo.", botao: "Ver os terços", link: "#cat-tercos", imagem: "/loja/terco-aeternum-premium.webp", cor: "navy" },
+        { id: "s2", selo: "Para ler e rezar", titulo: "Livros que fortalecem a fé", texto: "Santa Rita de Cássia, os Exercícios Espirituais de Santo Inácio e mais.", botao: "Ver os livros", link: "#cat-livros", imagem: "/loja/livro-santa-rita.webp", cor: "azul" },
+        { id: "s3", selo: "Coleção 11 anos", titulo: "Vista a camisa da evangelização", texto: "Camiseta, squeeze e mochila comemorativos da Rádio Conexão Católica.", botao: "Ver a coleção", link: "#cat-vestuario", imagem: "/loja/camiseta-11-anos.webp", cor: "vinho" },
+      ],
+    },
+    { id: "categorias", tipo: "categorias", ativo: true, titulo: "Navegue por categoria", categorias: [], imagens: {} },
+    {
+      id: "banners",
+      tipo: "banners",
+      ativo: true,
+      banners: [
+        { id: "b1", selo: "Artesanal", titulo: "Terço Aeternum, olho de tigre", botao: "Comprar", link: "#terco-aeternum-premium-olho-de-tigre", imagem: "/loja/terco-aeternum.webp", cor: "nevoa" },
+        { id: "b2", selo: "Para presentear", titulo: "Terço de Aparecida em cristal azul", botao: "Comprar", link: "#terco-nossa-senhora-aparecida-cristal-azul", imagem: "/loja/terco-aparecida.webp", cor: "creme" },
+        { id: "b3", selo: "Clássico", titulo: "Exercícios Espirituais, capa dura", botao: "Comprar", link: "#livro-exercicios-espirituais-santo-inacio", imagem: "/loja/livro-exercicios-espirituais.webp", cor: "nevoa" },
+      ],
+    },
+    {
+      id: "abas",
+      tipo: "abas",
+      ativo: true,
+      titulo: "Escolhidos para você",
+      categorias: [],
+      limite: 8,
+      banner: { id: "ba", selo: "Mais pedido", titulo: "Terço Aeternum Premium", botao: "Ver o terço", link: "#terco-aeternum-premium-olho-de-tigre", imagem: "/loja/terco-aeternum-premium.webp", cor: "creme" },
+    },
+    { id: "oferta", tipo: "oferta", ativo: true, titulo: "Ofertas da semana", texto: "Preços especiais por tempo limitado.", termina: daqui7, produtos: [] },
+    { id: "faixa", tipo: "faixa", ativo: true, selo: "Loja da Rádio Conexão Católica", titulo: "Cada compra mantém a evangelização no ar", texto: "Tudo o que a loja arrecada ajuda a rádio a levar oração e a Palavra de Deus 24 horas por dia.", botao: "Conhecer a rádio", link: "/radio", imagem: "/banners/midia.webp", cor: "navy" },
+    {
+      id: "beneficios",
+      tipo: "beneficios",
+      ativo: true,
+      itens: [
+        { id: "e1", icone: "entrega", titulo: "Entrega para todo o Brasil", texto: "Frete calculado pelo CEP" },
+        { id: "e2", icone: "pix", titulo: "Pague com Pix", texto: "QR Code com o valor certo" },
+        { id: "e3", icone: "loja", titulo: "Retire na rádio", texto: "Sem custo de entrega" },
+        { id: "e4", icone: "whatsapp", titulo: "Atendimento pelo WhatsApp", texto: "A equipe ajuda você" },
+      ],
+    },
+    { id: "mais-vendidos", tipo: "mais-vendidos", ativo: true, titulo: "Mais vendidos", limite: 6 },
+    { id: "depoimentos", tipo: "depoimentos", ativo: false, titulo: "Quem comprou recomenda", itens: [] },
+    { id: "parceiros", tipo: "parceiros", ativo: false, titulo: "Editoras e parceiros", itens: [] },
+    { id: "whatsapp", tipo: "whatsapp", ativo: true, titulo: "Receba as novidades da loja", texto: "Lançamentos, promoções e kits especiais direto no seu WhatsApp.", botao: "Quero receber", link: `${zap}?text=${encodeURIComponent("Olá! Quero receber as novidades da loja da rádio.")}` },
+    { id: "catalogo", tipo: "catalogo", ativo: true, titulo: "Todos os produtos", texto: "" },
+  ];
 }
 
 function dadosIniciais(): DadosLoja {
@@ -262,6 +322,7 @@ export function vitrine(d: DadosLoja) {
       textoPrivacidade: cfg.contas.textoPrivacidade,
       linkTermos: cfg.contas.linkTermos,
       textoFinalizar: cfg.avancado.textoFinalizar,
+      secoes: cfg.aparencia.secoes.filter((x) => x.ativo),
       pagamentos: [
         pg.pix.ativo && pg.pix.chave && { id: "pix", titulo: pg.pix.titulo, instrucoes: pg.pix.instrucoes, desconto: pg.pix.descontoPercentual },
         pg.whatsapp.ativo && { id: "whatsapp", titulo: pg.whatsapp.titulo, instrucoes: pg.whatsapp.instrucoes },

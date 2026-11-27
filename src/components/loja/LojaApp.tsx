@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { brl, type Calculo, emPromocao, type LinhaCarrinho, precoAtual, soDigitos, ufDoCep } from "@/lib/loja-tipos";
 import type { Vitrine } from "@/lib/loja-dados";
+import { SecoesLoja } from "./SecoesLoja";
 
 type ProdutoV = Vitrine["produtos"][number];
 type Linha = LinhaCarrinho;
@@ -76,6 +77,27 @@ export function LojaApp() {
         .then((j) => j && setAcompanhar(j));
   }, []);
 
+  // Links das seções: #cat-livros filtra o catálogo; #slug-do-produto leva ao produto
+  useEffect(() => {
+    if (!v) return;
+    const ir = () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (!h) return;
+      if (h.startsWith("cat-")) {
+        setCat(h.slice(4));
+        setBusca("");
+        requestAnimationFrame(() => document.getElementById("catalogo")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+      } else if (v.produtos.some((p) => p.slug === h)) {
+        setCat("");
+        setBusca("");
+        requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+      }
+    };
+    ir();
+    addEventListener("hashchange", ir);
+    return () => removeEventListener("hashchange", ir);
+  }, [v]);
+
   const mudarLinhas = useCallback((f: (l: Linha[]) => Linha[]) => {
     setLinhas((l) => {
       const n = f(l).filter((x) => x.qtd > 0);
@@ -121,32 +143,46 @@ export function LojaApp() {
       {v.config.avisoLoja && <p className="lj-faixa">{v.config.avisoLoja}</p>}
       {!v.config.lojaAberta && <p className="lj-faixa lj-fechada">A loja está fechada para novos pedidos no momento. Você ainda pode ver os produtos e falar com a equipe pelo WhatsApp.</p>}
 
-      <div className="lj-filtros">
-        <nav aria-label="Categorias" className="lj-cats">
-          <button type="button" onClick={() => setCat("")} aria-pressed={!cat} className="chip">
-            Todos
-          </button>
-          {categorias.map((c) => (
-            <button key={c.id} type="button" onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className="chip">
-              {c.nome}
-            </button>
-          ))}
-        </nav>
-        <input className="lj-busca" type="search" placeholder="Buscar na loja" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar na loja" />
-      </div>
-
-      <h2 className="sr-only">Produtos</h2>
-      {produtos.length === 0 ? (
-        <p className="lj-aviso">Nenhum produto encontrado.</p>
-      ) : (
-        <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {produtos.map((p) => (
-            <li key={p.id} className="flex">
-              <Cartao p={p} v={v} linhas={linhas} mudar={mudarLinhas} abrir={() => setAberto(true)} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <SecoesLoja
+        v={v}
+        Cartao={({ p }) => <Cartao key={p.id} p={p} v={v} linhas={linhas} mudar={mudarLinhas} abrir={() => setAberto(true)} />}
+        catalogo={(s) => (
+          <section id="catalogo" className="lj-secao scroll-mt-28" aria-labelledby="lj-cat-t">
+            <div className="lj-cab">
+              <div>
+                <h2 id="lj-cat-t" className="lj-titulo">
+                  {s.titulo}
+                </h2>
+                {s.texto && <p className="lj-sub">{s.texto}</p>}
+              </div>
+            </div>
+            <div className="lj-filtros">
+              <nav aria-label="Categorias" className="lj-cats">
+                <button type="button" onClick={() => setCat("")} aria-pressed={!cat} className="chip">
+                  Todos
+                </button>
+                {categorias.map((c) => (
+                  <button key={c.id} type="button" onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className="chip">
+                    {c.nome}
+                  </button>
+                ))}
+              </nav>
+              <input className="lj-busca" type="search" placeholder="Buscar na loja" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar na loja" />
+            </div>
+            {produtos.length === 0 ? (
+              <p className="lj-aviso">Nenhum produto encontrado.</p>
+            ) : (
+              <ul className="lj-grade">
+                {produtos.map((p) => (
+                  <li key={p.id} className="flex">
+                    <Cartao p={p} v={v} linhas={linhas} mudar={mudarLinhas} abrir={() => setAberto(true)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+      />
 
       {qtdNoCarrinho > 0 && !aberto && (
         <button type="button" onClick={() => setAberto(true)} className="cart-fab">
