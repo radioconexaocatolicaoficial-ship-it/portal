@@ -218,6 +218,8 @@ export type DadosLoja = {
   pedidos: Pedido[];
   cupons: Cupom[];
   config: ConfigLoja;
+  /** Ajustes de dados já aplicados (cada um roda uma vez só). */
+  migracoes?: string[];
 };
 
 /* ---------- aparência da loja: seções editáveis no painel ---------- */

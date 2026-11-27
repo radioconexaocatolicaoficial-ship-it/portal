@@ -241,12 +241,35 @@ function mesclar<T>(padrao: T, salvo: unknown): T {
   return r as T;
 }
 
+/**
+ * Preços promocionais de exemplo (os preços da loja ainda são de demonstração): aplicados uma vez,
+ * só nos produtos sem promoção. A equipe troca ou tira em Produtos.
+ */
+const PROMO_EXEMPLO: Record<string, number> = {
+  "terco-aeternum-premium-olho-de-tigre": 7990,
+  "livro-santa-rita-de-cassia-padre-ph": 4990,
+  "livro-exercicios-espirituais-santo-inacio": 5290,
+  "terco-nossa-senhora-aparecida-cristal-azul": 2490,
+};
+function migrar(d: DadosLoja): DadosLoja {
+  const feitas = new Set(d.migracoes ?? []);
+  if (!feitas.has("promo-exemplo-2026-11")) {
+    for (const p of d.produtos) {
+      const v = PROMO_EXEMPLO[p.slug];
+      if (v && p.preco !== null && v < p.preco && (p.precoPromo === null || p.precoPromo === undefined)) p.precoPromo = v;
+    }
+    feitas.add("promo-exemplo-2026-11");
+  }
+  d.migracoes = [...feitas];
+  return d;
+}
+
 export async function lerLoja(): Promise<DadosLoja> {
   try {
     const d = JSON.parse(await readFile(arquivo(), "utf-8")) as DadosLoja;
-    return { produtos: d.produtos ?? [], categorias: d.categorias ?? [], tags: d.tags ?? [], pedidos: d.pedidos ?? [], cupons: d.cupons ?? [], config: mesclar(configPadrao(), d.config) };
+    return migrar({ produtos: d.produtos ?? [], categorias: d.categorias ?? [], tags: d.tags ?? [], pedidos: d.pedidos ?? [], cupons: d.cupons ?? [], config: mesclar(configPadrao(), d.config), migracoes: d.migracoes });
   } catch {
-    return dadosIniciais();
+    return migrar(dadosIniciais());
   }
 }
 

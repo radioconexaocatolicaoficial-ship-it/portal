@@ -12,8 +12,8 @@ import { join } from "node:path";
 import { MISTERIOS, ORACAO } from "../src/components/formacao/devocionario/oracoes.ts";
 
 const CHAVE = process.env.ELEVENLABS_API_KEY;
-if (!CHAVE) {
-  console.error("Defina ELEVENLABS_API_KEY no terminal antes de rodar.");
+if (!CHAVE && !process.env.SIMULAR) {
+  console.error("Defina ELEVENLABS_API_KEY no terminal antes de rodar (ou SIMULAR=1 para só contar os caracteres).");
   process.exit(1);
 }
 const PASTA = join(import.meta.dirname, "..", "public", "terco", "voz");
@@ -74,6 +74,15 @@ async function gravar(voz: string, it: Item) {
   if (!r.ok) throw new Error(`Falhou "${it.arquivo}" (${r.status}): ${(await r.text()).slice(0, 200)}`);
   writeFileSync(destino, Buffer.from(await r.arrayBuffer()));
   return true;
+}
+
+// SIMULAR=1: lista o que falta gravar e quantos caracteres o ElevenLabs vai cobrar, sem gravar nada
+if (process.env.SIMULAR) {
+  const faltam = itens.filter((it) => !existsSync(join(PASTA, it.arquivo)) || process.env.REFAZER);
+  for (const it of faltam) console.log(`${it.arquivo}  (${it.texto.length} caracteres)`);
+  console.log(`
+${faltam.length} gravações, ${faltam.reduce((n, it) => n + it.texto.length, 0)} caracteres no total.`);
+  process.exit(0);
 }
 
 mkdirSync(PASTA, { recursive: true });
