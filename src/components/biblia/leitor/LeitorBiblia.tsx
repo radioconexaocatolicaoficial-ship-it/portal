@@ -4,6 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fecharBiblia, salvarPosicao, useAbertura, type Abertura } from "./estado";
 import { carregarLivro, corDoLivro, livros, porSlug, type LivroJson } from "./livros";
+import { lerCapitulo, liberarAudio, type Genero } from "../app/voz";
+
+/** Mesma escolha de voz do app da Bíblia. */
+const CHAVE_VOZ = "cc-biblia-voz";
+function lerVoz(): { genero: Genero; velocidade: number } {
+  try {
+    return { genero: "feminina", velocidade: 0.95, ...JSON.parse(localStorage.getItem(CHAVE_VOZ) ?? "{}") };
+  } catch {
+    return { genero: "feminina", velocidade: 0.95 };
+  }
+}
 
 type Tema = "claro" | "sepia" | "noite";
 type Fonte = "serifa" | "sem";
@@ -44,6 +55,8 @@ function Leitor({ abertura }: { abertura: Abertura }) {
   const [copiado, setCopiado] = useState(false);
   const [lendo, setLendo] = useState<number | null>(null);
   const [progresso, setProgresso] = useState(0);
+  const [genero, setGenero] = useState<Genero>(() => lerVoz().genero);
+  const pararLeitura = useRef<() => void>(() => {});
   const corpo = useRef<HTMLDivElement>(null);
   const janela = useRef<HTMLDivElement>(null);
   const toque = useRef<{ x: number; y: number } | null>(null);
@@ -61,6 +74,7 @@ function Leitor({ abertura }: { abertura: Abertura }) {
     janela.current?.focus();
     return () => {
       document.body.style.overflow = overflow;
+      pararLeitura.current();
       window.speechSynthesis?.cancel();
       antes?.focus?.();
     };
@@ -95,6 +109,8 @@ function Leitor({ abertura }: { abertura: Abertura }) {
   }, [pref]);
 
   const parar = () => {
+    pararLeitura.current();
+    pararLeitura.current = () => {};
     window.speechSynthesis?.cancel();
     setLendo(null);
   };
@@ -126,24 +142,36 @@ function Leitor({ abertura }: { abertura: Abertura }) {
     return outro ? `${outro.abrev} ${d === 1 ? 1 : outro.capitulos}` : "";
   };
 
-  const ouvir = () => {
-    const voz = window.speechSynthesis;
-    if (!voz) return;
-    if (lendo !== null) return parar();
-    voz.cancel();
-    const lista = versos.filter(([n]) => !alvo || n >= alvo);
-    lista.forEach(([n, t], i) => {
-      const fala = new SpeechSynthesisUtterance(i === 0 && !alvo ? `${info.nome}, capítulo ${cap}. ${t}` : t);
-      fala.lang = "pt-BR";
-      fala.rate = 0.95;
-      fala.onstart = () => {
+  // Voz gravada quando houver; no resto, a voz do aparelho (masculina ou feminina)
+  const ouvir = (g: Genero = genero) => {
+    if (!cap || !versos.length) return;
+    pararLeitura.current();
+    liberarAudio();
+    const desde = alvo ?? 1;
+    setLendo(desde);
+    pararLeitura.current = lerCapitulo({
+      livro,
+      nomeLivro: info.nome,
+      cap,
+      versos,
+      genero: g,
+      velocidade: lerVoz().velocidade,
+      desde,
+      aoVerso: (n) => {
         setLendo(n);
         corpo.current?.querySelector(`[data-v="${n}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
-      };
-      if (i === lista.length - 1) fala.onend = () => setLendo(null);
-      voz.speak(fala);
+      },
+      aoTerminar: () => setLendo(null),
     });
-    setLendo(lista[0]?.[0] ?? null);
+  };
+  const trocarVoz = (g: Genero) => {
+    setGenero(g);
+    try {
+      localStorage.setItem(CHAVE_VOZ, JSON.stringify({ ...lerVoz(), genero: g }));
+    } catch {
+      /* navegação privada */
+    }
+    if (lendo !== null) ouvir(g);
   };
 
   const teclas = (e: React.KeyboardEvent) => {
@@ -198,7 +226,7 @@ function Leitor({ abertura }: { abertura: Abertura }) {
           </button>
           <div className="bl-topo-acoes">
             {cap && (
-              <button type="button" className="bl-icone" onClick={ouvir} aria-pressed={lendo !== null} aria-label={lendo !== null ? "Parar a leitura em voz alta" : "Ouvir o capítulo"}>
+              <button type="button" className="bl-icone" onClick={() => (lendo !== null ? parar() : ouvir())} aria-pressed={lendo !== null} aria-label={lendo !== null ? "Parar a leitura em voz alta" : "Ouvir o capítulo"}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   {lendo !== null ? <path d="M8 6h3v12H8zM13 6h3v12h-3z" /> : <path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />}
                 </svg>
@@ -227,6 +255,15 @@ function Leitor({ abertura }: { abertura: Abertura }) {
                     {t.nome}
                   </button>
                 ))}
+              </div>
+              <p>Voz da leitura</p>
+              <div className="bl-ajuste-linha">
+                <button type="button" aria-pressed={genero === "feminina"} onClick={() => trocarVoz("feminina")}>
+                  Feminina
+                </button>
+                <button type="button" aria-pressed={genero === "masculina"} onClick={() => trocarVoz("masculina")}>
+                  Masculina
+                </button>
               </div>
               <p>Letra</p>
               <div className="bl-ajuste-linha">

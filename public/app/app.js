@@ -288,36 +288,40 @@ if (location.hash === '#instalar') {
 }
 $('#hdr-install').addEventListener('click', install); $('#mais-install').addEventListener('click', install);
 
-/* ---------- Terço digital: tela própria (/terco/app, do portal) aberta em tela cheia aqui dentro ---------- */
-(function terco() {
-  const tela = $('#terco-tela'), quadro = tela.querySelector('.terco-quadro');
+/* ---------- Terço digital e Bíblia: telas próprias do portal (/terco/app, /biblia/app) abertas em tela cheia aqui dentro ---------- */
+const telasCheias = [];
+function telaCheia({ chave, botao, tela, fechar, src, titulo, aviso }) {
+  const t = $(tela), quadro = t.querySelector('.terco-quadro');
   const falar = msg => { const f = quadro.querySelector('iframe'); try { f && f.contentWindow.postMessage({ cc: 'app', ...msg }, location.origin); } catch {} };
   function abrir(e) {
     e && e.preventDefault(); haptic();
     if (!quadro.querySelector('iframe')) {
       const f = document.createElement('iframe');
-      f.src = '/terco/app'; f.title = 'Terço digital'; f.setAttribute('allow', 'screen-wake-lock; autoplay; fullscreen');
+      f.src = src; f.title = titulo; f.setAttribute('allow', 'screen-wake-lock; autoplay; fullscreen');
       f.addEventListener('load', () => quadro.classList.add('pronto'));
       quadro.appendChild(f);
     }
-    tela.hidden = false;
-    history.pushState({ terco: 1 }, '');
+    t.hidden = false;
+    history.pushState({ [chave]: 1 }, '');
   }
-  // Ao voltar para o app, a música do terço para (o progresso da oração fica salvo)
-  function esconder() { if (tela.hidden) return false; tela.hidden = true; falar({ pausar: true }); return true; }
-  function fechar() { if (esconder() && history.state && history.state.terco) history.back(); }
-  $('#qa-terco').addEventListener('click', abrir);
-  $('#terco-fechar').addEventListener('click', fechar);
+  // Ao voltar para o app, a música da tela para (o progresso fica salvo)
+  function esconder() { if (t.hidden) return false; t.hidden = true; falar({ pausar: true }); return true; }
+  function sair() { if (esconder() && history.state && history.state[chave]) history.back(); }
+  $(botao).addEventListener('click', abrir);
+  $(fechar).addEventListener('click', sair);
   addEventListener('popstate', esconder);
-  addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
-  // A música do terço começou: a rádio pausa para não tocar as duas juntas
+  addEventListener('keydown', e => { if (e.key === 'Escape') sair(); });
+  // A música da tela começou: a rádio pausa para não tocar as duas juntas
   addEventListener('message', e => {
-    if (e.origin !== location.origin || !e.data || e.data.cc !== 'terco' || !e.data.musica) return;
-    if (player.state === 'playing' || player.state === 'loading') { player.stop(); toast('A rádio pausou para a música do terço'); }
+    if (e.origin !== location.origin || !e.data || e.data.cc !== chave || !e.data.musica) return;
+    if (player.state === 'playing' || player.state === 'loading') { player.stop(); toast(aviso); }
   });
-  // Tocar a rádio pausa a música do terço
-  document.addEventListener('click', e => { if (e.target.closest('[data-play]')) falar({ pausar: true }); }, true);
-})();
+  telasCheias.push(falar);
+}
+telaCheia({ chave: 'terco', botao: '#qa-terco', tela: '#terco-tela', fechar: '#terco-fechar', src: '/terco/app', titulo: 'Terço digital', aviso: 'A rádio pausou para a música do terço' });
+telaCheia({ chave: 'biblia', botao: '#qa-biblia', tela: '#biblia-tela', fechar: '#biblia-fechar', src: '/biblia/app', titulo: 'Bíblia Sagrada', aviso: 'A rádio pausou para a música da Bíblia' });
+// Tocar a rádio pausa a música do terço e da Bíblia
+document.addEventListener('click', e => { if (e.target.closest('[data-play]')) telasCheias.forEach(f => f({ pausar: true })); }, true);
 
 /* ---------- Sheet ---------- */
 function openSheet(html) { $('#sheet-body').innerHTML = html; $('#sheet').hidden = false; $('#bd').hidden = false; }

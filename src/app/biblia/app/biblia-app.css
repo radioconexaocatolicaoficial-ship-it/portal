@@ -1,0 +1,306 @@
+/* ===== App da Bíblia (/biblia/app): mesmo céu do app do terço, com a luz dourada da lâmpada ===== */
+
+.nd-home.terco-app.biblia-app {
+  --ba-ouro: #ffc61a;
+  --ba-pergaminho: #f6ecd6;
+  --ba-tinta: #c9d6f5;
+  --ba-suave: #9fb2df;
+  --ba-vidro: rgba(255, 255, 255, 0.06);
+  --ba-borda: rgba(255, 255, 255, 0.11);
+  padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 84px);
+  background:
+    radial-gradient(90% 50% at 50% -6%, rgba(255, 198, 26, 0.16), transparent 60%) fixed,
+    radial-gradient(120% 60% at 50% 0%, #17408f 0%, #0a2462 40%, #061a4a 72%) fixed,
+    #061a4a;
+}
+.biblia-app .ba-barra { margin: 0; }
+
+.ba-layout { width: min(100%, 1240px); margin: 0 auto; padding: 0 14px; }
+.ba-conteudo { min-width: 0; }
+.ba-topo { padding-top: 22px; }
+.ba-topo h1 { font-size: clamp(1.7rem, 6.5vw, 2.6rem); }
+.ba-topo .ta-frase { max-width: 44ch; }
+
+/* ---------- menu: barra de abas no celular ---------- */
+.ba-lado { display: none; }
+.ba-abas {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px 6px calc(env(safe-area-inset-bottom, 0px) + 6px);
+  background: rgba(6, 22, 66, 0.94);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 198, 26, 0.22);
+}
+.ba-abas button {
+  display: grid; justify-items: center; gap: 3px; min-height: 52px; padding: 6px 2px; border-radius: 14px;
+  color: var(--ba-suave); font: 800 0.7rem/1.1 var(--font-nunito), Nunito, sans-serif;
+}
+.ba-abas svg, .ba-menu svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ba-abas button[aria-current="page"] { color: #0b2668; background: linear-gradient(135deg, #ffd24d, #f5a400); }
+/* a mini barra da música fica acima das abas */
+.biblia-app .tm-mini { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
+
+/* ---------- blocos ---------- */
+.ba-secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 8px; }
+.ba-secao > *, .ba-busca > * { min-width: 0; }
+.nd-home.terco-app.biblia-app { overflow-x: clip; }
+.ba-cartao {
+  padding: 16px; border-radius: 24px;
+  background: linear-gradient(165deg, rgba(23, 64, 143, 0.5), rgba(6, 26, 74, 0.72));
+  border: 1px solid var(--ba-borda); box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.7);
+}
+.ba-nota { margin: 0; padding: 0 4px; font-size: 0.86rem; line-height: 1.55; color: var(--ba-suave); }
+.ba-rodape { margin: 28px 4px 0; font-size: 0.72rem; color: #7f93c4; }
+
+.ba-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: rgba(0, 0, 0, 0.24); }
+.ba-seg button { min-width: 0; min-height: 42px; padding: 6px 8px; border-radius: 12px; color: var(--ba-tinta); font: 800 0.84rem/1.15 var(--font-nunito), Nunito, sans-serif; }
+.ba-seg button[aria-selected="true"] { background: #fff; color: #0b2668; }
+
+.ba-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ba-chips button {
+  padding: 7px 12px; border-radius: 999px; background: var(--ba-vidro); border: 1px solid var(--ba-borda);
+  color: #fff; font: 700 0.8rem var(--font-nunito), Nunito, sans-serif;
+}
+.ba-chips button:hover { border-color: rgba(255, 198, 26, 0.5); }
+.ba-filtro button[aria-checked="true"] { background: var(--ba-ouro); border-color: var(--ba-ouro); color: #0b2668; }
+
+/* ---------- busca e atalho de ouvir (o leitor do portal, num cartão escuro) ---------- */
+.ba-busca { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.biblia-app .bl-inicio { margin: 0; }
+.biblia-app .bl-busca label { color: #fff; }
+.biblia-app .bl-continuar { margin-top: 10px; }
+.ba-ouvir-atalho {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 18px; text-align: left;
+  background: rgba(255, 198, 26, 0.1); border: 1px solid rgba(255, 198, 26, 0.35); color: #fff;
+}
+.ba-ouvir-atalho svg { flex: none; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--ba-ouro); fill: none; stroke: #0b2668; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ba-ouvir-atalho span { display: grid; gap: 2px; }
+.ba-ouvir-atalho b { font: 900 0.98rem var(--font-nunito), Nunito, sans-serif; }
+.ba-ouvir-atalho small { font-size: 0.8rem; color: var(--ba-tinta); }
+
+/* ---------- testamentos e estantes ---------- */
+.ba-testamentos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ba-testamentos button {
+  display: grid; gap: 2px; padding: 12px 14px; border-radius: 18px; text-align: left;
+  background: var(--ba-vidro); border: 1px solid var(--ba-borda); color: #fff;
+}
+.ba-testamentos b { font: 900 0.95rem/1.15 var(--font-nunito), Nunito, sans-serif; }
+.ba-testamentos small { font-size: 0.76rem; color: var(--ba-suave); }
+.ba-testamentos button[aria-checked="true"] { background: var(--ba-pergaminho); border-color: var(--ba-pergaminho); color: #1f2a4d; }
+.ba-testamentos button[aria-checked="true"] small { color: #6a5a3a; }
+
+.ba-estantes { display: grid; gap: 12px; }
+.ba-estante {
+  --ba-cor: #4f86f7;
+  padding: 14px 14px 12px; border-radius: 22px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ba-cor) 22%, transparent), rgba(6, 26, 74, 0.7) 60%);
+  border: 1px solid color-mix(in srgb, var(--ba-cor) 40%, transparent);
+}
+.ba-estante > header { display: flex; align-items: center; gap: 12px; }
+.ba-estante-qtd {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px;
+  background: var(--ba-cor); color: #fff; font: 900 1.05rem var(--font-nunito), Nunito, sans-serif;
+}
+.ba-estante h3 { margin: 0; font: 700 1.2rem/1.15 var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-estante header p { margin: 2px 0 0; font-size: 0.82rem; color: var(--ba-tinta); }
+.ba-livros { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.ba-livros button {
+  display: grid; gap: 1px; width: 100%; min-height: 54px; padding: 8px 10px; border-radius: 14px; text-align: left;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff;
+}
+.ba-livros button:hover, .ba-livros button:focus-visible { background: rgba(255, 255, 255, 0.16); border-color: var(--ba-cor); }
+.ba-livros b { font: 900 0.72rem var(--font-nunito), Nunito, sans-serif; color: color-mix(in srgb, var(--ba-cor) 55%, #fff); }
+.ba-livros span { font: 700 0.84rem/1.15 var(--font-nunito), Nunito, sans-serif; overflow-wrap: anywhere; }
+.ba-entenda {
+  margin-top: 10px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.1);
+  color: #fff; font: 800 0.8rem var(--font-nunito), Nunito, sans-serif;
+}
+.ba-entenda-texto { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(0, 0, 0, 0.22); }
+.ba-entenda-texto p { margin: 0; font-size: 0.92rem; line-height: 1.6; color: #e4ebfb; }
+.ba-entenda-texto .ba-chave { margin-top: 8px; font-family: var(--font-serifa), Georgia, serif; font-style: italic; color: var(--ba-pergaminho); }
+.ba-chave b { font-style: normal; font-family: var(--font-nunito), Nunito, sans-serif; color: var(--ba-ouro); }
+
+/* ---------- linha do tempo (épocas e concílios) ---------- */
+.ba-linha { list-style: none; margin: 0; padding: 0 0 0 6px; display: grid; gap: 4px; }
+.ba-linha > li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding-bottom: 16px; }
+.ba-linha > li::before { content: ""; position: absolute; left: 13px; top: 22px; bottom: -4px; width: 2px; background: linear-gradient(rgba(255, 198, 26, 0.5), rgba(255, 198, 26, 0.08)); }
+.ba-linha > li:last-child::before { display: none; }
+.ba-linha-ponto {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; margin-top: 2px; border-radius: 50%;
+  background: #0a2462; border: 2px solid var(--ba-ouro); color: var(--ba-ouro); font: 900 0.72rem var(--font-nunito), Nunito, sans-serif;
+}
+.ba-linha small { font: 800 0.76rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-ouro); }
+.ba-linha h3 { margin: 2px 0 4px; font: 700 1.15rem/1.2 var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-linha p { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.55; color: var(--ba-tinta); }
+
+/* ---------- planos ---------- */
+.ba-planos { display: grid; gap: 12px; }
+.ba-plano h3 { margin: 0; font: 700 1.2rem var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-plano > p { margin: 4px 0 10px; font-size: 0.88rem; color: var(--ba-tinta); }
+.ba-plano ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ba-plano button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 14px; background: var(--ba-vidro); border: 1px solid var(--ba-borda); color: #fff; text-align: left; }
+.ba-plano-dia { flex: none; padding: 3px 8px; border-radius: 999px; background: rgba(255, 198, 26, 0.16); color: var(--ba-ouro); font: 900 0.72rem var(--font-nunito), Nunito, sans-serif; }
+.ba-plano b { font: 800 0.92rem var(--font-nunito), Nunito, sans-serif; }
+
+/* ---------- ouvir ---------- */
+.ba-ouvir-grade { display: grid; gap: 14px; }
+.ba-escolha { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
+.ba-escolha label, .ba-ajustes label:not(.tm-chave) { display: grid; gap: 4px; }
+.ba-escolha span, .ba-ajustes label:not(.tm-chave) span { font: 800 0.74rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-suave); }
+.ba-escolha select, .ba-ajustes select {
+  width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28); border: 1px solid var(--ba-borda); color: #fff; font: 700 0.92rem var(--font-nunito), Nunito, sans-serif;
+}
+.ba-escolha option, .ba-ajustes option { color: #0b2668; background: #fff; }
+.ba-tocar { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 18px; }
+.ba-play { width: 76px; height: 76px; }
+.ba-play svg { width: 30px; height: 30px; }
+.ba-play.on { box-shadow: 0 0 0 8px rgba(255, 198, 26, 0.16), 0 10px 24px -10px rgba(245, 164, 0, 0.95); }
+.ba-play:disabled { opacity: 0.5; }
+.ba-passo { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--ba-borda); color: #fff; }
+.ba-passo:disabled { opacity: 0.35; }
+.ba-passo svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ba-agora { display: grid; justify-items: center; gap: 2px; margin: 12px 0 0; text-align: center; }
+.ba-agora b { font: 700 1.3rem var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-agora span { font-size: 0.82rem; color: var(--ba-tinta); }
+.ba-voz { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.ba-voz button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 8px 10px; border-radius: 16px;
+  background: #fff; color: #1d4fd8; font: 900 0.92rem var(--font-nunito), Nunito, sans-serif; border: 2px solid #fff;
+}
+.ba-voz button[aria-checked="true"] { background: #1d4fd8; color: #fff; border-color: var(--ba-ouro); box-shadow: 0 8px 20px -10px rgba(29, 79, 216, 0.9); }
+.ba-voz-icone { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(29, 79, 216, 0.12); font-size: 1rem; line-height: 1; }
+.ba-voz button[aria-checked="true"] .ba-voz-icone { background: var(--ba-ouro); color: #0b2668; }
+.ba-ajustes { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ba-borda); }
+.ba-ajustes label:not(.tm-chave) { flex: 1 1 140px; }
+.ba-gravados { margin-top: 14px; }
+.ba-gravados p { margin: 0 0 6px; font: 800 0.76rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-ouro); }
+.ba-ouvir-lado .tm { margin: 0; }
+
+.ba-texto h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font: 700 1.4rem var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-texto h2 b { color: var(--ba-ouro); font-size: 1.9rem; }
+.ba-texto > p:first-of-type { margin: 0; font: 400 1.12rem/1.85 var(--font-serifa), Georgia, serif; color: #e7edfb; }
+.ba-texto [data-v] { cursor: pointer; border-radius: 6px; transition: background 0.2s, color 0.2s; }
+.ba-texto [data-v]:hover { background: rgba(255, 255, 255, 0.06); }
+.ba-texto [data-v].lendo { background: rgba(255, 198, 26, 0.2); color: #fff; box-shadow: 0 0 0 3px rgba(255, 198, 26, 0.2); }
+.ba-texto sup { margin-right: 3px; font: 900 0.62em var(--font-nunito), Nunito, sans-serif; color: var(--ba-ouro); }
+.ba-dica { margin: 12px 0 0; font-size: 0.76rem; color: var(--ba-suave); }
+
+/* ---------- catecismo ---------- */
+.ba-pilares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ba-pilar {
+  --ba-cor: #e0a526;
+  position: relative; display: grid; align-content: start; gap: 3px; min-height: 132px; padding: 14px; border-radius: 20px; text-align: left; overflow: hidden;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--ba-cor) 30%, transparent), rgba(6, 26, 74, 0.8));
+  border: 1px solid color-mix(in srgb, var(--ba-cor) 45%, transparent); color: #fff;
+}
+/* coluna de templo: as quatro partes como os quatro pilares do Catecismo */
+.ba-pilar::after { content: ""; position: absolute; right: 12px; bottom: 0; width: 18px; height: 58%; border-radius: 4px 4px 0 0; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ba-cor) 50%, transparent) 0 3px, transparent 3px 6px); opacity: 0.6; }
+.ba-pilar[aria-expanded="true"] { border-color: var(--ba-cor); box-shadow: 0 0 0 2px var(--ba-cor) inset; }
+.ba-pilar-n { font: 900 0.72rem var(--font-nunito), Nunito, sans-serif; color: color-mix(in srgb, var(--ba-cor) 60%, #fff); }
+.ba-pilar b { padding-right: 26px; font: 700 1.02rem/1.2 var(--font-serifa), Georgia, serif; }
+.ba-pilar em { font-size: 0.84rem; color: var(--ba-pergaminho); }
+.ba-pilar small { margin-top: auto; font-size: 0.72rem; color: var(--ba-suave); }
+.ba-parte { --ba-cor: #e0a526; border-color: color-mix(in srgb, var(--ba-cor) 45%, transparent); }
+.ba-parte h2 { margin: 0; font: 700 1.35rem var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-parte > p { margin: 4px 0 12px; font-size: 0.92rem; line-height: 1.55; color: var(--ba-tinta); }
+.ba-trechos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: trecho; }
+.ba-trechos a, .ba-cic-mais a, .ba-doc {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center;
+  padding: 11px 14px; border-radius: 14px; background: var(--ba-vidro); border: 1px solid var(--ba-borda); color: #fff;
+}
+.ba-trechos a:hover, .ba-cic-mais a:hover, .ba-doc:hover { border-color: rgba(255, 198, 26, 0.5); background: rgba(255, 255, 255, 0.1); }
+.ba-trechos b, .ba-cic-mais b { font: 800 0.92rem/1.3 var(--font-nunito), Nunito, sans-serif; }
+.ba-trechos small, .ba-cic-mais small { grid-column: 1; font-size: 0.76rem; color: var(--ba-suave); }
+.ba-trechos svg, .ba-doc svg { grid-row: 1 / 3; grid-column: 2; width: 18px; height: 18px; fill: none; stroke: var(--ba-ouro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ba-cic-mais { display: grid; gap: 6px; }
+.ba-cic-mais a { grid-template-columns: 1fr; }
+
+/* ---------- documentos ---------- */
+.ba-procurar { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 50px; border-radius: 16px; background: #fff; color: #0b2668; }
+.ba-procurar svg { flex: none; width: 20px; height: 20px; fill: none; stroke: #1d4fd8; stroke-width: 2.2; stroke-linecap: round; }
+.ba-procurar input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 700 0.95rem var(--font-nunito), Nunito, sans-serif; color: #0b2668; }
+.ba-procurar:focus-within { box-shadow: 0 0 0 3px var(--ba-ouro); }
+.ba-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ba-doc { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.ba-doc svg { grid-row: 1; grid-column: 3; }
+.ba-doc-ano { display: grid; place-items: center; height: 40px; border-radius: 12px; background: rgba(255, 198, 26, 0.14); color: var(--ba-ouro); font: 900 0.78rem var(--font-nunito), Nunito, sans-serif; }
+.ba-doc-txt { display: grid; gap: 1px; min-width: 0; }
+.ba-doc-txt b { font: 700 1rem/1.2 var(--font-serifa), Georgia, serif; }
+.ba-doc-txt small { font: 800 0.72rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-suave); }
+.ba-doc-txt span { font-size: 0.84rem; line-height: 1.4; color: var(--ba-tinta); }
+.ba-grupo-docs h3 { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; font: 700 1.2rem var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-grupo-docs h3 small { padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); font: 900 0.72rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-ouro); }
+.ba-grupo-docs > p { margin: 0 0 8px; font-size: 0.86rem; color: var(--ba-suave); }
+.ba-concilios .ba-linha-ponto { font-size: 0.66rem; }
+
+/* ---------- leituras ---------- */
+.ba-indicacoes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ba-livro-ind { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 14px; padding: 14px 16px 14px 12px; }
+.ba-lombada { border-radius: 4px; background: linear-gradient(#e0a526, #9a6b1f); box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.25); }
+.ba-lombada[data-nivel="Para crescer"] { background: linear-gradient(#4f86f7, #1d4fd8); }
+.ba-lombada[data-nivel="Para aprofundar"] { background: linear-gradient(#a066c9, #5e2f86); }
+.ba-livro-ind small { font: 800 0.72rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-ouro); }
+.ba-livro-ind h3 { margin: 2px 0 0; font: 700 1.15rem/1.2 var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-autor { margin: 2px 0 6px; font-size: 0.84rem; font-style: italic; color: var(--ba-pergaminho); }
+.ba-livro-ind p:last-child { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--ba-tinta); }
+
+/* ---------- tablets: abas no alto, duas colunas ---------- */
+@media (min-width: 760px) {
+  .nd-home.terco-app.biblia-app { padding-bottom: 40px; }
+  .ba-layout { padding: 0 24px; }
+  .ba-abas {
+    position: sticky; top: 0; bottom: auto; width: min(100% - 48px, 760px); margin: 12px auto 0; border-radius: 20px;
+    padding: 6px; border: 1px solid rgba(255, 198, 26, 0.22);
+  }
+  .ba-abas button { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; min-height: 44px; font-size: 0.86rem; }
+  .ba-abas svg { width: 20px; height: 20px; }
+  .biblia-app .tm-mini { bottom: 16px; left: auto; right: 24px; width: min(420px, calc(100% - 48px)); }
+  .ba-estantes, .ba-planos, .ba-indicacoes { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .ba-pilares { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ba-busca { grid-template-columns: minmax(0, 1fr); }
+  .ba-ouvir-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .ba-texto { grid-column: 1 / -1; }
+  .ba-docs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ba-texto > p:first-of-type { font-size: 1.2rem; }
+}
+/* a barra de abas do tablet não pode cobrir a barra "Voltar ao portal" */
+@media (min-width: 760px) and (max-width: 1079px) {
+  .biblia-app .ba-barra + .ba-layout { margin-top: 0; }
+}
+
+/* ---------- computadores e notebooks: menu lateral fixo ---------- */
+@media (min-width: 1080px) {
+  .ba-abas { display: none; }
+  .ba-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; padding: 0 32px; }
+  .ba-lado {
+    position: sticky; top: 16px; align-self: start; display: grid; gap: 18px; margin-top: 18px; padding: 18px;
+    border-radius: 24px; background: rgba(6, 22, 66, 0.6); border: 1px solid var(--ba-borda);
+  }
+  .ba-marca { display: flex; align-items: center; gap: 10px; }
+  .ba-marca-icone { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #ffd24d, #f5a400); }
+  .ba-marca-icone svg { width: 24px; height: 24px; fill: none; stroke: #0b2668; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ba-marca span { display: grid; }
+  .ba-marca b { font: 700 1.1rem var(--font-serifa), Georgia, serif; color: #fff; }
+  .ba-marca small { font-size: 0.76rem; color: var(--ba-suave); }
+  .ba-menu { display: grid; gap: 4px; }
+  .ba-menu button { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 12px; border-radius: 14px; color: var(--ba-tinta); font: 800 0.95rem var(--font-nunito), Nunito, sans-serif; text-align: left; }
+  .ba-menu button:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+  .ba-menu button[aria-current="page"] { background: linear-gradient(135deg, #ffd24d, #f5a400); color: #0b2668; }
+  .ba-lado-continuar { display: grid; gap: 2px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 198, 26, 0.1); border: 1px solid rgba(255, 198, 26, 0.3); color: #fff; text-align: left; }
+  .ba-lado-continuar small { font: 800 0.72rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-ouro); }
+  .ba-lado-continuar b { font: 700 1rem var(--font-serifa), Georgia, serif; }
+  .ba-topo { padding: 34px 6px 24px; text-align: left; }
+  .ba-topo .ta-frase { margin-left: 0; }
+  .ba-estantes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ba-busca { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+  .ba-ouvir-grade { grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.85fr); }
+  .ba-ouvir-grade .ba-texto { grid-column: 1; grid-row: 2; }
+  .ba-ouvir-lado { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 16px; }
+  .ba-indicacoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ba-linha { max-width: 760px; }
+}
+@media (min-width: 1400px) {
+  .ba-estantes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.biblia-app .bl-busca-campo input { min-width: 0; width: 100%; }

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/app/app.css?v=202611271207">
+<link rel="stylesheet" href="/app/app.css?v=202611271300">
 </head>
 <body>
 <div class="app" id="app">
@@ -91,6 +91,7 @@
         <a class="glass" id="qa-msg" target="_blank" rel="noopener"><i style="background:linear-gradient(135deg,#1aa65a,#4bd78b)"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg></i>Falar no ar</a>
         <a class="glass" id="qa-terco" href="/terco/app"><i style="background:linear-gradient(135deg,#1d4fd8,#6f9bff)"><svg viewBox="0 0 24 24"><circle cx="12" cy="3.6" r="1.3"/><circle cx="16.6" cy="5.3" r="1.3"/><circle cx="18.6" cy="9.8" r="1.3"/><circle cx="7.4" cy="5.3" r="1.3"/><circle cx="5.4" cy="9.8" r="1.3"/><circle cx="16.6" cy="14.1" r="1.3"/><circle cx="7.4" cy="14.1" r="1.3"/><path d="M12 15.6v6.4M9.6 18.2h4.8"/></svg></i>Terço digital</a>
       </div>
+      <a class="glass biblia-cartao" id="qa-biblia" href="/biblia/app"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5"/></svg></i><span><b>Bíblia Sagrada</b><small>Ler, ouvir com voz e música, Catecismo e documentos</small></span><em aria-hidden="true">›</em></a>
       <div class="sh"><h3>Últimas músicas</h3><small>tocadas na rádio</small></div>
       <div class="glass hc-card"><div class="hoostcast" data-widget="lastsongs" data-value="10" data-color="#ffc61a"></div></div>
     </section>
@@ -186,6 +187,10 @@
   </nav>
 
   <!-- Sheets -->
+  <div class="terco-tela" id="biblia-tela" role="dialog" aria-modal="true" aria-label="Bíblia Sagrada" hidden>
+    <div class="terco-topo"><button type="button" class="terco-voltar" id="biblia-fechar" aria-label="Voltar ao app"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Voltar ao app</button><b>Bíblia Sagrada</b><a class="terco-portal" href="/" aria-label="Ir para o portal">Portal</a></div>
+    <div class="terco-quadro"><span class="terco-spin" aria-hidden="true"></span></div>
+  </div>
   <div class="terco-tela" id="terco-tela" role="dialog" aria-modal="true" aria-label="Terço digital" hidden>
     <div class="terco-topo"><button type="button" class="terco-voltar" id="terco-fechar" aria-label="Voltar ao app"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Voltar ao app</button><b>Terço digital</b><a class="terco-portal" href="/" aria-label="Ir para o portal">Portal</a></div>
     <div class="terco-quadro"><span class="terco-spin" aria-hidden="true"></span></div>
@@ -204,9 +209,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="/app/nucleo.js?v=202611271207" defer></script>
+<script src="/app/nucleo.js?v=202611271300" defer></script>
 <script src="/app/guia-instalar.js" defer></script>
-<script src="/app/app.js?v=202611271207" defer></script>
+<script src="/app/app.js?v=202611271300" defer></script>
 <script src="https://cast5.hoost.com.br/w/ogvopund/widgets.js" defer></script>
 </body>
 </html>

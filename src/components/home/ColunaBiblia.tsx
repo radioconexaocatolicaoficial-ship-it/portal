@@ -3,23 +3,20 @@
 import { useState } from "react";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { BibliaModal } from "@/components/biblia/BibliaModal";
-import LIVROS from "@/lib/biblia-livros.json";
+import { useUltimaLeitura } from "@/components/biblia/leitor/estado";
 
-type Livro = { slug: string; nome: string; abrev: string; testamento: "AT" | "NT"; capitulos: number };
-type Leitura = { livro: string; cap: number; modo: "texto" | "livro" };
-const livros = LIVROS as Livro[];
+/** Atalhos do card: cada um abre o app da Bíblia direto na aba certa. */
+const ATALHOS = [
+  { aba: "biblia", nome: "Ler", texto: "73 livros", d: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11" },
+  { aba: "ouvir", nome: "Ouvir", texto: "Voz e música", d: "M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v6H4a1 1 0 0 1-1-1zM21 14h-3v6h2a1 1 0 0 0 1-1z" },
+  { aba: "catecismo", nome: "Catecismo", texto: "As 4 partes", d: "M12 3 3 8h18zM5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 21h18" },
+  { aba: "documentos", nome: "Documentos", texto: "Concílios e Papas", d: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" },
+];
 
-/** Coluna da direita de Conexão Santos: a Bíblia no visual da página inicial, lida nesta página. */
+/** Coluna da direita de Conexão Santos: o card da Bíblia, que leva ao app da Bíblia (celular, tablet e computador). */
 export function ColunaBiblia() {
-  const [livro, setLivro] = useState("");
-  const [cap, setCap] = useState("");
-  const [leitura, setLeitura] = useState<Leitura | null>(null);
-  const atual = livros.find((l) => l.slug === livro);
-
-  const ler = (modo: Leitura["modo"]) => {
-    if (!livro) return;
-    setLeitura({ livro, cap: Number(cap || 1), modo });
-  };
+  const ultima = useUltimaLeitura();
+  const [leitura, setLeitura] = useState<{ livro: string; cap: number } | null>(null);
 
   return (
     <div className="conexao-biblia">
@@ -31,57 +28,49 @@ export function ColunaBiblia() {
           <OuvirSecao />
         </div>
         <div className="biblia-home-corpo">
-          <label>
-            <span className="sr-only">Livro</span>
-            <select
-              value={livro}
-              onChange={(e) => {
-                setLivro(e.target.value);
-                setCap("");
-              }}
-            >
-              <option value="">Selecione o livro</option>
-              <optgroup label="Antigo Testamento">
-                {livros.filter((l) => l.testamento === "AT").map((l) => (
-                  <option key={l.slug} value={l.slug}>{l.nome}</option>
-                ))}
-              </optgroup>
-              <optgroup label="Novo Testamento">
-                {livros.filter((l) => l.testamento === "NT").map((l) => (
-                  <option key={l.slug} value={l.slug}>{l.nome}</option>
-                ))}
-              </optgroup>
-            </select>
-          </label>
-          <label>
-            <span className="sr-only">Capítulo</span>
-            <select value={cap} onChange={(e) => setCap(e.target.value)} disabled={!atual}>
-              <option value="">Capítulo</option>
-              {atual && Array.from({ length: atual.capitulos }, (_, i) => (
-                <option key={i + 1} value={i + 1}>Capítulo {i + 1}</option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="btn btn-gold" onClick={() => ler("texto")} disabled={!livro}>
-            Ler capítulo
-          </button>
-          <button type="button" className="btn btn-soft" onClick={() => ler("livro")} disabled={!livro}>
-            Ler como livro
-          </button>
+          <a href="/biblia/app" className="bh-app">
+            <span className="bh-app-icone" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" />
+              </svg>
+            </span>
+            <span className="bh-app-txt">
+              <b>Abrir o app da Bíblia</b>
+              <small>Ler, ouvir, Catecismo e documentos</small>
+            </span>
+            <svg className="bh-app-seta" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+          <ul className="bh-atalhos">
+            {ATALHOS.map((a) => (
+              <li key={a.aba}>
+                <a href={`/biblia/app#${a.aba}`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={a.d} />
+                  </svg>
+                  <b>{a.nome}</b>
+                  <small>{a.texto}</small>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {ultima && (
+            <button type="button" className="bh-continuar" onClick={() => setLeitura({ livro: ultima.livro.slug, cap: ultima.cap })}>
+              <small>Continuar lendo</small>
+              <b>
+                {ultima.livro.nome} {ultima.cap}
+              </b>
+            </button>
+          )}
+          <p className="bh-telas">No celular, no tablet e no computador.</p>
         </div>
         <blockquote>
           <p>“Vossa palavra é um facho que ilumina meus passos, uma luz em meu caminho.”</p>
           <footer>Salmo 118,105</footer>
         </blockquote>
       </section>
-      {leitura && (
-        <BibliaModal
-          livroInicial={leitura.livro}
-          capInicial={leitura.cap}
-          modoInicial={leitura.modo}
-          onClose={() => setLeitura(null)}
-        />
-      )}
+      {leitura && <BibliaModal livroInicial={leitura.livro} capInicial={leitura.cap} modoInicial="texto" onClose={() => setLeitura(null)} />}
     </div>
   );
 }

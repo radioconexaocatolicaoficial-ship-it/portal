@@ -13,7 +13,7 @@ import { Capela } from "./capela";
 
 export type Faixa = { arquivo: string; titulo: string; detalhe: string; credito: string; licenca: string; fonte: string };
 
-export const FAIXAS: Faixa[] = [
+export const FAIXAS_MARIANAS: Faixa[] = [
   {
     arquivo: "/terco/trilhas/ave-maria-gounod-violoncelo.mp3",
     titulo: "Ave Maria",
@@ -57,34 +57,60 @@ export const FAIXAS: Faixa[] = [
 ];
 
 type Modo = "silencio" | "marianas" | "capela";
-const CHAVE = "cc-terco-trilha";
 const NOMES: Record<string, string> = { gozosos: "Gozosos", luminosos: "Luminosos", dolorosos: "Dolorosos", gloriosos: "Gloriosos", misericordia: "da Misericórdia" };
 
 type Detalhe = { tipo: "mariano" | "misericordia"; conjunto: string; guiado: boolean };
 
-const lerPrefs = (): { modo?: Modo; volume?: number; abaixar?: boolean } => {
+const lerPrefs = (chave: string): { modo?: Modo; volume?: number; abaixar?: boolean } => {
   try {
-    return JSON.parse(localStorage.getItem(CHAVE) ?? "{}");
+    return JSON.parse(localStorage.getItem(chave) ?? "{}");
   } catch {
     return {};
   }
 };
-const gravarPrefs = (v: object) => {
+const gravarPrefs = (chave: string, v: object) => {
   try {
-    localStorage.setItem(CHAVE, JSON.stringify(v));
+    localStorage.setItem(chave, JSON.stringify(v));
   } catch {
     /* navegação privada */
   }
 };
-const avisarApp = (msg: object) => {
+const avisarApp = (origem: string, msg: object) => {
   try {
-    if (window.parent !== window) window.parent.postMessage({ cc: "terco", ...msg }, location.origin);
+    if (window.parent !== window) window.parent.postMessage({ cc: origem, ...msg }, location.origin);
   } catch {
     /* fora do app */
   }
 };
 
-export function TrilhaMariana() {
+type Props = {
+  /** Músicas gravadas desta tela (padrão: as marianas do terço). */
+  faixas?: Faixa[];
+  /** Onde guardar volume e escolha no aparelho. */
+  chave?: string;
+  titulo?: string;
+  rotuloMusicas?: string;
+  artista?: string;
+  /** Harmonia fixa da trilha da capela (sem isso, segue os mistérios do terço). */
+  modoCapela?: string;
+  descricaoCapela?: string;
+  /** Quem avisa o app da rádio que a música começou. */
+  origem?: string;
+  /** "reza" no terço, "lê" na Bíblia. */
+  verbo?: string;
+};
+
+export function TrilhaMariana({
+  faixas: FAIXAS = FAIXAS_MARIANAS,
+  chave: CHAVE = "cc-terco-trilha",
+  titulo = "Música para meditar",
+  rotuloMusicas = "Músicas marianas",
+  artista = "Terço digital · Rádio Conexão Católica",
+  modoCapela,
+  descricaoCapela,
+  origem = "terco",
+  verbo = "reza",
+}: Props = {}) {
   const [modo, setModo] = useState<Modo>("silencio");
   const [tocando, setTocando] = useState(false);
   const [carregando, setCarregando] = useState(false);
@@ -92,7 +118,8 @@ export function TrilhaMariana() {
   const [volume, setVolume] = useState(0.8);
   const [abaixar, setAbaixar] = useState(true);
   const [falando, setFalando] = useState(false);
-  const [misterio, setMisterio] = useState<string>("gozosos");
+  const [misterioDoTerco, setMisterio] = useState<string>("gozosos");
+  const misterio = modoCapela ?? misterioDoTerco;
   const [mini, setMini] = useState(false);
   const [lista, setLista] = useState(false);
 
@@ -106,24 +133,25 @@ export function TrilhaMariana() {
   // Preferências guardadas no aparelho
   useEffect(() => {
     const id = requestAnimationFrame(() => {
-      const p = lerPrefs();
+      const p = lerPrefs(CHAVE);
       if (typeof p.volume === "number") setVolume(p.volume);
       if (typeof p.abaixar === "boolean") setAbaixar(p.abaixar);
       if (p.modo === "marianas" || p.modo === "capela") setModo(p.modo);
     });
     return () => cancelAnimationFrame(id);
   }, []);
-  useEffect(() => gravarPrefs({ modo, volume, abaixar }), [modo, volume, abaixar]);
+  useEffect(() => gravarPrefs(CHAVE, { modo, volume, abaixar }), [CHAVE, modo, volume, abaixar]);
 
   // Onde a oração está (vem do terço digital): mistérios do dia para a trilha da capela
   useEffect(() => {
+    if (modoCapela) return;
     const ouvir = (e: Event) => {
       const d = (e as CustomEvent<Detalhe>).detail;
       setMisterio(d.tipo === "misericordia" ? "misericordia" : d.conjunto);
     };
     addEventListener("cc:terco", ouvir);
     return () => removeEventListener("cc:terco", ouvir);
-  }, []);
+  }, [modoCapela]);
   useEffect(() => capela.current?.mudarModo(misterio), [misterio]);
 
   /** Liga o áudio na primeira vez (precisa de um toque do usuário no celular). */
@@ -161,7 +189,8 @@ export function TrilhaMariana() {
     // A voz fala frase por frase, com pausas curtas de respiração: a música só volta depois de 1,5 s de silêncio
     let ultimaFala = 0;
     const t = setInterval(() => {
-      if (window.speechSynthesis?.speaking || document.documentElement.dataset.tercoVoz === "1") ultimaFala = Date.now();
+      const d = document.documentElement.dataset;
+      if (window.speechSynthesis?.speaking || d.tercoVoz === "1" || d.bibliaVoz === "1") ultimaFala = Date.now();
       setFalando(Date.now() - ultimaFala < 1500);
     }, 150);
     return () => clearInterval(t);
@@ -215,15 +244,15 @@ export function TrilhaMariana() {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: `${f.titulo} (${f.detalhe})`,
-          artist: "Terço digital · Rádio Conexão Católica",
+          artist: artista,
           artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
         });
       } catch {
         /* sem controles na tela de bloqueio */
       }
     }
-    avisarApp({ musica: true });
-  }, [tocando, modo, faixa]);
+    avisarApp(origem, { musica: true });
+  }, [tocando, modo, faixa, FAIXAS, artista, origem]);
 
   // O app pede para parar (ao voltar para o app ou ao tocar a rádio)
   useEffect(() => {
@@ -280,7 +309,11 @@ export function TrilhaMariana() {
   const nomeMisterio = NOMES[misterio] ?? "";
   const agoraTitulo = modo === "capela" ? "Trilha da capela" : modo === "marianas" ? f.titulo : "Em silêncio";
   const agoraDetalhe =
-    modo === "capela" ? `Gerada ao vivo no tom dos mistérios ${nomeMisterio}` : modo === "marianas" ? f.detalhe : "Escolha uma música para meditar";
+    modo === "capela"
+      ? (descricaoCapela ?? `Gerada ao vivo no tom dos mistérios ${nomeMisterio}`)
+      : modo === "marianas"
+        ? f.detalhe
+        : "Escolha uma música para meditar";
 
   const play = (grande = false) => (
     <button
@@ -305,15 +338,15 @@ export function TrilhaMariana() {
     <>
       <section ref={painel} className={`tm${ativo ? " tm-ativo" : ""}${falando && abaixar && ativo ? " tm-falando" : ""}`} aria-labelledby="tm-titulo">
         <header className="tm-cab">
-          <h2 id="tm-titulo">Música para meditar</h2>
-          <p>{abaixar ? "Abaixa sozinha quando a voz reza" : "Volume sempre igual"}</p>
+          <h2 id="tm-titulo">{titulo}</h2>
+          <p>{abaixar ? `Abaixa sozinha quando a voz ${verbo}` : "Volume sempre igual"}</p>
         </header>
 
         <div className="tm-modos" role="radiogroup" aria-label="O que tocar enquanto reza">
           {(
             [
               ["silencio", "Silêncio"],
-              ["marianas", "Músicas marianas"],
+              ["marianas", rotuloMusicas],
               ["capela", "Trilha da capela"],
             ] as const
           ).map(([m, nome]) => (
@@ -332,7 +365,7 @@ export function TrilhaMariana() {
           <div className="tm-info" aria-live="polite">
             <b>{agoraTitulo}</b>
             <span>{agoraDetalhe}</span>
-            {ativo && <em className="tm-resp">{falando && abaixar ? "A voz está rezando…" : "Respire com o anel"}</em>}
+            {ativo && <em className="tm-resp">{falando && abaixar ? (verbo === "reza" ? "A voz está rezando…" : "A voz está lendo…") : "Respire com o anel"}</em>}
           </div>
           {modo === "marianas" && (
             <button type="button" className="tm-prox" onClick={() => tocarFaixa((faixa + 1) % FAIXAS.length)} aria-label="Próxima música">
@@ -404,7 +437,7 @@ export function TrilhaMariana() {
           {play()}
           <p>
             <b>{agoraTitulo}</b>
-            <span>{modo === "capela" ? `Mistérios ${nomeMisterio}` : f.detalhe}</span>
+            <span>{modo === "capela" ? (descricaoCapela ?? `Mistérios ${nomeMisterio}`) : f.detalhe}</span>
           </p>
           <button type="button" className="tm-mini-ir" onClick={() => painel.current?.scrollIntoView({ behavior: "smooth", block: "center" })}>
             Trocar

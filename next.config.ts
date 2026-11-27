@@ -60,6 +60,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
       },
       { source: "/terco/voz/:arquivo*", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },
+      { source: "/biblia/voz/:arquivo*", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },
       {
         // O site da rádio (radio.conexaocatolica.com) usa os mesmos cards do topo e lê estas APIs públicas, só de leitura.
         source: "/api/:rota(local|cidade|transporte|transito|liturgia|fluxo|aeroportos|rodoviarias|programacao)",

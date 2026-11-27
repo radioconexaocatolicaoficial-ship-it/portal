@@ -390,3 +390,12 @@ h1,h2,h3{font-family:Nunito,sans-serif;line-height:1.1;letter-spacing:-.01em}
 @keyframes girar{to{transform:rotate(360deg)}}
 .terco-topo b{flex:1}
 .terco-portal{flex:none;padding:7px 14px;border-radius:999px;background:#fff;color:#0b2668;font:900 .8rem Nunito}
+
+/* Bíblia: cartão largo abaixo dos 4 atalhos (abre /biblia/app em tela cheia, como o terço) */
+.biblia-cartao{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px 12px 12px;border-radius:20px;color:#fff;background:linear-gradient(135deg,rgba(255,198,26,.16),rgba(29,79,216,.22)) !important;border:1px solid rgba(255,198,26,.35) !important}
+.biblia-cartao i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ffd24d,#f5a400)}
+.biblia-cartao i svg{width:24px;height:24px;fill:none;stroke:#0b2668;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.biblia-cartao span{flex:1;min-width:0;display:grid;gap:2px;text-align:left}
+.biblia-cartao b{font:900 1rem Nunito}
+.biblia-cartao small{font-size:.76rem;line-height:1.3;opacity:.82}
+.biblia-cartao em{flex:none;font-style:normal;font:900 1.5rem/1 Nunito;color:#ffc61a}

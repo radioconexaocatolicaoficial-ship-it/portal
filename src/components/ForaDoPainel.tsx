@@ -2,8 +2,8 @@
 
 import { usePathname } from "next/navigation";
 
-/** Telas sem cabeçalho, rodapé e players do portal: o painel admin e o terço que abre dentro do app. */
-const semMoldura = (p: string | null) => !!p && (p.startsWith("/admin") || p === "/terco/app");
+/** Telas sem cabeçalho, rodapé e players do portal: o painel admin, o terço e a Bíblia (telas de app). */
+const semMoldura = (p: string | null) => !!p && (p.startsWith("/admin") || p === "/terco/app" || p === "/biblia/app");
 
 /** Partes do site (cabeçalho, rodapé, players) que não aparecem no painel admin nem nas telas do app. */
 export function ForaDoPainel({ children }: { children: React.ReactNode }) {
