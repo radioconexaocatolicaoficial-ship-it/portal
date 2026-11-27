@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { esperarVozes, vozDoAparelho } from "@/components/biblia/app/voz";
 import { MISTERIOS, ORACAO, conjuntoDoDia, passosDaMisericordia, passosDoTerco, type Passo } from "@/components/formacao/devocionario/oracoes";
 import { hojeEmSaoPaulo } from "@/components/musicas/festas";
 import { usePlayer } from "@/components/player/PlayerProvider";
@@ -90,28 +91,12 @@ const vibrar = (ms: number | number[]) => {
 };
 
 /** Vozes em português do aparelho, das mais naturais (neurais, "online", aprimoradas) para as mais robóticas. */
-function vozesPt() {
-  const vozes = window.speechSynthesis?.getVoices() ?? [];
-  const nota = (v: SpeechSynthesisVoice) => {
-    let n = /pt[-_]BR/i.test(v.lang) ? 40 : /^pt/i.test(v.lang) ? 10 : -100;
-    if (/natural|neural|online/i.test(v.name)) n += 50; // vozes neurais (Edge, Windows 11)
-    if (/premium|enhanced|aprimorad|melhorad/i.test(v.name)) n += 40; // vozes aprimoradas (iPhone, Mac)
-    if (/google/i.test(v.name)) n += 30; // Chrome e Android
-    if (/francisca|thalita|luciana|antonio|camila|vitoria|helo|fernanda/i.test(v.name)) n += 10;
-    if (/compact|espeak|robot/i.test(v.name)) n -= 30;
-    return n;
-  };
-  return vozes.filter((v) => nota(v) > 0).sort((a, b) => nota(b) - nota(a));
-}
-/** A voz do aparelho mais natural em português do Brasil (reserva para as orações ainda não gravadas). */
-function vozPt() {
-  const lista = vozesPt();
-  return lista.find((v) => /pt[-_]BR/i.test(v.lang)) ?? lista[0] ?? null;
-}
+/** O terço inteiro na mesma voz feminina (a mesma das orações gravadas), sempre no mesmo tom. */
+const vozFeminina = () => vozDoAparelho("feminina");
 
 /**
  * Fala como uma pessoa reza: frase por frase, com pausas de respiração nas vírgulas e nos pontos
- * e pequenas variações de ritmo e tom (a voz do aparelho falando tudo de uma vez soa robótica).
+ * sempre na mesma voz feminina e no mesmo tom (a voz do aparelho falando tudo de uma vez soa robótica).
  */
 function falarComoGente(texto: string, velocidade: number, aoTerminar: () => void) {
   const voz = window.speechSynthesis;
@@ -129,23 +114,29 @@ function falarComoGente(texto: string, velocidade: number, aoTerminar: () => voi
   let k = 0;
   let parado = false;
   let espera: number | undefined;
-  const v = vozPt();
+  let { voz: v, tom } = vozFeminina();
   const proxima = () => {
     if (parado) return;
     if (k >= frases.length) return aoTerminar();
     const { t, pausa } = frases[k++];
     const fala = new SpeechSynthesisUtterance(t);
-    fala.lang = "pt-BR";
+    fala.lang = v?.lang ?? "pt-BR";
     if (v) fala.voice = v;
-    fala.rate = velocidade * (0.97 + Math.random() * 0.05);
-    fala.pitch = 1 + (Math.random() * 0.06 - 0.03);
+    fala.rate = velocidade;
+    fala.pitch = tom;
     fala.onend = () => {
       espera = window.setTimeout(proxima, pausa / velocidade);
     };
     voz.speak(fala);
   };
   voz.cancel();
-  proxima();
+  // Só começa quando a voz feminina estiver pronta (senão o navegador usaria a voz padrão, às vezes masculina)
+  if (v) proxima();
+  else
+    void esperarVozes().then(() => {
+      ({ voz: v, tom } = vozFeminina());
+      proxima();
+    });
   return () => {
     parado = true;
     window.clearTimeout(espera);

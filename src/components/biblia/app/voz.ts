@@ -31,13 +31,37 @@ const generoDaVoz = (v: SpeechSynthesisVoice): Genero | null => (FEMININAS.test(
 const nota = (v: SpeechSynthesisVoice) =>
   (/pt[-_]br/i.test(v.lang) ? 4 : 0) + (/natural|neural|online|premium|enhanced|aprimorad/i.test(v.name) ? 3 : 0) + (/google|microsoft/i.test(v.name) ? 1 : 0);
 
-/** A melhor voz em português do gênero pedido; sem uma, outra voz em português com o tom ajustado. */
+/**
+ * A voz do aparelho para o gênero pedido. A escolha fica guardada: a mesma voz, no mesmo tom,
+ * do começo ao fim (nunca troca de voz no meio do terço ou do capítulo).
+ */
+const escolhidas: Partial<Record<Genero, { voz: SpeechSynthesisVoice | null; tom: number }>> = {};
 export function vozDoAparelho(genero: Genero): { voz: SpeechSynthesisVoice | null; tom: number } {
+  const ja = escolhidas[genero];
+  if (ja) return ja;
   const todas = (window.speechSynthesis?.getVoices() ?? []).filter((v) => /^pt/i.test(v.lang));
+  if (!todas.length) return { voz: null, tom: 1 }; // as vozes ainda não carregaram: não guarda nada
   const certas = todas.filter((v) => generoDaVoz(v) === genero).sort((a, b) => nota(b) - nota(a));
-  if (certas[0]) return { voz: certas[0], tom: 1 };
-  const outra = [...todas].sort((a, b) => nota(b) - nota(a))[0] ?? null;
-  return { voz: outra, tom: genero === "masculina" ? 0.78 : 1.1 };
+  // Sem voz do gênero pedido no aparelho: uma voz que não seja do outro gênero, com o tom ajustado
+  const neutra = todas.filter((v) => generoDaVoz(v) === null).sort((a, b) => nota(b) - nota(a))[0];
+  const outra = [...todas].sort((a, b) => nota(b) - nota(a))[0];
+  const r = certas[0] ? { voz: certas[0], tom: 1 } : { voz: neutra ?? outra ?? null, tom: genero === "masculina" ? 0.8 : neutra ? 1 : 1.25 };
+  escolhidas[genero] = r;
+  return r;
+}
+
+/** Espera as vozes do aparelho carregarem (no Chrome elas chegam depois), até 1,5 s. */
+export function esperarVozes(): Promise<void> {
+  const s = window.speechSynthesis;
+  if (!s || s.getVoices().length) return Promise.resolve();
+  return new Promise((ok) => {
+    const fim = () => {
+      s.removeEventListener("voiceschanged", fim);
+      ok();
+    };
+    s.addEventListener("voiceschanged", fim);
+    window.setTimeout(fim, 1500);
+  });
 }
 
 const marcar = (on: boolean) => {
@@ -81,6 +105,9 @@ export function lerCapitulo(o: Leitura): () => void {
   const desde = o.desde ?? 1;
 
   const pelaVozDoAparelho = (inicio: number, anunciar: boolean) => {
+    void esperarVozes().then(() => !parado && vozDoAparelhoLer(inicio, anunciar));
+  };
+  const vozDoAparelhoLer = (inicio: number, anunciar: boolean) => {
     const sintese = window.speechSynthesis;
     const lista = o.versos.filter(([n]) => n >= inicio);
     if (!sintese || !lista.length) {
