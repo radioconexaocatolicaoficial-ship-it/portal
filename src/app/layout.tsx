@@ -81,8 +81,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Header editorias={EDITORIAS.map(({ slug, name, color }) => ({ slug, name, color }))} liturgyLabel={label} />
           </ForaDoPainel>
           <div id="conteudo">{children}</div>
-          <BannerNasPaginas />
           <ForaDoPainel>
+            <BannerNasPaginas />
             <Footer />
             <PlayerBar />
             <PlayerFixo />

@@ -316,7 +316,8 @@ h4,
     font-size: 0.85rem;
   }
 }
-@media (width < 23.5rem) {
+/* Celulares: a lupa sai do topo (a busca fica no menu) para caber o botão do app */
+@media (width < 27.5rem) {
   .nd-tools > a.nd-icone {
     display: none;
   }
@@ -1268,3 +1269,96 @@ dialog.nd-menu .nd-menu-ferramentas > .a11y-panel {
   }
 }
 
+
+/* Botão "App" ao lado do "Ouvir ao vivo": só no celular (instala ou abre o app da rádio) */
+.nd-app-btn {
+  display: none;
+}
+@media (width < 48rem) {
+  .nd-app-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 46px;
+    height: 42px;
+    border-radius: 14px;
+    color: #fff;
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 198 26 / 0.55);
+    font: 900 0.62rem/1 var(--font-nunito), Nunito, sans-serif;
+    letter-spacing: 0.02em;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .nd-app-btn svg {
+    width: 20px;
+    height: 20px;
+    color: var(--ouro, #ffc61a);
+  }
+  .nd-app-btn:active {
+    transform: scale(0.95);
+  }
+  .nd-top .nd-live-btn {
+    margin-left: 2px;
+  }
+}
+/* Celulares (até ~415px): marca, "App" e "Ouvir ao vivo" um pouco mais compactos para caber sem rolar para o lado */
+@media (width < 26rem) {
+  .nd-top-in {
+    gap: 6px;
+  }
+  .nd-brand img {
+    height: 34px;
+  }
+  .nd-tools {
+    gap: 3px;
+  }
+  .nd-app-btn {
+    width: 40px;
+  }
+  .nd-top .nd-live-btn {
+    padding: 0 11px;
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+  .nd-top .nd-menu-btn {
+    width: 40px;
+  }
+}
+
+/* Busca dentro do menu lateral (fundo branco, ícone azul) */
+.nd-mn-busca {
+  display: none;
+}
+@media (width < 27.5rem) {
+  .nd-mn-busca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 0.8rem;
+    padding: 0 14px;
+    height: 48px;
+    border-radius: 14px;
+    background: #f1f5fd;
+    border: 1px solid #d9e3f7;
+    color: #1d4fd8;
+  }
+  .nd-mn-busca:focus-within {
+    border-color: #1d4fd8;
+    box-shadow: 0 0 0 3px rgb(29 79 216 / 0.15);
+  }
+  .nd-mn-busca input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: #0b2668;
+    font: 700 0.95rem var(--font-nunito), Nunito, sans-serif;
+  }
+  .nd-mn-busca input::placeholder {
+    color: #6b7fa8;
+  }
+}

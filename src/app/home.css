@@ -2037,3 +2037,7 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
   main.nd-home .nd-hero-pg + section.sec{padding-top:36px}
   .cel-central{margin:20px 12px 0}
 }
+
+/* Terço digital aberto dentro do app (/terco/app): tela cheia, fundo do app, sem molduras */
+.nd-home.terco-app{min-height:100dvh;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 20px);background:#061a4a}
+.nd-home.terco-app .tdg{padding:16px;border-radius:24px;background:linear-gradient(160deg,#0d2c78,#071d52);border-color:rgba(255,255,255,.12)}

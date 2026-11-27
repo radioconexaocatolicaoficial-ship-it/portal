@@ -7,6 +7,7 @@ import { useRef } from "react";
 import { A11yButton, ThemeToggle } from "./a11y/Acessibilidade";
 import { SearchIcon } from "./icons";
 import { usePlayer } from "./player/PlayerProvider";
+import { pedirInstalacao, useAppInstalado } from "./app/instalar";
 import { REDES } from "./redes";
 import { editoriaHref } from "@/lib/rotas";
 
@@ -98,6 +99,33 @@ export function OuvirAoVivo({ className = "" }: { className?: string }) {
 }
 
 /**
+ * Botão do app ao lado do "Ouvir ao vivo" (só no celular): sem o app, instala ou mostra o guia;
+ * com o app instalado, abre a rádio.
+ */
+function BotaoApp() {
+  const instalado = useAppInstalado();
+  return (
+    <a
+      className="nd-app-btn"
+      href={instalado ? "/app" : "/app#instalar"}
+      aria-label={instalado ? "Abrir o app da rádio" : "Baixar o app da rádio"}
+      onClick={(e) => {
+        if (instalado) return;
+        e.preventDefault();
+        void pedirInstalacao();
+      }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="6" y="2.5" width="12" height="19" rx="2.6" />
+        <path d="M10.5 18.5h3" />
+        {instalado ? <path d="M9.5 9.5l5 2.5-5 2.5z" fill="currentColor" /> : <path d="M12 7v6.5M9.3 10.8 12 13.5l2.7-2.7" />}
+      </svg>
+      <span>App</span>
+    </a>
+  );
+}
+
+/**
  * Menu lateral (celular e tablet), minimalista: as seções em lista, e as que têm páginas internas
  * abrem e fecham numa seta (todas começam fechadas).
  */
@@ -132,6 +160,12 @@ function Menu({ editorias }: { editorias: NavEditoria[] }) {
           </div>
 
           <OuvirAoVivo className="mt-5 w-full justify-center" />
+
+          {/* Busca no menu: no celular a lupa do topo dá lugar ao botão do app */}
+          <form action="/busca" role="search" className="nd-mn-busca">
+            <SearchIcon className="size-5" />
+            <input type="search" name="q" placeholder="Buscar no portal" aria-label="Buscar no portal" enterKeyHint="search" />
+          </form>
 
           <nav aria-label="Páginas" className="nd-menu-nav">
             <ul>
@@ -264,6 +298,7 @@ export function Header({ editorias }: { editorias: NavEditoria[]; liturgyLabel?:
           <span className="nd-so-largo">
             <A11yButton compact className="nd-icone" />
           </span>
+          <BotaoApp />
           <OuvirAoVivo />
           <Menu editorias={editorias} />
         </div>

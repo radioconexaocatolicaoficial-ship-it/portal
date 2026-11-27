@@ -2,9 +2,12 @@
 
 import { usePathname } from "next/navigation";
 
-/** Partes do site (cabeçalho, rodapé, players) que não aparecem nas páginas do painel admin. */
+/** Telas sem cabeçalho, rodapé e players do portal: o painel admin e o terço que abre dentro do app. */
+const semMoldura = (p: string | null) => !!p && (p.startsWith("/admin") || p === "/terco/app");
+
+/** Partes do site (cabeçalho, rodapé, players) que não aparecem no painel admin nem nas telas do app. */
 export function ForaDoPainel({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (pathname?.startsWith("/admin")) return null;
+  if (semMoldura(pathname)) return null;
   return <>{children}</>;
 }
