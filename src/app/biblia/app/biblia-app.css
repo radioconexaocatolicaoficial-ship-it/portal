@@ -290,6 +290,9 @@
   .ba-lado-continuar { display: grid; gap: 2px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 198, 26, 0.1); border: 1px solid rgba(255, 198, 26, 0.3); color: #fff; text-align: left; }
   .ba-lado-continuar small { font: 800 0.72rem var(--font-nunito), Nunito, sans-serif; color: var(--ba-ouro); }
   .ba-lado-continuar b { font: 700 1rem var(--font-serifa), Georgia, serif; }
+  .ba-lado-portal { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border-radius: 999px; background: linear-gradient(135deg, #ffd24d, #f5a400); color: #0b2668; font: 900 0.92rem var(--font-nunito), Nunito, sans-serif; text-decoration: none; }
+  .ba-lado-portal svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ba-lado-portal:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   .ba-topo { padding: 34px 6px 24px; text-align: left; }
   .ba-topo .ta-frase { margin-left: 0; }
   .ba-estantes { grid-template-columns: repeat(2, minmax(0, 1fr)); }

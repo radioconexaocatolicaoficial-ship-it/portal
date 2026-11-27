@@ -7,6 +7,8 @@ export type AbaFormacao = {
   id: string;
   /** Endereço próprio da aba (ex.: /bibliacatolica): vira o endereço ao abrir a aba. */
   rota?: string;
+  /** A aba é um atalho para outra página (ex.: a Bíblia abre o app da Bíblia). */
+  link?: string;
   rotulo: string;
   /** Frase curta do card. */
   descricao: string;
@@ -69,6 +71,10 @@ export function FormacaoAbas({ abas, inicial }: { abas: AbaFormacao[]; inicial?:
   }, [hash]);
 
   const abrir = (a: AbaFormacao) => {
+    if (a.link) {
+      window.location.href = a.link;
+      return;
+    }
     if (a.rota) {
       if (a.id !== ativa.id || hash) history.pushState(null, "", a.rota);
       window.dispatchEvent(new Event(EVENTO));
@@ -87,7 +93,7 @@ export function FormacaoAbas({ abas, inicial }: { abas: AbaFormacao[]; inicial?:
     e.preventDefault();
     const n = (destino + abas.length) % abas.length;
     botoes.current[n]?.focus();
-    abrir(abas[n]);
+    if (!abas[n].link) abrir(abas[n]);
   };
 
   return (

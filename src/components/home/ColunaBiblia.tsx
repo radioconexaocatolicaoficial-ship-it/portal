@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
-import { BibliaModal } from "@/components/biblia/BibliaModal";
 import { useUltimaLeitura } from "@/components/biblia/leitor/estado";
 
 /** Atalhos do card: cada um abre o app da Bíblia direto na aba certa. */
@@ -16,7 +14,6 @@ const ATALHOS = [
 /** Coluna da direita de Conexão Santos: o card da Bíblia, que leva ao app da Bíblia (celular, tablet e computador). */
 export function ColunaBiblia() {
   const ultima = useUltimaLeitura();
-  const [leitura, setLeitura] = useState<{ livro: string; cap: number } | null>(null);
 
   return (
     <div className="conexao-biblia">
@@ -56,12 +53,13 @@ export function ColunaBiblia() {
             ))}
           </ul>
           {ultima && (
-            <button type="button" className="bh-continuar" onClick={() => setLeitura({ livro: ultima.livro.slug, cap: ultima.cap })}>
+            <a href="/biblia/app#continuar" className="bh-continuar">
               <small>Continuar lendo</small>
               <b>
                 {ultima.livro.nome} {ultima.cap}
+                {ultima.verso > 1 ? `,${ultima.verso}` : ""}
               </b>
-            </button>
+            </a>
           )}
           <p className="bh-telas">No celular, no tablet e no computador.</p>
         </div>
@@ -70,7 +68,6 @@ export function ColunaBiblia() {
           <footer>Salmo 118,105</footer>
         </blockquote>
       </section>
-      {leitura && <BibliaModal livroInicial={leitura.livro} capInicial={leitura.cap} modoInicial="texto" onClose={() => setLeitura(null)} />}
     </div>
   );
 }

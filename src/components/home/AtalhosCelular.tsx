@@ -18,7 +18,7 @@ function sugestaoDaHora(h: number, dow: number): Sugestao {
 const ATALHOS: { href: string; nome: string; icone: string; cor: string }[] = [
   { href: "/terco", nome: "Terço", cor: "#c98a00", icone: "M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM12 11v6M9.5 14h5M12 17v4" },
   { href: "/liturgia", nome: "Liturgia", cor: "#1aa65a", icone: "M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM8 8h6M8 12h6" },
-  { href: "/biblia", nome: "Bíblia", cor: "#8a5a2b", icone: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" },
+  { href: "/biblia/app", nome: "Bíblia", cor: "#8a5a2b", icone: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" },
   { href: "/missas", nome: "Missas", cor: "#e2463b", icone: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5" },
   { href: "/eventos", nome: "Eventos", cor: "#0b8fa3", icone: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
   { href: "/musicos", nome: "Músicas", cor: "#f5a400", icone: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },

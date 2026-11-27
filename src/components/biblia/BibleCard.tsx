@@ -1,36 +1,21 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import LIVROS from "@/lib/biblia-livros.json";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
+import { useUltimaLeitura } from "@/components/biblia/leitor/estado";
 
-type Livro = { slug: string; nome: string; abrev: string; testamento: "AT" | "NT"; capitulos: number };
-const livros = LIVROS as Livro[];
+const ATALHOS = [
+  { aba: "biblia", nome: "Ler" },
+  { aba: "ouvir", nome: "Ouvir" },
+  { aba: "catecismo", nome: "Catecismo" },
+  { aba: "documentos", nome: "Documentos" },
+];
 
 /**
- * Card da Bíblia (mesmo formato do site da rádio): escolhe livro e capítulo e abre a leitura.
+ * Card da Bíblia (mesmo formato do site da rádio): leva ao app da Bíblia.
  * Salmo na numeração da Ave-Maria: Sl 118,105 (= 119,105 na numeração hebraica).
  */
-export function BibleCard({
-  className = "",
-  aoLer,
-}: {
-  className?: string;
-  /** Quando informado, a leitura abre aqui mesmo, sem trocar de página. */
-  aoLer?: (livro: string, cap: number, modo: "texto" | "livro") => void;
-}) {
-  const router = useRouter();
-  const [livro, setLivro] = useState("");
-  const [cap, setCap] = useState("");
-  const atual = livros.find((l) => l.slug === livro);
-
-  const ler = (modo: "texto" | "livro") => {
-    if (!livro) return;
-    if (aoLer) aoLer(livro, Number(cap || 1), modo);
-    else router.push(`/biblia?l=${livro}&c=${cap || 1}`);
-  };
-
+export function BibleCard({ className = "" }: { className?: string }) {
+  const ultima = useUltimaLeitura();
   return (
     <section aria-label="Bíblia Sagrada" className={`bible-card ${className}`}>
       <div className="relative p-5">
@@ -42,43 +27,20 @@ export function BibleCard({
         <OuvirSecao />
         <p className="mt-1 text-sm italic text-white/75">Tradução Ave-Maria, Bíblia católica</p>
 
-        <label className="mt-4 block">
-          <span className="sr-only">Livro</span>
-          <select
-            value={livro}
-            onChange={(e) => {
-              setLivro(e.target.value);
-              setCap("");
-            }}
-            className="bible-card-field"
-          >
-            <option value="">Selecione o livro</option>
-            <optgroup label="Antigo Testamento">
-              {livros.filter((l) => l.testamento === "AT").map((l) => (
-                <option key={l.slug} value={l.slug}>{l.nome}</option>
-              ))}
-            </optgroup>
-            <optgroup label="Novo Testamento">
-              {livros.filter((l) => l.testamento === "NT").map((l) => (
-                <option key={l.slug} value={l.slug}>{l.nome}</option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        <label className="mt-2 block">
-          <span className="sr-only">Capítulo</span>
-          <select value={cap} onChange={(e) => setCap(e.target.value)} disabled={!atual} className="bible-card-field">
-            <option value="">Capítulo</option>
-            {atual && Array.from({ length: atual.capitulos }, (_, i) => <option key={i + 1} value={i + 1}>Capítulo {i + 1}</option>)}
-          </select>
-        </label>
-        <button type="button" onClick={() => ler("texto")} disabled={!livro} className="mt-3 w-full rounded-xl bg-[var(--ouro)] py-3 font-bold text-[var(--noite)] disabled:opacity-50">
-          Ler capítulo
-        </button>
-        {aoLer && (
-          <button type="button" onClick={() => ler("livro")} disabled={!livro} className="mt-2 w-full rounded-xl border border-white/40 bg-white/10 py-3 font-bold text-white disabled:opacity-50">
-            Ler como livro
-          </button>
+        <a href="/biblia/app" className="mt-4 block w-full rounded-xl bg-[var(--ouro)] py-3 text-center font-bold text-[var(--noite)]">
+          Abrir o app da Bíblia
+        </a>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {ATALHOS.map((a) => (
+            <a key={a.aba} href={`/biblia/app#${a.aba}`} className="rounded-xl border border-white/30 bg-white/10 py-2.5 text-center text-sm font-bold text-white">
+              {a.nome}
+            </a>
+          ))}
+        </div>
+        {ultima && (
+          <a href="/biblia/app#continuar" className="mt-2 block text-center text-sm font-bold text-white/85 underline underline-offset-4">
+            Continuar de {ultima.livro.nome} {ultima.cap}
+          </a>
         )}
       </div>
 

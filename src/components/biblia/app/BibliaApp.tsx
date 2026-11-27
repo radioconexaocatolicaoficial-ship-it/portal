@@ -112,6 +112,7 @@ const Icone = ({ d }: { d: string }) => (
 export function BibliaApp() {
   const [aba, setAba] = useState<Aba>("biblia");
   const [solto, setSolto] = useState(false);
+  const [pedido, setPedido] = useState(false);
   const conteudo = useRef<HTMLDivElement>(null);
   const ultima = useUltimaLeitura();
 
@@ -120,6 +121,7 @@ export function BibliaApp() {
     const ler = () => {
       const h = location.hash.slice(1) as Aba;
       if (ABAS.some((a) => a.id === h)) setAba(h);
+      if ((h as string) === "continuar") setPedido(true);
     };
     const id = requestAnimationFrame(() => {
       setSolto(window.top === window.self);
@@ -149,6 +151,22 @@ export function BibliaApp() {
     if (ultima.modo === "ouvir") irPara("ouvir");
     else abrirBiblia(ultima.livro.slug, ultima.cap, ultima.verso > 1 ? ultima.verso : null);
   };
+
+  // Vindo do portal por "Continuar lendo" (/biblia/app#continuar): já abre onde a pessoa parou
+  useEffect(() => {
+    if (!pedido || !ultima) return;
+    const id = requestAnimationFrame(() => {
+      setPedido(false);
+      if (ultima.modo === "ouvir") irPara("ouvir");
+      else {
+        setAviso(false);
+        history.replaceState(null, "", "#biblia");
+        abrirBiblia(ultima.livro.slug, ultima.cap, ultima.verso > 1 ? ultima.verso : null);
+      }
+    });
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pedido, ultima?.livro.slug, ultima?.cap]);
 
   return (
     <div className="ba">
@@ -183,6 +201,10 @@ export function BibliaApp() {
               </button>
             ))}
           </nav>
+          <a href="/" target="_top" className="ba-lado-portal">
+            <Icone d="M15 5l-7 7 7 7" />
+            Voltar ao portal
+          </a>
           {ultima && (
             <button type="button" className="ba-lado-continuar" onClick={retomar}>
               <small>{ultima.modo === "ouvir" ? "Continuar ouvindo" : "Continuar lendo"}</small>

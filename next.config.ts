@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
       { source: "/espaco-liturgico", destination: "/liturgia", permanent: true },
       // Aba Espaço do Músico da Formação: a grafia com acento leva ao endereço sem acento
       { source: "/forma%C3%A7%C3%A3omusicos", destination: "/formacaomusicos", permanent: true },
+      // Toda entrada da Bíblia no portal vai para o app da Bíblia (ler, ouvir, Catecismo, documentos)
+      { source: "/biblia", destination: "/biblia/app", permanent: false },
+      { source: "/bibliacatolica", destination: "/biblia/app", permanent: false },
     ];
   },
   // App (PWA) do modelo em /app: página estática em public/app, com os dados do portal via /api/app.

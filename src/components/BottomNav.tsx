@@ -47,7 +47,7 @@ export function BottomNav() {
         </span>
         <span>{STATIONS[station].short}</span>
       </button>
-      <Tab href="/biblia" label="Bíblia" d={I.bible} active={path.startsWith("/biblia")} />
+      <Tab href="/biblia/app" label="Bíblia" d={I.bible} active={path.startsWith("/biblia")} />
       <Tab href="/radio" label="Rádios" d={I.radio} active={path.startsWith("/radio")} />
     </nav>
   );

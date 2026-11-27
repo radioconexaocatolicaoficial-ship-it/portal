@@ -148,6 +148,7 @@ export async function PaginaFormacao({ aba }: { aba?: AbaId } = {}) {
           {
             id: "biblia",
             rota: ROTAS_FORMACAO["biblia"],
+            link: "/biblia/app",
             rotulo: "Bíblia",
             descricao: "Os 73 livros para ler, ouvir e compartilhar",
             d: ICONES.biblia,

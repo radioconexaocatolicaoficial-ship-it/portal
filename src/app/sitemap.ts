@@ -17,7 +17,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/radio/sao-paulo"), changeFrequency: "daily", priority: 0.9 },
     { url: url("/liturgia"), changeFrequency: "daily", priority: 0.8 },
     { url: url("/podcasts"), changeFrequency: "daily", priority: 0.7 },
-    { url: url("/biblia"), changeFrequency: "monthly", priority: 0.8 },
     { url: url("/biblia/app"), changeFrequency: "monthly", priority: 0.8 },
     { url: url("/loja"), changeFrequency: "weekly", priority: 0.7 },
     { url: url("/dioceses"), changeFrequency: "daily", priority: 0.8 },
@@ -26,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/catequese"), changeFrequency: "weekly", priority: 0.7 },
     { url: url("/pastorais"), changeFrequency: "weekly", priority: 0.7 },
     { url: url("/formacao"), changeFrequency: "weekly", priority: 0.7 },
-    ...["/liturgiadiaria", "/bibliacatolica", "/missascatedrais", "/formacaomusicos"].map((p) => ({ url: url(p), changeFrequency: "daily" as const, priority: 0.7 })),
+    ...["/liturgiadiaria", "/missascatedrais", "/formacaomusicos"].map((p) => ({ url: url(p), changeFrequency: "daily" as const, priority: 0.7 })),
     { url: url("/terco"), changeFrequency: "daily", priority: 0.8 },
     ] as MetadataRoute.Sitemap
   ).map((e) => ({ ...e, lastModified: agora }));

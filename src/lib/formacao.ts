@@ -9,5 +9,5 @@ export const FORMACAO: ItemFormacao[] = [
   { t: "Missas", d: "Horários de missas nas paróquias perto de você.", u: "/missas", c: "#e2463b", ic: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5" },
   { t: "Pastorais", d: "Encontre sua pastoral e sirva na sua comunidade.", u: "/pastorais", c: "#0b8fa3", ic: "M9 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.2c3 .2 6 1.8 6 5.8M17 5.5a2.5 2.5 0 1 1 0 5" },
   { t: "Espaço Litúrgico", d: "Calendário litúrgico, cores e festas do ano.", u: "/liturgia", c: "#0a2a6e", ic: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M12 13v5M9.5 15.5h5" },
-  { t: "Bíblia Sagrada", d: "Os 73 livros para ler e buscar passagens.", u: "/biblia", c: "#8a5a2b", ic: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" },
+  { t: "Bíblia Sagrada", d: "Os 73 livros para ler e buscar passagens.", u: "/biblia/app", c: "#8a5a2b", ic: "M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M11.5 7v6M9 9.5h5" },
 ];
