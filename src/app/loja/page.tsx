@@ -5,6 +5,7 @@ import { PaginaHero } from "@/components/PaginaHero";
 import { MascotAvatar } from "@/components/Mascot";
 import { SITE } from "@/lib/site";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
+import "./loja.css";
 
 export const metadata: Metadata = metaDe("/loja");
 
@@ -14,7 +15,7 @@ export default function LojaPage() {
       <PaginaHero
         selo="Loja oficial"
         titulo="Loja da Rádio Conexão Católica"
-        intro="Terços, livros e produtos oficiais da rádio. Monte seu pedido aqui e finalize pelo WhatsApp: cada compra ajuda a manter a evangelização no ar."
+        intro="Terços, livros e produtos oficiais da rádio. Escolha, pague com Pix, cartão ou combine pelo WhatsApp: cada compra ajuda a manter a evangelização no ar."
       />
 
       <div className="max-w-site">
