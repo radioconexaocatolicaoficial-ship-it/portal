@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/*
+ * Fontes: valor garantido das variáveis. Se a classe que a next/font põe no <html> não bater com o CSS
+ * publicado (aconteceu na Hostinger), sem isto toda regra "font: … var(--font-nunito)" é descartada
+ * e o texto cai para o tamanho do corpo (menu inferior e botões gigantes no celular).
+ */
+:root {
+  --font-nunito: "Nunito", "Nunito Fallback", system-ui, sans-serif;
+  --font-inter: "Inter", "Inter Fallback", system-ui, sans-serif;
+  --font-serifa: "Source Serif 4", "Source Serif 4 Fallback", Georgia, serif;
+}
+
 :root {
   /* Paleta oficial da Rádio Conexão Católica */
   --manto: #123c9c; /* Azul escuro: cor principal */
