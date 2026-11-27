@@ -1387,3 +1387,11 @@ dialog.nd-menu .nd-mn-app:active {
   transform: scale(0.98);
   background: #eef3fd;
 }
+
+/* "Ouvir rádio": ícone de play quando parado (o equalizador aparece só tocando) */
+.nd-live-play {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}

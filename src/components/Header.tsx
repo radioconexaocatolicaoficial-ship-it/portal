@@ -75,7 +75,7 @@ function Icone({ d, className = "" }: { d: string; className?: string }) {
   );
 }
 
-/** Botão dourado "Ouvir ao vivo" com o equalizador, igual ao do modelo. */
+/** Botão dourado "Ouvir rádio": play parado, equalizador tocando. */
 export function OuvirAoVivo({ className = "" }: { className?: string }) {
   const { toggle, isPlaying, isCurrent, status, live } = usePlayer();
   const tocando = isPlaying(live);
@@ -87,13 +87,19 @@ export function OuvirAoVivo({ className = "" }: { className?: string }) {
       className={`nd-live-btn ${tocando ? "is-playing" : ""} ${className}`}
       aria-pressed={tocando}
     >
-      <span className="nd-eq" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
-      <span>{carregando ? "Conectando…" : tocando ? "Tocando" : "Ouvir ao vivo"}</span>
+      {tocando ? (
+        <span className="nd-eq" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      ) : (
+        <svg className="nd-live-play" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5.5v13l10.5-6.5z" />
+        </svg>
+      )}
+      <span>{carregando ? "Conectando…" : tocando ? "Tocando" : "Ouvir rádio"}</span>
     </button>
   );
 }
