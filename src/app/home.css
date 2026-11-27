@@ -2233,3 +2233,16 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
 .bl-musica .tm{margin:0}
 .bl-musica-ok{display:block;width:100%;min-height:42px;margin-top:10px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffd24d,#f5a400);color:#0b2668;font:900 .92rem var(--font-nunito),Nunito,sans-serif;cursor:pointer}
 .bl-icone.on{background:linear-gradient(135deg,#ffd24d,#f5a400);color:#0b2668}
+
+/* Marcações do leitor da Bíblia */
+.bl-verso.m-amarelo{background:rgba(255,206,40,.42)}
+.bl-verso.m-verde{background:rgba(90,200,120,.36)}
+.bl-verso.m-azul{background:rgba(80,150,255,.34)}
+.bl-verso.m-rosa{background:rgba(255,120,170,.34)}
+.bl-verso[class*=" m-"].on{outline:2px solid var(--bl-cor);outline-offset:1px}
+.bl-marcar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 12px}
+.bl-marcar>span{font:800 .82rem var(--font-nunito),Nunito,sans-serif;color:#c9d6f5}
+.bl-cor{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.75);cursor:pointer}
+.bl-cor.m-amarelo{background:#ffce28}.bl-cor.m-verde{background:#5ac878}.bl-cor.m-azul{background:#5096ff}.bl-cor.m-rosa{background:#ff78aa}
+.bl-cor:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bl-desmarcar{margin-left:auto;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font:800 .8rem var(--font-nunito),Nunito,sans-serif;cursor:pointer}

@@ -76,3 +76,77 @@ export function useUltimaLeitura() {
     return null;
   }
 }
+
+/* ---------- Marcações: versículos que a pessoa marcou com uma cor (guardadas no aparelho) ---------- */
+
+export type CorMarca = "amarelo" | "verde" | "azul" | "rosa";
+export const CORES_MARCA: { id: CorMarca; nome: string }[] = [
+  { id: "amarelo", nome: "Amarelo" },
+  { id: "verde", nome: "Verde" },
+  { id: "azul", nome: "Azul" },
+  { id: "rosa", nome: "Rosa" },
+];
+export type Marca = { id: string; livro: string; cap: number; versos: number[]; cor: CorMarca; texto: string; quando: number };
+
+const CHAVE_MARCAS = "cc-biblia-marcas";
+const EVENTO_MARCAS = "cc-biblia-marcas";
+const lerMarcasBruto = () => {
+  try {
+    return localStorage.getItem(CHAVE_MARCAS) ?? "[]";
+  } catch {
+    return "[]";
+  }
+};
+const gravarMarcas = (m: Marca[]) => {
+  try {
+    localStorage.setItem(CHAVE_MARCAS, JSON.stringify(m));
+    window.dispatchEvent(new Event(EVENTO_MARCAS));
+  } catch {
+    /* navegação privada */
+  }
+};
+const lerMarcas = (): Marca[] => {
+  try {
+    return JSON.parse(lerMarcasBruto()) as Marca[];
+  } catch {
+    return [];
+  }
+};
+const assinarMarcas = (f: () => void) => {
+  window.addEventListener("storage", f);
+  window.addEventListener(EVENTO_MARCAS, f);
+  return () => {
+    window.removeEventListener("storage", f);
+    window.removeEventListener(EVENTO_MARCAS, f);
+  };
+};
+
+/** Todas as marcações, as mais novas primeiro. */
+export function useMarcas(): Marca[] {
+  const bruto = useSyncExternalStore(assinarMarcas, lerMarcasBruto, () => "[]");
+  try {
+    return (JSON.parse(bruto) as Marca[]).sort((a, b) => b.quando - a.quando);
+  } catch {
+    return [];
+  }
+}
+
+/** Marca os versículos com uma cor (tira marcações antigas desses mesmos versículos). */
+export function marcarVersos(livro: string, cap: number, versos: number[], cor: CorMarca, texto: string) {
+  const lista = versos.slice().sort((a, b) => a - b);
+  const outras = lerMarcas()
+    .map((m) => (m.livro === livro && m.cap === cap ? { ...m, versos: m.versos.filter((v) => !lista.includes(v)) } : m))
+    .filter((m) => m.versos.length);
+  gravarMarcas([...outras, { id: Math.random().toString(36).slice(2, 10), livro, cap, versos: lista, cor, texto: texto.slice(0, 280), quando: Date.now() }]);
+}
+
+/** Tira a marcação destes versículos. */
+export function desmarcarVersos(livro: string, cap: number, versos: number[]) {
+  gravarMarcas(
+    lerMarcas()
+      .map((m) => (m.livro === livro && m.cap === cap ? { ...m, versos: m.versos.filter((v) => !versos.includes(v)) } : m))
+      .filter((m) => m.versos.length),
+  );
+}
+
+export const apagarMarca = (id: string) => gravarMarcas(lerMarcas().filter((m) => m.id !== id));

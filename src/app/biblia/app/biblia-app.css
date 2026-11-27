@@ -396,3 +396,42 @@
 @media (min-width: 760px) { .ba-ouvir-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } }
 .ba-ler-musica { margin: 0 0 4px; }
 .ba-ler-musica .tm { margin: 0; }
+
+/* Minhas marcações (tela principal) */
+.ba-marcas { display: grid; gap: 10px; padding: 16px; }
+.ba-marcas-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ba-marcas h2 { margin: 0; font: 700 1.2rem var(--font-serifa), Georgia, serif; color: #fff; }
+.ba-marcas-cab small { color: var(--ba-suave); font-size: 0.8rem; }
+.ba-marcas ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 760px) { .ba-marcas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ba-marcas li { position: relative; display: flex; align-items: stretch; min-width: 0; border-radius: 14px; background: var(--ba-vidro); border: 1px solid var(--ba-borda); border-left: 5px solid var(--cor-marca, #ffce28); }
+.ba-marcas li.m-amarelo { --cor-marca: #ffce28; } .ba-marcas li.m-verde { --cor-marca: #5ac878; } .ba-marcas li.m-azul { --cor-marca: #5096ff; } .ba-marcas li.m-rosa { --cor-marca: #ff78aa; }
+.ba-marca-abrir { display: grid; gap: 3px; flex: 1; min-width: 0; padding: 10px 6px 10px 12px; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; }
+.ba-marca-abrir b { font: 800 0.92rem var(--font-nunito), Nunito, sans-serif; color: var(--cor-marca); }
+.ba-marca-abrir span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ba-tinta); font: 0.9rem/1.45 var(--font-serifa), Georgia, serif; }
+.ba-marca-apagar { display: grid; place-items: center; flex: none; width: 40px; border: 0; background: none; cursor: pointer; }
+.ba-marca-apagar svg { width: 16px; height: 16px; fill: none; stroke: var(--ba-suave); stroke-width: 2.2; stroke-linecap: round; }
+.ba-marca-apagar:hover svg { stroke: #fff; }
+
+/* Catecismo organizado como a Bíblia */
+.ba-cic-topo { display: grid; gap: 12px; padding: 16px; }
+@media (min-width: 760px) { .ba-cic-topo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+.ba-cic-progresso { display: grid; gap: 8px; }
+.ba-cic-progresso b { font: 800 0.95rem var(--font-nunito), Nunito, sans-serif; color: #fff; }
+.ba-cic-continuar { display: grid !important; width: 100%; text-align: left; cursor: pointer; }
+.ba-cic-caps { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
+@media (min-width: 560px) { .ba-cic-caps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ba-cic-cap { position: relative; display: grid; gap: 3px; align-content: start; min-height: 64px; padding: 11px 14px 11px 14px; border: 1px solid var(--ba-borda); border-left: 4px solid var(--ba-cor, #ffc61a); border-radius: 14px; background: var(--ba-vidro); color: #fff; text-align: left; cursor: pointer; font: inherit; }
+.ba-cic-cap:hover { border-color: rgba(255, 198, 26, 0.5); background: rgba(255, 255, 255, 0.1); }
+.ba-cic-cap b { font: 800 0.92rem/1.3 var(--font-nunito), Nunito, sans-serif; }
+.ba-cic-cap small { font-size: 0.76rem; color: var(--ba-suave); }
+.ba-cic-cap.feito { background: rgba(90, 200, 120, 0.12); }
+.ba-cic-cap.feito::after { content: ""; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: #3fae63 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat; }
+.ba-cic-cap.feito b { padding-right: 24px; }
+.ba-cic-cap .ba-plano-dia { justify-self: start; }
+.ba-cic-par { display: block; margin-top: 8px; color: var(--ba-suave); font-size: 0.76rem; }
+.ba-plano .ba-cic-caps { margin-top: 10px; }
+.ba-plano p b { color: var(--ba-ouro); white-space: nowrap; }
+.ba-modal-estudado { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin: 0 0 10px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 800 0.92rem var(--font-nunito), Nunito, sans-serif; cursor: pointer; }
+.ba-modal-estudado svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ba-modal-estudado.on { border-color: #3fae63; background: rgba(63, 174, 99, 0.2); color: #b9f0c9; }

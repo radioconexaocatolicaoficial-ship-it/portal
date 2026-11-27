@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { abrirBiblia, salvarPosicao, useUltimaLeitura } from "@/components/biblia/leitor/estado";
+import { abrirBiblia, apagarMarca, salvarPosicao, useMarcas, useUltimaLeitura } from "@/components/biblia/leitor/estado";
 import { BibliaInicio } from "@/components/biblia/leitor/BibliaInicio";
 import { carregarLivro, livros, porSlug, type Verso } from "@/components/biblia/leitor/livros";
 import { CIC_INDICE, CIC_INICIO, CIC_PROLOGO, type Parte, PARTES, type Trecho } from "./catecismo";
@@ -199,6 +199,58 @@ export function BibliaApp() {
 
 /* ---------- Bíblia: estantes, épocas e planos ---------- */
 
+/** "1,2,3,5" vira "1-3.5" (como se cita a Bíblia). */
+function faixaDeVersos(v: number[]) {
+  const partes: string[] = [];
+  let ini = v[0];
+  for (let k = 1; k <= v.length; k++) {
+    if (v[k] === v[k - 1] + 1) continue;
+    partes.push(ini === v[k - 1] ? `${ini}` : `${ini}-${v[k - 1]}`);
+    ini = v[k];
+  }
+  return partes.join(".");
+}
+
+/** As marcações feitas no leitor: tocar abre a Bíblia direto no trecho marcado. */
+function MinhasMarcacoes() {
+  const marcas = useMarcas();
+  const [todas, setTodas] = useState(false);
+  if (!marcas.length) return null;
+  const lista = todas ? marcas : marcas.slice(0, 6);
+  return (
+    <section className="ba-cartao ba-marcas" aria-labelledby="ba-marcas-t">
+      <div className="ba-marcas-cab">
+        <h2 id="ba-marcas-t">Minhas marcações</h2>
+        <small>{marcas.length} {marcas.length === 1 ? "trecho" : "trechos"}</small>
+      </div>
+      <ul>
+        {lista.map((m) => {
+          const l = porSlug.get(m.livro);
+          if (!l) return null;
+          return (
+            <li key={m.id} className={`m-${m.cor}`}>
+              <button type="button" className="ba-marca-abrir" onClick={() => abrirBiblia(m.livro, m.cap, m.versos[0])}>
+                <b>
+                  {l.nome} {m.cap},{faixaDeVersos(m.versos)}
+                </b>
+                <span>{m.texto}</span>
+              </button>
+              <button type="button" className="ba-marca-apagar" aria-label={`Apagar a marcação de ${l.nome} ${m.cap}`} onClick={() => apagarMarca(m.id)}>
+                <Icone d="M6 6l12 12M18 6 6 18" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {marcas.length > 6 && (
+        <button type="button" className="ba-entenda" onClick={() => setTodas((t) => !t)}>
+          {todas ? "Mostrar menos" : `Ver todas (${marcas.length})`}
+        </button>
+      )}
+    </section>
+  );
+}
+
 function AbaBiblia({ aoOuvir }: { aoOuvir: () => void }) {
   const [vista, setVista] = useState<"livros" | "historia" | "planos">("livros");
   const [testamento, setTestamento] = useState<"AT" | "NT">("AT");
@@ -216,6 +268,8 @@ function AbaBiblia({ aoOuvir }: { aoOuvir: () => void }) {
           </span>
         </button>
       </div>
+
+      <MinhasMarcacoes />
 
 
       <div className="ba-seg" role="tablist" aria-label="Como ver os livros">
@@ -653,7 +707,7 @@ function AbaOuvir() {
 const TRECHOS: { t: Trecho; parte: Parte | null }[] = [{ t: CIC_PROLOGO, parte: null }, ...PARTES.flatMap((p) => p.trechos.map((t) => ({ t, parte: p })))];
 
 /** Modal de um trecho do Catecismo: a explicação do portal e o caminho para o texto oficial. */
-function ModalCatecismo({ i, ir, fechar }: { i: number; ir: (n: number) => void; fechar: () => void }) {
+function ModalCatecismo({ i, ir, fechar, estudado, alternarEstudado }: { i: number; ir: (n: number) => void; fechar: () => void; estudado: boolean; alternarEstudado: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { t, parte } = TRECHOS[i];
   const r = RESUMOS[t.nome];
@@ -699,6 +753,10 @@ function ModalCatecismo({ i, ir, fechar }: { i: number; ir: (n: number) => void;
               </ul>
             </>
           )}
+          <button type="button" className={`ba-modal-estudado${estudado ? " on" : ""}`} aria-pressed={estudado} onClick={alternarEstudado}>
+            <Icone d={estudado ? "M5 12l5 5 9-10" : "M12 5v14M5 12h14"} />
+            {estudado ? "Estudado" : "Marcar como estudado"}
+          </button>
           <a href={t.url} target="_blank" rel="noopener" className="ba-modal-oficial">
             Ler o texto oficial completo
             <small>Site da Santa Sé · © Libreria Editrice Vaticana</small>
@@ -722,66 +780,209 @@ function ModalCatecismo({ i, ir, fechar }: { i: number; ir: (n: number) => void;
   );
 }
 
+/** Planos de estudo do Catecismo (pelos nomes dos trechos). */
+const PLANOS_CIC: { id: string; nome: string; texto: string; trechos: string[] }[] = [
+  {
+    id: "comeco",
+    nome: "Para começar",
+    texto: "Uma volta pelo essencial da fé: o que cremos, como celebramos, como vivemos e como rezamos.",
+    trechos: ["Prólogo", "Os símbolos da fé", "Creio em Jesus Cristo, Filho único de Deus", "Os sacramentos da iniciação: Batismo, Confirmação e Eucaristia", "Os Dez Mandamentos", "A oração do Senhor: o Pai-Nosso"],
+  },
+  {
+    id: "sacramentos",
+    nome: "Os sacramentos",
+    texto: "Para quem se prepara para a Crisma, o Matrimônio ou quer viver melhor a Missa.",
+    trechos: ["Introdução: por que a Liturgia", "O mistério pascal no tempo da Igreja", "A celebração sacramental do mistério pascal", "Os sacramentos da iniciação: Batismo, Confirmação e Eucaristia", "Os sacramentos de cura: Penitência e Unção dos Enfermos", "Os sacramentos do serviço: Ordem e Matrimônio"],
+  },
+  {
+    id: "vida",
+    nome: "A vida cristã",
+    texto: "A moral católica como caminho de felicidade: liberdade, consciência, graça e os Mandamentos.",
+    trechos: ["Introdução: a vida nova", "A dignidade da pessoa humana", "A salvação de Deus: a lei e a graça", "Os Dez Mandamentos", "Amarás o Senhor teu Deus (1º ao 3º)", "Amarás o teu próximo (4º ao 10º)"],
+  },
+  {
+    id: "oracao",
+    nome: "Aprender a rezar",
+    texto: "A quarta parte inteira: o que é a oração e o Pai-Nosso explicado pedido por pedido.",
+    trechos: ["O que é a oração", "A revelação da oração", "A tradição da oração", "A vida de oração", "A oração do Senhor: o Pai-Nosso"],
+  },
+];
+
+/** Progresso do estudo do Catecismo, guardado no aparelho. */
+const CHAVE_CIC = "cc-cic-estudo";
+type EstudoCic = { feitos: string[]; ultimo: number | null };
+function useEstudoCic() {
+  const [estado, setEstado] = useState<EstudoCic>({ feitos: [], ultimo: null });
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      try {
+        setEstado({ feitos: [], ultimo: null, ...JSON.parse(localStorage.getItem(CHAVE_CIC) ?? "{}") });
+      } catch {
+        /* sem dados */
+      }
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const mudar = (f: (e: EstudoCic) => EstudoCic) =>
+    setEstado((e) => {
+      const n = f(e);
+      try {
+        localStorage.setItem(CHAVE_CIC, JSON.stringify(n));
+      } catch {
+        /* navegação privada */
+      }
+      return n;
+    });
+  return { ...estado, mudar };
+}
+
+function CartaoCic({ t, feito, rotulo, abrir }: { t: Trecho; feito: boolean; rotulo?: string; abrir: (t: Trecho) => void }) {
+  return (
+    <button type="button" className={`ba-cic-cap${feito ? " feito" : ""}`} onClick={() => abrir(t)}>
+      {rotulo && <span className="ba-plano-dia">{rotulo}</span>}
+      <b>{t.nome}</b>
+      <small>
+        {t.paragrafos}
+        {feito ? " · estudado" : ""}
+      </small>
+    </button>
+  );
+}
+
+/** Catecismo organizado como a Bíblia: as 4 partes como estantes, planos de estudo e leitura no modal. */
 function AbaCatecismo() {
-  const [parte, setParte] = useState<number | null>(1);
+  const [vista, setVista] = useState<"partes" | "planos">("partes");
   const [aberto, setAberto] = useState<number | null>(null);
-  const abrir = (t: Trecho) => setAberto(TRECHOS.findIndex((x) => x.t.url === t.url));
+  const estudo = useEstudoCic();
+  const feitos = new Set(estudo.feitos);
+  const abrirI = (i: number) => {
+    setAberto(i);
+    estudo.mudar((e) => ({ ...e, ultimo: i }));
+  };
+  const abrir = (t: Trecho) => abrirI(TRECHOS.findIndex((x) => x.t.url === t.url));
+  const porNome = (nome: string) => TRECHOS.find((x) => x.t.nome === nome)!.t;
+  const alternar = (url: string) => estudo.mudar((e) => ({ ...e, feitos: e.feitos.includes(url) ? e.feitos.filter((x) => x !== url) : [...e.feitos, url] }));
+  const pct = Math.round((estudo.feitos.length / TRECHOS.length) * 100);
+  const ultimo = estudo.ultimo !== null ? TRECHOS[estudo.ultimo] : null;
+
   return (
     <div className="ba-secao">
-      {aberto !== null && <ModalCatecismo i={aberto} ir={setAberto} fechar={() => setAberto(null)} />}
-      <div className="ba-pilares">
-        {PARTES.map((p) => (
-          <button
-            key={p.n}
-            type="button"
-            className="ba-pilar"
-            style={{ "--ba-cor": p.cor } as React.CSSProperties}
-            aria-expanded={parte === p.n}
-            onClick={() => setParte((x) => (x === p.n ? null : p.n))}
-          >
-            <span className="ba-pilar-n">{p.n}ª parte</span>
-            <b>{p.nome}</b>
-            <em>{p.pergunta}</em>
-            <small>{p.paragrafos}</small>
+      {aberto !== null && (
+        <ModalCatecismo
+          i={aberto}
+          ir={abrirI}
+          fechar={() => setAberto(null)}
+          estudado={feitos.has(TRECHOS[aberto].t.url)}
+          alternarEstudado={() => alternar(TRECHOS[aberto].t.url)}
+        />
+      )}
+
+      <div className="ba-cartao ba-cic-topo">
+        <div className="ba-cic-progresso">
+          <b>
+            {estudo.feitos.length} de {TRECHOS.length} capítulos estudados
+          </b>
+          <span className="ba-progresso" aria-hidden="true">
+            <span style={{ width: `${pct}%` }} />
+          </span>
+        </div>
+        {ultimo ? (
+          <button type="button" className="ba-lado-continuar ba-cic-continuar" onClick={() => abrirI(estudo.ultimo!)}>
+            <small>Continuar estudando</small>
+            <b>{ultimo.t.nome}</b>
+          </button>
+        ) : (
+          <button type="button" className="ba-lado-continuar ba-cic-continuar" onClick={() => abrir(CIC_PROLOGO)}>
+            <small>Comece pelo Prólogo</small>
+            <b>A vida do homem: conhecer e amar a Deus</b>
+          </button>
+        )}
+      </div>
+
+      <div className="ba-seg" role="tablist" aria-label="Como estudar o Catecismo">
+        {(
+          [
+            ["partes", "Pelas 4 partes"],
+            ["planos", "Planos de estudo"],
+          ] as const
+        ).map(([id, nome]) => (
+          <button key={id} type="button" role="tab" aria-selected={vista === id} onClick={() => setVista(id)}>
+            {nome}
           </button>
         ))}
       </div>
-      {PARTES.filter((p) => p.n === parte).map((p) => (
-        <section key={p.n} className="ba-cartao ba-parte" style={{ "--ba-cor": p.cor } as React.CSSProperties}>
-          <h2>{p.nome}</h2>
-          <p>{p.texto}</p>
-          <ol className="ba-trechos">
-            {p.trechos.map((t) => (
-              <li key={t.url}>
-                <button type="button" onClick={() => abrir(t)}>
-                  <b>{t.nome}</b>
-                  <small>{t.paragrafos}</small>
-                  <Icone d="M9 5l7 7-7 7" />
-                </button>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+
+      {vista === "partes" && (
+        <div className="ba-estantes">
+          <section className="ba-estante" style={{ "--ba-cor": "#ffc61a" } as React.CSSProperties}>
+            <header>
+              <span className="ba-estante-qtd">P</span>
+              <div>
+                <h3>Prólogo</h3>
+                <p>Para que serve o Catecismo e como ele está organizado.</p>
+              </div>
+            </header>
+            <div className="ba-cic-caps">
+              <CartaoCic t={CIC_PROLOGO} feito={feitos.has(CIC_PROLOGO.url)} abrir={abrir} />
+            </div>
+          </section>
+          {PARTES.map((p) => (
+            <section key={p.n} className="ba-estante" style={{ "--ba-cor": p.cor } as React.CSSProperties}>
+              <header>
+                <span className="ba-estante-qtd">{p.n}</span>
+                <div>
+                  <h3>{p.nome}</h3>
+                  <p>
+                    <i>{p.pergunta}</i> {p.texto}
+                  </p>
+                </div>
+              </header>
+              <div className="ba-cic-caps">
+                {p.trechos.map((t) => (
+                  <CartaoCic key={t.url} t={t} feito={feitos.has(t.url)} abrir={abrir} />
+                ))}
+              </div>
+              <small className="ba-cic-par">{p.paragrafos}</small>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {vista === "planos" && (
+        <div className="ba-planos">
+          {PLANOS_CIC.map((pl) => {
+            const noPlano = pl.trechos.filter((n) => feitos.has(porNome(n).url)).length;
+            return (
+              <section key={pl.id} className="ba-cartao ba-plano">
+                <h3>{pl.nome}</h3>
+                <p>
+                  {pl.texto}{" "}
+                  <b>
+                    {noPlano} de {pl.trechos.length}
+                  </b>
+                </p>
+                <div className="ba-cic-caps">
+                  {pl.trechos.map((n, k) => (
+                    <CartaoCic key={n} t={porNome(n)} feito={feitos.has(porNome(n).url)} rotulo={`Passo ${k + 1}`} abrir={abrir} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+
       <div className="ba-cartao ba-cic-mais">
-        <button type="button" onClick={() => abrir(CIC_PROLOGO)}>
-          <b>Comece pelo Prólogo</b>
-          <small>{CIC_PROLOGO.paragrafos} · a vida do homem é conhecer e amar a Deus</small>
-        </button>
-        <a href={CIC_INICIO} target="_blank" rel="noopener">
-          <b>Catecismo completo</b>
-          <small>Primeira página no site da Santa Sé</small>
-        </a>
         <a href={CIC_INDICE} target="_blank" rel="noopener">
-          <b>Índice geral</b>
-          <small>Procure um assunto pelo nome</small>
+          <b>Índice geral do Catecismo</b>
+          <small>No site da Santa Sé</small>
         </a>
         <a href={REFERENCIA[0].url} target="_blank" rel="noopener">
           <b>Compêndio do Catecismo</b>
-          <small>598 perguntas e respostas, para estudar e memorizar</small>
+          <small>598 perguntas e respostas, no site da Santa Sé</small>
         </a>
       </div>
-      <p className="ba-nota">Toque num capítulo para ver a explicação aqui mesmo. O texto oficial completo do Catecismo fica no site da Santa Sé (© Libreria Editrice Vaticana). Os números (§) ajudam a citar e a encontrar cada ensinamento.</p>
+      <p className="ba-nota">Toque num capítulo para estudar aqui mesmo, sem sair do app. O texto oficial completo do Catecismo fica no site da Santa Sé (© Libreria Editrice Vaticana).</p>
     </div>
   );
 }

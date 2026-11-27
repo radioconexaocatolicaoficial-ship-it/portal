@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { fecharBiblia, salvarPosicao, useAbertura, type Abertura } from "./estado";
+import { CORES_MARCA, desmarcarVersos, fecharBiblia, marcarVersos, salvarPosicao, useAbertura, useMarcas, type Abertura, type CorMarca } from "./estado";
 import { carregarLivro, corDoLivro, livros, porSlug, type LivroJson } from "./livros";
 import { TrilhaMariana } from "@/components/terco/TrilhaMariana";
 import { EVENTO_OUVIR } from "../app/narracao";
@@ -188,7 +188,17 @@ function Leitor({ abertura }: { abertura: Abertura }) {
     }
   };
 
+  // Marcações guardadas: a cor de cada versículo deste capítulo
+  const marcas = useMarcas();
+  const corDoVerso = new Map<number, CorMarca>();
+  for (const m of marcas) if (m.livro === livro && m.cap === cap) for (const v of m.versos) if (!corDoVerso.has(v)) corDoVerso.set(v, m.cor);
+  const marcarCom = (cor: CorMarca) => {
+    if (!cap || !ordenados.length) return;
+    marcarVersos(livro, cap, ordenados, cor, versos.filter(([n]) => ordenados.includes(n)).map(([, t]) => t).join(" "));
+    setMarcados([]);
+  };
   const ordenados = [...marcados].sort((a, b) => a - b);
+  const jaMarcados = ordenados.length > 0 && ordenados.every((n) => corDoVerso.has(n));
   const faixa = ordenados.length > 1 && ordenados[ordenados.length - 1] - ordenados[0] === ordenados.length - 1 ? `${ordenados[0]}-${ordenados[ordenados.length - 1]}` : ordenados.join(",");
   const citacao = ordenados.length
     ? `“${versos
@@ -392,7 +402,7 @@ function Leitor({ abertura }: { abertura: Abertura }) {
                         role="button"
                         tabIndex={0}
                         aria-pressed={on}
-                        className={`bl-verso${on ? " on" : ""}${lendo === n ? " lendo" : ""}${alvo === n ? " alvo" : ""}`}
+                        className={`bl-verso${on ? " on" : ""}${lendo === n ? " lendo" : ""}${alvo === n ? " alvo" : ""}${corDoVerso.has(n) ? ` m-${corDoVerso.get(n)}` : ""}`}
                         onClick={() => setMarcados((s) => (on ? s.filter((x) => x !== n) : [...s, n]))}
                         onKeyDown={(e) => {
                           if (e.key !== "Enter" && e.key !== " ") return;
@@ -417,7 +427,7 @@ function Leitor({ abertura }: { abertura: Abertura }) {
                   {rotulo(1) || "Fim"}
                 </button>
               </nav>
-              <p className="bl-dica">Toque num versículo para copiar ou compartilhar. No celular, deslize para os lados para trocar de capítulo.</p>
+              <p className="bl-dica">Toque num versículo para marcar com uma cor, copiar ou compartilhar. As marcações ficam guardadas e aparecem na tela inicial do app. No celular, deslize para os lados para trocar de capítulo.</p>
             </article>
           )}
         </div>
@@ -425,6 +435,24 @@ function Leitor({ abertura }: { abertura: Abertura }) {
         {citacao && (
           <div className="bl-partilha" role="region" aria-label="Versículos selecionados">
             <p>{citacao}</p>
+            <div className="bl-marcar" role="group" aria-label="Marcar com uma cor">
+              <span>Marcar:</span>
+              {CORES_MARCA.map((c) => (
+                <button key={c.id} type="button" className={`bl-cor m-${c.id}`} aria-label={`Marcar de ${c.nome.toLowerCase()}`} onClick={() => marcarCom(c.id)} />
+              ))}
+              {jaMarcados && (
+                <button
+                  type="button"
+                  className="bl-desmarcar"
+                  onClick={() => {
+                    if (cap) desmarcarVersos(livro, cap, ordenados);
+                    setMarcados([]);
+                  }}
+                >
+                  Tirar marcação
+                </button>
+              )}
+            </div>
             <div>
               <a href={`https://wa.me/?text=${encodeURIComponent(`${citacao}\n\nLeia na Conexão Católica: ${link}`)}`} target="_blank" rel="noopener" className="bl-zap">
                 WhatsApp
