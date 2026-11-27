@@ -5,7 +5,8 @@ import { abrirBiblia, salvarPosicao, useUltimaLeitura } from "@/components/bibli
 import { BibliaInicio } from "@/components/biblia/leitor/BibliaInicio";
 import { carregarLivro, livros, porSlug, type Verso } from "@/components/biblia/leitor/livros";
 import { TrilhaMariana, type Faixa } from "@/components/terco/TrilhaMariana";
-import { CIC_INDICE, CIC_INICIO, CIC_PROLOGO, PARTES } from "./catecismo";
+import { CIC_INDICE, CIC_INICIO, CIC_PROLOGO, type Parte, PARTES, type Trecho } from "./catecismo";
+import { RESUMOS } from "./catecismo-resumos";
 import { CONCILIOS, MAGISTERIO, REFERENCIA, VATICANO_II, type Documento } from "./documentos";
 import { EPOCAS, ESTANTES, PLANOS } from "./estantes";
 import { INDICACOES, NIVEIS, type Nivel, PADRES, PADRES_LINKS, SEPTUAGINTA } from "./leituras";
@@ -714,10 +715,86 @@ function AbaOuvir() {
 
 /* ---------- Catecismo ---------- */
 
+/** Todos os trechos em ordem (para o modal andar para o anterior e o próximo). */
+const TRECHOS: { t: Trecho; parte: Parte | null }[] = [{ t: CIC_PROLOGO, parte: null }, ...PARTES.flatMap((p) => p.trechos.map((t) => ({ t, parte: p })))];
+
+/** Modal de um trecho do Catecismo: a explicação do portal e o caminho para o texto oficial. */
+function ModalCatecismo({ i, ir, fechar }: { i: number; ir: (n: number) => void; fechar: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const { t, parte } = TRECHOS[i];
+  const r = RESUMOS[t.nome];
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+    const ov = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = ov;
+    };
+  }, []);
+  useEffect(() => {
+    ref.current?.querySelector(".ba-modal-corpo")?.scrollTo({ top: 0 });
+  }, [i]);
+  return (
+    <dialog
+      ref={ref}
+      className="ba-modal"
+      style={{ "--ba-cor": parte?.cor ?? "#ffc61a" } as React.CSSProperties}
+      aria-labelledby="ba-modal-t"
+      onClose={fechar}
+      onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
+    >
+      <div className="ba-modal-caixa">
+        <header className="ba-modal-cab">
+          <span>{parte ? `${parte.n}ª parte · ${parte.nome}` : "Catecismo da Igreja Católica"}</span>
+          <button type="button" className="ba-modal-fechar" aria-label="Fechar" onClick={() => ref.current?.close()}>
+            <Icone d="M6 6l12 12M18 6 6 18" />
+          </button>
+        </header>
+        <div className="ba-modal-corpo">
+          <h2 id="ba-modal-t">{t.nome}</h2>
+          <p className="ba-modal-par">{t.paragrafos}</p>
+          {r && (
+            <>
+              <p className="ba-modal-resumo">{r.resumo}</p>
+              <h3>O que você encontra aqui</h3>
+              <ul className="ba-modal-pontos">
+                {r.pontos.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <a href={t.url} target="_blank" rel="noopener" className="ba-modal-oficial">
+            Ler o texto oficial completo
+            <small>Site da Santa Sé · © Libreria Editrice Vaticana</small>
+          </a>
+        </div>
+        <footer className="ba-modal-nav">
+          <button type="button" onClick={() => ir(i - 1)} disabled={i === 0}>
+            <Icone d="M15 5l-7 7 7 7" />
+            Anterior
+          </button>
+          <span>
+            {i + 1} de {TRECHOS.length}
+          </span>
+          <button type="button" onClick={() => ir(i + 1)} disabled={i === TRECHOS.length - 1}>
+            Próximo
+            <Icone d="M9 5l7 7-7 7" />
+          </button>
+        </footer>
+      </div>
+    </dialog>
+  );
+}
+
 function AbaCatecismo() {
   const [parte, setParte] = useState<number | null>(1);
+  const [aberto, setAberto] = useState<number | null>(null);
+  const abrir = (t: Trecho) => setAberto(TRECHOS.findIndex((x) => x.t.url === t.url));
   return (
     <div className="ba-secao">
+      {aberto !== null && <ModalCatecismo i={aberto} ir={setAberto} fechar={() => setAberto(null)} />}
       <div className="ba-pilares">
         {PARTES.map((p) => (
           <button
@@ -742,21 +819,21 @@ function AbaCatecismo() {
           <ol className="ba-trechos">
             {p.trechos.map((t) => (
               <li key={t.url}>
-                <a href={t.url} target="_blank" rel="noopener">
+                <button type="button" onClick={() => abrir(t)}>
                   <b>{t.nome}</b>
                   <small>{t.paragrafos}</small>
-                  <Icone d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
-                </a>
+                  <Icone d="M9 5l7 7-7 7" />
+                </button>
               </li>
             ))}
           </ol>
         </section>
       ))}
       <div className="ba-cartao ba-cic-mais">
-        <a href={CIC_PROLOGO.url} target="_blank" rel="noopener">
+        <button type="button" onClick={() => abrir(CIC_PROLOGO)}>
           <b>Comece pelo Prólogo</b>
           <small>{CIC_PROLOGO.paragrafos} · a vida do homem é conhecer e amar a Deus</small>
-        </a>
+        </button>
         <a href={CIC_INICIO} target="_blank" rel="noopener">
           <b>Catecismo completo</b>
           <small>Primeira página no site da Santa Sé</small>
@@ -770,7 +847,7 @@ function AbaCatecismo() {
           <small>598 perguntas e respostas, para estudar e memorizar</small>
         </a>
       </div>
-      <p className="ba-nota">O texto oficial do Catecismo abre no site da Santa Sé (© Libreria Editrice Vaticana). Os números (§) ajudam a citar e a encontrar cada ensinamento.</p>
+      <p className="ba-nota">Toque num capítulo para ver a explicação aqui mesmo. O texto oficial completo do Catecismo fica no site da Santa Sé (© Libreria Editrice Vaticana). Os números (§) ajudam a citar e a encontrar cada ensinamento.</p>
     </div>
   );
 }
