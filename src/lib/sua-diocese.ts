@@ -6,10 +6,11 @@ import { type EventoCartao, proximosEventosSantos, proximosEventosSP } from "@/l
 import { horariosEmTexto, igrejasMassTimes } from "@/lib/masstimes";
 import { articleHref, getAllNews } from "@/lib/news";
 import { getPageMeta } from "@/lib/page-meta";
+import { type EventoSite, eventosDoSite, type NoticiaSite, noticiasDoSite, siteDaDiocese } from "@/lib/site-diocese";
 
 /**
  * "Notícias da sua diocese": a diocese de quem está acessando (pela localização, em qualquer país),
- * com a notícia mais recente dela em destaque e 6 cards de eventos, paróquias e notícias por perto.
+ * com as notícias lidas direto do site oficial dela (achado e conferido na internet) e, faltando, da busca de notícias.
  */
 export type CartaoLocal = {
   id: string;
@@ -31,8 +32,6 @@ export type SuaDioceseDados = {
   cartoes: CartaoLocal[];
 };
 
-const SP = { lat: -23.55, lon: -46.63 };
-const SANTOS = { lat: -23.96, lon: -46.33 };
 const CARTOES = 6;
 
 const deAchada = (a: Achada, foto: string | null): CartaoLocal => ({
@@ -72,14 +71,16 @@ export async function montarSuaDiocese(lat: number, lon: number, cidade?: string
   const pais = d.iso || "BR";
   const exigir = d.nome.replace(/^Arqui/i, "");
   const aqui = { lat, lon };
-  const perto = (p: { lat: number; lon: number }, km: number) => distanciaKm(aqui, p) < km;
 
-  const [daDiocese, daVizinha, dasParoquias, feeds, eventos, igrejas] = await Promise.all([
+  const { km: _km, pelaLista: _lista, ...dioc } = d;
+  const [site, daDiocese, daVizinha, dasParoquias, feeds, eventos, igrejas] = await Promise.all([
+    siteDaDiocese(dioc).catch(() => null),
     buscarNoticias(d.nome, { pais, exigir, max: 8 }),
     vizinha ? buscarNoticias(vizinha.nome, { pais, exigir: vizinha.nome.replace(/^Arqui/i, ""), max: 4 }) : Promise.resolve([]),
     cidade ? buscarNoticias(`paróquia ${cidade}`, { pais, exigir: cidade, max: 6, dias: 60 }) : Promise.resolve([]),
     getAllNews().catch(() => []),
-    perto(SANTOS, 45) ? proximosEventosSantos().catch(() => []) : perto(SP, 70) ? proximosEventosSP().catch(() => []) : Promise.resolve([]),
+    // As agendas que o portal já tem só valem para as dioceses delas (não para a vizinha).
+    d.nome === "Diocese de Santos" ? proximosEventosSantos().catch(() => []) : /^(Arquidiocese de São Paulo|Diocese de São Miguel Paulista)$/.test(d.nome) ? proximosEventosSP().catch(() => []) : Promise.resolve([]),
     igrejasMassTimes(lat, lon).catch(() => []),
   ]);
 
@@ -88,9 +89,42 @@ export async function montarSuaDiocese(lat: number, lon: number, cidade?: string
     .filter((a) => a.source === d.nome)
     .slice(0, 4)
     .map((a) => ({ id: a.id, tipo: "noticia", titulo: a.title, resumo: a.summary, href: articleHref(a), externo: false, foto: a.image, fonte: a.source, data: a.date }));
-  const [comFotoDiocese, vizinhas, paroquias] = await Promise.all([comFoto(daDiocese), comFoto(daVizinha), comFoto(dasParoquias)]);
-  const noticias = [...doFeed, ...comFotoDiocese];
-  const destaque = noticias.find((n) => n.foto) ?? noticias[0] ?? null;
+  const [doSite, agenda] = site
+    ? await Promise.all([noticiasDoSite(site).catch(() => [] as NoticiaSite[]), eventosDoSite(site).catch(() => [] as EventoSite[])])
+    : [[] as NoticiaSite[], [] as EventoSite[]];
+  const HORA = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+  const daAgenda: CartaoLocal[] = agenda.map((e) => ({
+    id: `ag-${e.id}`,
+    tipo: "evento",
+    titulo: e.titulo,
+    resumo: [e.diaInteiro ? "" : HORA.format(new Date(e.inicio)).replace(":", "h"), e.local].filter(Boolean).join(" · "),
+    href: e.link,
+    externo: true,
+    foto: null,
+    fonte: `Agenda da ${d.nome}`,
+    data: e.inicio,
+  }));
+  const [deSite, comFotoDiocese, vizinhas, paroquias] = await Promise.all([
+    Promise.all(
+      doSite.slice(0, 10).map(async (n): Promise<CartaoLocal> => ({
+        id: n.id,
+        tipo: "noticia",
+        titulo: n.titulo,
+        resumo: n.resumo || ((await getPageMeta(n.link).catch(() => null))?.description ?? ""),
+        href: n.link,
+        externo: true,
+        foto: n.foto ?? (await getPageMeta(n.link).catch(() => null))?.image ?? null,
+        fonte: d.nome,
+        data: n.data,
+      })),
+    ),
+    comFoto(daDiocese),
+    comFoto(daVizinha),
+    comFoto(dasParoquias),
+  ]);
+  // Primeiro o que a diocese publicou no próprio site, depois os feeds do portal e a busca de notícias.
+  const noticias = [...deSite, ...doFeed, ...comFotoDiocese];
+  let destaque: CartaoLocal | null = noticias.find((n) => n.foto) ?? noticias[0] ?? null;
 
   const usados = new Set<string>(destaque ? [destaque.titulo] : []);
   const cartoes: CartaoLocal[] = [];
@@ -103,11 +137,13 @@ export async function montarSuaDiocese(lat: number, lon: number, cidade?: string
       max--;
     }
   };
-  // Primeiro as notícias da própria diocese; faltando, as das paróquias, da diocese vizinha, os eventos e as igrejas mais perto.
+  // Notícias e próximos eventos da própria diocese; faltando, as paróquias, a diocese vizinha e as igrejas mais perto.
+  por(noticias, CARTOES - Math.min(2, daAgenda.length + eventos.length));
+  por(daAgenda, 2);
+  por(eventos.slice(0, 3).map(deEvento), 2);
   por(noticias, CARTOES);
   por(paroquias, CARTOES);
   por(vizinhas, CARTOES);
-  por(eventos.slice(0, 3).map(deEvento), 2);
   por(
     igrejas
       .map((i) => ({ i, km: distanciaKm(aqui, i) }))
@@ -128,5 +164,8 @@ export async function montarSuaDiocese(lat: number, lon: number, cidade?: string
     CARTOES,
   );
 
-  return { diocese: { nome: d.nome, sede: d.sede, site: d.site, km: Math.round(d.km), pais: d.pais }, destaque, cartoes };
+  // Sem notícia da diocese, o primeiro card sobe para o destaque (o espaço grande nunca fica vazio).
+  if (!destaque && cartoes.length) destaque = cartoes.shift() ?? null;
+
+  return { diocese: { nome: d.nome, sede: d.sede, site: site ?? d.site, km: Math.round(d.km), pais: d.pais }, destaque, cartoes };
 }
