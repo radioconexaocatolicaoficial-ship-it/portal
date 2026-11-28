@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ).map((e) => ({ ...e, lastModified: agora }));
   return [
     ...fixed,
-    ...EDITORIAS.map((e) => ({ url: url(editoriaHref(e.slug)), changeFrequency: "hourly" as const, priority: 0.7 })),
+    ...EDITORIAS.filter((e) => !editoriaHref(e.slug).includes("#")).map((e) => ({ url: url(editoriaHref(e.slug)), changeFrequency: "hourly" as const, priority: 0.7 })),
     ...PODCASTS.map((p) => ({ url: url(`/podcasts/${p.slug}`), changeFrequency: "weekly" as const, priority: 0.5 })),
     ...news.map((a) => ({ url: url(articleHref(a)), lastModified: a.date, changeFrequency: "weekly" as const, priority: 0.6 })),
   ];

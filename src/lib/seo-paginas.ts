@@ -26,10 +26,6 @@ export const PAGINAS = {
     titulo: "Notícias católicas de São Paulo",
     descricao: "Notícias católicas de São Paulo: CNBB, Renovação Carismática, Canção Nova SP, Santuário de Aparecida e lançamentos de música católica, atualizadas sempre.",
   },
-  "/conexaosantos": {
-    titulo: "Notícias da Diocese de Santos",
-    descricao: "Notícias da Diocese de Santos e da Baixada Santista, com Vatican News, CNBB, Renovação Carismática e Santuário de Aparecida. Atualizadas a todo momento.",
-  },
   "/radio": {
     titulo: "A Rádio: história, programação e mídia kit",
     descricao: "Conheça a Rádio Conexão Católica: nascida da Caminhada da Ressurreição em 2013, web rádio católica 24h com programação, equipe e espaço para anunciantes.",

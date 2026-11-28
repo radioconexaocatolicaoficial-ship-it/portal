@@ -19,8 +19,8 @@ export function NoticiasCarrossel({
   id: string;
   eyebrow: string;
   titulo: string;
-  site: string;
-  rotuloSite: string;
+  site?: string;
+  rotuloSite?: string;
   cartoes: CartaoSP[];
 }) {
   const [i, setI] = useState(0);
@@ -43,9 +43,11 @@ export function NoticiasCarrossel({
           <h2 id={`${id}-titulo`}>{titulo}</h2>
         </div>
         <div className="shop-acoes">
-          <a className="more" href={site} target="_blank" rel="noopener">
-            {rotuloSite}
-          </a>
+          {site && (
+            <a className="more" href={site} target="_blank" rel="noopener">
+              {rotuloSite}
+            </a>
+          )}
           {cartoes.length > por && (
             <>
               <button type="button" className="shop-seta nc-seta" onClick={() => setI(Math.max(0, atual - 1))} disabled={atual === 0} aria-label={`Notícias anteriores de ${titulo}`}>

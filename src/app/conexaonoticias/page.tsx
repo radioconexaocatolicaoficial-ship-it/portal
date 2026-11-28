@@ -32,8 +32,6 @@ const SECOES: SecaoConexao[] = [
     eyebrow: "Diocese de Santos",
     titulo: "Conexão Litoral",
     fontes: ["Diocese de Santos", "RCC na Diocese de Santos", "Agenda da Diocese de Santos"],
-    site: "/conexaosantos",
-    rotuloSite: "Mais da Conexão Santos",
     destaque: true,
     candidatas: 24,
   },

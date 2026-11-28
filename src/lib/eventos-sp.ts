@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { cacheLife } from "next/cache";
 import { codigoDoPost, EVENTOS_PADRE_PH, EVENTOS_SMP } from "./conexao-sp";
-import { eventosAgendaSantos } from "./conexao-santos";
+import { eventosAgendaSantos, NOTICIAS_INSTAGRAM_SANTOS } from "./conexao-santos";
 import { datasDoEvento, diaSP } from "./data-evento";
 import { type ContaInstagram, postsInstagram } from "./instagram";
 
@@ -103,8 +103,8 @@ const fotoDaAgendaSantos = (e: { titulo: string; local: string }) => {
 const SO_INTERNOS = /conselho|coordena[çc][ãa]o diocesana|confraterniza|assembleia|anivers[áa]rio de [A-ZÀ-Ú]/i;
 
 /**
- * Próximos eventos da Diocese de Santos: a agenda do site da diocese e, quando a chave da API oficial estiver
- * configurada, os posts do @diocesedesantossp que trazem uma data futura na legenda.
+ * Próximos eventos da Diocese de Santos: a agenda do site da diocese e os posts do @diocesedesantossp
+ * (os cadastrados em conexao-santos.ts e, com a chave da API oficial, os mais novos) que trazem uma data futura na legenda.
  */
 export async function proximosEventosSantos(): Promise<EventoCartao[]> {
   "use cache";
@@ -114,8 +114,12 @@ export async function proximosEventosSantos(): Promise<EventoCartao[]> {
     eventosAgendaSantos(),
     doInstagram([{ conta: "santos", fonte: "Diocese de Santos" }], "Santos", "conexao-santos"),
   ]);
+  const cadastrados = NOTICIAS_INSTAGRAM_SANTOS.flatMap((p): EventoCartao[] => {
+    const datas = datasDoEvento({ title: p.title, summary: p.summary, body: [], date: p.date });
+    return datas ? [{ d: datas.inicio, fim: datas.fim, hora: "", titulo: p.title, local: p.summary, cidade: "Santos", u: p.u, fonte: "Instagram da Diocese de Santos", foto: fotoSalva(p.u, "conexao-santos") }] : [];
+  });
   const daAgenda = agenda
     .filter((e) => !SO_INTERNOS.test(e.titulo))
     .map((e) => ({ ...e, hora: e.hora === "o dia todo" ? "" : e.hora, fim: e.d, cidade: "Santos", fonte: "Agenda da Diocese de Santos", ...fotoDaAgendaSantos(e) }));
-  return proximos([instagram, daAgenda]);
+  return proximos([instagram, cadastrados, daAgenda]);
 }

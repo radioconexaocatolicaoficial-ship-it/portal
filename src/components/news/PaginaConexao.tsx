@@ -33,8 +33,9 @@ export type SecaoConexao = {
   eyebrow: string;
   titulo: string;
   fontes: string[];
-  site: string;
-  rotuloSite: string;
+  /** Link no topo da seção (sem ele, a seção fica só com as notícias). */
+  site?: string;
+  rotuloSite?: string;
   /** Seção em foco: duas linhas de cards em vez de uma. */
   foco?: boolean;
   /** Uma linha de 4 cards em carrossel, com setas para as outras matérias. */
@@ -304,9 +305,11 @@ export async function PaginaConexao({
                       <span className="eyebrow">{s.eyebrow}</span>
                       <h2 id={`${s.id}-titulo`}>{s.titulo}</h2>
                     </div>
-                    <a className="more" href={s.site} {...(s.site.startsWith("/") ? {} : { target: "_blank", rel: "noopener" })}>
-                      {s.rotuloSite}
-                    </a>
+                    {s.site && (
+                      <a className="more" href={s.site} {...(s.site.startsWith("/") ? {} : { target: "_blank", rel: "noopener" })}>
+                        {s.rotuloSite}
+                      </a>
+                    )}
                   </div>
                   <div className="news-mundo">
                     <div className="mundo-destaque">
@@ -337,13 +340,11 @@ export async function PaginaConexao({
                       <span className="eyebrow">{s.eyebrow}</span>
                       <h2 id={`${s.id}-titulo`}>{s.titulo}</h2>
                     </div>
-                    <a
-                      className="more"
-                      href={s.site}
-                      {...(s.site.startsWith("/") ? {} : { target: "_blank", rel: "noopener" })}
-                    >
-                      {s.rotuloSite}
-                    </a>
+                    {s.site && (
+                      <a className="more" href={s.site} {...(s.site.startsWith("/") ? {} : { target: "_blank", rel: "noopener" })}>
+                        {s.rotuloSite}
+                      </a>
+                    )}
                   </div>
                   <NoticiasSP cartoes={s.cartoes} />
                 </>

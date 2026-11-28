@@ -5,10 +5,48 @@ const SITE = "https://diocesedesantos.org.br";
 
 /**
  * Últimas publicações do Instagram da Diocese de Santos (@diocesedesantossp),
- * lidas em 24/11/2026. O perfil público não entrega os posts para o servidor;
- * a foto de cada um está em public/conexao-santos/<código>.jpg.
+ * lidas em 28/11/2026. O Instagram não entrega os posts para o servidor sem a chave da API oficial
+ * (IG_TOKEN_SANTOS em src/lib/instagram.ts); a foto de cada um está em public/conexao-santos/<código>.jpg.
+ * Post com data futura na legenda ("dia 12 de dezembro, às 19h") entra sozinho na agenda de eventos de Santos.
  */
 export const NOTICIAS_INSTAGRAM_SANTOS: NoticiaInstagram[] = [
+  {
+    id: "ig-DgSGyn-B4-W",
+    date: "2026-11-28T11:05:34.000Z",
+    title: "Preparação para o Natal: a Novena de Natal",
+    summary:
+      "A Novena de Natal é um tempo especial de oração, encontro e preparação para o nascimento de Jesus. O Pe. Thiago Miranda, coordenador diocesano de Pastoral, convida famílias e comunidades a viverem esse momento juntas.",
+    u: "https://www.instagram.com/reel/DgSGyn-B4-W/",
+  },
+  {
+    id: "ig-DgQABvFFQzN",
+    date: "2026-11-27T15:27:25.000Z",
+    title: "Diocese de Santos anuncia novas nomeações de presbíteros",
+    summary: "Rezemos por nossos presbíteros e pelas comunidades que os acolherão, para que este novo tempo seja marcado pela fé, pela comunhão e pelo serviço.",
+    u: "https://www.instagram.com/p/DgQABvFFQzN/",
+  },
+  {
+    id: "ig-DgOBYKzPgdc",
+    date: "2026-11-26T21:00:09.000Z",
+    title: "Plano Diocesano de Evangelização 2026-2032",
+    summary:
+      "Na Festa de Cristo Rei, a Diocese de Santos lançou o Plano Diocesano de Evangelização 2026–2032, fruto da escuta das paróquias, pastorais e movimentos. O Pe. Thiago Miranda apresenta o novo passo da caminhada missionária.",
+    u: "https://www.instagram.com/reel/DgOBYKzPgdc/",
+  },
+  {
+    id: "ig-DgM_NHWBjxE",
+    date: "2026-11-26T11:29:06.000Z",
+    title: "Aniversário de ordenação do Padre Elcio de Assis Machado",
+    summary: "A Diocese de Santos celebra o aniversário de ordenação do Padre Elcio de Assis Machado. Rezemos em ação de graças a Deus.",
+    u: "https://www.instagram.com/p/DgM_NHWBjxE/",
+  },
+  {
+    id: "ig-DgKX2f2Pxw0",
+    date: "2026-11-25T11:00:06.000Z",
+    title: "Santa Catarina de Alexandria, virgem e mártir",
+    summary: "A Igreja celebra a memória de Santa Catarina de Alexandria, testemunha de coragem e fidelidade a Cristo no século IV, no Egito.",
+    u: "https://www.instagram.com/p/DgKX2f2Pxw0/",
+  },
   {
     id: "ig-DgIjHHDFQUr",
     date: "2026-11-24T18:00:00.000Z",

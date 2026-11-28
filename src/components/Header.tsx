@@ -41,7 +41,7 @@ export type NavEditoria = { slug: string; name: string; color: string };
 const ABAS_FORMACAO = ["/liturgiadiaria", "/bibliacatolica", "/missascatedrais", "/catequese", "/podcasts", "/formacaomusicos"];
 
 const ativoEm = (path: string, link: string) => {
-  if (link === "/conexaonoticias" && /^\/(conexaosaopaulo|conexaosantos|noticias?)(\/|$)/.test(path)) return true;
+  if (link === "/conexaonoticias" && /^\/(conexaosaopaulo|noticias?)(\/|$)/.test(path)) return true;
   if (link === "/formacao" && ABAS_FORMACAO.some((a) => path === a || path.startsWith(a + "/"))) return true;
   const href = link.split("#")[0]; // "/baixada-santista#paroquias" vale para a página /baixada-santista
   return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
