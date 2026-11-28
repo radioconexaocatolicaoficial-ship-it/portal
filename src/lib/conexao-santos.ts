@@ -174,59 +174,72 @@ function horaCurta(texto: string) {
   return m[2] === "00" ? `${h}h` : `${h}h${m[2]}`;
 }
 
+/** Eventos de um mês da agenda do site da diocese (/eventos?mes=AAAA-MM). */
+async function agendaDoMes(ano: number, mes: number): Promise<EventoSP[]> {
+  try {
+    const r = await fetch(`${SITE}/eventos?mes=${ano}-${String(mes).padStart(2, "0")}`, { signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
+    if (!r.ok) return [];
+    const html = await r.text();
+    const inicio = html.indexOf("Eventos de");
+    if (inicio < 0) return [];
+    const fim = html.indexOf("</ul>", inicio);
+    const trecho = html.slice(inicio, fim > inicio ? fim : inicio + 20000);
+    const itens: EventoSP[] = [];
+    for (const bloco of trecho.matchAll(/<li>([\s\S]*?)<\/li>/g)) {
+      const item = bloco[1];
+      const titulo = item.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1];
+      const local = item.match(/text-diocese-gold-dark">([^<]+)</)?.[1];
+      const quando = item.match(/text-stone-500">([^<]+)</)?.[1];
+      if (!titulo || !quando || !/ de [a-zç]+ de \d{4}/i.test(quando)) continue;
+      itens.push({
+        d: dataPt(decodificar(quando)).slice(0, 10),
+        hora: horaCurta(quando),
+        titulo: decodificar(titulo.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(),
+        local: decodificar(local ?? "Diocese de Santos").trim(),
+        u: `${SITE}/eventos`,
+      });
+    }
+    return itens;
+  } catch {
+    return [];
+  }
+}
+
+const hojeSP = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+/** O mês `desloc` meses antes (negativo) ou depois do atual, como [ano, mês]. */
+function mesDeslocado(desloc: number): [number, number] {
+  const [a, m] = hojeSP().split("-").map(Number);
+  const total = a * 12 + (m - 1) + desloc;
+  return [Math.floor(total / 12), (total % 12) + 1];
+}
+function semRepetir(lista: EventoSP[]) {
+  const vistos = new Set<string>();
+  return lista.filter((e) => {
+    const chave = `${e.d}|${e.titulo}`;
+    if (vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  });
+}
+
 /** Próximos eventos da agenda da Diocese de Santos (este mês e o seguinte). */
 export async function eventosAgendaSantos(): Promise<EventoSP[]> {
   "use cache";
   cacheLife({ stale: 30, revalidate: 120, expire: 3600 });
-  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-  const [anoTxt, mesTxt] = hoje.split("-");
-  const ano = Number(anoTxt);
-  const mes = Number(mesTxt);
-  const proxAno = mes === 12 ? ano + 1 : ano;
-  const proxMes = mes === 12 ? 1 : mes + 1;
-  const urls = [mes, proxMes].map((m, i) => {
-    const a = i === 0 ? ano : proxAno;
-    return `${SITE}/eventos?mes=${a}-${String(m).padStart(2, "0")}`;
-  });
-  try {
-    const paginas = await Promise.all(
-      urls.map(async (url) => {
-        const r = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
-        if (!r.ok) return [];
-        const html = await r.text();
-        const inicio = html.indexOf("Eventos de");
-        if (inicio < 0) return [];
-        const fim = html.indexOf("</ul>", inicio);
-        const trecho = html.slice(inicio, fim > inicio ? fim : inicio + 20000);
-        const itens: EventoSP[] = [];
-        for (const bloco of trecho.matchAll(/<li>([\s\S]*?)<\/li>/g)) {
-          const item = bloco[1];
-          const titulo = item.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1];
-          const local = item.match(/text-diocese-gold-dark">([^<]+)</)?.[1];
-          const quando = item.match(/text-stone-500">([^<]+)</)?.[1];
-          if (!titulo || !quando || !/ de [a-zç]+ de \d{4}/i.test(quando)) continue;
-          itens.push({
-            d: dataPt(decodificar(quando)).slice(0, 10),
-            hora: horaCurta(quando),
-            titulo: decodificar(titulo.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(),
-            local: decodificar(local ?? "Diocese de Santos").trim(),
-            u: `${SITE}/eventos`,
-          });
-        }
-        return itens;
-      }),
-    );
-    const vistos = new Set<string>();
-    return paginas
-      .flat()
-      .filter((e) => {
-        const chave = `${e.d}|${e.titulo}`;
-        if (e.d < hoje || vistos.has(chave)) return false;
-        vistos.add(chave);
-        return true;
-      })
-      .sort((a, b) => a.d.localeCompare(b.d) || a.titulo.localeCompare(b.titulo, "pt"));
-  } catch {
-    return [];
-  }
+  const hoje = hojeSP();
+  const meses = await Promise.all([0, 1].map((k) => agendaDoMes(...mesDeslocado(k))));
+  return semRepetir(meses.flat())
+    .filter((e) => e.d >= hoje)
+    .sort((a, b) => a.d.localeCompare(b.d) || a.titulo.localeCompare(b.titulo, "pt"));
+}
+
+/** Eventos que já aconteceram na agenda da diocese (este mês e os dois anteriores), do mais recente ao mais antigo. */
+export async function eventosRecentesAgendaSantos(): Promise<EventoSP[]> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86_400 });
+  const hoje = hojeSP();
+  const meses = await Promise.all([0, -1, -2].map((k) => agendaDoMes(...mesDeslocado(k))));
+  return semRepetir(meses.flat())
+    .filter((e) => e.d < hoje)
+    .sort((a, b) => b.d.localeCompare(a.d));
 }

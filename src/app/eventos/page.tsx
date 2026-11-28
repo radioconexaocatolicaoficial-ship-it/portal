@@ -5,7 +5,7 @@ import { Kicker } from "@/components/news/Cards";
 import { TimeAgo } from "@/components/TimeAgo";
 import { ContagemCaminhada } from "@/components/caminhada/Caminhada2027";
 import { type Article, articleHref, getEvents, fotoAlt } from "@/lib/news";
-import { proximosEventosSantos, proximosEventosSP } from "@/lib/eventos-sp";
+import { eventosSantosPagina, proximosEventosSP } from "@/lib/eventos-sp";
 import { GradeEventos } from "@/components/eventos/GradeEventos";
 import { GradeRotativa } from "@/components/eventos/GradeRotativa";
 import { SITE } from "@/lib/site";
@@ -78,7 +78,9 @@ function EventCard({ a, destaque = false }: { a: Article; destaque?: boolean }) 
 }
 
 export default async function EventosPage() {
-  const [events, eventosSP, eventosSantos] = await Promise.all([getEvents(), proximosEventosSP(), proximosEventosSantos()]);
+  const [events, eventosSP, santos] = await Promise.all([getEvents(), proximosEventosSP(), eventosSantosPagina()]);
+  // Os próximos primeiro; faltando, os mais recentes do site e do Instagram da diocese (a seção nunca fica vazia).
+  const eventosSantos = [...santos.proximos, ...santos.recentes].slice(0, 5);
   return (
     <main className="nd-home rd-pagina evp-pagina pt-0">
       <PaginaHero
@@ -170,13 +172,16 @@ export default async function EventosPage() {
                 do Instagram oficial da diocese.
               </p>
               <p className="evp-meta">
-                <b>{eventosSantos.length}</b> {eventosSantos.length === 1 ? "próximo evento" : "próximos eventos"}
+                <b>{santos.proximos.length}</b> {santos.proximos.length === 1 ? "próximo evento" : "próximos eventos"}
                 <a href="https://diocesedesantos.org.br/eventos" target="_blank" rel="noopener">Agenda da diocese</a>
                 <a href="https://www.instagram.com/diocesedesantossp/" target="_blank" rel="noopener">@diocesedesantossp</a>
               </p>
+              {santos.proximos.length < 5 && santos.recentes.length > 0 && (
+                <p className="evp-subtitulo">{santos.proximos.length === 0 ? "Sem eventos futuros divulgados agora: veja os mais recentes da diocese." : "E os mais recentes da diocese."}</p>
+              )}
               {eventosSantos.length === 0 && (
                 <div className="evp-vazio evp-destaque">
-                  <p>Nenhum evento futuro na agenda da Diocese de Santos agora. Assim que a diocese divulgar os próximos, eles aparecem aqui.</p>
+                  <p>Nenhum evento na agenda da Diocese de Santos agora. Assim que a diocese divulgar os próximos, eles aparecem aqui.</p>
                 </div>
               )}
             </>

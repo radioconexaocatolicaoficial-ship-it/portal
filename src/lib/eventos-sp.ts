@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { cacheLife } from "next/cache";
 import { codigoDoPost, EVENTOS_PADRE_PH, EVENTOS_SMP } from "./conexao-sp";
-import { eventosAgendaSantos, NOTICIAS_INSTAGRAM_SANTOS } from "./conexao-santos";
+import { eventosAgendaSantos, eventosRecentesAgendaSantos, NOTICIAS_INSTAGRAM_SANTOS } from "./conexao-santos";
 import { datasDoEvento, diaSP } from "./data-evento";
 import { type ContaInstagram, postsInstagram } from "./instagram";
 
@@ -19,6 +19,8 @@ export type EventoCartao = {
   foto: string | null;
   /** Descrição da foto quando ela não é o cartaz do evento. */
   fotoAlt?: string;
+  /** Evento que já aconteceu (mostrado quando faltam eventos futuros). */
+  passado?: boolean;
 };
 
 /** Foto salva do post (public/<pasta>/<código>.webp/.jpg/.png), se existir. */
@@ -122,4 +124,34 @@ export async function proximosEventosSantos(): Promise<EventoCartao[]> {
     .filter((e) => !SO_INTERNOS.test(e.titulo))
     .map((e) => ({ ...e, hora: e.hora === "o dia todo" ? "" : e.hora, fim: e.d, cidade: "Santos", fonte: "Agenda da Diocese de Santos", ...fotoDaAgendaSantos(e) }));
   return proximos([instagram, cadastrados, daAgenda]);
+}
+
+/** Post que fala de um evento (missa, assembleia, festa, encontro...), mesmo sem data futura na legenda. */
+const POST_DE_EVENTO = /\b(missa|celebra|assembleia|novena|festa|encontro|retiro|romaria|procissão|lança|ordenação|jornada|congresso|vigília|peregrinação|caminhada|show|concerto|cantata|formação)/i;
+
+/**
+ * Eventos da Diocese de Santos para a página de eventos: os próximos (agenda do site e Instagram) e,
+ * para a seção nunca ficar vazia, os mais recentes que já aconteceram (agenda dos últimos meses e posts de eventos).
+ */
+export async function eventosSantosPagina(): Promise<{ proximos: EventoCartao[]; recentes: EventoCartao[] }> {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 600, expire: 3600 });
+  const hoje = diaSP(Date.now());
+  const [proximosLista, agendaPassada, instagramApi] = await Promise.all([proximosEventosSantos(), eventosRecentesAgendaSantos(), postsInstagram("santos")]);
+  const posts = [...instagramApi, ...NOTICIAS_INSTAGRAM_SANTOS.map((n) => ({ ...n, image: null as string | null }))];
+  const vistos = new Set(proximosLista.map((e) => codigoDoPost(e.u) ?? `${e.d}|${e.titulo.toLowerCase()}`));
+  const doInstagramPassado = posts.flatMap((p): EventoCartao[] => {
+    const codigo = codigoDoPost(p.u);
+    if (!POST_DE_EVENTO.test(`${p.title} ${p.summary}`) || (codigo && vistos.has(codigo))) return [];
+    if (codigo) vistos.add(codigo);
+    const datas = datasDoEvento({ title: p.title, summary: p.summary, body: [], date: p.date });
+    const d = datas && datas.fim < hoje ? datas.inicio : diaSP(p.date);
+    if (d >= hoje) return [];
+    return [{ d, fim: d, hora: "", titulo: p.title, local: p.summary, cidade: "Santos", u: p.u, fonte: "Instagram da Diocese de Santos", foto: fotoSalva(p.u, "conexao-santos") ?? p.image, passado: true }];
+  });
+  const daAgenda = agendaPassada
+    .filter((e) => !SO_INTERNOS.test(e.titulo))
+    .map((e): EventoCartao => ({ ...e, hora: e.hora === "o dia todo" ? "" : e.hora, fim: e.d, cidade: "Santos", fonte: "Agenda da Diocese de Santos", ...fotoDaAgendaSantos(e), passado: true }));
+  const recentes = [...doInstagramPassado, ...daAgenda].sort((a, b) => b.d.localeCompare(a.d)).slice(0, 8);
+  return { proximos: proximosLista, recentes };
 }

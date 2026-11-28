@@ -13,6 +13,7 @@ import type { NoticiaCapa } from "@/components/home/NoticiasAbas";
 import { ProgramacaoHoje } from "@/components/home/ProgramacaoHoje";
 import { InfoBar } from "@/components/InfoBar";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
+import { SuaDiocese } from "@/components/news/SuaDiocese";
 import { PregadoresSection } from "@/components/PregadoresSection";
 import { FILMES_CARDS } from "@/lib/filmes";
 import { getIgrejaNaMidia } from "@/lib/igreja-na-midia";
@@ -165,6 +166,9 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {/* Minha diocese: a diocese de quem acessa, pela localização do aparelho */}
+      <SuaDiocese />
 
       {/* Conexão Litoral: Diocese de Santos — 2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita */}
       {gradeSantos.length > 0 && (

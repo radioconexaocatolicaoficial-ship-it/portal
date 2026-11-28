@@ -6,7 +6,7 @@ import type { EventoCartao } from "@/lib/eventos-sp";
 
 const DIA_DO_EVENTO = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const diaDoEvento = (e: EventoCartao) => new Date(`${e.d}T12:00:00Z`);
-const quando = (e: EventoCartao) => `${DIA_DO_EVENTO.format(diaDoEvento(e))}${e.hora ? `, ${e.hora}` : ""}`;
+const quando = (e: EventoCartao) => `${e.passado ? "Realizado em " : ""}${DIA_DO_EVENTO.format(diaDoEvento(e))}${e.hora ? `, ${e.hora}` : ""}`;
 const chave = (e: EventoCartao) => `${e.d}|${e.titulo}|${e.u}`;
 
 function Capa({ e, className }: { e: EventoCartao; className: string }) {
