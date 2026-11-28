@@ -303,23 +303,36 @@
   .nd-foot {
     padding-bottom: calc(var(--tab-h) + 16px + var(--safe-b));
   }
+  /* barra flutuante, como na loja: 64px de altura + 10px de respiro da borda (por isso --tab-h = 74px aqui) */
+  :root {
+    --tab-h: 74px;
+  }
   .nd-tabbar {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    gap: 2px;
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + var(--safe-b));
     z-index: 59;
-    height: calc(var(--tab-h) + var(--safe-b));
-    padding-bottom: var(--safe-b);
-    background: rgb(255 255 255 / 0.94);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid var(--linha);
+    max-width: 440px;
+    height: 64px;
+    margin: 0 auto;
+    padding: 6px;
+    box-sizing: border-box;
+    border-radius: 22px;
+    background: rgb(255 255 255 / 0.97);
+    border: 1px solid rgb(11 38 104 / 0.08);
+    box-shadow: 0 10px 30px rgb(11 38 104 / 0.18), 0 2px 6px rgb(11 38 104 / 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
   :root[data-theme="dark"] .nd-tabbar {
-    background: rgb(10 17 34 / 0.94);
+    background: rgb(14 22 42 / 0.96);
+    border-color: rgb(255 255 255 / 0.08);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
   }
   .nd-tabbar a,
   .nd-tabbar button {
@@ -327,24 +340,46 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    font: 800 0.7rem var(--font-nunito), Nunito, sans-serif;
-    color: var(--tinta-3);
+    gap: 2px;
+    min-width: 0;
+    font: 600 0.68rem/1.15 var(--font-nunito), Nunito, sans-serif;
+    color: #3d4659;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root[data-theme="dark"] .nd-tabbar a,
+  :root[data-theme="dark"] .nd-tabbar button {
+    color: #b7c2d8;
   }
   .nd-tabbar svg {
-    width: 24px;
-    height: 24px;
+    box-sizing: content-box;
+    width: 22px;
+    height: 22px;
+    padding: 4px 13px;
+    border-radius: 999px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.9;
+    stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
+    transition: background 0.18s ease, transform 0.12s ease;
+  }
+  .nd-tabbar a:active svg {
+    transform: scale(0.94);
   }
   .nd-tabbar .on {
-    color: var(--blue-600);
+    color: #0052b4;
+    font-weight: 800;
+  }
+  .nd-tabbar .on svg {
+    background: #e3eeff;
+    stroke-width: 2;
   }
   :root[data-theme="dark"] .nd-tabbar .on {
     color: var(--sky-400);
+  }
+  :root[data-theme="dark"] .nd-tabbar .on svg {
+    background: rgb(56 189 248 / 0.16);
   }
   .nd-player {
     bottom: calc(var(--tab-h) + var(--safe-b) + 8px);
