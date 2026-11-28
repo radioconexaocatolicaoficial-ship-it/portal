@@ -52,25 +52,26 @@ const DATA = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", 
 const quando = (d: string | null) => (d ? DATA.format(new Date(d.length === 10 ? `${d}T12:00:00-03:00` : d)).replace(".", "") : null);
 const ROTULO: Record<CartaoLocal["tipo"], string> = { noticia: "Notícia", evento: "Evento", paroquia: "Paróquia" };
 
+/** Mesmo card das outras seções (n-card), com o tipo (Notícia, Evento, Paróquia) sobre a foto. */
 function Cartao({ c, grande }: { c: CartaoLocal; grande?: boolean }) {
   const linha = [c.fonte, c.km !== undefined ? `${c.km.toLocaleString("pt-BR")} km` : quando(c.data)].filter(Boolean).join(" · ");
   return (
-    <a className={`sd-card sd-${c.tipo}${grande ? " grande" : ""}`} href={c.href} {...(c.externo ? { target: "_blank", rel: "noopener" } : {})}>
-      <span className="sd-foto">
+    <a className={`n-card sd-${c.tipo}${grande ? " destaque" : ""}`} href={c.href} {...(c.externo ? { target: "_blank", rel: "noopener" } : {})}>
+      <div className={`n-cover smp sd-cover${c.foto ? " foto" : ""}`}>
         {c.foto ? (
           <img src={c.foto} alt="" loading={grande ? "eager" : "lazy"} referrerPolicy="no-referrer" />
         ) : (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d={c.tipo === "paroquia" ? "M12 2.5v4M10 4.5h4M4.5 21V11.5L12 6.5l7.5 5V21M9.5 21v-4.5a2.5 2.5 0 0 1 5 0V21M3 21h18" : c.tipo === "evento" ? "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" : "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"} />
           </svg>
         )}
-        <em>{ROTULO[c.tipo]}</em>
-      </span>
-      <span className="sd-txt">
-        <b>{c.titulo}</b>
-        {c.resumo && <span className="sd-resumo">{c.resumo}</span>}
-        {linha && <small>{linha}</small>}
-      </span>
+        <em className="sd-tipo">{ROTULO[c.tipo]}</em>
+      </div>
+      <div className="n-body">
+        <h3>{c.titulo}</h3>
+        {c.resumo && <p>{c.resumo}</p>}
+        {linha && <time>{linha}</time>}
+      </div>
     </a>
   );
 }
@@ -119,7 +120,7 @@ export function SuaDiocese() {
 
   const d = dados?.diocese;
   return (
-    <section className="sec sd" aria-labelledby="sd-titulo" aria-busy={estado === "carregando"}>
+    <section className="sec sec-mundo sd" id="minha-diocese" aria-labelledby="sd-titulo" aria-busy={estado === "carregando"}>
       <div className="max-w-site">
         <div className="sd-topo">
           <div>
@@ -156,20 +157,24 @@ export function SuaDiocese() {
         {gps === "negado" && <p className="sd-aviso">Não foi possível usar o GPS. Seguimos com o local aproximado pela sua conexão.</p>}
 
         {estado === "carregando" ? (
-          <div className="sd-grade" aria-hidden="true">
-            <span className="sd-esq grande" />
-            <div className="sd-lado">
-              {Array.from({ length: 6 }, (_, i) => (
-                <span key={i} className="sd-esq" />
-              ))}
+          <div className="news-mundo" aria-hidden="true">
+            <div className="mundo-destaque">
+              <span className="sd-esq grande" />
             </div>
+            <ul className="mundo-lado">
+              {Array.from({ length: 6 }, (_, i) => (
+                <li key={i}>
+                  <span className="sd-esq" />
+                </li>
+              ))}
+            </ul>
           </div>
         ) : estado === "vazio" || !dados ? (
           <p className="sd-aviso">Ainda não encontramos notícias recentes desta diocese. As notícias abaixo continuam atualizadas.</p>
         ) : (
-          <div className="sd-grade">
-            {dados.destaque && <Cartao c={dados.destaque} grande />}
-            <ul className="sd-lado">
+          <div className="news-mundo">
+            <div className="mundo-destaque">{dados.destaque && <Cartao c={dados.destaque} grande />}</div>
+            <ul className="mundo-lado">
               {dados.cartoes.map((c) => (
                 <li key={c.id}>
                   <Cartao c={c} />
