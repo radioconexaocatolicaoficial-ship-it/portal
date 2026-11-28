@@ -18,7 +18,7 @@ import { FILMES_CARDS } from "@/lib/filmes";
 import { getIgrejaNaMidia } from "@/lib/igreja-na-midia";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { getLatestEpisodes, PODCASTS } from "@/lib/podcasts";
-import { gradeConexaoMundo } from "@/lib/conexao-mundo";
+import { gradeConexaoBrasil, gradeConexaoMundo } from "@/lib/conexao-mundo";
 import { NOTICIAS_INSTAGRAM_SANTOS, eventosAgendaSantos, noticiasSiteSantos } from "@/lib/conexao-santos";
 import { codigoDoPost, EVENTOS_SMP, NOTICIAS_INSTAGRAM_RADIO, NOTICIAS_INSTAGRAM_SMP } from "@/lib/conexao-sp";
 import { postsInstagram, type PostInstagram } from "@/lib/instagram";
@@ -61,7 +61,7 @@ function paraCapa(a: Article, f: NoticiaCapa["f"]): NoticiaCapa {
 export default async function Home() {
   // A foto do estúdio é o fundo do topo (maior elemento da primeira tela): baixa primeiro.
   preload("/modelo/estudio.webp", { as: "image", fetchPriority: "high" });
-  const [news, lit, igrejaNaMidia, igRadio, igDiocese, siteSantosVivo, eventosSantos, poolMundo, episodios] = await Promise.all([
+  const [news, lit, igrejaNaMidia, igRadio, igDiocese, siteSantosVivo, eventosSantos, poolMundo, episodios, poolBrasil] = await Promise.all([
     getAllNews(),
     getLiturgia(),
     getIgrejaNaMidia(),
@@ -71,6 +71,7 @@ export default async function Home() {
     eventosAgendaSantos(),
     gradeConexaoMundo(),
     getLatestEpisodes(),
+    gradeConexaoBrasil(),
   ]);
   const programas = PODCASTS.map(({ slug, name, author, artwork }) => ({ slug, name, author, artwork }));
 
@@ -165,6 +166,42 @@ export default async function Home() {
         </section>
       )}
 
+      {/* Conexão Litoral: Diocese de Santos — 2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita */}
+      {gradeSantos.length > 0 && (
+        <section className="sec sec-conexao" id="conexao-santos" aria-labelledby="conexao-santos-titulo">
+          <div className="max-w-site">
+            <div className="sec-head">
+              <div>
+                <span className="eyebrow">Notícias</span>
+                <h2 id="conexao-santos-titulo">Conexão Litoral</h2>
+              </div>
+            </div>
+            <div className="conexao-grid">
+              <div className="conexao-esq">
+                <NoticiasSP cartoes={gradeSantos} />
+                <EventosSP eventos={eventosSantos} limite={3} />
+              </div>
+              <ColunaBiblia />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Conexão Brasil: CNBB, Aparecida, Canção Nova e RCC Brasil, no formato da Conexão Mundo */}
+      {(poolBrasil.destaque || poolBrasil.cartoes.length > 0) && (
+        <section className="sec sec-mundo" id="conexao-brasil" aria-labelledby="conexao-brasil-titulo">
+          <div className="max-w-site">
+            <div className="sec-head">
+              <div>
+                <span className="eyebrow">Notícias</span>
+                <h2 id="conexao-brasil-titulo">Conexão Brasil</h2>
+              </div>
+            </div>
+            <NoticiasMundo destaque={poolBrasil.destaque} cartoes={poolBrasil.cartoes} />
+          </div>
+        </section>
+      )}
+
       {/* Conexão Mundo: manchete da capa do Vatican News e duas linhas de 3 cards */}
       {(poolMundo.destaque || poolMundo.cartoes.length > 0) && (
         <section className="sec sec-mundo" id="conexao-mundo" aria-labelledby="conexao-mundo-titulo">
@@ -176,28 +213,6 @@ export default async function Home() {
               </div>
             </div>
             <NoticiasMundo destaque={poolMundo.destaque} cartoes={poolMundo.cartoes} />
-          </div>
-        </section>
-      )}
-
-
-      {/* Conexão Santos: 2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita */}
-      {gradeSantos.length > 0 && (
-        <section className="sec sec-conexao" id="conexao-santos" aria-labelledby="conexao-santos-titulo">
-          <div className="max-w-site">
-            <div className="sec-head">
-              <div>
-                <span className="eyebrow">Notícias</span>
-                <h2 id="conexao-santos-titulo">Conexão Santos</h2>
-              </div>
-            </div>
-            <div className="conexao-grid">
-              <div className="conexao-esq">
-                <NoticiasSP cartoes={gradeSantos} />
-                <EventosSP eventos={eventosSantos} limite={3} />
-              </div>
-              <ColunaBiblia />
-            </div>
           </div>
         </section>
       )}

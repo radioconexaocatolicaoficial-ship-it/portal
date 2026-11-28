@@ -1,0 +1,184 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { CartaoLocal, SuaDioceseDados } from "@/lib/sua-diocese";
+import "./sua-diocese.css";
+
+type Local = { cidade: string; uf?: string; lat: number; lon: number; origem: "gps" | "rede" | "padrao" };
+const CHAVE = "cc-local";
+
+/** Mesmo local salvo pela barra de tempo do topo (GPS, guardado por 7 dias). */
+function lerSalvo(): Local | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(CHAVE) || "null");
+    if (s && typeof s.lat === "number" && Date.now() - (s.em ?? 0) < 7 * 86_400_000) return { ...s, origem: "gps" };
+  } catch {
+    /* sem armazenamento */
+  }
+  return null;
+}
+
+function pedirGps(): Promise<Local> {
+  return new Promise((ok, falha) => {
+    if (!navigator.geolocation) return falha(new Error("sem GPS"));
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(4));
+        const lon = Number(pos.coords.longitude.toFixed(4));
+        let cidade = "sua região";
+        let uf: string | undefined;
+        try {
+          const d = (await (await fetch(`/api/cidade?lat=${lat}&lon=${lon}`)).json()) as { cidade: string | null; uf: string | null };
+          if (d.cidade) cidade = d.cidade;
+          uf = d.uf ?? undefined;
+        } catch {
+          /* fica "sua região" */
+        }
+        const novo: Local = { cidade, uf, lat, lon, origem: "gps" };
+        try {
+          localStorage.setItem(CHAVE, JSON.stringify({ ...novo, em: Date.now() }));
+        } catch {
+          /* navegação privada */
+        }
+        ok(novo);
+      },
+      () => falha(new Error("sem permissão")),
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 10 * 60 * 1000 },
+    );
+  });
+}
+
+const DATA = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", timeZone: "America/Sao_Paulo" });
+const quando = (d: string | null) => (d ? DATA.format(new Date(d.length === 10 ? `${d}T12:00:00-03:00` : d)).replace(".", "") : null);
+const ROTULO: Record<CartaoLocal["tipo"], string> = { noticia: "Notícia", evento: "Evento", paroquia: "Paróquia" };
+
+function Cartao({ c, grande }: { c: CartaoLocal; grande?: boolean }) {
+  const linha = [c.fonte, c.km !== undefined ? `${c.km.toLocaleString("pt-BR")} km` : quando(c.data)].filter(Boolean).join(" · ");
+  return (
+    <a className={`sd-card sd-${c.tipo}${grande ? " grande" : ""}`} href={c.href} {...(c.externo ? { target: "_blank", rel: "noopener" } : {})}>
+      <span className="sd-foto">
+        {c.foto ? (
+          <img src={c.foto} alt="" loading={grande ? "eager" : "lazy"} referrerPolicy="no-referrer" />
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={c.tipo === "paroquia" ? "M12 2.5v4M10 4.5h4M4.5 21V11.5L12 6.5l7.5 5V21M9.5 21v-4.5a2.5 2.5 0 0 1 5 0V21M3 21h18" : c.tipo === "evento" ? "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" : "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"} />
+          </svg>
+        )}
+        <em>{ROTULO[c.tipo]}</em>
+      </span>
+      <span className="sd-txt">
+        <b>{c.titulo}</b>
+        {c.resumo && <span className="sd-resumo">{c.resumo}</span>}
+        {linha && <small>{linha}</small>}
+      </span>
+    </a>
+  );
+}
+
+/** Primeira seção das páginas Conexão: a diocese de quem acessa, pela localização (rede ou GPS), em qualquer país. */
+export function SuaDiocese() {
+  const [local, setLocal] = useState<Local | null>(null);
+  const [dados, setDados] = useState<SuaDioceseDados | null>(null);
+  const [estado, setEstado] = useState<"carregando" | "pronto" | "vazio">("carregando");
+  const [gps, setGps] = useState<"" | "pedindo" | "negado">("");
+
+  const carregar = useCallback(async (l: Local) => {
+    setLocal(l);
+    setEstado("carregando");
+    try {
+      const q = new URLSearchParams({ lat: String(l.lat), lon: String(l.lon), ...(l.cidade && l.cidade !== "sua região" ? { cidade: l.cidade } : {}), ...(l.uf ? { uf: l.uf } : {}) });
+      const d = (await (await fetch(`/api/sua-diocese?${q}`)).json()) as SuaDioceseDados | null;
+      setDados(d);
+      setEstado(d && (d.destaque || d.cartoes.length) ? "pronto" : "vazio");
+    } catch {
+      setEstado("vazio");
+    }
+  }, []);
+
+  useEffect(() => {
+    const salvo = lerSalvo();
+    if (salvo) {
+      carregar(salvo);
+      return;
+    }
+    fetch("/api/local")
+      .then((r) => r.json())
+      .then((l: Local) => carregar(l))
+      .catch(() => carregar({ cidade: "São Paulo", uf: "SP", lat: -23.55, lon: -46.63, origem: "padrao" }));
+  }, [carregar]);
+
+  async function usarGps() {
+    setGps("pedindo");
+    try {
+      await carregar(await pedirGps());
+      setGps("");
+    } catch {
+      setGps("negado");
+    }
+  }
+
+  const d = dados?.diocese;
+  return (
+    <section className="sec sd" aria-labelledby="sd-titulo" aria-busy={estado === "carregando"}>
+      <div className="max-w-site">
+        <div className="sd-topo">
+          <div>
+            <span className="eyebrow">Perto de você</span>
+            <h2 id="sd-titulo">Minha diocese</h2>
+            <p className="sd-onde">
+              {d ? (
+                <>
+                  <b>{d.nome}</b>
+                  {local?.cidade && local.cidade !== "sua região" ? ` · ${local.cidade}` : ""}
+                  {local?.origem !== "gps" ? " · local aproximado" : ""}
+                </>
+              ) : (
+                "Procurando a diocese da sua região…"
+              )}
+            </p>
+          </div>
+          <div className="sd-acoes">
+            {local?.origem !== "gps" && (
+              <button type="button" className="sd-gps" onClick={usarGps} disabled={gps === "pedindo"}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                </svg>
+                {gps === "pedindo" ? "Localizando…" : "Usar minha localização"}
+              </button>
+            )}
+            {d?.site && (
+              <a className="more" href={d.site} target="_blank" rel="noopener">
+                Site da diocese
+              </a>
+            )}
+          </div>
+        </div>
+        {gps === "negado" && <p className="sd-aviso">Não foi possível usar o GPS. Seguimos com o local aproximado pela sua conexão.</p>}
+
+        {estado === "carregando" ? (
+          <div className="sd-grade" aria-hidden="true">
+            <span className="sd-esq grande" />
+            <div className="sd-lado">
+              {Array.from({ length: 6 }, (_, i) => (
+                <span key={i} className="sd-esq" />
+              ))}
+            </div>
+          </div>
+        ) : estado === "vazio" || !dados ? (
+          <p className="sd-aviso">Ainda não encontramos notícias recentes desta diocese. As notícias abaixo continuam atualizadas.</p>
+        ) : (
+          <div className="sd-grade">
+            {dados.destaque && <Cartao c={dados.destaque} grande />}
+            <ul className="sd-lado">
+              {dados.cartoes.map((c) => (
+                <li key={c.id}>
+                  <Cartao c={c} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -41,7 +41,7 @@ function caminho(link: string) {
   }
 }
 
-function paraCartao(a: Article): CartaoMundo {
+function paraCartao(a: Article, fonte = "Vatican News"): CartaoMundo {
   return {
     id: a.id,
     href: articleHref(a),
@@ -51,7 +51,7 @@ function paraCartao(a: Article): CartaoMundo {
     image: a.image,
     when: DATA_CURTA.format(new Date(a.date)).replace(".", ""),
     date: a.date,
-    fonte: "Vatican News",
+    fonte,
     f: "smp",
   };
 }
@@ -84,7 +84,7 @@ async function destaqueDaCapa(): Promise<{ path: string; title: string; image: s
 export async function gradeConexaoMundo(): Promise<GradeMundo> {
   const [news, capa] = await Promise.all([getAllNews(), destaqueDaCapa()]);
   const vaticano = news.filter((a) => a.source === "Vatican News");
-  const cards = vaticano.slice(0, POOL_MUNDO).map(paraCartao);
+  const cards = vaticano.slice(0, POOL_MUNDO).map((a) => paraCartao(a));
   let destaque: CartaoMundo | null = null;
   if (capa) {
     const achou = vaticano.find((a) => caminho(a.link) === caminho(capa.path));
@@ -105,5 +105,17 @@ export async function gradeConexaoMundo(): Promise<GradeMundo> {
     }
   }
   if (!destaque) destaque = cards[0] ?? null;
+  return { destaque, cartoes: cards.filter((c) => c.id !== destaque?.id) };
+}
+
+const FONTES_BRASIL = ["CNBB", "A12 Aparecida", "Canção Nova", "RCC Brasil"];
+
+/** Conexão Brasil: as mais novas da CNBB, de Aparecida, da Canção Nova e da RCC Brasil, revezando as fontes. */
+export async function gradeConexaoBrasil(): Promise<GradeMundo> {
+  const news = await getAllNews();
+  const porFonte = FONTES_BRASIL.map((f) => news.filter((a) => a.source === f && !a.isEvent).slice(0, POOL_MUNDO / 2));
+  const cards: CartaoMundo[] = [];
+  for (let i = 0; cards.length < POOL_MUNDO && porFonte.some((l) => l[i]); i++) for (const l of porFonte) if (l[i]) cards.push(paraCartao(l[i], l[i].source === "A12 Aparecida" ? "Aparecida" : l[i].source));
+  const destaque = [...cards].sort((a, b) => b.date.localeCompare(a.date)).find((c) => c.image) ?? cards[0] ?? null;
   return { destaque, cartoes: cards.filter((c) => c.id !== destaque?.id) };
 }

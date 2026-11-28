@@ -7,6 +7,7 @@ import { NoticiasCarrossel } from "@/components/news/NoticiasCarrossel";
 import { PaginaHero } from "@/components/PaginaHero";
 import { HojeFaixa } from "@/components/home/HojeFaixa";
 import { InfoBar } from "@/components/InfoBar";
+import { SuaDiocese } from "@/components/news/SuaDiocese";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { cacheLife } from "next/cache";
 import { datasDoEvento, diaSP } from "@/lib/data-evento";
@@ -42,6 +43,10 @@ export type SecaoConexao = {
   primeiro?: string[];
   /** Tira da seção as matérias de eventos cuja data (lida no texto) já passou. */
   semEventosPassados?: boolean;
+  /** Quantas matérias examinar atrás da foto (seções que juntam várias dioceses precisam de mais). */
+  candidatas?: number;
+  /** Uma matéria grande e 6 cards ao lado, como os destaques. */
+  destaque?: boolean;
 };
 
 /** Matérias que não estão na lista geral do portal (ex.: lidas direto do site da diocese): abrem no site de origem. */
@@ -81,8 +86,9 @@ async function comFotoOriginal(lista: Article[]): Promise<Article[]> {
         `${a.source}|${a.image}`,
         (usos.get(`${a.source}|${a.image}`) ?? 0) + 1,
       );
+  // Evento fica mesmo sem foto ou com a foto do lugar repetida (a agenda usa a da igreja).
   return resolvidas.filter(
-    (a) => a.image && (usos.get(`${a.source}|${a.image}`) ?? 0) < 2,
+    (a) => a.isEvent || (a.image && (usos.get(`${a.source}|${a.image}`) ?? 0) < 2),
   );
 }
 
@@ -109,13 +115,19 @@ function Card({ n, destaque }: { n: CartaoSP; destaque?: boolean }) {
       href={n.href}
       {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}
     >
-      <div className={`n-cover ${n.f} foto`}>
-        <img
-          src={n.image ?? ""}
-          alt=""
-          loading={destaque ? "eager" : "lazy"}
-          referrerPolicy="no-referrer"
-        />
+      <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>
+        {n.image ? (
+          <img
+            src={n.image}
+            alt=""
+            loading={destaque ? "eager" : "lazy"}
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" />
+          </svg>
+        )}
       </div>
       <div className="n-body">
         <h3>{n.title}</h3>
@@ -137,7 +149,7 @@ const normTitulo = (s: string) =>
     .trim();
 
 /**
- * Página de notícias de uma Conexão (São Paulo, Santos): destaques do dia e uma linha de cards por fonte
+ * Página de notícias de uma Conexão (São Paulo, Litoral, Santos, Brasil, Mundo): a diocese de quem acessa, destaques do dia e uma linha de cards por fonte
  * (duas linhas nas fontes em foco), no visual da página inicial. Só matérias com a foto original; as fontes
  * são relidas a cada 2 minutos e a página se atualiza sozinha.
  */
@@ -149,6 +161,7 @@ export async function PaginaConexao({
   lojaDepoisDe,
   extras = [],
   ajustar,
+  destaques = true,
 }: {
   selo: string;
   intro: string;
@@ -161,6 +174,8 @@ export async function PaginaConexao({
   extras?: MateriaExterna[];
   /** Reordena as matérias de uma seção (ex.: lançamentos de música antes das aulas). */
   ajustar?: (id: string, lista: Article[]) => Article[];
+  /** Bloco "Destaques de hoje" antes das seções. */
+  destaques?: boolean;
 }) {
   const [news, hoje, lit] = await Promise.all([getAllNews(), hojeEmSP(), getLiturgia().catch(() => null)]);
   const cor = liturgicalColor(lit?.cor);
@@ -191,7 +206,7 @@ export async function PaginaConexao({
             return pub >= d.inicio && pub >= recente;
           })
           .sort((a, b) => Number(Boolean(s.primeiro?.includes(b.source))) - Number(Boolean(s.primeiro?.includes(a.source))) || b.date.localeCompare(a.date))
-          .slice(0, CANDIDATAS);
+          .slice(0, s.candidatas ?? CANDIDATAS);
         const comFoto = await comFotoOriginal(daFonte);
         return [s.id, ajustar ? ajustar(s.id, comFoto) : comFoto] as const;
       }),
@@ -205,14 +220,14 @@ export async function PaginaConexao({
     .sort((a, b) => b.date.localeCompare(a.date));
   const preferida = manchetePrimeiro ? maisNova(porFonte.get(manchetePrimeiro))
     : undefined;
-  const manchete = preferida ?? primeiras[0] ?? null;
+  const manchete = destaques ? (preferida ?? primeiras[0] ?? null) : null;
   const resto = [...porFonte.values()]
     .flat()
     .sort((a, b) => b.date.localeCompare(a.date));
   const lado = [
     ...primeiras.filter((a) => a !== manchete),
     ...resto.filter((a) => a !== manchete && !primeiras.includes(a)),
-  ].slice(0, LADO);
+  ].slice(0, manchete ? LADO : 0);
   const usadas = new Set(
     [manchete, ...lado]
       .filter((a): a is Article => Boolean(a))
@@ -223,7 +238,7 @@ export async function PaginaConexao({
     ...s,
     cartoes: (porFonte.get(s.id) ?? [])
       .filter((a) => !usadas.has(a.id))
-      .slice(0, s.carrossel ? 12 : s.foco ? 8 : 4)
+      .slice(0, s.carrossel ? 12 : s.destaque ? LADO + 1 : s.foco ? 8 : 4)
       .map(cartao),
   })).filter((s) => s.cartoes.length > 0);
 
@@ -233,7 +248,7 @@ export async function PaginaConexao({
     <main className="nd-home pt-0">
       <NewsUpdates
         knownIds={vistas.map((a) => a.id)}
-        since={resto[0]?.date}
+        since={resto.find((a) => !a.isEvent)?.date}
         fontes={FONTES}
       />
       <PaginaHero selo={selo} titulo="Notícias" intro={intro} />
@@ -242,6 +257,8 @@ export async function PaginaConexao({
       <div className="nd-infobar">
         <InfoBar pedirLocalizacao liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
       </div>
+
+      <SuaDiocese />
 
       {manchete && (
         <section
@@ -275,12 +292,36 @@ export async function PaginaConexao({
       {secoes.map((s) => (
         <Fragment key={s.id}>
           <section
-            className="sec sec-conexao sec-fonte"
+            className={`sec ${s.destaque ? "sec-mundo" : "sec-conexao"} sec-fonte`}
             id={s.id}
             aria-labelledby={`${s.id}-titulo`}
           >
             <div className="max-w-site">
-              {s.carrossel ? (
+              {s.destaque ? (
+                <>
+                  <div className="sec-head">
+                    <div>
+                      <span className="eyebrow">{s.eyebrow}</span>
+                      <h2 id={`${s.id}-titulo`}>{s.titulo}</h2>
+                    </div>
+                    <a className="more" href={s.site} {...(s.site.startsWith("/") ? {} : { target: "_blank", rel: "noopener" })}>
+                      {s.rotuloSite}
+                    </a>
+                  </div>
+                  <div className="news-mundo">
+                    <div className="mundo-destaque">
+                      <Card n={s.cartoes[0]} destaque />
+                    </div>
+                    <ul className="mundo-lado">
+                      {s.cartoes.slice(1).map((n) => (
+                        <li key={n.id}>
+                          <Card n={n} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </>
+              ) : s.carrossel ? (
                 <NoticiasCarrossel
                   id={s.id}
                   eyebrow={s.eyebrow}
@@ -299,8 +340,7 @@ export async function PaginaConexao({
                     <a
                       className="more"
                       href={s.site}
-                      target="_blank"
-                      rel="noopener"
+                      {...(s.site.startsWith("/") ? {} : { target: "_blank", rel: "noopener" })}
                     >
                       {s.rotuloSite}
                     </a>

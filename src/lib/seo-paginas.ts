@@ -18,6 +18,10 @@ export const PAGINAS = {
     titulo: "Notícias católicas de hoje",
     descricao: "Notícias católicas atualizadas: Papa e Vaticano, CNBB, dioceses de São Miguel Paulista e Santos, Brasil e mundo pelo olhar da fé. Atualizado a todo momento.",
   },
+  "/conexaonoticias": {
+    titulo: "Conexão Notícias: a Igreja perto de você",
+    descricao: "Notícias da sua diocese pela localização e da Igreja em São Paulo, na Diocese de São Miguel Paulista, no litoral, no Brasil e no mundo, com os próximos eventos.",
+  },
   "/conexaosaopaulo": {
     titulo: "Notícias católicas de São Paulo",
     descricao: "Notícias católicas de São Paulo: CNBB, Renovação Carismática, Canção Nova SP, Santuário de Aparecida e lançamentos de música católica, atualizadas sempre.",

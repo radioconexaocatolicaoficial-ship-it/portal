@@ -14,19 +14,18 @@ import { editoriaHref } from "@/lib/rotas";
 type Pagina = { href: string; label: string; d: string; filhos?: Pagina[] };
 
 /**
- * Menu principal (pedido do cliente em 24/11): Início | Conexão São Paulo | Conexão Santos | A Rádio | Eventos | Formação | Loja.
+ * Menu principal (pedido do cliente em 28/11): Início | Rádio Conexão | Conexão Notícias | Eventos | Formação | Loja.
  * As páginas de cada seção aparecem no submenu (computador) e no menu lateral (celular).
  */
 export const MENU: Pagina[] = [
   { href: "/", label: "Início", d: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
-  // Conexão São Paulo e Conexão Santos: sem submenu, vão direto para as notícias
-  { href: "/conexaosaopaulo", label: "Conexão São Paulo", d: "M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5" },
-  { href: "/conexaosantos", label: "Conexão Santos", d: "M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M12 2v6M9 5h6M6 15V11l6-3 6 3v4" },
   {
     href: "/radio",
-    label: "A Rádio",
+    label: "Rádio Conexão",
     d: "M4 9a10 10 0 0 1 16 0M7 12a6 6 0 0 1 10 0M12 15a2 2 0 1 0 0 .01M12 17v5",
   },
+  // Uma página só com a diocese de quem acessa e as seções São Paulo, Conexão Católica, Litoral, Brasil e Mundo
+  { href: "/conexaonoticias", label: "Conexão Notícias", d: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
   { href: "/eventos", label: "Eventos", d: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M8 14h3" },
   {
     href: "/formacao",
@@ -42,6 +41,7 @@ export type NavEditoria = { slug: string; name: string; color: string };
 const ABAS_FORMACAO = ["/liturgiadiaria", "/bibliacatolica", "/missascatedrais", "/catequese", "/podcasts", "/formacaomusicos"];
 
 const ativoEm = (path: string, link: string) => {
+  if (link === "/conexaonoticias" && /^\/(conexaosaopaulo|conexaosantos|noticias?)(\/|$)/.test(path)) return true;
   if (link === "/formacao" && ABAS_FORMACAO.some((a) => path === a || path.startsWith(a + "/"))) return true;
   const href = link.split("#")[0]; // "/baixada-santista#paroquias" vale para a página /baixada-santista
   return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
