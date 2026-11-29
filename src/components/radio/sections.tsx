@@ -82,6 +82,7 @@ export function MediaSection({ station, videos, photos }: { station: Station; vi
           ["YouTube", SITE.social.youtube],
           ["Facebook", SITE.social.facebook],
           ["TikTok", SITE.social.tiktok],
+          ["X", SITE.social.x],
         ].map(([n, h]) => (
           <a key={n} href={h} target="_blank" rel="noopener" className="chip">{n}</a>
         ))}

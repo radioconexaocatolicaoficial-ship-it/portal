@@ -17,12 +17,15 @@ export const SITE = {
   app: "/app",
   appAndroidAntigo: "https://play.google.com/store/apps/details?id=hoostcomv2.ogvopund",
   founded: "2013-12-05",
+  /** Perfil no X (twitter:site). */
+  perfilX: "@souradioconexao",
   social: {
     instagram: "https://www.instagram.com/radioconexaocatolicaoficial/",
     instagramLitoral: "https://www.instagram.com/radioconexaocatolicalitoral/",
     facebook: "https://www.facebook.com/radioconexaocatolicaofical",
     youtube: "https://www.youtube.com/@radioconexaocatolicaofical",
     tiktok: "https://www.tiktok.com/@radioconexaocatolica",
+    x: "https://x.com/souradioconexao",
   },
 };
 

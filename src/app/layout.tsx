@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     // Imagem padrão 1200x630 do modelo (as notícias usam a foto da matéria)
     images: [{ url: "/modelo/og-radio.jpg", width: 1200, height: 630, alt: "Conexão Católica, portal da Rádio Conexão Católica: a sintonia de vida no ar" }],
   },
-  twitter: { card: "summary_large_image", images: ["/modelo/og-radio.jpg"] },
+  twitter: { card: "summary_large_image", site: SITE.perfilX, images: ["/modelo/og-radio.jpg"] },
 };
 
 export const viewport: Viewport = { themeColor: "#061a4a", viewportFit: "cover" };

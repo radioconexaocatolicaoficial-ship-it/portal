@@ -13,6 +13,7 @@ const REDES = [
   ["YouTube", SITE.social.youtube, "M3 7.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3ZM10 9v6l5-3Z"],
   ["Facebook", SITE.social.facebook, "M14 8h2.5V4.5H14A3.5 3.5 0 0 0 10.5 8v2.5H8V14h2.5v6.5H14V14h2.5l.5-3.5h-3V8Z"],
   ["TikTok", SITE.social.tiktok, "M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 4.5"],
+  ["X", SITE.social.x, "M4 4l11.7 16H20L8.3 4ZM20 4l-6.6 7.5M4 20l6.6-7.5"],
 ];
 
 /** Banner da rádio ao vivo: logo e redes à esquerda; play grande, programa no ar e música tocando à direita. */

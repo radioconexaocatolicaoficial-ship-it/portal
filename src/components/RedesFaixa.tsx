@@ -7,6 +7,7 @@ export const REDES_LINKS = {
   facebook: "https://www.facebook.com/radioconexaocatolicaofical",
   youtube: "https://www.youtube.com/@radioconexaocatolicaofical",
   tiktok: "https://www.tiktok.com/@radioconexaocatolica",
+  x: "https://x.com/souradioconexao",
   whatsapp: "https://wa.me/5511961605164",
 };
 
@@ -47,6 +48,15 @@ const REDES: Rede[] = [
     icone: (
       <svg viewBox="0 0 24 24" fill="#111">
         <path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6Z" />
+      </svg>
+    ),
+  },
+  {
+    nome: "X",
+    href: REDES_LINKS.x,
+    icone: (
+      <svg viewBox="0 0 24 24" fill="#000">
+        <path d="M18.9 1.2h3.7l-8 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9ZM17.6 20.6h2L6.5 3.2H4.3Z" />
       </svg>
     ),
   },

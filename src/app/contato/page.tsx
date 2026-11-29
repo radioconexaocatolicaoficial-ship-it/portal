@@ -11,6 +11,7 @@ const REDES = [
   { nome: "Facebook", href: SITE.social.facebook },
   { nome: "YouTube", href: SITE.social.youtube },
   { nome: "TikTok", href: SITE.social.tiktok },
+  { nome: "X", href: SITE.social.x },
 ];
 
 export default function ContatoPage() {

@@ -69,6 +69,7 @@ const CANAIS = [
   { nome: "TikTok", detalhe: "@radioconexaocatolica", dado: "260 · 2.686 curtidas", sigla: "TT", cor: "#111", href: SITE.social.tiktok },
   { nome: "YouTube", detalhe: "@radioconexaocatolicaofical", dado: "51 inscritos · 22 vídeos", sigla: "YT", cor: "#FF0000", href: SITE.social.youtube },
   { nome: "Facebook", detalhe: "/radioconexaocatolicaofical", dado: "página oficial", sigla: "FB", cor: "#1877F2", href: SITE.social.facebook },
+  { nome: "X", detalhe: "@souradioconexao", dado: "perfil oficial", sigla: "X", cor: "#000", href: SITE.social.x },
   { nome: "Aplicativo Android", detalhe: "Ouvir ao vivo e pedir músicas", dado: "grátis", sigla: "APP", cor: "#34A853", href: SITE.appAndroidAntigo },
 ];
 

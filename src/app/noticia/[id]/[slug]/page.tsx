@@ -57,6 +57,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: SITE.perfilX,
       title: a.title,
       description: descricao,
       images: imagens.map((i) => i.url),
