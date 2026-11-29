@@ -5,6 +5,7 @@ import { distanciaKm, porId } from "@/lib/dioceses";
 import { getPageMeta } from "@/lib/page-meta";
 import { eventosDoSite, noticiasDoSite, siteDaDiocese } from "@/lib/site-diocese";
 import type { CartaoLocal } from "@/lib/sua-diocese";
+import type { EventoSP } from "@/lib/conexao-sp";
 
 /**
  * Conexão Litoral: as dioceses do litoral brasileiro (Wikidata ids), por região.
@@ -124,3 +125,31 @@ export async function gradeLitoral(regiao: RegiaoLitoral, lat?: number, lon?: nu
     cartoes,
   };
 }
+
+const DIA_SP = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" });
+
+/** Próximos eventos das outras dioceses do litoral paulista (Caraguatatuba e Registro), da agenda do site oficial de cada uma. */
+export async function eventosLitoralPaulista(): Promise<EventoSP[]> {
+  "use cache";
+  cacheLife({ stale: 600, revalidate: 3600, expire: 86_400 });
+  const ids = REGIOES_LITORAL[0].ids.filter((id) => id !== SANTOS);
+  const listas = await Promise.all(
+    ids.map(async (id) => {
+      const d = porId(id);
+      const site = d ? await siteDaDiocese(d).catch(() => null) : null;
+      if (!d || !site) return [];
+      return (await eventosDoSite(site).catch(() => [])).map(
+        (e): EventoSP => ({
+          d: DIA_SP.format(new Date(e.inicio)),
+          hora: e.diaInteiro ? "" : HORA.format(new Date(e.inicio)).replace(":", "h").replace(/h00$/, "h"),
+          titulo: e.titulo,
+          local: [e.local, d.nome].filter(Boolean).join(" · "),
+          u: e.link,
+          fonte: d.nome,
+        }),
+      );
+    }),
+  );
+  return listas.flat().sort((a, b) => a.d.localeCompare(b.d));
+}
+

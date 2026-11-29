@@ -381,6 +381,26 @@
   :root[data-theme="dark"] .nd-tabbar .on svg {
     background: rgb(56 189 248 / 0.16);
   }
+  /* Celular: 5 abas. Tablet em pé: a barra vai até a margem do site (1rem) e mostra também Rádio, Notícias, Liturgia e Missas. */
+  .nd-tabbar .so-tablet {
+    display: none;
+  }
+}
+@media (48rem <= width < 64rem) and (orientation: portrait) {
+  .nd-tabbar {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+  .nd-tabbar .so-tablet {
+    display: flex;
+  }
+  .nd-tabbar svg {
+    padding: 4px 16px;
+  }
   .nd-player {
     bottom: calc(var(--tab-h) + var(--safe-b) + 8px);
     width: calc(100% - 16px);

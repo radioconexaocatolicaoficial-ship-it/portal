@@ -30,7 +30,8 @@ export function EventosSP({ eventos, limite }: { eventos: EventoSP[]; limite?: n
                 </span>
                 <span>
                   <span className="who">
-                    {DIA.format(new Date(`${e.d}T12:00:00Z`))}, {e.hora}
+                    {DIA.format(new Date(`${e.d}T12:00:00Z`))}
+                    {e.hora ? `, ${e.hora}` : ""}
                   </span>
                   <strong>{e.titulo}</strong>
                   <span className="when">{e.local}</span>

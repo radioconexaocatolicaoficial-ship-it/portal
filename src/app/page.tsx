@@ -21,7 +21,9 @@ import { getIgrejaNaMidia } from "@/lib/igreja-na-midia";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { getLatestEpisodes, PODCASTS } from "@/lib/podcasts";
 import { gradeConexaoBrasil, gradeConexaoMundo } from "@/lib/conexao-mundo";
-import { NOTICIAS_INSTAGRAM_SANTOS, eventosAgendaSantos, noticiasSiteSantos } from "@/lib/conexao-santos";
+import { NOTICIAS_INSTAGRAM_SANTOS, noticiasSiteSantos } from "@/lib/conexao-santos";
+import { eventosLitoralPaulista } from "@/lib/conexao-litoral";
+import { proximosEventosSantos } from "@/lib/eventos-sp";
 import { codigoDoPost, EVENTOS_SMP, NOTICIAS_INSTAGRAM_RADIO, NOTICIAS_INSTAGRAM_SMP } from "@/lib/conexao-sp";
 import { postsInstagram, type PostInstagram } from "@/lib/instagram";
 import { existsSync } from "node:fs";
@@ -63,18 +65,24 @@ function paraCapa(a: Article, f: NoticiaCapa["f"]): NoticiaCapa {
 export default async function Home() {
   // A foto do estúdio é o fundo do topo (maior elemento da primeira tela): baixa primeiro.
   preload("/modelo/estudio.webp", { as: "image", fetchPriority: "high" });
-  const [news, lit, igrejaNaMidia, igRadio, igDiocese, siteSantosVivo, eventosSantos, poolMundo, episodios, poolBrasil] = await Promise.all([
+  const [news, lit, igrejaNaMidia, igRadio, igDiocese, siteSantosVivo, agendaSantos, poolMundo, episodios, poolBrasil, agendaLitoral] = await Promise.all([
     getAllNews(),
     getLiturgia(),
     getIgrejaNaMidia(),
     postsInstagram("radio"),
     postsInstagram("diocese"),
     noticiasSiteSantos(),
-    eventosAgendaSantos(),
+    proximosEventosSantos().catch(() => []),
     gradeConexaoMundo(),
     getLatestEpisodes(),
     gradeConexaoBrasil(),
+    eventosLitoralPaulista().catch(() => []),
   ]);
+  // Conexão Litoral: os próximos eventos da Diocese de Santos e, faltando, das outras dioceses do litoral paulista.
+  const eventosSantos = [
+    ...agendaSantos.map((e) => ({ d: e.d, hora: e.hora, titulo: e.titulo, local: e.local, u: e.u, fonte: e.fonte })),
+    ...agendaLitoral,
+  ];
   const programas = PODCASTS.map(({ slug, name, author, artwork }) => ({ slug, name, author, artwork }));
 
   // Conexão São Paulo: sempre as últimas, sem sorteio — 1 Instagram da rádio, 1 do Instagram da diocese e 2 do site da diocese.
