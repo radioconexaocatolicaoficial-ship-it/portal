@@ -6,7 +6,8 @@ import { PlayButton } from "@/components/player/PlayButton";
 import { ExternalIcon } from "@/components/icons";
 import { articleHref, editoriaOf, getAllNews, getArticle, fotoAlt } from "@/lib/news";
 import { formatDate } from "@/lib/text";
-import { articleLd, JsonLd } from "@/lib/seo";
+import { articleLd, breadcrumbLd, JsonLd } from "@/lib/seo";
+import { MATERIAS } from "@/lib/materias";
 import { SITE } from "@/lib/site";
 import { ReadAloudButton } from "@/components/a11y/Acessibilidade";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
@@ -14,20 +15,43 @@ import { VideoDestaque } from "@/components/destaques/VideoDestaque";
 import { editoriaHref } from "@/lib/rotas";
 import { ImagemCard } from "@/components/ImagemCard";
 
+// Só as matérias da própria rádio saem prontas do build. As das fontes mudam a cada poucos minutos:
+// geradas no build, uma fonte fora do ar na hora deixava a página "não encontrada" até o próximo build.
 export async function generateStaticParams() {
-  return (await getAllNews()).map((a) => ({ id: a.id, slug: a.slug }));
+  return MATERIAS.map((a) => ({ id: a.id, slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/noticia/[id]/[slug]">): Promise<Metadata> {
   const { id } = await params;
   const a = await getArticle(id);
-  if (!a) return {};
+  if (!a) notFound();
+  const descricao = resumoCurto(a.summary || a.title);
+  const imagens = a.image ? [{ url: a.image, alt: fotoAlt(a) }] : [{ url: "/modelo/og-radio.jpg", width: 1200, height: 630, alt: "Rádio Conexão Católica" }];
   return {
     title: a.title.length > 70 ? `${a.title.slice(0, 67).trimEnd()}…` : a.title,
-    description: (a.summary || a.title).slice(0, 160),
+    description: descricao,
     alternates: { canonical: articleHref(a) },
-    openGraph: { title: a.title, description: a.summary, images: a.image ? [a.image] : ["/modelo/og-radio.jpg"], type: "article", publishedTime: a.date, url: articleHref(a) },
+    openGraph: {
+      title: a.title,
+      description: descricao,
+      images: imagens,
+      type: "article",
+      publishedTime: a.date,
+      modifiedTime: a.date,
+      section: editoriaOf(a.editoria).name,
+      ...(a.author ? { authors: [a.author] } : {}),
+      url: articleHref(a),
+      siteName: "Rádio Conexão Católica",
+      locale: "pt_BR",
+    },
+    twitter: { card: "summary_large_image", title: a.title, description: descricao, images: imagens.map((i) => i.url) },
   };
+}
+
+/** Resumo para a descrição: até 160 caracteres, cortado no fim de uma palavra. */
+function resumoCurto(t: string) {
+  const limpo = t.replace(/\s+/g, " ").trim();
+  return limpo.length <= 160 ? limpo : `${limpo.slice(0, 157).replace(/\s+\S*$/, "")}…`;
 }
 
 export default async function ArticlePage({ params }: PageProps<"/noticia/[id]/[slug]">) {
@@ -40,19 +64,37 @@ export default async function ArticlePage({ params }: PageProps<"/noticia/[id]/[
 
   return (
     <main className="max-w-site pt-8">
-      <JsonLd data={articleLd(article, `${SITE.url}/noticia/${article.id}/${article.slug}`)} />
+      <JsonLd data={articleLd(article, `${SITE.url}${articleHref(article)}`, ed.name)} />
+      <JsonLd data={breadcrumbLd([["Início", "/"], ["Notícias", "/noticias"], [ed.name, editoriaHref(ed.slug).split("#")[0]], [article.title, articleHref(article)]])} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[1fr_320px]">
         <article className="min-w-0">
-          <nav aria-label="Caminho" className="text-sm">
-            <Link href={editoriaHref(ed.slug)} className="hover:underline">
-              <Kicker article={article} />
-            </Link>
+          <nav aria-label="Caminho" className="text-sm text-[var(--tinta-2)]">
+            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <li>
+                <Link href="/" className="hover:underline">
+                  Início
+                </Link>
+              </li>
+              <li aria-hidden="true">›</li>
+              <li>
+                <Link href="/noticias" className="hover:underline">
+                  Notícias
+                </Link>
+              </li>
+              <li aria-hidden="true">›</li>
+              <li>
+                <Link href={editoriaHref(ed.slug)} className="hover:underline">
+                  <Kicker article={article} />
+                </Link>
+              </li>
+            </ol>
           </nav>
           <h1 className="headline mt-3 max-w-[22ch] text-[2.2rem] font-extrabold leading-[1.02] text-balance sm:text-[3.1rem]">{article.title}</h1>
           <p className="mt-4 max-w-[62ch] text-lg text-[var(--tinta-2)]">{article.summary}</p>
           <p className="mt-4 text-sm text-[var(--tinta-3)]">
             {article.author ? `Por ${article.author}, ` : ""}
-            {article.source}. Publicado em {formatDate(article.date, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+            {article.source}. Publicado em{" "}
+            <time dateTime={article.date}>{formatDate(article.date, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time>
           </p>
           <ReadAloudButton label="Ouvir a notícia" className="mt-4" />
 
@@ -95,6 +137,9 @@ export default async function ArticlePage({ params }: PageProps<"/noticia/[id]/[
               <TitleCard key={a.id} article={a} />
             ))}
           </div>
+          <Link href={editoriaHref(ed.slug)} className="mt-4 inline-block text-sm font-semibold text-[var(--acento)] hover:underline">
+            Todas as notícias de {ed.name}
+          </Link>
         </aside>
       </div>
     </main>

@@ -1,4 +1,5 @@
 import type { Article } from "./news";
+import { MARCA } from "./seo-paginas";
 import { SITE, type Station } from "./site";
 
 /** Dados estruturados (schema.org) que o Google usa para notícias, rádios e busca no site. */
@@ -13,19 +14,31 @@ export function siteLd() {
       {
         "@type": "NewsMediaOrganization",
         "@id": `${SITE.url}/#org`,
-        name: SITE.name,
-        alternateName: ["Conexão Católica", "conexao+", "Rádio Conexão Católica", "Web Rádio Conexão Católica"],
+        name: MARCA,
+        alternateName: [SITE.name, "conexao+", "Conexão Católica", "Web Rádio Conexão Católica"],
         url: SITE.url,
-        logo: `${SITE.url}/icon-512.png`,
+        logo: { "@type": "ImageObject", url: `${SITE.url}/icon-512.png`, width: 512, height: 512 },
+        description: "Web rádio católica 24 horas, nascida na Diocese de São Miguel Paulista (São Paulo) em 5 de dezembro de 2013, com notícias da Igreja, liturgia e eventos.",
         foundingDate: SITE.founded,
         email: SITE.email,
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: SITE.email,
+          telephone: `+55${SITE.whatsappLabel.replace(/\D/g, "")}`,
+          availableLanguage: "pt-BR",
+          url: `${SITE.url}/contato`,
+        },
+        publishingPrinciples: `${SITE.url}/politica-editorial`,
+        correctionsPolicy: `${SITE.url}/politica-editorial#correcoes`,
         sameAs: Object.values(SITE.social).concat(SITE.radioSite),
       },
       {
         "@type": "WebSite",
         "@id": `${SITE.url}/#site`,
         url: SITE.url,
-        name: SITE.name,
+        name: MARCA,
+        alternateName: [SITE.name, "Conexão Católica"],
         inLanguage: "pt-BR",
         publisher: { "@id": `${SITE.url}/#org` },
         potentialAction: {
@@ -53,18 +66,47 @@ export function radioStationLd(st: Station) {
   };
 }
 
-export function articleLd(a: Article, url: string) {
+export function articleLd(a: Article, url: string, secao?: string) {
+  const proprio = a.source === "Rádio Conexão Católica";
   return {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
+    "@id": `${url}#noticia`,
+    url,
     headline: a.title.slice(0, 110),
     description: a.summary,
-    image: a.image ? [a.image] : [`${SITE.url}/icon-512.png`],
+    image: a.image ? [a.image] : [`${SITE.url}/modelo/og-radio.jpg`],
     datePublished: a.date,
+    // As fontes não informam a data de atualização: vale a de publicação.
     dateModified: a.date,
-    mainEntityOfPage: url,
-    isBasedOn: a.link,
-    author: a.author ? { "@type": "Person", name: a.author } : { "@type": "Organization", name: a.source },
+    inLanguage: "pt-BR",
+    ...(secao ? { articleSection: secao } : {}),
+    isAccessibleForFree: true,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    // Matéria de outra fonte: o portal mostra o resumo e leva à original (isBasedOn).
+    ...(proprio ? {} : { isBasedOn: a.link }),
+    author: a.author
+      ? { "@type": "Person", name: a.author }
+      : proprio
+        ? { "@id": `${SITE.url}/#org` }
+        : { "@type": "Organization", name: a.source, url: origemDe(a.link) },
     publisher: { "@id": `${SITE.url}/#org` },
+  };
+}
+
+function origemDe(link: string) {
+  try {
+    return new URL(link).origin;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Trilha de navegação (BreadcrumbList): [nome, caminho] do início até a página atual. */
+export function breadcrumbLd(itens: [string, string][]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: itens.map(([name, caminho], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE.url}${caminho}` })),
   };
 }

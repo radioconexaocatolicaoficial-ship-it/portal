@@ -49,3 +49,6 @@ next-env.d.ts
 # Dados do painel da Baixada Santista (ficam sÃ³ no servidor)
 .dados/
 /_referencia-modelo/
+
+# relatório local do rastreador de SEO (scripts/seo-crawl.mjs)
+seo-crawl.json

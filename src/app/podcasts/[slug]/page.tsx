@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { EpisodeRow } from "@/components/podcasts/EpisodeCard";
 import { findShow, getPodcast, PODCASTS } from "@/lib/podcasts";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
+import { breadcrumbLd, JsonLd } from "@/lib/seo";
 
 
 export function generateStaticParams() {
@@ -13,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/podcasts/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const show = findShow(slug);
-  if (!show) return {};
+  if (!show) notFound();
   const descricao = `Ouça o podcast católico ${show.name}, de ${show.author}: todos os episódios para ouvir agora, sem sair do portal da Rádio Conexão Católica.`;
   return {
     title: `${show.name}: podcast católico`,
@@ -31,6 +32,7 @@ export default async function ShowPage({ params }: PageProps<"/podcasts/[slug]">
 
   return (
     <main className="mx-auto max-w-[1000px] px-4 pt-8">
+      <JsonLd data={breadcrumbLd([["Início", "/"], ["Podcasts", "/podcasts"], [show.name, `/podcasts/${show.slug}`]])} />
       <Link href="/podcasts" className="text-sm font-semibold text-[var(--acento)] hover:underline">Todos os podcasts</Link>
       <header className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-end">
         <img src={pod.artwork} alt={`Capa do podcast ${pod.name}`} className="size-44 rounded-xl object-cover shadow-md" />

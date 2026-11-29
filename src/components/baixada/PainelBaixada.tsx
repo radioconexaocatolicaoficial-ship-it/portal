@@ -560,7 +560,7 @@ export function PainelBaixada() {
           </>
           )}
         </div>
-        <p className="adm-pasta">Arquivos guardados no servidor em: {sessao.pasta}</p>
+        {sessao.pasta && <p className="adm-pasta">Arquivos guardados no servidor em: {sessao.pasta}</p>}
       </main>
     </div>
   );

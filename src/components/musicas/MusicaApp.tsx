@@ -17,7 +17,7 @@ import { normalizarLinhas, tomDe, tomTransposto, tonsPossiveis, transporLinha } 
  * - tamanho do texto, rolagem automática e vídeo (áudio) do YouTube.
  */
 type Linha = { k: "a" | "l"; x: string; r?: 1; i?: 1 };
-type Musica = { s: string; t: string; m: string; para?: string; cr?: string[]; yt: string[]; linhas: Linha[] };
+export type Musica = { s: string; t: string; m: string; para?: string; cr?: string[]; yt: string[]; linhas: Linha[] };
 type Modo = "cifra" | "letra" | "acordes";
 
 const MODOS: { v: Modo; nome: string }[] = [
@@ -64,8 +64,9 @@ const usePref = () =>
     () => PADRAO,
   );
 
-export function MusicaApp({ slug, emJanela = false }: { slug: string; emJanela?: boolean }) {
-  const [musica, setMusica] = useState<Musica | null>(null);
+/** `inicial`: a música lida no servidor (a página já sai com a letra no HTML, sem esperar o download). */
+export function MusicaApp({ slug, emJanela = false, inicial }: { slug: string; emJanela?: boolean; inicial?: Musica }) {
+  const [musica, setMusica] = useState<Musica | null>(() => (inicial ? { ...inicial, linhas: normalizarLinhas(inicial.linhas) } : null));
   const [erro, setErro] = useState(false);
   // "?tom=2" (vindo do Montar minha missa) abre a música já no tom escolhido.
   const [passos, setPassos] = useState(() => {
@@ -82,6 +83,7 @@ export function MusicaApp({ slug, emJanela = false }: { slug: string; emJanela?:
   const folha = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (inicial?.s === slug) return;
     let vivo = true;
     fetch(`/musicas/p/${pacoteDe(slug)}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -91,7 +93,7 @@ export function MusicaApp({ slug, emJanela = false }: { slug: string; emJanela?:
     return () => {
       vivo = false;
     };
-  }, [slug]);
+  }, [slug, inicial]);
 
   // Rolagem automática: desce a página devagar; para ao tocar na tela ou ao chegar ao fim.
   useEffect(() => {

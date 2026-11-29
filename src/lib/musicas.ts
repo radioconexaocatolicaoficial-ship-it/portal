@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife } from "next/cache";
+import { pacoteDe } from "@/components/musicas/pacote";
 
 /**
  * Repertório "Músicas para Missa" (importado com autorização por scripts/importar-musicas.mjs para public/musicas/).
@@ -47,3 +48,26 @@ export const tituloDoSlug = (slug: string) => {
   const t = slug.replace(/-/g, " ").replace(/\s+\d+$/, "");
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
+
+export type MusicaDados = { s: string; t: string; m: string; para?: string; cr?: string[]; yt: string[]; linhas: { k: "a" | "l"; x: string; r?: 1 }[] };
+
+/** Letra e cifra de uma música, lidas no servidor (a página já sai com o título e a letra no HTML). */
+export async function getMusica(slug: string): Promise<MusicaDados | null> {
+  "use cache";
+  cacheLife({ stale: 3600, revalidate: 86400, expire: 86400 * 7 });
+  try {
+    const pacote = JSON.parse(await readFile(path.join(PASTA, "p", `${pacoteDe(slug)}.json`), "utf8")) as Record<string, MusicaDados>;
+    return pacote[slug] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const NOMES_PROPRIOS = /\b(deus|senhor|jesus|cristo|maria|esp[ií]rito santo|pai|filho|aleluia|am[eé]m|nossa senhora|virgem|cordeiro|trindade)\b/gi;
+
+/** "AGORA O TEMPO SE CUMPRIU" -> "Agora o tempo se cumpriu" (mantém maiúsculas de nomes de Deus e de Maria). */
+export function tituloLegivel(t: string) {
+  const base = t === t.toUpperCase() ? t.toLowerCase() : t;
+  const comNomes = base.replace(NOMES_PROPRIOS, (m) => m.replace(/(^|\s)(\p{L})/gu, (_, e, l: string) => e + l.toUpperCase()));
+  return comNomes.charAt(0).toUpperCase() + comNomes.slice(1);
+}

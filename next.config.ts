@@ -5,6 +5,7 @@ const VERSAO_SITE = new Date().toISOString().replace(/\D/g, "").slice(0, 12);
 
 const nextConfig: NextConfig = {
   env: { VERSAO_SITE },
+  poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   // Build mais leve em memória: a hospedagem compartilhada da Hostinger encerra o build sem mensagem quando falta memória.
@@ -12,7 +13,9 @@ const nextConfig: NextConfig = {
   // O Tailwind é processado pelo postcss.config.mjs (padrão do Next.js), sem regra especial do Turbopack.
   async redirects() {
     return [
-      { source: "/diocese-de-santos", destination: "/baixada-santista", permanent: false },
+      { source: "/diocese-de-santos", destination: "/baixada-santista", permanent: true },
+      // A rádio do litoral está fora do ar: a página leva à rádio principal (temporário, para quando voltar)
+      { source: "/radio/litoral", destination: "/radio", permanent: false },
       // Conexão São Paulo ganhou endereço próprio; links antigos e o Google seguem para o novo (permanente).
       { source: "/noticias/sao-paulo", destination: "/conexaosaopaulo", permanent: true },
       { source: "/noticias/litoral", destination: "/conexaonoticias#conexao-litoral", permanent: true },

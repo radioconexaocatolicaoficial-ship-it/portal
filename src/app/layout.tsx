@@ -40,6 +40,7 @@ export const metadata: Metadata = {
   keywords: ["rádio católica", "rádio católica ao vivo", "web rádio católica", "Rádio Conexão Católica", "liturgia diária", "terço online", "Bíblia Ave-Maria", "notícias católicas", "Diocese de São Miguel Paulista", "Diocese de Santos"],
   formatDetection: { telephone: false },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   icons: { icon: "/icons/favicon.png", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Conexão Católica", statusBarStyle: "black-translucent" },
   openGraph: {

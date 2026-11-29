@@ -26,6 +26,22 @@ export const PAGINAS = {
     titulo: "Notícias católicas de São Paulo",
     descricao: "Notícias católicas de São Paulo: CNBB, Renovação Carismática, Canção Nova SP, Santuário de Aparecida e lançamentos de música católica, atualizadas sempre.",
   },
+  "/sobre": {
+    titulo: "Sobre o portal conexão+",
+    descricao: "Quem faz o portal da Rádio Conexão Católica, web rádio nascida na Diocese de São Miguel Paulista em 2013: equipe, história e o que você encontra aqui.",
+  },
+  "/contato": {
+    titulo: "Contato: fale com a rádio",
+    descricao: "Fale com a Rádio Conexão Católica pelo WhatsApp, e-mail e redes sociais: pedidos de música e de oração, pautas, divulgação de eventos e correções.",
+  },
+  "/politica-editorial": {
+    titulo: "Política editorial e correções",
+    descricao: "Como o portal da Rádio Conexão Católica escolhe e identifica as notícias, cita as fontes da Igreja, informa as datas e trata os pedidos de correção.",
+  },
+  "/politica-de-privacidade": {
+    titulo: "Política de privacidade",
+    descricao: "Quais dados o portal da Rádio Conexão Católica usa, como localização e preferências guardadas no aparelho, para quê, e como pedir a exclusão pela LGPD.",
+  },
   "/radio": {
     titulo: "A Rádio: história, programação e mídia kit",
     descricao: "Conheça a Rádio Conexão Católica: nascida da Caminhada da Ressurreição em 2013, web rádio católica 24h com programação, equipe e espaço para anunciantes.",

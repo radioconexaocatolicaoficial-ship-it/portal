@@ -3,8 +3,9 @@ import { COOKIE, conferirSenha, criarSessao, definirSenha, pastaDados, senhaDefi
 
 /** Situação do painel: logado? senha já criada? onde os dados ficam guardados? */
 export async function GET(request: NextRequest) {
+  const logado = await sessaoValida(request.cookies.get(COOKIE)?.value);
   return Response.json(
-    { logado: await sessaoValida(request.cookies.get(COOKIE)?.value), senhaDefinida: senhaDefinida(), pasta: pastaDados() },
+    { logado, senhaDefinida: senhaDefinida(), pasta: logado ? pastaDados() : "" },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

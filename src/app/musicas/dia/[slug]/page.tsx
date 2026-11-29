@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { getCalendario, getCelebracao } from "@/lib/musicas";
+import { breadcrumbLd, JsonLd } from "@/lib/seo";
 
 /** Uma celebração do calendário: antífonas, leituras e as músicas sugeridas para cada momento da missa. */
 export async function generateStaticParams() {
@@ -14,11 +15,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const c = await getCelebracao(slug);
-  if (!c) return { title: "Músicas para a missa" };
+  if (!c) notFound();
   return {
     title: `Músicas para a missa: ${c.t}`,
     description: `Sugestões de cantos para ${c.t} (${c.data}): entrada, ato penitencial, salmo, ofertório, comunhão e final, com letra e cifra.`,
     alternates: { canonical: `/musicas/dia/${slug}` },
+    openGraph: { title: `Músicas para a missa: ${c.t}`, url: `/musicas/dia/${slug}`, images: ["/modelo/og-radio.jpg"] },
   };
 }
 
@@ -29,6 +31,7 @@ export default async function DiaPage({ params }: { params: Promise<{ slug: stri
 
   return (
     <main className="max-w-site pt-6">
+      <JsonLd data={breadcrumbLd([["Início", "/"], ["Espaço do Músico", "/musicos"], [c.t, `/musicas/dia/${slug}`]])} />
       <nav aria-label="Caminho" className="text-sm">
         <Link href="/musicos" className="font-semibold text-[var(--acento)] hover:underline">
           Espaço do Músico

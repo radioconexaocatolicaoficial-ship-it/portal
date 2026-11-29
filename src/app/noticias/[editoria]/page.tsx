@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NewsList } from "@/components/news/NewsList";
 import { EDITORIAS, getNewsByEditoria } from "@/lib/news";
+import { breadcrumbLd, JsonLd } from "@/lib/seo";
 
 
 export function generateStaticParams() {
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/noticias/[editoria]">): Promise<Metadata> {
   const { editoria } = await params;
   const ed = EDITORIAS.find((e) => e.slug === editoria);
-  if (!ed) return {};
+  if (!ed) notFound();
   const titulo = `Notícias católicas: ${ed.name}`;
   const descricao = `${ed.description} Notícias atualizadas a todo momento na Rádio Conexão Católica.`.slice(0, 160);
   return {
@@ -28,5 +29,10 @@ export default async function EditoriaPage({ params }: PageProps<"/noticias/[edi
   const ed = EDITORIAS.find((e) => e.slug === editoria);
   if (!ed) notFound();
   const items = await getNewsByEditoria(ed.slug);
-  return <NewsList title={ed.name} intro={ed.description} items={items} active={ed.slug} color={ed.color} />;
+  return (
+    <>
+      <JsonLd data={breadcrumbLd([["Início", "/"], ["Notícias", "/noticias"], [ed.name, `/noticias/${ed.slug}`]])} />
+      <NewsList title={ed.name} intro={ed.description} items={items} active={ed.slug} color={ed.color} />
+    </>
+  );
 }
