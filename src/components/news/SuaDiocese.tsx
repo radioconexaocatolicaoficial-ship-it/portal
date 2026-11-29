@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import type { CartaoLocal, SuaDioceseDados } from "@/lib/sua-diocese";
 import "./sua-diocese.css";
 
-type Local = { cidade: string; uf?: string; lat: number; lon: number; origem: "gps" | "rede" | "padrao" };
+export type Local = { cidade: string; uf?: string; lat: number; lon: number; origem: "gps" | "rede" | "padrao" };
 const CHAVE = "cc-local";
 
 /** Mesmo local salvo pela barra de tempo do topo (GPS, guardado por 7 dias). */
-function lerSalvo(): Local | null {
+export function lerSalvo(): Local | null {
   try {
     const s = JSON.parse(localStorage.getItem(CHAVE) || "null");
     if (s && typeof s.lat === "number" && Date.now() - (s.em ?? 0) < 7 * 86_400_000) return { ...s, origem: "gps" };
@@ -53,7 +53,7 @@ const quando = (d: string | null) => (d ? DATA.format(new Date(d.length === 10 ?
 const ROTULO: Record<CartaoLocal["tipo"], string> = { noticia: "Notícia", evento: "Evento", paroquia: "Paróquia" };
 
 /** Mesmo card das outras seções (n-card), com o tipo (Notícia, Evento, Paróquia) sobre a foto. */
-function Cartao({ c, grande }: { c: CartaoLocal; grande?: boolean }) {
+export function Cartao({ c, grande }: { c: CartaoLocal; grande?: boolean }) {
   const linha = [c.fonte, c.km !== undefined ? `${c.km.toLocaleString("pt-BR")} km` : quando(c.data)].filter(Boolean).join(" · ");
   return (
     <a className={`n-card sd-${c.tipo}${grande ? " destaque" : ""}`} href={c.href} {...(c.externo ? { target: "_blank", rel: "noopener" } : {})}>

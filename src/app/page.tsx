@@ -14,6 +14,7 @@ import { ProgramacaoHoje } from "@/components/home/ProgramacaoHoje";
 import { InfoBar } from "@/components/InfoBar";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
 import { SuaDiocese } from "@/components/news/SuaDiocese";
+import { LitoralBrasil } from "@/components/news/LitoralBrasil";
 import { PregadoresSection } from "@/components/PregadoresSection";
 import { FILMES_CARDS } from "@/lib/filmes";
 import { getIgrejaNaMidia } from "@/lib/igreja-na-midia";
@@ -170,13 +171,13 @@ export default async function Home() {
       {/* Minha diocese: a diocese de quem acessa, pela localização do aparelho */}
       <SuaDiocese />
 
-      {/* Conexão Litoral: Diocese de Santos — 2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita */}
+      {/* Conexão Litoral: Diocese de Santos (2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita) e as dioceses do litoral brasileiro */}
       {gradeSantos.length > 0 && (
         <section className="sec sec-conexao" id="conexao-santos" aria-labelledby="conexao-santos-titulo">
           <div className="max-w-site">
             <div className="sec-head">
               <div>
-                <span className="eyebrow">Notícias</span>
+                <span className="eyebrow">Notícias e eventos</span>
                 <h2 id="conexao-santos-titulo">Conexão Litoral</h2>
               </div>
             </div>
@@ -187,6 +188,7 @@ export default async function Home() {
               </div>
               <ColunaBiblia />
             </div>
+            <LitoralBrasil />
           </div>
         </section>
       )}

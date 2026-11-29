@@ -23,3 +23,19 @@
 @keyframes sd-brilho { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .sd-esq { animation: none; } }
 :root[data-theme="dark"] .sd-onde b { color: var(--gold-300); }
+
+/* Conexão Litoral: dioceses do litoral brasileiro, abaixo do bloco de Santos */
+.nd-home .lit.sec-mundo { padding: 0; margin-top: 40px; }
+.lit-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin-bottom: 16px; }
+.lit-topo > div:first-child { flex: 1 1 320px; min-width: 0; }
+.lit-topo h3 { margin: 0; font: 900 clamp(1.15rem, 2vw, 1.45rem)/1.2 var(--font-nunito); color: var(--navy-ink); }
+.lit-regioes { display: flex; flex-wrap: wrap; gap: 8px; }
+.lit-regioes button { height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--navy-ink); font: 800 0.82rem var(--font-nunito); cursor: pointer; transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+.lit-regioes button:hover { border-color: var(--blue-600); color: var(--blue-600); }
+.lit-regioes button[aria-pressed="true"] { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+:root[data-theme="dark"] .lit-regioes button[aria-pressed="true"] { background: var(--gold-400); border-color: var(--gold-400); color: var(--navy-900); }
+@media (max-width: 760px) {
+  .lit-regioes { flex-wrap: nowrap; overflow-x: auto; margin-inline: -15px; padding: 2px 15px 6px; scrollbar-width: none; }
+  .lit-regioes::-webkit-scrollbar { display: none; }
+  .lit-regioes button { flex: none; }
+}

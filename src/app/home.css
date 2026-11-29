@@ -437,7 +437,7 @@
 .nd-home .biblia-home blockquote p{margin:0;font-family:Georgia,"Iowan Old Style",Palatino,serif;font-size:clamp(.88rem,3.6cqi,1.05rem);font-style:italic;font-weight:500;line-height:1.45;text-wrap:balance;color:var(--navy-ink)}
 .nd-home .biblia-home blockquote footer{margin:0;font:700 clamp(.72rem,2.8cqi,.82rem) Nunito,sans-serif;color:var(--muted)}
 @media (max-width:760px){
-  .nd-home .conexao-biblia{position:static;max-width:340px;margin:18px auto 0;width:100%;min-height:0}
+  .nd-home .conexao-biblia{position:static;max-width:none;width:100%;margin:18px 0 0;min-height:0}
   .nd-home #conexao-santos .ev-sp-lista{grid-template-columns:1fr}
 }
 
