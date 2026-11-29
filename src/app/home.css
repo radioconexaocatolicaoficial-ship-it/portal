@@ -1185,7 +1185,8 @@
 @media (min-width:1001px){
   .nd-home .evp-caminhada{flex:1;justify-content:center}
   .nd-home .evp-sp-grade{grid-auto-rows:1fr;align-content:stretch}
-  .nd-home .evp-sp-grade .evp-capa{flex:1 1 0;min-height:250px;aspect-ratio:auto}
+  .nd-home .evp-sp-grade .evp-capa{flex:1 1 0;min-height:150px;aspect-ratio:auto}
+  .nd-home :is(.evp-sp-grade,.evp-destaque) .evp-capa + div{flex:0 0 auto}
 }
 @media (max-width:1000px){
   .nd-home .rd-contagem-card.evp-caminhada{max-width:none}
@@ -1217,7 +1218,7 @@
 .nd-home .evp-duas > *{min-width:0}
 @media (max-width:560px){
   .nd-home .evp-grade,.nd-home .evp-form,.nd-home .evp-sp-grade{grid-template-columns:minmax(0,1fr)}
-  .nd-home .evp-sp-grade img.evp-capa{aspect-ratio:1}
+  .nd-home .evp-sp-grade img.evp-capa{aspect-ratio:4/3}
   .nd-home .evp-caminhada .rd-contagem-ctas{flex-direction:column}
   .nd-home .evp-caminhada .rd-contagem-ctas .btn{width:100%}
   .nd-home .evp-mapa{padding:20px}
