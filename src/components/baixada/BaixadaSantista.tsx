@@ -6,6 +6,7 @@ import { usePlayer } from "../player/PlayerProvider";
 import { Janela } from "../InfoModais";
 import { ICONE_TRANSPORTE, TRANSPORTE } from "@/lib/transporte-cidades";
 import { SecoesCelular } from "../SecoesCelular";
+import { ImagemCard } from "@/components/ImagemCard";
 
 export type Paroquia = {
   nome: string;
@@ -312,7 +313,7 @@ export function Paroquias({ paroquias }: { paroquias: Paroquia[] }) {
         {visiveis.map((p) => (
           <li key={p.link}>
             <button type="button" className="bs-paroquia" onClick={() => setAberta(p.link)} aria-haspopup="dialog">
-              {p.foto ? <img src={p.foto} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="bs-paroquia-sem-foto" aria-hidden="true">✝</span>}
+              {p.foto ? <ImagemCard src={p.foto} className="bs-paroquia-foto" /> : <span className="bs-paroquia-sem-foto" aria-hidden="true">✝</span>}
               <span className="bs-paroquia-corpo">
                 <span className="dio-tipo">{p.cidade}</span>
                 <span className="bs-paroquia-nome">{p.nome}</span>

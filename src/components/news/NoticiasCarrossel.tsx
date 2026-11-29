@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CartaoSP } from "@/components/home/NoticiasSP";
+import { ImagemCard } from "@/components/ImagemCard";
 
 /**
  * Seção de notícias em carrossel: uma linha de 4 cards (2 no tablet, 1 no celular) e as setas no alto,
@@ -75,7 +76,7 @@ export function NoticiasCarrossel({
           {cartoes.map((n, k) => (
             <li key={n.id}>
               <Link className="n-card" href={n.href} {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}>
-                <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>{n.image && <img src={n.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />}</div>
+                <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>{n.image && <ImagemCard src={n.image} />}</div>
                 <div className="n-body">
                   <h3>{n.title}</h3>
                   {n.summary && <p>{n.summary}</p>}

@@ -13,6 +13,7 @@ import { PaginaHero } from "@/components/PaginaHero";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { BuscaEventos } from "@/components/eventos/BuscaEventos";
 import "../home.css";
+import { ImagemCard } from "@/components/ImagemCard";
 
 export const metadata: Metadata = metaDe("/eventos");
 
@@ -57,7 +58,7 @@ function EventCard({ a, destaque = false }: { a: Article; destaque?: boolean }) 
       className={`card-link group flex flex-col overflow-hidden rounded-xl border border-[var(--linha)] bg-[var(--papel)] ${destaque ? "evp-destaque" : ""}`}
     >
       {a.image ? (
-        <img src={a.image} alt={fotoAlt(a)} loading="lazy" referrerPolicy="no-referrer" className="evp-capa aspect-[16/9] w-full object-cover" />
+        <ImagemCard src={a.image} alt={fotoAlt(a)} className="evp-capa aspect-[16/9] w-full" />
       ) : (
         /* Sem foto: faixa com a data, em vez de um bloco vazio */
         <div className="event-date evp-capa" aria-hidden="true">

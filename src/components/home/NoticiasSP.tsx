@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ImagemCard } from "@/components/ImagemCard";
 
 export type CartaoSP = {
   id: string;
@@ -22,7 +23,7 @@ export function NoticiasSP({ cartoes }: { cartoes: CartaoSP[] }) {
           <Link className="n-card" href={n.href} {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}>
             <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>
               {n.image ? (
-                <img src={n.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                <ImagemCard src={n.image} />
               ) : (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5" />

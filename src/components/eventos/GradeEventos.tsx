@@ -3,14 +3,16 @@
 import { useState } from "react";
 import { Janela } from "@/components/InfoModais";
 import type { EventoCartao } from "@/lib/eventos-sp";
+import { ImagemCard } from "@/components/ImagemCard";
 
 const DIA_DO_EVENTO = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const diaDoEvento = (e: EventoCartao) => new Date(`${e.d}T12:00:00Z`);
 const quando = (e: EventoCartao) => `${e.passado ? "Realizado em " : ""}${DIA_DO_EVENTO.format(diaDoEvento(e))}${e.hora ? `, ${e.hora}` : ""}`;
 const chave = (e: EventoCartao) => `${e.d}|${e.titulo}|${e.u}`;
 
-function Capa({ e, className }: { e: EventoCartao; className: string }) {
+function Capa({ e, className, janela = false }: { e: EventoCartao; className: string; janela?: boolean }) {
   const dia = diaDoEvento(e);
+  if (e.foto && !janela) return <ImagemCard src={e.foto} alt={e.fotoAlt ?? `Cartaz do evento: ${e.titulo}`} className={className} />;
   return e.foto ? (
     <img
       src={e.foto}
@@ -41,7 +43,7 @@ function Cartao({ e, destaque = false, onAbrir }: { e: EventoCartao; destaque?: 
       }}
       className={`card-link group flex flex-col overflow-hidden rounded-xl border border-[var(--linha)] bg-[var(--papel)] ${destaque ? "evp-destaque" : ""}`}
     >
-      <Capa e={e} className="evp-capa aspect-[16/9] w-full object-cover" />
+      <Capa e={e} className="evp-capa aspect-[16/9] w-full" />
       <div className="flex flex-1 flex-col p-4">
         <p className="evp-quando">{quando(e)}</p>
         <h3 className={`headline mt-1.5 font-bold leading-tight text-[var(--tinta)] ${destaque ? "text-[1.4rem]" : "text-[1.05rem]"}`}>{e.titulo}</h3>
@@ -88,7 +90,7 @@ export function GradeEventos({
       <Janela aberta={aberto !== null} onFechar={() => setAberto(null)} titulo={aberto?.titulo ?? "Evento"} subtitulo={aberto?.fonte} className="evp-janela">
         {aberto && (
           <div className="evp-janela-corpo">
-            <Capa e={aberto} className="evp-janela-capa" />
+            <Capa e={aberto} className="evp-janela-capa" janela />
             <div className="evp-janela-info">
               <p className="evp-quando">{quando(aberto)}</p>
               {aberto.local && (

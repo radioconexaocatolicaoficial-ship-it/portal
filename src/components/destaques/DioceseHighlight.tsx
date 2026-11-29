@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { type Article, articleHref, fotoAlt } from "@/lib/news";
 import { TimeAgo } from "../TimeAgo";
+import { ImagemCard } from "@/components/ImagemCard";
 
 /**
  * Banner pequeno da capa com a notícia mais recente de uma diocese.
@@ -26,12 +27,7 @@ export function DioceseHighlight({ article, diocese, href, color }: { article: A
   return (
     <Link href={articleHref(article)} className="diocese-card card-link group relative block bg-[var(--noite)] text-white">
       {article.image && (
-        <img
-          src={article.image}
-          alt={fotoAlt(article)}
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-[50%_18%] transition-transform duration-500 group-hover:scale-[1.03]"
-        />
+        <ImagemCard src={article.image} alt={fotoAlt(article)} className="absolute inset-0 h-full w-full" />
       )}
       {tag}
       <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[var(--noite)] via-[var(--noite)]/70 to-transparent" />

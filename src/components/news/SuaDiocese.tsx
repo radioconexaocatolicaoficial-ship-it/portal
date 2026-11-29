@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CartaoLocal, SuaDioceseDados } from "@/lib/sua-diocese";
 import "./sua-diocese.css";
+import { ImagemCard } from "@/components/ImagemCard";
 
 export type Local = { cidade: string; uf?: string; lat: number; lon: number; origem: "gps" | "rede" | "padrao" };
 const CHAVE = "cc-local";
@@ -59,7 +60,7 @@ export function Cartao({ c, grande }: { c: CartaoLocal; grande?: boolean }) {
     <a className={`n-card sd-${c.tipo}${grande ? " destaque" : ""}`} href={c.href} {...(c.externo ? { target: "_blank", rel: "noopener" } : {})}>
       <div className={`n-cover smp sd-cover${c.foto ? " foto" : ""}`}>
         {c.foto ? (
-          <img src={c.foto} alt="" loading={grande ? "eager" : "lazy"} referrerPolicy="no-referrer" />
+          <ImagemCard src={c.foto} loading={grande ? "eager" : "lazy"} />
         ) : (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d={c.tipo === "paroquia" ? "M12 2.5v4M10 4.5h4M4.5 21V11.5L12 6.5l7.5 5V21M9.5 21v-4.5a2.5 2.5 0 0 1 5 0V21M3 21h18" : c.tipo === "evento" ? "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" : "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"} />

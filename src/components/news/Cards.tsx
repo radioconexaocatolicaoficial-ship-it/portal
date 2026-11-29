@@ -2,11 +2,12 @@ import Link from "next/link";
 import { type Article, articleHref, editoriaOf, fotoAlt } from "@/lib/news";
 import { TimeAgo } from "../TimeAgo";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
+import { ImagemCard } from "@/components/ImagemCard";
 
 /** Só foto real da matéria: sem foto, o card fica apenas com o texto. */
 function Img({ src, alt = "", className = "" }: { src: string | null; alt?: string; className?: string }) {
   if (!src) return null;
-  return <img src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" className={`object-cover ${className}`} />;
+  return <ImagemCard src={src} alt={alt} className={className} />;
 }
 
 /** Rótulo colorido do card; `rotulo` troca o nome da editoria por um destaque (ex.: "Baixada Santista"). */

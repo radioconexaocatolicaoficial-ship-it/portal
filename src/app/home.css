@@ -1180,8 +1180,7 @@
 @keyframes evp-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.nd-home .evp-rotativa-item{animation:none}}
 .nd-home .evp-sp-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-content:start}
-.nd-home .evp-sp-grade img.evp-capa{object-fit:contain;background:linear-gradient(160deg,var(--navy-900),var(--navy-800))}
-.nd-home .evp-sp-grade img.evp-capa.evp-capa-foto,.evp-janela-capa.evp-capa-foto{object-fit:cover}
+.evp-janela-capa.evp-capa-foto{object-fit:cover}
 @media (min-width:1001px){
   .nd-home .evp-caminhada{flex:1;justify-content:center}
   .nd-home .evp-sp-grade{grid-auto-rows:1fr;align-content:stretch}
@@ -1218,7 +1217,7 @@
 .nd-home .evp-duas > *{min-width:0}
 @media (max-width:560px){
   .nd-home .evp-grade,.nd-home .evp-form,.nd-home .evp-sp-grade{grid-template-columns:minmax(0,1fr)}
-  .nd-home .evp-sp-grade img.evp-capa{aspect-ratio:4/3}
+  .nd-home .evp-sp-grade .img-card.evp-capa{aspect-ratio:4/3}
   .nd-home .evp-caminhada .rd-contagem-ctas{flex-direction:column}
   .nd-home .evp-caminhada .rd-contagem-ctas .btn{width:100%}
   .nd-home .evp-mapa{padding:20px}

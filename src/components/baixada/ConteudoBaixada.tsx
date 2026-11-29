@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Aviso, Campo, Enquete, Formulario, Midia, Redes } from "@/lib/baixada-dados";
+import { ImagemCard } from "@/components/ImagemCard";
 
 type Conteudo = { avisos: Aviso[]; formularios: Formulario[]; enquetes: Enquete[] };
 
@@ -27,7 +28,7 @@ function Midias({ midias, youtube, titulo }: { midias: Midia[]; youtube?: string
         <div className={`bs-fotos bs-fotos-${Math.min(fotos.length, 3)}`}>
           {fotos.map((f) => (
             <a key={f.url} href={f.url} target="_blank" rel="noopener">
-              <img src={f.url} alt={`Foto: ${titulo}`} loading="lazy" />
+              <ImagemCard src={f.url} alt={`Foto: ${titulo}`} />
             </a>
           ))}
         </div>
@@ -78,7 +79,7 @@ function CardAviso({ a }: { a: Aviso }) {
   const longo = a.texto.length > 280;
   return (
     <article className="bs-aviso" id={`aviso-${a.id}`}>
-      {capa && !aberto && <img src={capa.url} alt="" loading="lazy" className="bs-aviso-capa" />}
+      {capa && !aberto && <ImagemCard src={capa.url} className="bs-aviso-capa" />}
       <div className="bs-aviso-corpo">
         <p className="bs-aviso-data">{dataBr(a.data)}</p>
         <h3>{a.titulo}</h3>

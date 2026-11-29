@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { EventoDiocese } from "@/lib/agenda-santos";
 import { type Article, articleHref } from "@/lib/news";
+import { ImagemCard } from "@/components/ImagemCard";
 
 export type EventoCapa = { tipo: "agenda"; e: EventoDiocese } | { tipo: "noticia"; a: Article };
 
@@ -32,7 +33,7 @@ export function CardEvento({ ev }: { ev: EventoCapa }) {
   const { a } = ev;
   return (
     <Link href={articleHref(a)} className="ev-card">
-      {a.image ? <img src={a.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="ev-foto" /> : <span className="ev-data ev-data-vazia" aria-hidden="true">✝</span>}
+      {a.image ? <ImagemCard src={a.image} className="ev-foto" /> : <span className="ev-data ev-data-vazia" aria-hidden="true">✝</span>}
       <span className="ev-corpo">
         <span className="ev-fonte">{fonteCurta(a.source)}</span>
         <span className="ev-titulo">{a.title}</span>

@@ -14,6 +14,7 @@ import { datasDoEvento, diaSP } from "@/lib/data-evento";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
 import { getPageMeta } from "@/lib/page-meta";
 import "../../app/home.css";
+import { ImagemCard } from "@/components/ImagemCard";
 
 const DATA_CURTA = new Intl.DateTimeFormat("pt-BR", {
   day: "numeric",
@@ -118,12 +119,7 @@ function Card({ n, destaque }: { n: CartaoSP; destaque?: boolean }) {
     >
       <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>
         {n.image ? (
-          <img
-            src={n.image}
-            alt=""
-            loading={destaque ? "eager" : "lazy"}
-            referrerPolicy="no-referrer"
-          />
+<ImagemCard src={n.image} loading={destaque ? "eager" : "lazy"} />
         ) : (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" />

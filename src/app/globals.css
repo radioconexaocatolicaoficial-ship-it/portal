@@ -7554,7 +7554,7 @@ details[open] > summary.el-bloco-cab::after {
   border: 1px solid var(--linha);
   background: var(--papel);
 }
-.bs-paroquia > img,
+.bs-paroquia > .bs-paroquia-foto,
 .bs-paroquia-sem-foto {
   aspect-ratio: 16 / 9;
   width: 100%;
@@ -7688,7 +7688,7 @@ details[open] > summary.el-bloco-cab::after {
 .bs-fotos-3 {
   grid-template-columns: repeat(3, 1fr);
 }
-.bs-fotos img {
+.bs-fotos .img-card {
   aspect-ratio: 1;
   width: 100%;
   border-radius: 0.5rem;
@@ -10261,19 +10261,33 @@ a.mi-novena:hover {
   .pg-topo { flex-direction: column; }
 }
 
-/* ===== Imagens de prévia dos cards (enquadradas por components/AjusteImagens.tsx) ===== */
-img[data-ajuste="topo"] { object-position: 50% 18% !important; }
-img[data-ajuste="alta"] { object-fit: contain !important; object-position: center !important; background: transparent !important; }
-.img-fundo { isolation: isolate; overflow: hidden; }
-.img-fundo-rel { position: relative; }
-.img-fundo.img-fundo::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute;
-  inset: -24px;
-  z-index: -1;
-  background: var(--img-fundo) center / cover no-repeat !important;
-  filter: blur(22px) saturate(1.15) brightness(0.82);
-  transform: scale(1.08);
-  opacity: 1 !important;
+/* ===== Imagem dos cards (components/ImagemCard.tsx): original inteira sobre um fundo desfocado dela mesma ===== */
+@layer components {
+  .img-card { position: relative; display: block; overflow: hidden; isolation: isolate; background: #0b1f4d; }
+}
+.n-cover:has(> .img-card) { position: relative; }
+.n-cover > .img-card { position: absolute; inset: 0; }
+.img-card > img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+}
+.img-card > .img-card-fundo {
+  object-fit: cover !important;
+  object-position: center !important;
+  filter: blur(18px) saturate(1.12) brightness(0.8);
+  transform: scale(1.2) !important;
+  transition: none !important;
+}
+.img-card > .img-card-foto {
+  z-index: 1;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
 }

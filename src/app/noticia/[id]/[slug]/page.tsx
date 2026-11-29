@@ -12,6 +12,7 @@ import { ReadAloudButton } from "@/components/a11y/Acessibilidade";
 import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { VideoDestaque } from "@/components/destaques/VideoDestaque";
 import { editoriaHref } from "@/lib/rotas";
+import { ImagemCard } from "@/components/ImagemCard";
 
 export async function generateStaticParams() {
   return (await getAllNews()).map((a) => ({ id: a.id, slug: a.slug }));
@@ -58,7 +59,7 @@ export default async function ArticlePage({ params }: PageProps<"/noticia/[id]/[
           {article.youtube ? (
             <VideoDestaque id={article.youtube} titulo={article.title} capa={article.image} className="mt-6 rounded-lg" />
           ) : (
-            article.image && <img src={article.image} alt={fotoAlt(article)} referrerPolicy="no-referrer" className="mt-6 aspect-[16/9] w-full rounded-lg object-cover" />
+            article.image && <ImagemCard src={article.image} alt={fotoAlt(article)} loading="eager" className="mt-6 aspect-[16/9] w-full rounded-lg" />
           )}
 
           <div className="reading mt-8 max-w-[68ch] space-y-5">

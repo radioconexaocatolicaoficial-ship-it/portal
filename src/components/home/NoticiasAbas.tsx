@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ImagemCard } from "@/components/ImagemCard";
 
 export type FiltroNoticia = "all" | "smp" | "santos" | "radio" | "igreja";
 export type NoticiaCapa = { id: string; href: string; title: string; summary: string; image: string | null; src: string; when: string; f: Exclude<FiltroNoticia, "all"> };
@@ -43,7 +44,7 @@ export function NoticiasAbas({ grupos }: { grupos: Record<FiltroNoticia, Noticia
           <Link key={n.id} className={`n-card${i === 0 ? " lead-card" : ""}`} href={n.href} style={{ animationDelay: `${i * 40}ms` }}>
             <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>
               {n.image ? (
-                <img src={n.image} alt="" loading={i < 3 ? "eager" : "lazy"} referrerPolicy="no-referrer" />
+                <ImagemCard src={n.image} loading={i < 3 ? "eager" : "lazy"} />
               ) : (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d={ICONE[n.f]} />

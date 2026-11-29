@@ -887,11 +887,11 @@ main:has(> .nd-pg-hero) {
   transform: translateY(-2px);
   box-shadow: var(--shadow);
 }
-.row-card img {
+.row-card .img-card {
   border-radius: 12px;
 }
-.card-link img.rounded-lg,
-.card-link img.rounded-md {
+.card-link .img-card.rounded-lg,
+.card-link .img-card.rounded-md {
   border-radius: 16px;
 }
 .nd-foot-antigo{opacity:.7;font-size:.8rem}
