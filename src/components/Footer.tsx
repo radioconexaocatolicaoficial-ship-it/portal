@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { REDES } from "./redes";
 import { BannersRodape } from "./BannersRodape";
+import { BotaoPreferencias } from "./privacidade/AvisoPrivacidade";
 
 
 
@@ -101,7 +102,7 @@ export async function Footer() {
         <div className="nd-foot-legal max-w-site">
           <span>© {ano} Rádio Conexão Católica</span>
           <span className="nd-foot-politicas">
-            <Link href="/expediente">Expediente</Link> · <Link href="/politica-editorial">Política editorial</Link> · <Link href="/politica-de-privacidade">Privacidade</Link>
+            <Link href="/expediente">Expediente</Link> · <Link href="/politica-editorial">Política editorial</Link> · <Link href="/politica-de-privacidade">Privacidade</Link> · <BotaoPreferencias />
           </span>
           <span className="nd-foot-antigo">
             Experimente a nova versão{" "}

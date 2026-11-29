@@ -10317,3 +10317,27 @@ a.mi-novena:hover {
   object-position: center !important;
   transform: none !important;
 }
+
+/* ===== Privacidade (LGPD): janelinha de escolha e aviso no lugar de vídeos e mapas de terceiros ===== */
+.cc-aviso { position: fixed; z-index: 90; left: 16px; bottom: 16px; width: min(380px, calc(100vw - 32px)); padding: 16px 18px 14px; border: 1px solid var(--linha, #dbe3f0); border-radius: 18px; background: var(--papel, #fff); color: var(--tinta, #14213d); box-shadow: 0 18px 44px -12px rgb(6 26 74 / 0.35); font-size: 0.86rem; line-height: 1.45; }
+.cc-aviso h2 { margin: 0 0 6px; font: 900 1.02rem/1.2 var(--font-nunito), Nunito, sans-serif; color: var(--tinta, #14213d); }
+.cc-aviso p { margin: 0 0 6px; color: var(--tinta-2, #3c4a63); }
+.cc-aviso strong { color: var(--tinta, #14213d); }
+.cc-aviso-atual { font-weight: 700; }
+.cc-aviso-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 8px; }
+.cc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 14px; border: 2px solid #0b3a8c; border-radius: 999px; background: transparent; color: #0b3a8c; font: 800 0.88rem var(--font-nunito), Nunito, sans-serif; text-decoration: none; cursor: pointer; }
+.cc-btn-sim { background: #0b3a8c; color: #fff; }
+.cc-btn:hover { filter: brightness(1.08); }
+.cc-btn:focus-visible, .cc-link:focus-visible, .cc-link-texto:focus-visible { outline: 3px solid var(--ouro, #ffc928); outline-offset: 2px; }
+.cc-aviso-pe { margin: 0 !important; font-size: 0.76rem; }
+.cc-aviso-pe a, .cc-link-texto { color: #0b5bd3; text-decoration: underline; text-underline-offset: 2px; }
+.cc-link, .cc-link-texto { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.cc-link:hover { text-decoration: underline; }
+.cc-link-texto { color: #0b5bd3; }
+:root[data-theme="dark"] .cc-btn { border-color: #8fb6ff; color: #cfe0ff; }
+:root[data-theme="dark"] .cc-btn-sim { background: #8fb6ff; color: #061a4a; }
+@media (width < 64rem) { .cc-aviso { bottom: calc(var(--tabbar-h, 64px) + env(safe-area-inset-bottom) + 24px); } }
+.cc-externo { display: grid; place-content: center; justify-items: center; gap: 10px; min-height: 180px; padding: 18px; border-radius: inherit; background: var(--nevoa, #eef3fb); color: var(--tinta-2, #3c4a63); text-align: center; font-size: 0.88rem; }
+.cc-externo p { margin: 0; max-width: 36ch; }
+.cc-externo-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cc-encher { width: 100%; height: 100%; }

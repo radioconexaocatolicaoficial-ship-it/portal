@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PauseIcon, PlayIcon } from "../icons";
 import { usePlayer } from "../player/PlayerProvider";
 import { Janela } from "../InfoModais";
+import { ConteudoExterno } from "../privacidade/ConteudoExterno";
 import { ICONE_TRANSPORTE, TRANSPORTE } from "@/lib/transporte-cidades";
 import { SecoesCelular } from "../SecoesCelular";
 import { ImagemCard } from "@/components/ImagemCard";
@@ -245,13 +246,15 @@ function JanelaParoquia({ p, onFechar }: { p: Paroquia | null; onFechar: () => v
             </div>
             {p.endereco && (
               <div>
-                <iframe
-                  className="bs-janela-mapa"
-                  title={`Mapa: ${p.nome}`}
-                  src={`https://www.google.com/maps?q=${encodeURIComponent(lugar)}&output=embed`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
+                <ConteudoExterno servico="Google Maps" tipo="mapa" abrirEm={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lugar)}`} className="bs-janela-mapa">
+                  <iframe
+                    className="bs-janela-mapa"
+                    title={`Mapa: ${p.nome}`}
+                    src={`https://www.google.com/maps?q=${encodeURIComponent(lugar)}&output=embed`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </ConteudoExterno>
                 <div className="bs-rotas">
                   <a href={urlCarro} target="_blank" rel="noopener" className="bs-rota bs-rota-carro">
                     <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

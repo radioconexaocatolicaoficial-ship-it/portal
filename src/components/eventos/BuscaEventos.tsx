@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import mapa from "@/lib/brasil-mapa.json";
 import { Janela } from "@/components/InfoModais";
+import { ConteudoExterno } from "@/components/privacidade/ConteudoExterno";
 
 /**
  * Busca de eventos por lugar, no topo da página de eventos:
@@ -394,7 +395,9 @@ function JanelaEstado({
           {aba === "paroquias" && (
             <>
               <div className="be-mapa-g">
-                <iframe key={lugar} src={mapsEmbed(`paróquia católica em ${lugar}`)} title={`Paróquias católicas em ${mun || nome}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+                <ConteudoExterno servico="Google Maps" tipo="mapa" className="cc-encher">
+                  <iframe key={lugar} src={mapsEmbed(`paróquia católica em ${lugar}`)} title={`Paróquias católicas em ${mun || nome}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+                </ConteudoExterno>
               </div>
               <a href={mapsBusca(`paróquia católica em ${lugar}`)} target="_blank" rel="noopener" className="pill-btn mt-3">
                 Abrir as paróquias no Google Maps

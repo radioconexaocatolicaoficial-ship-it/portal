@@ -1,3 +1,4 @@
+import { AvisoPrivacidade } from "@/components/privacidade/AvisoPrivacidade";
 import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, Nunito, Source_Serif_4 } from "next/font/google";
 import { Footer } from "@/components/Footer";
@@ -90,6 +91,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AbasCelular />
             <RegistrarSW />
             <SecoesAcessiveis />
+            <AvisoPrivacidade />
           </ForaDoPainel>
         </PlayerProvider>
       </body>

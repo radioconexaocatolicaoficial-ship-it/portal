@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Aviso, Campo, Enquete, Formulario, Midia, Redes } from "@/lib/baixada-dados";
 import { ImagemCard } from "@/components/ImagemCard";
+import { ConteudoExterno } from "@/components/privacidade/ConteudoExterno";
 
 type Conteudo = { avisos: Aviso[]; formularios: Formulario[]; enquetes: Enquete[] };
 
@@ -18,7 +19,9 @@ function Midias({ midias, youtube, titulo }: { midias: Midia[]; youtube?: string
     <>
       {yt && (
         <div className="bs-video">
-          <iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={titulo} allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
+          <ConteudoExterno servico="YouTube" tipo="vídeo" abrirEm={`https://www.youtube.com/watch?v=${yt}`} className="cc-encher">
+            <iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={titulo} allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
+          </ConteudoExterno>
         </div>
       )}
       {videos.map((v) => (

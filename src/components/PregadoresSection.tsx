@@ -31,7 +31,7 @@ function VideoModal({ video, onFechar }: { video: VideoCard; onFechar: () => voi
         </div>
         <div className="iglmid-player">
           <iframe
-            src={`https://www.youtube.com/embed/${video.id}?autoplay=1&rel=0`}
+            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
             title={video.title}
             allow="autoplay; encrypted-media; fullscreen"
             allowFullScreen
