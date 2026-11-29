@@ -57,7 +57,8 @@ export function Institucional({
 }
 
 export const INSTITUCIONAIS = [
-  { nome: "Sobre o portal", href: "/sobre" },
+  { nome: "Sobre a Conexão Católica", href: "/sobre" },
+  { nome: "Expediente", href: "/expediente" },
   { nome: "Contato", href: "/contato" },
   { nome: "Política editorial", href: "/politica-editorial" },
   { nome: "Privacidade", href: "/politica-de-privacidade" },

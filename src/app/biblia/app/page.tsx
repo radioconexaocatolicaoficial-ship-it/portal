@@ -4,10 +4,11 @@ import "../../home.css";
 import "./biblia-app.css";
 
 export const metadata: Metadata = {
-  title: "App da Bíblia Sagrada: ler, ouvir, Catecismo e documentos da Igreja",
+  title: "Bíblia Sagrada online: ler e ouvir os 73 livros",
   description:
     "Bíblia católica completa para ler e ouvir narrada (todos os 73 livros) com música para meditar, organizada por livros e pela história da salvação. Com o Catecismo, os concílios, os documentos dos Papas e livros indicados.",
   alternates: { canonical: "/biblia/app" },
+  openGraph: { title: "Bíblia Sagrada online | Conexão Católica", url: "/biblia/app", images: ["/modelo/og-radio.jpg"] },
 };
 
 // Abre no tema escuro, como o app do terço (só nesta tela; não muda a preferência guardada do portal)

@@ -10,11 +10,11 @@ export default function SobrePage() {
     <Institucional
       caminho="/sobre"
       selo="Institucional"
-      titulo="Sobre o portal"
-      intro="O portal conexão+ é o site da Rádio Conexão Católica, web rádio católica nascida na Diocese de São Miguel Paulista, na Zona Leste de São Paulo, no ar desde 5 de dezembro de 2013."
+      titulo="Sobre a Conexão Católica"
+      intro="A Conexão Católica é o portal da Rádio Conexão Católica, web rádio católica nascida na Diocese de São Miguel Paulista, na Zona Leste de São Paulo, no ar desde 5 de dezembro de 2013."
       atualizada="2026-11-28"
     >
-      <h2>Quem somos</h2>
+      <h2 id="nossa-historia">Nossa história</h2>
       <p>
         A Rádio Conexão Católica nasceu de um programa de evangelização criado em 2000 por Aurélio Batista e das transmissões da Caminhada da Ressurreição pela internet.
         Depois de uma transmissão experimental na Caminhada de 2013, o sinal entrou no ar de vez em 5 de dezembro de 2013. Em 2019 a rádio foi registrada como empresa
@@ -24,7 +24,7 @@ export default function SobrePage() {
         A história completa, a programação e a equipe estão na página <Link href="/radio">A Rádio</Link>.
       </p>
 
-      <h2>Quem faz</h2>
+      <h2 id="equipe">Equipe e autores</h2>
       <ul>
         <li>
           <strong>Roberto Pires</strong>, CEO da rádio.
@@ -36,6 +36,10 @@ export default function SobrePage() {
           <strong>Vanessa Castelão</strong>, jornalista e apresentadora do Conexão Santos, na Baixada Santista.
         </li>
       </ul>
+
+      <p>
+        Responsáveis, contatos de pautas e de publicidade estão no <Link href="/expediente">expediente</Link>.
+      </p>
 
       <h2>O que você encontra aqui</h2>
       <ul>

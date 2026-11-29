@@ -1,158 +1,232 @@
-# Auditoria de SEO e correções técnicas — conexaocatolica.com
+# Auditoria de SEO — Conexão Católica (conexaocatolica.com)
 
-Data: 28/11/2026 · Branch: `novo-design` (publicado também em `main`)
+Primeira auditoria: 28/11/2026 · Configuração oficial do projeto: 29/11/2026 · Branch `novo-design` (publicado também em `main`)
 
 ## Resumo
 
-O portal já tinha boa base (páginas renderizadas no servidor, títulos e descrições por página, canonical, Open Graph,
-cabeçalhos de segurança, nenhum link `#` e nenhuma imagem sem `alt`). Os problemas que mais atrapalhavam o Google eram:
+- **Domínio oficial único**: `https://conexaocatolica.com/`. `www` agora redireciona com **308** para o domínio sem `www`; `http` já ia para `https` (hospedagem).
+  Canonical, sitemap, robots, Open Graph e JSON-LD usam só esse domínio (o endereço de teste da Vercel saiu do código).
+- **Marca oficial "Conexão Católica"** em títulos, Open Graph e dados estruturados; "Rádio Conexão Católica" passou a nome alternativo (a rádio continua citada como dona do portal).
+- **Uma intenção de busca por página** (sem canibalização): mapa de palavras-chave abaixo; títulos novos na capa, notícias, editorias, liturgia, Bíblia e rádio.
+- **Endereços pedidos** (`/espaco-do-musico`, `/liturgia/evangelho-do-dia`, `/noticias/vaticano`, `/loja/tercos`…) redirecionam para as páginas que **já existem**; nenhuma página artificial foi criada.
+- **Notícias de outras fontes identificadas como tal**: caixa "Conteúdo de {fonte}", trechos em citação (`<blockquote cite>`) e link para a íntegra.
+- **Arquivo de notícias (30 dias)**: notícia que sai da lista atual continua abrindo — fim das URLs do sitemap que viravam 404 (eram 13 a 19 por rastreamento; agora 0).
+- **Página nova `/expediente`** e seções "Nossa história" e "Equipe e autores" em `/sobre`.
+- Identidade visual intacta (logo, cores, fontes, mascote, player, layout e navegação não foram alterados).
 
-1. **"Soft 404"**: notícia que saiu da lista, editoria, podcast ou música inexistentes respondiam **HTTP 200** com a página de erro.
-   Doze notícias do sitemap estavam nessa situação no rastreamento inicial.
-2. **Letras de música sem conteúdo no HTML**: as ~5.600 páginas `/musicas/<nome>` saíam sem `<h1>` e sem letra (montadas só no navegador).
-3. **Sitemap com datas inventadas** (`lastModified` = hora do build em todas as páginas fixas) e páginas indexáveis faltando.
-4. **Sem páginas institucionais** (sobre, contato, política editorial, correções, privacidade), importantes para o Google Notícias e para E-E-A-T.
-5. Dados estruturados com nome da organização diferente do nome usado nos títulos, sem contato e sem política editorial.
+## Mapa de palavras-chave (uma página por intenção)
 
-Tudo isso foi corrigido e testado (ver "Testes").
-
-## Comparativo do rastreamento (scripts/seo-crawl.mjs, user-agent Googlebot)
-
-| Indicador | Antes | Depois |
+| Intenção de busca | Página que responde | Título |
 |---|---|---|
-| Páginas rastreadas | 504 | 702 |
-| URLs no sitemap | 305 | 447 |
-| URLs do sitemap que não respondem 200 indexável | 12 (soft 404) | 0 |
-| Páginas sem exatamente um `<h1>` | 178 | 0 |
-| Títulos repetidos | 11 | 0 |
-| Páginas `noindex` | 14 | 2 (`/busca` e `/terco/app`, de propósito) |
-| Tipos de dados estruturados | Organization, WebSite, RadioStation, FAQPage, NewsArticle | + BreadcrumbList, WebPage |
+| marca, "portal católico" | `/` | Conexão Católica: portal católico com rádio, notícias e liturgia |
+| notícias católicas, Papa, Vaticano | `/noticias` | Notícias católicas de hoje: Papa e Vaticano |
+| notícias da Igreja / Vaticano (editoria) | `/noticias/igreja` | Notícias da Igreja Católica e do Vaticano |
+| notícias locais (dioceses, litoral) | `/conexaonoticias` | Notícias da sua diocese e do litoral |
+| notícias católicas de São Paulo | `/conexaosaopaulo` | Notícias católicas de São Paulo |
+| liturgia diária, Evangelho do dia | `/liturgia` | Liturgia diária: Evangelho e leituras de hoje |
+| Bíblia online | `/biblia/app` | Bíblia Sagrada online: ler e ouvir os 73 livros |
+| rádio católica ao vivo | `/radio/sao-paulo` | Rádio católica ao vivo: ouça agora |
+| a rádio (história, programação) | `/radio` | Rádio Conexão Católica: história e programação |
+| eventos católicos | `/eventos` | Eventos católicos perto de você |
+| horário de missa | `/missas` | Horários de missa perto de você |
+| cifras e cantos da missa | `/musicos` | Espaço do Músico: cifras e cantos da missa |
+| formação católica | `/formacao` | Formação católica |
+| loja católica, terços, livros | `loja.conexaocatolica.com` | (repositório da loja) |
 
-## Problemas corrigidos
+`/liturgiadiaria` (liturgia dentro da Formação) mostra o mesmo conteúdo de `/liturgia`: ganhou canonical para `/liturgia` e saiu do sitemap.
 
-### Indexação e códigos HTTP
-- **404 de verdade** (`src/proxy.ts` + `src/app/api/rotas/route.ts` + `src/app/nao-encontrada/page.tsx`).
-  As páginas são transmitidas em partes (streaming/PPR), e um `notFound()` dentro delas sai com 200. O proxy confere antes se o endereço existe e responde 404
-  com a página de erro do portal para: `/noticia/<id>/<slug>`, `/noticias/<editoria>`, `/podcasts/<slug>`, `/musicas/dia/<slug>` e `/musicas/<slug>`.
-- **Uma URL por notícia**: slug errado ou faltando redireciona com **308** para o endereço oficial.
-- `generateMetadata` das páginas dinâmicas chama `notFound()` quando o item não existe (status correto também para robôs).
-- `generateStaticParams` das notícias passou a gerar só as matérias da rádio: notícias de fontes externas não ficam mais "congeladas" no build
-  (isso causava os soft 404 e chegou a travar o build por horas).
-- `/radio/litoral` deixou de redirecionar dentro da página (que podia sair como 200) e passou a redirecionar em `next.config.ts` (307, temporário porque a rádio do litoral pode voltar).
-- `/diocese-de-santos` → `/baixada-santista` passou a **308 (permanente)**.
-- **Página 404 profissional** (`src/app/not-found.tsx`): busca, botões para a capa e as últimas notícias, links para todas as editorias e atalhos; título "Página não encontrada" e `noindex`.
+---
 
-### Sitemap e robots
-- `src/app/sitemap.ts`: removidas as datas inventadas. `lastModified` só onde a data é real (notícia mais recente para capa/listas/editorias e a data de cada notícia).
-  Incluídas `/baixada-santista`, `/sobre`, `/contato`, `/politica-editorial`, `/politica-de-privacidade` e as cerca de 140 páginas do calendário de músicas (`/musicas/dia/*`).
-  Fora do sitemap, de propósito: `/busca` e `/terco/app` (noindex), `/radio/litoral` (redireciona), `/admin`, e as ~5.600 letras de `/musicas/*` (repertório importado; ver "Pendências").
-  Com 447 URLs não precisa de índice de sitemaps (limite é 50.000).
-- `src/app/robots.ts`: bloqueia `/busca` e `/admin/`; CSS, JS, imagens e `/api` liberados; declara o sitemap. Removida a diretiva `Host` (não é usada pelo Google).
+## 1. Domínio e marca
 
-### Conteúdo no HTML (renderização no servidor)
-- Letras de música: `getMusica()` lê a letra no servidor e a página já sai com `<h1>`, letra e cifra no HTML (`src/lib/musicas.ts`, `src/components/musicas/MusicaApp.tsx`, `src/app/musicas/[slug]/page.tsx`).
-  Título legível ("Agora o tempo se cumpriu: letra e cifra", sem CAIXA ALTA) e "versão 2/3" nas variações, o que acabou com os títulos repetidos.
+**URLs analisadas** (produção, 29/11): `http://conexaocatolica.com` → 301 → `https://conexaocatolica.com` ✓ · `https://conexaocatolica.com` 200 ✓ ·
+`http://www.conexaocatolica.com` → 301 → `https://www.conexaocatolica.com` · `https://www.conexaocatolica.com` **200 (duplicado)**.
 
-### Metadados e dados estruturados
-- Notícias: título até 70 caracteres, descrição de até 160 cortada em palavra inteira, canonical, Open Graph de artigo (datas, seção, autor, imagem com alt), Twitter `summary_large_image`.
-- `NewsArticle` completo (`src/lib/seo.tsx`): `@id`, `mainEntityOfPage`, `dateModified`, `articleSection`, `isAccessibleForFree`, `isBasedOn` (link da fonte original) e autor real:
-  pessoa quando a fonte informa, a rádio nas matérias próprias, ou a organização de origem. **Nenhum autor foi inventado.**
-- `BreadcrumbList` em notícias, editorias, podcasts, músicas, calendário de músicas e páginas institucionais, com trilha visível nas notícias e institucionais.
-- Organização (`NewsMediaOrganization`): nome "Rádio Conexão Católica" (igual aos títulos), nomes alternativos, logo com dimensões, descrição, `contactPoint` (e-mail e WhatsApp reais),
-  `publishingPrinciples` e `correctionsPolicy` apontando para a política editorial, `sameAs` só com as redes reais.
-- `metadata.verification.google` lido da variável de ambiente `GOOGLE_SITE_VERIFICATION` (só aparece se ela existir).
+**Problemas**: a versão `www` respondia 200 com o mesmo conteúdo (duas versões do site); o endereço do site no código caía no domínio da Vercel quando a variável não existia;
+nome da organização nos dados estruturados era "Rádio Conexão Católica", diferente da marca oficial.
 
-### Transparência editorial (Google Notícias)
-Páginas novas, com conteúdo tirado só de informações que já estavam no site (história da rádio, equipe, contatos, fontes realmente usadas e o que o código coleta):
-- `/sobre` — quem somos, quem faz, o que o portal oferece.
-- `/contato` — WhatsApp, e-mail, redes, como pedir correção e divulgar eventos.
-- `/politica-editorial` — linha editorial, reportagens próprias × notícias de outras fontes, fontes acompanhadas, datas, **correções** (`#correcoes`), publicidade.
-- `/politica-de-privacidade` — localização (guardada 7 dias no aparelho, enviada ao portal e ao Open-Meteo), preferências locais, service worker, formulários e enquetes, YouTube/Google Maps, LGPD.
-- Links no rodapé ("Sobre o portal" e "Contato" na coluna A rádio; "Política editorial · Privacidade" na linha legal).
+**Correções**:
+- `next.config.ts`: redirecionamento permanente (308) de qualquer caminho em `www.conexaocatolica.com` para `https://conexaocatolica.com/<mesmo caminho e parâmetros>`.
+- `src/lib/site.ts`: endereço padrão `https://conexaocatolica.com` (pode ser trocado só por `NEXT_PUBLIC_SITE_URL`).
+- `src/app/layout.tsx`: título padrão, modelo `%s | Conexão Católica`, `applicationName` e `og:site_name` "Conexão Católica"; descrição nova.
+- `src/lib/seo.tsx`: `NewsMediaOrganization` com nome "Conexão Católica", nomes alternativos "Rádio Conexão Católica" e "Web Rádio Conexão Católica",
+  `areaServed` Brasil, `knowsLanguage` pt-BR. `WebSite` com o mesmo nome.
+- `src/lib/seo-paginas.ts`: quando o título já tem a marca (ex.: `/sobre`, `/radio`), o sufixo "| Conexão Católica" não é repetido.
 
-### Segurança
-- `poweredByHeader: false` (o cabeçalho `X-Powered-By: Next.js` não aparece mais).
-- `GET /api/baixada/admin/login` deixou de mostrar o caminho da pasta do servidor para quem não está logado.
-- Mantidos: HSTS, `nosniff`, `Referrer-Policy`, `X-Frame-Options`, CSP `frame-ancestors`, `Permissions-Policy`, senha do painel com scrypt, sessão em cookie `HttpOnly; Secure`, limite de tentativas por IP.
+**Testes**: `seo-status` confirma `www.conexaocatolica.com/noticias?x=1` → 308 → `https://conexaocatolica.com/noticias?x=1`. Rastreamento: nenhum título com a marca repetida.
 
-## Arquivos alterados
+**Pendências externas**: o DNS/hospedagem precisa entregar o `www` para o aplicativo (o redirecionamento está no app). Depois de publicar, conferir com
+`curl -I https://www.conexaocatolica.com/` (esperado 308). Se a variável `NEXT_PUBLIC_SITE_URL` existir no servidor, ela deve ser exatamente `https://conexaocatolica.com`.
 
-Novos: `src/proxy.ts`, `src/app/api/rotas/route.ts`, `src/app/nao-encontrada/page.tsx`, `src/app/sobre/page.tsx`, `src/app/contato/page.tsx`,
-`src/app/politica-editorial/page.tsx`, `src/app/politica-de-privacidade/page.tsx`, `src/components/institucional/Institucional.tsx`,
-`scripts/seo-crawl.mjs`, `scripts/seo-status.mjs`, `SEO-AUDIT-REPORT.md`.
+## 2. Homepage (`/`)
 
-Alterados: `next.config.ts`, `.gitignore`, `src/app/layout.tsx`, `src/app/robots.ts`, `src/app/sitemap.ts`, `src/app/not-found.tsx`, `src/app/globals.css`,
-`src/app/noticia/[id]/[slug]/page.tsx`, `src/app/noticias/[editoria]/page.tsx`, `src/app/podcasts/[slug]/page.tsx`, `src/app/musicas/[slug]/page.tsx`,
-`src/app/musicas/dia/[slug]/page.tsx`, `src/lib/seo.tsx`, `src/lib/seo-paginas.ts`, `src/lib/musicas.ts`, `src/components/musicas/MusicaApp.tsx`,
-`src/components/Footer.tsx`, `src/components/baixada/PainelBaixada.tsx`, `src/app/api/baixada/admin/login/route.ts`.
+**Problemas**: título começava pelo nome antigo e disputava "rádio católica ao vivo" com `/radio/sao-paulo`.
+**Correções**: título "Conexão Católica: portal católico com rádio, notícias e liturgia" (absoluto, sem sufixo); descrição com notícias, Papa Leão XIV, rádio 24h, liturgia, Bíblia, eventos e loja.
+**Palavras-chave**: Conexão Católica, portal católico.
+**Testes**: 200, canonical `https://conexaocatolica.com`, um `<h1>`, JSON-LD Organization + WebSite válidos.
 
-## Testes realizados
+## 3. Notícias individuais (`/noticia/<id>/<slug>`)
+
+**Problemas**:
+1. As editorias por tema (esporte, cinema, entretenimento, educação, saúde) vêm de buscas que mudam a cada consulta: a notícia saía da lista e a URL (já no sitemap ou no Google) passava a dar 404.
+2. Resumos de outras fontes podiam parecer reportagem do portal.
+
+**Correções**:
+- `src/lib/arquivo-noticias.ts` (novo): toda notícia publicada é guardada por 30 dias (máx. 2.000) em `arquivo-noticias.json` na pasta de dados persistente (a mesma que sobrevive às publicações na Hostinger).
+  `getArticle()` procura primeiro na lista atual e depois no arquivo; `/api/rotas` (usada pelo proxy para decidir 404/308) inclui os ids arquivados. Depois de 30 dias a URL volta a dar 404 de verdade.
+- `/api/rotas` agora é dinâmica (`await connection()`): antes era gerada no build e servida desatualizada.
+- Página da notícia: matéria própria mostra "Reportagem da Rádio Conexão Católica."; matéria externa mostra a caixa
+  "Conteúdo de {fonte}. Esta página traz o título, um resumo e trechos da matéria publicada originalmente por {fonte}{, escrita por autor}. A reportagem não é da Conexão Católica: leia a íntegra na fonte",
+  com link para a política editorial. Os trechos ficam em `<blockquote cite="link original">` (citação preservada, com origem). Autor só aparece quando a fonte informa — nenhum foi inventado.
+- Não aparece mais resumo ou citação vazia quando a fonte não manda texto.
+- `og:site_name` e alt da imagem padrão com a marca oficial.
+- Já existentes e mantidos: `NewsArticle` com `isBasedOn` (link original), autor real, `dateModified`; 308 para slug errado; 404 para id inexistente.
+
+**Discover / Google Notícias**: `max-image-preview:large` liberado no robots do site; `upscale()` em `src/lib/news.ts` troca miniaturas do WordPress (`-300x200`) pela foto original da fonte,
+que normalmente tem 1200 px ou mais. Não há como garantir 1200 px quando a fonte só publica imagem menor — não foram criadas imagens. Nenhuma inclusão no Discover/Notícias é prometida.
+
+**Testes**: 5 notícias arquivadas (fora da lista atual) abriram com 200 (após 308 para o slug certo); id inexistente → 404; caixa de origem e `blockquote` presentes no HTML; sem rolagem horizontal em 390 e 1366 px.
+
+**Pendências**: decisão editorial sobre conteúdo agregado (manter / resumo curto / `noindex` nas externas) continua aberta (ver "Problemas não resolvidos").
+Algumas buscas por tema trazem notícias antigas (ex.: matéria da CNBB de 2016 na editoria Cinema) — a data real aparece na página; filtrar por idade é decisão editorial.
+
+## 4. Editorias (`/noticias/<editoria>`)
+
+**URLs analisadas**: igreja, brasil, mundo, esporte, entretenimento, cinema, educacao, saude; `/conexaonoticias`, `/conexaosaopaulo`.
+**Problemas**: títulos genéricos e parecidos entre si.
+**Correções**: título e descrição próprios por editoria (`SEO_EDITORIA` em `src/app/noticias/[editoria]/page.tsx`) — ex.: "Notícias da Igreja Católica e do Vaticano", "Igreja no Brasil: notícias católicas",
+"Filmes e séries católicos: notícias". `/noticias/vaticano` → 308 → `/noticias/igreja` (o Vaticano é coberto pela editoria Igreja; não foi criada página duplicada).
+Mantidos (decisão anterior do responsável): `/noticias/sao-paulo` → `/conexaosaopaulo` e a editoria litoral em `/conexaonoticias#conexao-litoral`.
+**Testes**: todas 200 com canonical próprio; editoria inexistente → 404; nenhum título repetido.
+
+## 5. Liturgia (`/liturgia`)
+
+**Problemas**: `/liturgia` e `/liturgiadiaria` disputavam "liturgia diária" com o mesmo conteúdo.
+**Correções**: `/liturgia` é a página principal ("Liturgia diária: Evangelho e leituras de hoje"); `/liturgiadiaria` com canonical para `/liturgia` e fora do sitemap (continua funcionando no menu Formação).
+`/liturgia/evangelho-do-dia` → 308 → `/liturgia#evangelho` e `/liturgia/salmo-do-dia` → `/liturgia#salmo` (o Evangelho e o salmo estão na mesma página; não foi criada página separada com o mesmo texto).
+`/espaco-liturgico` → `/liturgia` (já existia).
+**Palavras-chave**: liturgia diária, Evangelho do dia, leituras de hoje.
+
+## 6. Bíblia (`/biblia/app`)
+
+**Correções**: título "Bíblia Sagrada online: ler e ouvir os 73 livros" e Open Graph próprio. `/biblia` e `/bibliacatolica` continuam 307 para `/biblia/app`.
+**Não criado**: `/biblia/novo-testamento` e páginas por livro — o leitor é um app de uma página só; criar essas URLs exigiria conteúdo próprio por livro (fica como possível etapa futura).
+
+## 7. Rádios e podcasts
+
+**URLs analisadas**: `/radio`, `/radio/sao-paulo`, `/radio/litoral`, `/podcasts`, `/podcasts/<slug>`.
+**Correções**: `/radio/sao-paulo` foca "rádio católica ao vivo"; `/radio` foca a rádio da marca (história e programação). JSON-LD `RadioStation` mantido.
+**Pendência**: a Rádio Conexão Litoral está fora do ar; `/radio/litoral` segue com 307 (temporário) para `/radio`. Quando voltar, retirar o redirecionamento.
+
+## 8. Eventos (`/eventos`, `/baixada-santista`, `/missas`)
+
+**Situação**: os eventos vêm de agendas de terceiros (dioceses, Diocese de Santos, litoral) e cada cartão leva para a página original. Títulos próprios mantidos
+("Eventos católicos perto de você", "Diocese de Santos: missas e agenda", "Horários de missa perto de você").
+**Não criado**: páginas `/eventos/<nome-do-evento>` — não há conteúdo próprio por evento (seriam cópias das agendas de origem). Dados estruturados `Event` só fazem sentido quando houver página própria por evento.
+
+## 9. Formação e Espaço do Músico
+
+**URLs**: `/formacao`, `/catequese`, `/pastorais`, `/formacaomusicos`, `/musicos`, `/musicas/<nome>`, `/musicas/dia/<data>`, `/terco`.
+**Correções**: `/espaco-do-musico` → 308 → `/musicos`. Open Graph das letras com a marca oficial. Letras continuam fora do sitemap (ver pendências).
+
+## 10. Loja (`loja.conexaocatolica.com`)
+
+**Correções no portal**: `/loja/tercos`, `/loja/livros`, `/loja/vestuario`, `/loja/acessorios` → 307 para a categoria correspondente da loja; `/loja/camisetas` → categoria vestuário.
+Temporário (307) porque as categorias são controladas pelo painel da loja e podem mudar.
+**Pendência**: a loja é outro repositório (já tem robots, sitemap, `Product` e páginas de política); não foi reauditada nesta etapa. Selo Ebit: aguardando o código.
+
+## 11. Páginas institucionais
+
+| Página | Situação |
+|---|---|
+| Sobre | `/sobre` — "Sobre a Conexão Católica", com seções **Nossa história** (`#nossa-historia`) e **Equipe e autores** (`#equipe`) |
+| Nossa história | seção de `/sobre` (não foi criada página separada com o mesmo texto) |
+| Equipe e autores | seção de `/sobre` + `/expediente` |
+| Expediente | **nova** `/expediente`: publicação, direção, jornalismo, desenvolvimento e contatos — só com dados que já estavam no site |
+| Contato | `/contato` |
+| Política editorial | `/politica-editorial` (com correções em `#correcoes`) |
+| Privacidade | `/politica-de-privacidade` |
+
+Rodapé e menu institucional atualizados ("Sobre a Conexão Católica", "Expediente · Política editorial · Privacidade"). Nenhum vínculo institucional, patrocínio, endosso, CNPJ, endereço ou credencial foi inventado.
+
+---
+
+## Testes realizados (29/11/2026, servidor local de produção)
 
 - `npx tsc --noEmit` sem erros; `npm run build` concluído.
-- `node scripts/seo-status.mjs http://localhost:3002`: **26 de 26 casos corretos** — 200 nas páginas válidas; 404 em `/xyz`, `/noticia/naoexiste/x`,
-  `/noticias/inexistente`, `/podcasts/inexistente`, `/musicas/inexistente`, `/musicas/dia/inexistente`; 308 em slug errado/faltando de notícia,
-  `/diocese-de-santos` e `/noticias/sao-paulo`; 307 em `/radio/litoral` e `/biblia`; sem `X-Powered-By`.
-- `node scripts/seo-crawl.mjs http://localhost:3002 700`: 702 páginas, todas 200, nenhum problema de canonical, descrição, `<h1>`, título repetido, link vazio, imagem sem alt ou URL do sitemap.
-- JSON-LD de todas as páginas testadas é JSON válido (Organization+WebSite, BreadcrumbList, WebPage, NewsArticle).
-- Sem rolagem horizontal em 360, 390, 768 e 1366 px nas páginas novas/alteradas (Playwright).
-- Lighthouse (celular, simulado, servidor local):
+- `node scripts/seo-status.mjs http://localhost:3002`: **todos os casos corretos** — 200 nas páginas válidas e em `/expediente`; 404 nos endereços inexistentes;
+  308 em slug errado de notícia, `/diocese-de-santos`, `/noticias/sao-paulo`, `/espaco-do-musico`, `/liturgia/evangelho-do-dia`, `/noticias/vaticano` e no `www`;
+  307 em `/radio/litoral`, `/biblia`, `/loja/tercos` e `/loja/camisetas`; sem `X-Powered-By`.
+- `node scripts/seo-crawl.mjs http://localhost:3002 750`: **750 páginas, todas 200**; 447 URLs no sitemap, **todas 200**; nenhum título repetido, sem descrição, `<h1>` errado,
+  link vazio ou imagem sem alt. Únicos avisos, de propósito: `/busca` e `/terco/app` com `noindex` (e `/terco/app` com canonical para `/terco`).
+- Notícias fora da lista atual abrem pelo arquivo (200); id inexistente → 404.
+- Playwright (390 e 1366 px): notícia com caixa de origem, `/expediente` e `/sobre` sem rolagem horizontal.
 
-| Página | Desempenho | Acessibilidade | Boas práticas | SEO | LCP | CLS | TBT |
-|---|---|---|---|---|---|---|---|
-| `/` | 59 | 96 | 100 | 100 | 6,2 s | 0,034 | 620 ms |
-| `/noticias` | 43 | 96 | 100 | 100 | 14,0 s | 0 | 1.490 ms |
-| `/sobre` | 78 | 100 | 100 | 100 | 4,5 s | 0 | 240 ms |
+### Comparativo histórico do rastreamento
+
+| Indicador | 28/11 antes | 28/11 depois | 29/11 |
+|---|---|---|---|
+| Páginas rastreadas | 504 | 702 | 750 |
+| URLs no sitemap | 305 | 447 | 447 |
+| URLs do sitemap que não respondem 200 | 12 (soft 404) | 0 (mas 13–19 em rastreamentos seguintes) | 0 (com arquivo de notícias) |
+| Páginas sem exatamente um `<h1>` | 178 | 0 | 0 |
+| Títulos repetidos | 11 | 0 | 0 |
+
+Lighthouse (celular, simulado, 28/11): `/` desempenho 59 · `/noticias` 43 · `/sobre` 78; acessibilidade 96–100; boas práticas e SEO 100.
+
+## Histórico — correções da primeira auditoria (28/11/2026)
+
+- **404 de verdade** em vez de "soft 404" (`src/proxy.ts`, `/api/rotas`, `/nao-encontrada`): páginas em streaming saíam 200 com `notFound()`; o proxy confere antes e responde 404.
+- **Uma URL por notícia**: slug errado → 308. `generateStaticParams` só com matérias próprias.
+- **Sitemap** sem datas inventadas; inclusão das páginas institucionais e do calendário de músicas; `robots.ts` bloqueia `/busca` e `/admin/`.
+- **Letras de música renderizadas no servidor** (`<h1>`, letra e cifra no HTML).
+- **Metadados e JSON-LD**: `NewsArticle` completo, `BreadcrumbList`, organização com `contactPoint`, `publishingPrinciples`, `correctionsPolicy`, `sameAs` só com redes reais;
+  verificação do Google por `GOOGLE_SITE_VERIFICATION`.
+- **Páginas institucionais** `/sobre`, `/contato`, `/politica-editorial`, `/politica-de-privacidade`; página 404 com busca e atalhos.
+- **Segurança**: `poweredByHeader: false`; login do painel não mostra mais o caminho do servidor; mantidos HSTS, CSP, cookies `HttpOnly; Secure`, limite de tentativas.
 
 ## Problemas não resolvidos (precisam de decisão ou de terceiros)
 
-1. **Peso das imagens das notícias (maior impacto no desempenho).** Em `/noticias`, 6,3 MB dos 7,1 MB são fotos originais das fontes (há fotos de 1,3 MB da Canção Nova e A12).
-   Solução recomendada: otimizar as imagens no servidor (`next/image` com lista fechada de domínios das fontes, ou um CDN de imagens). Não foi feito agora porque aumenta uso de CPU/memória
-   na hospedagem (Hostinger) e precisa de decisão.
-2. **LCP da capa**: o elemento de LCP é o fundo decorativo do topo (`.hero-bg`); o atraso é de execução de JavaScript no celular. Vale revisar o JavaScript do topo numa etapa própria.
-3. **Conteúdo agregado (risco de conteúdo duplicado).** As notícias de outras fontes mostram título, resumo e trechos da matéria original, com nome da fonte, `isBasedOn` e link.
-   O Google pode tratar essas páginas como duplicadas. Opções: manter (atual), mostrar só resumo curto, ou `noindex` nas notícias externas. **Decisão editorial do responsável.**
-4. **Letras de música fora do sitemap.** As ~5.600 páginas agora têm conteúdo no HTML e são indexáveis, mas o repertório é importado e existe em outros sites. Recomendo deixá-las
-   fora do sitemap até ver como o Google as trata no Search Console.
-5. **Autores**: as fontes externas raramente informam autor; não foram criadas páginas de autor nem credenciais. Para as matérias próprias, uma página de autor por jornalista
-   (Aurélio Batista, Vanessa Castelão) com biografia real ajudaria — precisa do texto aprovado por eles.
-6. **Textos institucionais**: as quatro páginas novas usam só dados que já estavam no site, mas **devem ser revisadas por uma pessoa** (principalmente a política de privacidade, por um responsável jurídico),
-   e falta CNPJ/razão social/endereço, que não foram inventados.
-7. **Painel da Baixada Santista — primeiro acesso**: enquanto não houver senha definida (nem `ADMIN_SENHA`), quem abrir o painel primeiro define a senha. Recomendo configurar `ADMIN_SENHA` no servidor.
-8. **`npm audit`**: 4 alertas "high", todos do mesmo `zod` antigo dentro de `@vercel/blob` → `@vercel/oidc` → `@vercel/cli-config`. A correção automática exige troca com quebra de versão do `@vercel/blob`; não aplicada.
-9. **Contraste**: o Lighthouse aponta o selo "ao vivo" animado e textos sobre foto no banner da rádio (falso positivo de texto sobre imagem; a cor base do selo tem contraste 5,7:1).
-10. **`/biblia` e `/bibliacatolica`** continuam com redirecionamento temporário para `/biblia/app` porque a página `/biblia` ainda existe no código; se ela não for mais usada, trocar para permanente.
-11. **Litoral**: `editoriaHref("litoral")` aponta para `/conexaonoticias#conexao-litoral` (a página própria foi retirada a pedido); a editoria litoral não tem URL própria indexável.
-12. **Loja** (repositório separado `loja`): já tem `robots`, sitemap, páginas de produto com dados estruturados `Product` e páginas de políticas; não foi reauditada nesta etapa.
+1. **Peso das imagens das notícias** (maior impacto no desempenho): fotos originais das fontes com até 1,3 MB. Recomendado otimizar no servidor (`next/image` com lista de domínios ou CDN de imagens) — decisão por causa do uso de CPU na Hostinger.
+2. **LCP da capa**: fundo decorativo do topo (`.hero-bg`) atrasado por JavaScript no celular.
+3. **Conteúdo agregado**: notícias externas já identificadas como tal, mas o Google pode tratá-las como duplicadas. Opções: manter, resumo curto ou `noindex` nas externas. **Decisão editorial.**
+4. **Letras de música fora do sitemap** (~5.600 páginas indexáveis de repertório importado) até ver o comportamento no Search Console.
+5. **Autores**: páginas de autor para Aurélio Batista e Vanessa Castelão dependem de biografias aprovadas por eles.
+6. **Textos institucionais** (incluindo o novo Expediente) devem ser revisados por uma pessoa; privacidade por responsável jurídico. CNPJ/razão social/endereço não foram inventados.
+7. **`ADMIN_SENHA`**: configurar no servidor para o painel da Baixada Santista.
+8. **`npm audit`**: 4 alertas "high" do `zod` antigo dentro de `@vercel/blob`; correção exige troca de versão com quebra.
+9. **Contraste** apontado no selo "ao vivo" e em texto sobre foto (falso positivo provável).
+10. **`/biblia` e `/bibliacatolica`** com 307; trocar para permanente se a página `/biblia` antiga não for mais usada.
+11. **Rádio Litoral fora do ar** (`/radio/litoral` 307 temporário).
+12. **`www`**: depende do DNS/hospedagem encaminhar o `www` para o app (ver seção 1).
+13. **Arquivo de notícias** começa vazio em cada servidor novo; nas primeiras horas após publicar, notícias antigas que já saíram da lista ainda podem dar 404.
 
-## Search Console — o que fazer manualmente (eu não tenho acesso)
+## Search Console e Google Notícias — o que fazer manualmente (sem acesso por aqui)
 
-1. Criar a propriedade **Domínio** `conexaocatolica.com` (verificação por registro DNS TXT) ou **Prefixo de URL** `https://conexaocatolica.com/`.
-   Se usar a metatag, copiar só o código do `content` para a variável de ambiente `GOOGLE_SITE_VERIFICATION` no servidor e publicar de novo.
-2. Em **Sitemaps**, enviar `https://conexaocatolica.com/sitemap.xml`.
-3. Em **Inspeção de URL**, testar e pedir indexação de: `/`, `/noticias`, `/conexaonoticias`, `/sobre`, `/politica-editorial`, `/radio` e uma notícia recente.
-4. Em **Páginas** (Indexação), acompanhar "Soft 404", "Página com redirecionamento", "Duplicada sem canônica" e "Rastreada, mas não indexada".
-5. Em **Experiência → Core Web Vitals**, acompanhar LCP/INP/CLS do celular (os dados reais levam ~28 dias).
-6. **Google Notícias**: no [Publisher Center](https://publishercenter.google.com/), cadastrar a publicação com as URLs de sobre, contato e política editorial.
-7. Enviar a solicitação **não garante** indexação: só considerar indexado o que aparecer como "A URL está no Google".
+1. Propriedade **Domínio** `conexaocatolica.com` (DNS TXT) ou **Prefixo de URL** `https://conexaocatolica.com/` (sem `www`). Se usar metatag, colocar o código em `GOOGLE_SITE_VERIFICATION` e publicar.
+2. Enviar `https://conexaocatolica.com/sitemap.xml`.
+3. Inspeção de URL: pedir indexação de `/`, `/noticias`, `/liturgia`, `/biblia/app`, `/radio/sao-paulo`, `/eventos`, `/sobre`, `/expediente` e uma notícia própria recente.
+4. Acompanhar em **Páginas**: "Soft 404", "Página com redirecionamento" (esperado para `www` e aliases), "Duplicada sem canônica" (`/liturgiadiaria` deve aparecer como "Alternativa com canônica").
+5. Core Web Vitals do celular (dados reais em ~28 dias).
+6. [Publisher Center](https://publishercenter.google.com/): cadastrar "Conexão Católica" com sobre, expediente, contato e política editorial.
+7. Pedir indexação **não garante** indexação: só considerar indexado o que aparecer como "A URL está no Google".
 
 ## Checklist dos próximos 7 dias
 
-- [ ] **Dia 1** — Conferir em produção: `/robots.txt`, `/sitemap.xml`, `/sobre`, `/contato`, `/politica-editorial`, `/politica-de-privacidade` e que `/noticia/xyz/abc` responde 404
-      (`node scripts/seo-status.mjs https://conexaocatolica.com`).
-- [ ] **Dia 1** — Verificar o site no Search Console e enviar o sitemap.
-- [ ] **Dia 1** — Configurar `ADMIN_SENHA` no servidor (se ainda não estiver).
-- [ ] **Dia 2** — Revisão humana dos textos das quatro páginas institucionais (e jurídica da privacidade); acrescentar CNPJ/razão social se quiserem.
-- [ ] **Dia 2** — Testar 5 notícias e 3 letras no [Teste de pesquisa aprimorada](https://search.google.com/test/rich-results) (dados estruturados).
-- [ ] **Dia 3** — Decidir sobre conteúdo agregado (manter / resumo curto / `noindex` nas externas).
-- [ ] **Dia 4** — Decidir sobre otimização de imagens (maior ganho de desempenho).
-- [ ] **Dia 5** — Search Console → Páginas: conferir se apareceram 404 (esperado para notícias antigas que saíram da lista) e se há soft 404.
-- [ ] **Dia 6** — Rodar `node scripts/seo-crawl.mjs https://conexaocatolica.com 700` e comparar com este relatório.
-- [ ] **Dia 7** — Cadastrar no Google Notícias (Publisher Center) e revisar o relatório de sitemaps (URLs enviadas × indexadas).
+- [ ] **Dia 1** — Publicar e rodar `node scripts/seo-status.mjs https://conexaocatolica.com`; conferir `curl -I https://www.conexaocatolica.com/` (308).
+- [ ] **Dia 1** — Search Console: verificar o domínio sem `www` e enviar o sitemap. Configurar `ADMIN_SENHA` se ainda não estiver.
+- [ ] **Dia 2** — Revisão humana de `/sobre`, `/expediente`, `/contato`, `/politica-editorial` e (jurídica) `/politica-de-privacidade`.
+- [ ] **Dia 2** — Testar 5 notícias no [Teste de pesquisa aprimorada](https://search.google.com/test/rich-results).
+- [ ] **Dia 3** — Decidir sobre conteúdo agregado.
+- [ ] **Dia 4** — Decidir sobre otimização de imagens.
+- [ ] **Dia 5** — Search Console → Páginas: conferir 404 e soft 404.
+- [ ] **Dia 6** — `node scripts/seo-crawl.mjs https://conexaocatolica.com 750` e comparar com este relatório.
+- [ ] **Dia 7** — Publisher Center e relatório de sitemaps (enviadas × indexadas).
 
 ## Como repetir os testes
 
 ```bash
 npm run build && npx next start -p 3002
-node scripts/seo-status.mjs http://localhost:3002      # códigos HTTP e redirecionamentos
-node scripts/seo-crawl.mjs http://localhost:3002 700  # rastreamento completo (gera seo-crawl.json, fora do git)
+node scripts/seo-status.mjs http://localhost:3002      # códigos HTTP, redirecionamentos e www
+node scripts/seo-crawl.mjs http://localhost:3002 750  # rastreamento completo (gera seo-crawl.json, fora do git)
 ```

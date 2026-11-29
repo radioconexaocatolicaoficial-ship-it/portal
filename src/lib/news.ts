@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { lerReserva, salvarReserva } from "./reserva-santos";
+import { arquivarNoticias, noticiaArquivada } from "./arquivo-noticias";
 import { XMLParser } from "fast-xml-parser";
 import { getListingThumbs, getPageMeta, resolveGoogleNewsUrl } from "./page-meta";
 import { cleanSummary, decodeEntities, hashId, slugify, stripHtml, truncate } from "./text";
@@ -363,7 +364,9 @@ export async function getAllNews(): Promise<Article[]> {
     const deSantos = enriquecidas.filter((a) => a.source === "Diocese de Santos");
     if (deSantos.some((a) => a.image)) salvarReserva({ noticias: deSantos.slice(0, 30) });
   }
-  return [...MATERIAS, ...enriquecidas].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const lista = [...MATERIAS, ...enriquecidas].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  arquivarNoticias(enriquecidas);
+  return lista;
 }
 
 /**
@@ -486,8 +489,9 @@ export async function getEvents() {
   return (await getAllNews()).filter((a) => a.isEvent);
 }
 
+/** Notícia da lista atual ou, se ela já saiu da lista, do arquivo das notícias publicadas (30 dias). */
 export async function getArticle(id: string) {
-  return (await getAllNews()).find((a) => a.id === id) ?? null;
+  return (await getAllNews()).find((a) => a.id === id) ?? noticiaArquivada(id);
 }
 
 export async function searchNews(q: string) {

@@ -31,12 +31,12 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "Rádio Conexão Católica ao vivo: web rádio católica 24h",
-    template: "%s | Rádio Conexão Católica",
+    default: "Conexão Católica: notícias católicas, rádio ao vivo, liturgia e Bíblia",
+    template: "%s | Conexão Católica",
   },
   description:
-    "Ouça a Rádio Conexão Católica ao vivo, 24h: música católica, terço, missa e notícias da Igreja, liturgia diária, Bíblia Ave-Maria e eventos em SP e Santos.",
-  applicationName: "Rádio Conexão Católica",
+    "Portal católico da Rádio Conexão Católica: notícias da Igreja e do Papa Leão XIV, rádio ao vivo 24h, liturgia diária, Bíblia Sagrada, eventos e loja católica.",
+  applicationName: "Conexão Católica",
   keywords: ["rádio católica", "rádio católica ao vivo", "web rádio católica", "Rádio Conexão Católica", "liturgia diária", "terço online", "Bíblia Ave-Maria", "notícias católicas", "Diocese de São Miguel Paulista", "Diocese de Santos"],
   formatDetection: { telephone: false },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
@@ -44,11 +44,11 @@ export const metadata: Metadata = {
   icons: { icon: "/icons/favicon.png", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Conexão Católica", statusBarStyle: "black-translucent" },
   openGraph: {
-    siteName: "Rádio Conexão Católica",
+    siteName: "Conexão Católica",
     locale: "pt_BR",
     type: "website",
     // Imagem padrão 1200x630 do modelo (as notícias usam a foto da matéria)
-    images: [{ url: "/modelo/og-radio.jpg", width: 1200, height: 630, alt: "Rádio Conexão Católica: a sintonia de vida no ar" }],
+    images: [{ url: "/modelo/og-radio.jpg", width: 1200, height: 630, alt: "Conexão Católica, portal da Rádio Conexão Católica: a sintonia de vida no ar" }],
   },
   twitter: { card: "summary_large_image", images: ["/modelo/og-radio.jpg"] },
 };

@@ -15,10 +15,12 @@ export function siteLd() {
         "@type": "NewsMediaOrganization",
         "@id": `${SITE.url}/#org`,
         name: MARCA,
-        alternateName: [SITE.name, "conexao+", "Conexão Católica", "Web Rádio Conexão Católica"],
+        alternateName: ["Rádio Conexão Católica", "Web Rádio Conexão Católica", SITE.name, "conexao+"],
         url: SITE.url,
         logo: { "@type": "ImageObject", url: `${SITE.url}/icon-512.png`, width: 512, height: 512 },
-        description: "Web rádio católica 24 horas, nascida na Diocese de São Miguel Paulista (São Paulo) em 5 de dezembro de 2013, com notícias da Igreja, liturgia e eventos.",
+        description: "Portal católico da Rádio Conexão Católica, web rádio 24 horas nascida na Diocese de São Miguel Paulista (São Paulo) em 5 de dezembro de 2013: notícias da Igreja, liturgia, Bíblia, eventos e loja.",
+        areaServed: { "@type": "Country", name: "Brasil" },
+        knowsLanguage: "pt-BR",
         foundingDate: SITE.founded,
         email: SITE.email,
         contactPoint: {
@@ -38,7 +40,7 @@ export function siteLd() {
         "@id": `${SITE.url}/#site`,
         url: SITE.url,
         name: MARCA,
-        alternateName: [SITE.name, "Conexão Católica"],
+        alternateName: ["Rádio Conexão Católica", SITE.name],
         inLanguage: "pt-BR",
         publisher: { "@id": `${SITE.url}/#org` },
         potentialAction: {

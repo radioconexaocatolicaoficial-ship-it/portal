@@ -8,7 +8,7 @@ import { editoriaHref } from "@/lib/rotas";
 /**
  * Só endereços canônicos que respondem 200 e podem ser indexados.
  * lastModified só onde a data é real: a notícia mais recente (capa, listas e editorias) e a data de cada notícia.
- * Fora daqui: /busca e /terco/app (noindex), /radio/litoral (redireciona), /admin e as ~5.600 letras de /musicas/* (repertório importado).
+ * Fora daqui: /liturgiadiaria (canônica é /liturgia), /busca e /terco/app (noindex), /radio/litoral (redireciona), /admin e as ~5.600 letras de /musicas/* (repertório importado).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [news, calendario] = await Promise.all([getAllNews(), getCalendario().catch(() => [])]);
@@ -23,7 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/eventos",
     "/baixada-santista",
     "/liturgia",
-    "/liturgiadiaria",
     "/biblia/app",
     "/terco",
     "/dioceses",
@@ -36,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/formacao",
     "/podcasts",
     "/sobre",
+    "/expediente",
     "/contato",
     "/politica-editorial",
     "/politica-de-privacidade",

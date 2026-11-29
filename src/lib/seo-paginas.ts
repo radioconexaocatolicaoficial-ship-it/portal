@@ -2,33 +2,36 @@ import type { Metadata } from "next";
 
 /**
  * Título e descrição de cada página para o Google e as redes sociais, num lugar só.
- * Título: até ~36 caracteres (o modelo acrescenta " | Rádio Conexão Católica" e o total fica perto de 60).
+ * Título: até ~40 caracteres (o modelo acrescenta " | Conexão Católica" e o total fica perto de 60).
  * Descrição: entre 120 e 160 caracteres, com as palavras que as pessoas buscam.
+ * Cada página tem um assunto principal que não se repete em outra (sem canibalização):
+ * capa = marca e portal católico; /noticias = notícias católicas de hoje; /radio/sao-paulo = rádio católica ao vivo;
+ * /radio = a Rádio Conexão Católica (história e programação); /liturgia = liturgia diária e Evangelho do dia; e assim por diante.
  */
 type Pagina = { titulo: string; descricao: string };
 
-export const MARCA = "Rádio Conexão Católica";
+export const MARCA = "Conexão Católica";
 
 export const PAGINAS = {
   "/": {
-    titulo: "Rádio Conexão Católica ao vivo: web rádio católica 24h",
-    descricao: "Ouça a Rádio Conexão Católica ao vivo, 24h: música católica, terço, missa e notícias da Igreja, liturgia diária, Bíblia Ave-Maria e eventos em SP e Santos.",
+    titulo: "Conexão Católica: portal católico com rádio, notícias e liturgia",
+    descricao: "Portal católico da Rádio Conexão Católica: notícias da Igreja e do Papa Leão XIV, rádio ao vivo 24h, liturgia diária, Bíblia Sagrada, eventos e loja católica.",
   },
   "/noticias": {
-    titulo: "Notícias católicas de hoje",
-    descricao: "Notícias católicas atualizadas: Papa e Vaticano, CNBB, dioceses de São Miguel Paulista e Santos, Brasil e mundo pelo olhar da fé. Atualizado a todo momento.",
+    titulo: "Notícias católicas de hoje: Papa e Vaticano",
+    descricao: "Notícias católicas de hoje: Papa Leão XIV e o Vaticano, CNBB e a Igreja no Brasil, as dioceses de São Miguel Paulista e Santos, com a fonte de cada notícia.",
   },
   "/conexaonoticias": {
-    titulo: "Conexão Notícias: a Igreja perto de você",
-    descricao: "Notícias da sua diocese pela localização e da Igreja em São Paulo, na Diocese de São Miguel Paulista, no litoral, no Brasil e no mundo, com os próximos eventos.",
+    titulo: "Notícias da sua diocese e do litoral",
+    descricao: "Notícias católicas da sua diocese pela localização, da Diocese de São Miguel Paulista, de São Paulo e das dioceses do litoral, com os próximos eventos.",
   },
   "/conexaosaopaulo": {
     titulo: "Notícias católicas de São Paulo",
     descricao: "Notícias católicas de São Paulo: CNBB, Renovação Carismática, Canção Nova SP, Santuário de Aparecida e lançamentos de música católica, atualizadas sempre.",
   },
   "/sobre": {
-    titulo: "Sobre o portal conexão+",
-    descricao: "Quem faz o portal da Rádio Conexão Católica, web rádio nascida na Diocese de São Miguel Paulista em 2013: equipe, história e o que você encontra aqui.",
+    titulo: "Sobre a Conexão Católica",
+    descricao: "Quem faz a Conexão Católica, portal da Rádio Conexão Católica, web rádio nascida na Diocese de São Miguel Paulista em 2013: história, equipe e missão.",
   },
   "/contato": {
     titulo: "Contato: fale com a rádio",
@@ -42,13 +45,17 @@ export const PAGINAS = {
     titulo: "Política de privacidade",
     descricao: "Quais dados o portal da Rádio Conexão Católica usa, como localização e preferências guardadas no aparelho, para quê, e como pedir a exclusão pela LGPD.",
   },
+  "/expediente": {
+    titulo: "Expediente",
+    descricao: "Expediente da Conexão Católica e da Rádio Conexão Católica: responsáveis, equipe de jornalismo, contatos para pautas, correções e publicidade.",
+  },
   "/radio": {
-    titulo: "A Rádio: história, programação e mídia kit",
-    descricao: "Conheça a Rádio Conexão Católica: nascida da Caminhada da Ressurreição em 2013, web rádio católica 24h com programação, equipe e espaço para anunciantes.",
+    titulo: "Rádio Conexão Católica: história e programação",
+    descricao: "A Rádio Conexão Católica: nascida da Caminhada da Ressurreição em 2013, web rádio católica 24h com programação, equipe e espaço para anunciantes.",
   },
   "/radio/sao-paulo": {
-    titulo: "Ouvir a rádio ao vivo",
-    descricao: "Ouça agora a Rádio Conexão Católica São Paulo ao vivo, 24 horas: terço, Santa Missa, Ângelus, louvor e música católica. Toque o play e continue navegando.",
+    titulo: "Rádio católica ao vivo: ouça agora",
+    descricao: "Ouça a Rádio Conexão Católica São Paulo ao vivo, 24 horas: terço, Santa Missa, Ângelus, louvor e música católica. Toque o play e continue navegando.",
   },
   "/eventos": {
     titulo: "Eventos católicos perto de você",
@@ -59,8 +66,8 @@ export const PAGINAS = {
     descricao: "Formação católica gratuita: liturgia diária, Bíblia, catequese, devocionário, podcasts e Espaço do Músico. Tudo para crescer na fé, num lugar só.",
   },
   "/liturgiadiaria": {
-    titulo: "Liturgia diária: leituras, santo do dia e orações",
-    descricao: "Liturgia diária de hoje na Formação: leituras da missa, salmo e Evangelho, o santo do dia, o terço e as orações. Para rezar com a Igreja todos os dias.",
+    titulo: "Liturgia do dia na Formação",
+    descricao: "A liturgia do dia dentro da Formação: leituras, santo do dia, terço e orações. A liturgia diária completa, com Evangelho e salmo, fica em /liturgia.",
   },
   "/bibliacatolica": {
     titulo: "Bíblia católica: os 73 livros para ler e ouvir",
@@ -79,8 +86,8 @@ export const PAGINAS = {
     descricao: "Cantos da missa de cada domingo, cifras que mudam de tom, versão simplificada, salmos com vídeo e repertório para imprimir. Para ministérios de música.",
   },
   "/liturgia": {
-    titulo: "Liturgia diária de hoje: leituras, santo e homilia",
-    descricao: "Liturgia diária de hoje: leituras da missa, salmo, Evangelho, antífonas e oração do dia, santo e homilia, e o Espaço Litúrgico para leitores e comentaristas.",
+    titulo: "Liturgia diária: Evangelho e leituras de hoje",
+    descricao: "Liturgia diária de hoje: Evangelho do dia, salmo, primeira e segunda leitura, antífonas e oração do dia, santo e homilia, e formação para leitores.",
   },
   "/biblia": {
     titulo: "Bíblia Sagrada católica online",
@@ -99,8 +106,8 @@ export const PAGINAS = {
     descricao: "Encontre a sua diocese no Brasil e no mundo: bispo, catedral, horários de missa e contato. Destaque para as dioceses de São Miguel Paulista e Santos.",
   },
   "/missas": {
-    titulo: "Horários de missa na Catedral de São Miguel",
-    descricao: "Horários de missa na Catedral de São Miguel Paulista, cantos e liturgia de cada celebração, novenas e notícias sobre a Santa Missa. Veja como chegar.",
+    titulo: "Horários de missa perto de você",
+    descricao: "Horários de missa perto de você e na Catedral de São Miguel Paulista, com cantos e liturgia de cada celebração e o caminho até a igreja.",
   },
   "/baixada-santista": {
     titulo: "Diocese de Santos: missas e agenda",
@@ -125,7 +132,7 @@ export type CaminhoSeo = keyof typeof PAGINAS;
 /** Metadados completos de uma página: título, descrição, endereço canônico, Open Graph e Twitter. */
 export function metaDe(caminho: CaminhoSeo, extra: Metadata = {}): Metadata {
   const p: Pagina = PAGINAS[caminho];
-  const absoluto = caminho === "/";
+  const absoluto = caminho === "/" || p.titulo.includes(MARCA);
   return {
     title: absoluto ? { absolute: p.titulo } : p.titulo,
     description: p.descricao,

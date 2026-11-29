@@ -35,7 +35,7 @@ const COLUNAS: { titulo: string; links: { nome: string; href: string; instalar?:
   {
     titulo: "A rádio",
     links: [
-      { nome: "Sobre o portal", href: "/sobre" },
+      { nome: "Sobre a Conexão Católica", href: "/sobre" },
       { nome: "Contato", href: "/contato" },
       { nome: `WhatsApp ${SITE.whatsappLabel}`, href: SITE.whatsapp },
       { nome: "Caminhada da Ressurreição", href: `${RADIO}/caminhada` },
@@ -101,7 +101,7 @@ export async function Footer() {
         <div className="nd-foot-legal max-w-site">
           <span>© {ano} Rádio Conexão Católica</span>
           <span className="nd-foot-politicas">
-            <Link href="/politica-editorial">Política editorial</Link> · <Link href="/politica-de-privacidade">Privacidade</Link>
+            <Link href="/expediente">Expediente</Link> · <Link href="/politica-editorial">Política editorial</Link> · <Link href="/politica-de-privacidade">Privacidade</Link>
           </span>
           <span className="nd-foot-antigo">
             Experimente a nova versão{" "}

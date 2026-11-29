@@ -4,11 +4,8 @@ export const SITE = {
   fullName: "conexão+ | Portal católico",
   domain: "conexaocatolica.com",
   slogan: "A sintonia de vida no ar",
-  // Endereço oficial: NEXT_PUBLIC_SITE_URL (defina "https://conexaocatolica.com" quando o domínio
-  // estiver conectado na Vercel); senão, o domínio de produção da Vercel.
-  url:
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://conexaocatolica.com"),
+  // Domínio canônico oficial (canonical, sitemap, robots, Open Graph e JSON-LD). Sem www: o www redireciona para cá (next.config.ts).
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://conexaocatolica.com",
   radioSite: "https://www.radioconexaocatolica.com.br",
   // E-mail divulgado na página de contato do site da rádio.
   email: "radioconexaocatolicaoficial@gmail.com",

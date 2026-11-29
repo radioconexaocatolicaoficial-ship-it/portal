@@ -13,6 +13,15 @@ const nextConfig: NextConfig = {
   // O Tailwind é processado pelo postcss.config.mjs (padrão do Next.js), sem regra especial do Turbopack.
   async redirects() {
     return [
+      // Uma versão só do site: https://conexaocatolica.com (o http já vai para https na hospedagem).
+      { source: "/:caminho*", has: [{ type: "host", value: "www.conexaocatolica.com" }], destination: "https://conexaocatolica.com/:caminho*", permanent: true },
+      // Endereços fáceis de lembrar, sempre para páginas que já existem (sem páginas novas por palavra-chave)
+      { source: "/espaco-do-musico", destination: "/musicos", permanent: true },
+      { source: "/liturgia/evangelho-do-dia", destination: "/liturgia#evangelho", permanent: true },
+      { source: "/liturgia/salmo-do-dia", destination: "/liturgia#salmo", permanent: true },
+      { source: "/noticias/vaticano", destination: "/noticias/igreja", permanent: true },
+      { source: "/loja/camisetas", destination: "https://loja.conexaocatolica.com/categoria/vestuario", permanent: false },
+      { source: "/loja/:categoria(tercos|livros|vestuario|acessorios)", destination: "https://loja.conexaocatolica.com/categoria/:categoria", permanent: false },
       { source: "/diocese-de-santos", destination: "/baixada-santista", permanent: true },
       // A rádio do litoral está fora do ar: a página leva à rádio principal (temporário, para quando voltar)
       { source: "/radio/litoral", destination: "/radio", permanent: false },

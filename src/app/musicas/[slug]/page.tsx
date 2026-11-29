@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MusicaApp } from "@/components/musicas/MusicaApp";
 import { notFound } from "next/navigation";
+import { MARCA } from "@/lib/seo-paginas";
 import { getMusica, tituloLegivel } from "@/lib/musicas";
 import { breadcrumbLd, JsonLd } from "@/lib/seo";
 
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: titulo,
     description: descricao.length > 160 ? `${descricao.slice(0, 157).replace(/\s+\S*$/, "")}…` : descricao,
     alternates: { canonical: `/musicas/${encodeURIComponent(slug)}` },
-    openGraph: { title: `${titulo} | Rádio Conexão Católica`, description: descricao, url: `/musicas/${encodeURIComponent(slug)}`, type: "article" },
+    openGraph: { title: `${titulo} | ${MARCA}`, description: descricao, url: `/musicas/${encodeURIComponent(slug)}`, type: "article" },
   };
 }
 

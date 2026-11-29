@@ -30,6 +30,12 @@ const casos = [
   ["/diocese-de-santos", 308],
   ["/noticias/sao-paulo", 308],
   ["/biblia", 307],
+  ["/expediente", 200],
+  ["/espaco-do-musico", 308],
+  ["/liturgia/evangelho-do-dia", 308],
+  ["/noticias/vaticano", 308],
+  ["/loja/tercos", 307],
+  ["/loja/camisetas", 307],
 ];
 
 let falhas = 0;
@@ -41,4 +47,12 @@ for (const [p, esperado] of casos) {
   if (!ok) falhas++;
   console.log(`${ok ? "OK  " : "FALHA"} ${r.status} (esperado ${esperado}) ${p}${r.headers.get("location") ? ` -> ${r.headers.get("location")}` : ""}${noindex ? " [noindex]" : ""}${r.headers.get("x-powered-by") ? " [x-powered-by]" : ""}`);
 }
+// O www responde com redirecionamento permanente para o domínio oficial (teste com o cabeçalho Host).
+const { request } = await import("node:http");
+const w = await new Promise((ok, erro) =>
+  request(`${base}/noticias?x=1`, { headers: { host: "www.conexaocatolica.com", "user-agent": UA } }, (r) => (r.resume(), ok(r))).on("error", erro).end(),
+);
+const okW = w.statusCode === 308 && w.headers.location === "https://conexaocatolica.com/noticias?x=1";
+if (!okW) falhas++;
+console.log(`${okW ? "OK  " : "FALHA"} ${w.statusCode} www.conexaocatolica.com/noticias?x=1 -> ${w.headers.location}`);
 console.log(falhas ? `\n${falhas} falha(s)` : "\nTudo certo");
