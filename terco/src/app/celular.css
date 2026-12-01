@@ -1,0 +1,637 @@
+/*
+ * Portal no celular (telas abaixo de 48rem / 768px), com cara de app.
+ * Regras do celular:
+ *  - nada rola para o lado: fileiras viram listas, um card abaixo do outro, e filtros quebram linha;
+ *  - nenhum botão preso nas laterais (setas de carrossel, bolha da rádio): o play fica na barra de baixo;
+ *  - menus abrem como folha que sobe de baixo (offcanvas), nunca por um lado da tela;
+ *  - sem popups abrindo sozinhos.
+ * Tudo aqui fica dentro do @media, para não mudar o computador nem o tablet.
+ */
+
+/* Peças que só existem no celular */
+.cc-info-lista > li.ib-mais,
+.cc-info-lista > li.ib-moeda-cel,
+.carrossel-pontos-cel,
+.sec-btn,
+.so-celular,
+.cc-menu-cel {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .so-celular {
+    display: block;
+  }
+  .sem-celular {
+    display: none !important;
+  }
+
+  /* ---------- 15px de margem nas laterais, no site inteiro ---------- */
+  .max-w-site {
+    padding-inline: 15px;
+  }
+  /* blocos que vão de borda a borda (fundo inteiro) acompanham os 15px, sem passar da tela */
+  .-mx-4,
+  .max-sm\:-mx-4 {
+    margin-inline: -15px;
+  }
+
+  /* ---------- Faixa da Caminhada: cartão com 15px de margem, como os destaques ---------- */
+  .cam27-banner {
+    margin: 0.75rem 15px 0;
+    border-radius: 1.1rem;
+  }
+
+  /* ---------- Destaques da capa 30% mais baixos (756px -> 529px) ---------- */
+  .carrossel-slide > * {
+    min-height: 529px;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] > div.relative {
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] img.w-full {
+    max-width: 120px;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] :is(h2 ~ p.mt-2, p.mt-3.text-center, dd + dd) {
+    display: none;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] :is(dl, dl + div) {
+    margin-top: 0.75rem;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] dd {
+    font-size: 1rem;
+  }
+  .carrossel section[aria-label="Destaque: ENF 2027"] dl > div {
+    padding: 0.5rem 0.65rem;
+  }
+  .carrossel section[aria-label="Destaque: Rádio Conexão Católica ao vivo"] :is(h2 ~ p, .cnbb-conteudo > a:last-child) {
+    display: none;
+  }
+  /* ---------- Base: toque de app ---------- */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  a,
+  button,
+  summary,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  /* 16px nos campos: o iPhone não dá zoom ao tocar */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+  /* Resposta ao toque nos cards e botões, como num app */
+  :is(.mp-card, .mi-catedral-card, .mi-novena, .ff-capa, .pill-btn, .mp-modal-btn, .cc-menu-link, .ib-mais-btn, .app-tab, a.group) {
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  :is(.mp-card, .mi-novena, .ff-capa, a.group):active {
+    transform: scale(0.985);
+    opacity: 0.92;
+  }
+  :is(.pill-btn, .mp-modal-btn, .cc-menu-link, .ib-mais-btn):active {
+    transform: scale(0.97);
+  }
+
+  /* ---------- Topo: barra de app ---------- */
+  :root {
+    --links-h: 0px;
+  }
+  /* As abas de páginas vão para o menu (folha de baixo): nada de faixa rolando para o lado */
+  .cc-links {
+    display: none;
+  }
+  .cc-top {
+    background: color-mix(in srgb, var(--papel) 90%, transparent);
+    -webkit-backdrop-filter: saturate(1.8) blur(14px);
+    backdrop-filter: saturate(1.8) blur(14px);
+  }
+
+  /* ---------- Menu: folha que sobe de baixo ---------- */
+  /* presa só embaixo: com o topo preso, a janela esticava até 90% da tela mesmo com pouco conteúdo */
+  .cc-menu,
+  dialog.sec-folha {
+    inset: auto 0 0 0;
+  }
+  .cc-menu {
+    margin: auto 0 0;
+    width: 100vw;
+    height: auto;
+    max-height: 90dvh;
+    border-radius: 1.5rem 1.5rem 0 0;
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.25);
+    translate: 0 100%;
+  }
+  .cc-menu[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    .cc-menu[open] {
+      translate: 0 100%;
+    }
+  }
+  .cc-menu-inner {
+    height: auto;
+    max-height: 90dvh;
+    padding: 0.6rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  }
+  .cc-menu-inner::before {
+    content: "";
+    display: block;
+    width: 2.75rem;
+    height: 0.32rem;
+    margin: 0 auto 0.9rem;
+    border-radius: 999px;
+    background: var(--linha);
+  }
+  /* No celular o menu tem só as 10 páginas do menu do site (a lista .cc-menu-cel) */
+  .cc-menu-aovivo,
+  .cc-menu-liturgia,
+  .cc-menu-editorias,
+  .cc-menu-paginas {
+    display: none !important;
+  }
+  .cc-menu {
+    background:
+      radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--manto) 9%, transparent) 0%, transparent 70%),
+      var(--papel);
+  }
+  .cc-menu-cel {
+    display: block;
+    margin-top: 1rem;
+  }
+  .cc-menu-cel ul {
+    overflow: hidden;
+    border: 1px solid var(--linha);
+    border-radius: 1.25rem;
+    background: var(--papel);
+    box-shadow: 0 10px 30px rgb(11 38 104 / 0.08);
+  }
+  .cc-menu-cel li + li {
+    border-top: 1px solid color-mix(in srgb, var(--linha) 70%, transparent);
+  }
+  .cc-menu-cel-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 3.4rem;
+    padding: 0.45rem 0.9rem 0.45rem 0.6rem;
+    transition: background-color 0.15s ease;
+  }
+  .cc-menu-cel-link:active {
+    background: color-mix(in srgb, var(--cor) 8%, var(--papel));
+  }
+  .cc-menu-cel-icone {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.8rem;
+    background: color-mix(in srgb, var(--cor) 13%, var(--papel));
+    color: var(--cor);
+  }
+  .cc-menu-cel-icone svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .cc-menu-cel-nome {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.02rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--tinta);
+  }
+  .cc-menu-cel-seta {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+    color: var(--tinta-3);
+    opacity: 0.7;
+  }
+  /* página atual: fundo na cor dela e o ícone cheio */
+  .cc-menu-cel-link[aria-current="page"] {
+    background: color-mix(in srgb, var(--cor) 9%, var(--papel));
+  }
+  .cc-menu-cel-link[aria-current="page"] .cc-menu-cel-nome {
+    color: var(--cor);
+    font-weight: 800;
+  }
+  .cc-menu-cel-link[aria-current="page"] .cc-menu-cel-icone {
+    background: var(--cor);
+    color: #fff;
+  }
+  /* entrada das linhas, uma depois da outra, quando o menu abre */
+  .cc-menu[open] .cc-menu-cel li {
+    animation: cc-menu-entra 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 26ms + 90ms);
+  }
+  @keyframes cc-menu-entra {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc-menu[open] .cc-menu-cel li {
+      animation: none;
+    }
+  }
+  :root[data-movimento] .cc-menu[open] .cc-menu-cel li {
+    animation: none;
+  }
+
+  /* ---------- Barra de informações: blocos, sem rolar para o lado ---------- */
+  .cc-info-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-block: 0.6rem;
+    overflow: visible;
+    white-space: normal;
+  }
+  .cc-info-lista > li,
+  .cc-info-lista > li:first-child {
+    min-width: 0;
+    min-height: 3.1rem;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--linha);
+    border-radius: 0.95rem;
+    background: var(--papel);
+  }
+  .cc-info-lista > li > .cc-info-drop {
+    flex: 1;
+    min-width: 0;
+    justify-content: space-between;
+  }
+  /* o bloco já tem borda: o botão de dentro fica sem caixa própria */
+  .cc-info-lista :is(.cc-info-drop, .cc-info-plain) {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding-inline: 0.15rem;
+  }
+  .cc-info-lista .ib-texto {
+    min-width: 0;
+  }
+  .cc-info-lista .ib-rotulo {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* o valor quebra em até duas linhas em vez de cortar ("19 de novembro", "R$ 5,32") */
+  .cc-info-lista .ib-valor {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .cc-info-lista .cc-moeda + .cc-moeda {
+    margin-left: 0.4rem;
+  }
+  /* sem a setinha nos blocos: o texto inteiro cabe */
+  .cc-info-lista .cc-info-drop > svg:last-child {
+    display: none;
+  }
+  .cc-info-lista > li.ib-extra {
+    display: none;
+  }
+  .cc-info-lista[data-mais] > li.ib-extra {
+    display: flex;
+  }
+  .cc-info-lista > li.ib-mais {
+    display: flex;
+    grid-column: 1 / -1;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .ib-mais-btn {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.95rem;
+    background: var(--nevoa);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--tinta-2);
+    text-align: left;
+  }
+  .ib-mais-btn[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+
+  /* ---------- Sem botões presos nas laterais ---------- */
+  .radio-flutuante,
+  .rf-aviso,
+  .carrossel-seta,
+  .ff-seta {
+    display: none !important;
+  }
+  /* Sem avisos flutuando por cima do conteúdo: o convite da localização já está como botão na página */
+  .dio-convite {
+    display: none !important;
+  }
+  /* Dólar e euro em blocos separados, lado a lado (o bloco único do câmbio é do computador) */
+  .cc-info-lista > li.ib-moeda-cel {
+    display: flex;
+  }
+  .cc-info-lista > li.ib-cambio {
+    display: none;
+  }
+  .cc-info-lista .ib-moeda-cel .ib-valor {
+    font-size: 0.92rem;
+  }
+  /* O banner do Roberto Pires sobe para o lugar do card da rádio; o da coluna lateral não repete */
+  .rp-capa-lateral {
+    display: none !important;
+  }
+
+  /* ---------- Nada rola para o lado ---------- */
+  /* Filtros e submenus quebram linha */
+  .scroll-x,
+  .mp-perto-chips,
+  .dio-abas,
+  .el-abas {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  /* estes tinham margem negativa para a rolagem lateral; o recuo de 15px das outras faixas fica */
+  .mp-perto-chips {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  /* Fileiras de cards (podcasts e afins): um abaixo do outro */
+  div.scroll-x {
+    flex-direction: column;
+  }
+  div.scroll-x > * {
+    width: 100%;
+    max-width: none;
+    flex: none;
+  }
+  .snap-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .snap-row > * {
+    flex: none;
+    width: auto;
+  }
+  /* Filmes: lista de cards deitados, um abaixo do outro */
+  .ff-fileira {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: auto;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .ff-capa {
+    aspect-ratio: 16 / 9;
+  }
+
+  /* ---------- Destaques da capa: carrossel com 15px de margem ---------- */
+  .carrossel {
+    margin-inline: 0;
+  }
+  /* os banners têm margem negativa própria para ocupar a tela toda: aqui ficam dentro dos 15px */
+  .carrossel-slide > * {
+    margin-inline: 0 !important;
+    width: auto !important;
+    overflow: hidden;
+    border-radius: 1.1rem;
+  }
+  .carrossel-pontos-cel {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.35rem;
+  }
+
+  /* ---------- Cards sempre um abaixo do outro ---------- */
+  .mp-grade,
+  .mi-catedrais-grade,
+  .mi-novenas,
+  .mi-duas,
+  .dio-noticias-grade,
+  .grade-4 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Episódios de podcast: linha de lista, capa pequena à esquerda */
+  .scroll-x > article {
+    display: grid;
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    column-gap: 0.85rem;
+    align-content: start;
+  }
+  .scroll-x > article > div:first-child {
+    grid-row: 1 / 5;
+  }
+  .scroll-x > article > div:first-child > button {
+    right: 0.35rem;
+    bottom: 0.35rem;
+    scale: 0.8;
+  }
+  .scroll-x > article > a {
+    margin-top: 0;
+  }
+
+  /* Programas de podcast: lista com a capa pequena à esquerda */
+  .pod-programas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .pod-programas a {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 0.85rem;
+    padding: 0.6rem;
+    border: 1px solid var(--linha);
+    border-radius: 1rem;
+  }
+  .pod-programas img {
+    grid-row: 1 / 3;
+  }
+  .pod-programas h3 {
+    margin-top: 0;
+    align-self: end;
+  }
+  .pod-programas p {
+    align-self: start;
+  }
+
+  /* ---------- Submenu de seções: botão "Nesta página" + folha de baixo ---------- */
+  .dio-sub-lista {
+    display: none;
+  }
+  .dio-sub-inner {
+    gap: 0.5rem;
+  }
+  .sec-btn {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    height: 2.4rem;
+    padding-inline: 0.85rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .sec-btn-rot {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+  .sec-btn-atual {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+  }
+  dialog.sec-folha {
+    margin: auto 0 0;
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 85dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--papel);
+    color: var(--tinta);
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.25);
+    translate: 0 100%;
+    transition:
+      translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      display 0.3s allow-discrete,
+      overlay 0.3s allow-discrete;
+  }
+  dialog.sec-folha[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    dialog.sec-folha[open] {
+      translate: 0 100%;
+    }
+  }
+  dialog.sec-folha::backdrop {
+    background: rgb(5 12 30 / 0.55);
+  }
+  .sec-folha-corpo {
+    padding: 0.6rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+  .sec-folha-corpo::before {
+    content: "";
+    display: block;
+    width: 2.75rem;
+    height: 0.32rem;
+    margin: 0 auto 0.9rem;
+    border-radius: 999px;
+    background: var(--linha);
+  }
+  .sec-folha-titulo {
+    margin-bottom: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tinta-3);
+  }
+  .sec-folha ul {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .sec-folha a {
+    display: flex;
+    align-items: center;
+    min-height: 3.1rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--linha);
+    border-radius: 0.95rem;
+    background: var(--nevoa);
+    font-weight: 700;
+  }
+  .sec-folha a[aria-current] {
+    border-color: var(--manto);
+    background: var(--manto);
+    color: #fff;
+  }
+  .sec-folha-fechar {
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.8rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--linha);
+    font-weight: 700;
+  }
+
+  /* ---------- Barra de baixo ---------- */
+  .app-tabbar {
+    background: color-mix(in srgb, var(--papel) 92%, transparent);
+    -webkit-backdrop-filter: saturate(1.8) blur(14px);
+    backdrop-filter: saturate(1.8) blur(14px);
+  }
+  .app-tab {
+    position: relative;
+    font-size: 0.7rem;
+  }
+  .app-tab[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: 0.3rem;
+    width: 2.6rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--acento) 12%, transparent);
+    z-index: -1;
+  }
+}
+
+/* Filmes da Fé no celular (26/11): dois cartazes por linha, uma linha embaixo da outra */
+@media (width < 48rem) {
+  .ff-fileira {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    gap: 12px;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .ff-capa {
+    aspect-ratio: 2 / 3;
+  }
+  .ff-trilho .ff-seta {
+    display: none;
+  }
+}

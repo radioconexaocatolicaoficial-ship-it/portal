@@ -1,0 +1,188 @@
+{
+  "voz": "Ana Alice (ElevenLabs)",
+  "oracoes": {
+    "ave-maria": {
+      "inteira": [
+        "/terco/voz/ave-maria-1.mp3",
+        "/terco/voz/ave-maria-2.mp3",
+        "/terco/voz/ave-maria-3.mp3",
+        "/terco/voz/ave-maria-4.mp3"
+      ],
+      "puxa": [
+        "/terco/voz/ave-maria-1-puxa.mp3",
+        "/terco/voz/ave-maria-2-puxa.mp3",
+        "/terco/voz/ave-maria-3-puxa.mp3",
+        "/terco/voz/ave-maria-4-puxa.mp3"
+      ]
+    },
+    "pai-nosso": {
+      "inteira": [
+        "/terco/voz/pai-nosso-1.mp3"
+      ],
+      "puxa": [
+        "/terco/voz/pai-nosso-1-puxa.mp3"
+      ]
+    },
+    "sinal": {
+      "inteira": [
+        "/terco/voz/sinal-1.mp3"
+      ]
+    },
+    "gloria": {
+      "inteira": [
+        "/terco/voz/gloria-1.mp3"
+      ],
+      "puxa": [
+        "/terco/voz/gloria-1-puxa.mp3"
+      ]
+    },
+    "creio": {
+      "inteira": [
+        "/terco/voz/creio-1.mp3"
+      ]
+    },
+    "fatima": {
+      "inteira": [
+        "/terco/voz/fatima-1.mp3"
+      ]
+    },
+    "oferecimento": {
+      "inteira": [
+        "/terco/voz/oferecimento-1.mp3"
+      ]
+    },
+    "agradecimento": {
+      "inteira": [
+        "/terco/voz/agradecimento-1.mp3"
+      ]
+    },
+    "salve-rainha": {
+      "inteira": [
+        "/terco/voz/salve-rainha-1.mp3"
+      ]
+    },
+    "eterno-pai": {
+      "inteira": [
+        "/terco/voz/eterno-pai-1.mp3"
+      ]
+    },
+    "dolorosa-paixao": {
+      "inteira": [
+        "/terco/voz/dolorosa-paixao-1.mp3"
+      ],
+      "puxa": [
+        "/terco/voz/dolorosa-paixao-1-puxa.mp3"
+      ]
+    },
+    "deus-santo": {
+      "inteira": [
+        "/terco/voz/deus-santo-1.mp3"
+      ]
+    },
+    "o-sangue": {
+      "inteira": [
+        "/terco/voz/o-sangue-1.mp3"
+      ]
+    },
+    "misterio-gozosos-1": {
+      "inteira": [
+        "/terco/voz/misterio-gozosos-1.mp3"
+      ]
+    },
+    "misterio-gozosos-2": {
+      "inteira": [
+        "/terco/voz/misterio-gozosos-2.mp3"
+      ]
+    },
+    "misterio-gozosos-3": {
+      "inteira": [
+        "/terco/voz/misterio-gozosos-3.mp3"
+      ]
+    },
+    "misterio-gozosos-4": {
+      "inteira": [
+        "/terco/voz/misterio-gozosos-4.mp3"
+      ]
+    },
+    "misterio-gozosos-5": {
+      "inteira": [
+        "/terco/voz/misterio-gozosos-5.mp3"
+      ]
+    },
+    "misterio-luminosos-1": {
+      "inteira": [
+        "/terco/voz/misterio-luminosos-1.mp3"
+      ]
+    },
+    "misterio-luminosos-2": {
+      "inteira": [
+        "/terco/voz/misterio-luminosos-2.mp3"
+      ]
+    },
+    "misterio-luminosos-3": {
+      "inteira": [
+        "/terco/voz/misterio-luminosos-3.mp3"
+      ]
+    },
+    "misterio-luminosos-4": {
+      "inteira": [
+        "/terco/voz/misterio-luminosos-4.mp3"
+      ]
+    },
+    "misterio-luminosos-5": {
+      "inteira": [
+        "/terco/voz/misterio-luminosos-5.mp3"
+      ]
+    },
+    "misterio-dolorosos-1": {
+      "inteira": [
+        "/terco/voz/misterio-dolorosos-1.mp3"
+      ]
+    },
+    "misterio-dolorosos-2": {
+      "inteira": [
+        "/terco/voz/misterio-dolorosos-2.mp3"
+      ]
+    },
+    "misterio-dolorosos-3": {
+      "inteira": [
+        "/terco/voz/misterio-dolorosos-3.mp3"
+      ]
+    },
+    "misterio-dolorosos-4": {
+      "inteira": [
+        "/terco/voz/misterio-dolorosos-4.mp3"
+      ]
+    },
+    "misterio-dolorosos-5": {
+      "inteira": [
+        "/terco/voz/misterio-dolorosos-5.mp3"
+      ]
+    },
+    "misterio-gloriosos-1": {
+      "inteira": [
+        "/terco/voz/misterio-gloriosos-1.mp3"
+      ]
+    },
+    "misterio-gloriosos-2": {
+      "inteira": [
+        "/terco/voz/misterio-gloriosos-2.mp3"
+      ]
+    },
+    "misterio-gloriosos-3": {
+      "inteira": [
+        "/terco/voz/misterio-gloriosos-3.mp3"
+      ]
+    },
+    "misterio-gloriosos-4": {
+      "inteira": [
+        "/terco/voz/misterio-gloriosos-4.mp3"
+      ]
+    },
+    "misterio-gloriosos-5": {
+      "inteira": [
+        "/terco/voz/misterio-gloriosos-5.mp3"
+      ]
+    }
+  }
+}

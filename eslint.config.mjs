@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Apps separados (Bíblia e Terço) têm o próprio projeto
+    "biblia/**",
+    "terco/**",
   ]),
 ]);
 

@@ -82,13 +82,15 @@ const nextConfig: NextConfig = {
       { source: "/biblia/voz/:arquivo*", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },
       {
         // O site da rádio (radio.conexaocatolica.com) usa os mesmos cards do topo e lê estas APIs públicas, só de leitura.
-        source: "/api/:rota(local|cidade|transporte|transito|liturgia|fluxo|aeroportos|rodoviarias|programacao)",
+        source: "/api/:rota(local|cidade|transporte|transito|liturgia|fluxo|aeroportos|rodoviarias)",
         headers: [
           { key: "Access-Control-Allow-Origin", value: process.env.CORS_RADIO ?? "https://radio.conexaocatolica.com" },
           { key: "Access-Control-Allow-Methods", value: "GET" },
           { key: "Vary", value: "Origin" },
         ],
       },
+      // Programação da rádio (só leitura): lida também pelos apps separados da Bíblia e do Terço
+      { source: "/api/programacao", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }, { key: "Access-Control-Allow-Methods", value: "GET" }] },
     ];
   },
 };

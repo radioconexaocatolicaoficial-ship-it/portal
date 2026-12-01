@@ -1,0 +1,656 @@
+/* =====================================================================
+   Etapa 4 (modelo MKTCenter): player fixo, abas do celular,
+   folha "Mais" e cartão do app. Carregado depois de tema.css.
+   ===================================================================== */
+:root {
+  --player-h: 72px;
+  --tab-h: 64px;
+  --safe-b: env(safe-area-inset-bottom);
+}
+/* O player agora é só a bolinha do canto: o rodapé não precisa mais da faixa vazia do player antigo */
+.nd-foot {
+  padding-bottom: calc(28px + var(--safe-b));
+}
+
+/* Botões do modelo usados fora da página inicial */
+.nd-appbar .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: 800 0.88rem var(--font-nunito), Nunito, sans-serif;
+  white-space: nowrap;
+}
+.nd-appbar .btn-gold {
+  background: var(--ouro-grad);
+  color: var(--navy-900);
+}
+.nd-appbar .btn-glass {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  border: 1.5px solid rgb(255 255 255 / 0.3);
+}
+
+/* ----- Player fixo ----- */
+.nd-player {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + var(--safe-b));
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(560px, calc(100% - 24px));
+  height: var(--player-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 0 12px;
+  border-radius: 22px;
+  background: rgb(3 13 42 / 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #fff;
+  box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+.nd-pl-art {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--navy-800);
+  padding: 5px;
+  object-fit: contain;
+}
+.nd-pl-info {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.nd-pl-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 0.7rem var(--font-nunito), Nunito, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+.nd-pl-state b {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red-500);
+}
+.nd-player.is-playing .nd-pl-state b {
+  animation: nd-pisca 1.4s infinite;
+}
+@keyframes nd-pisca {
+  50% {
+    opacity: 0.35;
+  }
+}
+.nd-pl-info strong {
+  display: block;
+  font: 800 1rem var(--font-nunito), Nunito, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nd-pl-info small {
+  display: block;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nd-pl-vol {
+  width: 90px;
+  accent-color: var(--gold-400);
+}
+.nd-pl-btn {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ouro-grad);
+  color: var(--navy-900);
+}
+.nd-pl-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.nd-pl-btn .nd-pl-play {
+  margin-left: 3px;
+}
+.nd-pl-spin {
+  display: none;
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: var(--gold-300);
+  animation: nd-gira 0.8s linear infinite;
+}
+.nd-player.is-loading .nd-pl-spin {
+  display: block;
+}
+@keyframes nd-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 560px) {
+  .nd-pl-vol {
+    display: none;
+  }
+}
+
+/* ----- Player em bolinha no canto direito: o painel abre ao passar o mouse, focar com o teclado ou tocar ----- */
+.nd-bolha {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + var(--safe-b));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  color: #fff;
+}
+.nd-bolha-btn {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(3 13 42 / 0.94);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.nd-bolha-btn:hover {
+  transform: scale(1.06);
+}
+.nd-bolha-btn:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 3px;
+}
+.nd-bolha-btn img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+/* Tocando: um anel dourado pulsa em volta da bolinha */
+.nd-bolha-btn::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-400);
+  opacity: 0;
+}
+.nd-bolha.is-playing .nd-bolha-btn::after {
+  animation: nd-bolha-pulso 2s ease-out infinite;
+}
+@keyframes nd-bolha-pulso {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+.nd-bolha-painel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, calc(100vw - 40px));
+  height: 56px;
+  padding: 0 62px 0 16px;
+  border-radius: 999px;
+  background: rgb(3 13 42 / 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(16px) scale(0.96);
+  transform-origin: right center;
+  transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
+}
+.nd-bolha:hover .nd-bolha-painel,
+.nd-bolha:focus-within .nd-bolha-painel,
+.nd-bolha.is-aberto .nd-bolha-painel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s, transform 0.2s, visibility 0s;
+}
+/* Aberto, a bolinha entra na cápsula: um controle só, sem a segunda borda */
+.nd-bolha:hover .nd-bolha-btn,
+.nd-bolha:focus-within .nd-bolha-btn,
+.nd-bolha.is-aberto .nd-bolha-btn {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.nd-bolha .nd-pl-btn {
+  width: 44px;
+  height: 44px;
+}
+.nd-bolha .nd-pl-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.nd-bolha .nd-pl-vol {
+  width: 80px;
+}
+.nd-bolha.is-playing .nd-pl-state b {
+  animation: nd-pisca 1.4s infinite;
+}
+.nd-bolha.is-loading .nd-pl-spin {
+  display: block;
+}
+@media (width < 48rem) {
+  .nd-bolha {
+    right: 12px;
+    bottom: calc(var(--tab-h) + var(--safe-b) + 12px);
+  }
+  .nd-bolha-btn {
+    width: 50px;
+    height: 50px;
+  }
+  .nd-bolha-painel {
+    right: 0;
+    height: 50px;
+    width: calc(100vw - 24px);
+    padding-right: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nd-bolha.is-playing .nd-bolha-btn::after,
+  .nd-bolha.is-playing .nd-pl-state b {
+    animation: none;
+    opacity: 0.8;
+  }
+  .nd-bolha-painel {
+    transition: none;
+  }
+}
+
+/* ----- Abas do celular (e do tablet em pé) ----- */
+.nd-tabbar {
+  display: none;
+}
+@media (width < 48rem), (width < 64rem) and (orientation: portrait) {
+  .nd-foot {
+    padding-bottom: calc(var(--tab-h) + 16px + var(--safe-b));
+  }
+  /* barra flutuante, como na loja: 64px de altura + 10px de respiro da borda (por isso --tab-h = 74px aqui) */
+  :root {
+    --tab-h: 74px;
+  }
+  .nd-tabbar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    gap: 2px;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + var(--safe-b));
+    z-index: 59;
+    max-width: 440px;
+    height: 64px;
+    margin: 0 auto;
+    padding: 6px;
+    box-sizing: border-box;
+    border-radius: 22px;
+    background: rgb(255 255 255 / 0.97);
+    border: 1px solid rgb(11 38 104 / 0.08);
+    box-shadow: 0 10px 30px rgb(11 38 104 / 0.18), 0 2px 6px rgb(11 38 104 / 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  :root[data-theme="dark"] .nd-tabbar {
+    background: rgb(14 22 42 / 0.96);
+    border-color: rgb(255 255 255 / 0.08);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  }
+  .nd-tabbar a,
+  .nd-tabbar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    font: 600 0.68rem/1.15 var(--font-nunito), Nunito, sans-serif;
+    color: #3d4659;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root[data-theme="dark"] .nd-tabbar a,
+  :root[data-theme="dark"] .nd-tabbar button {
+    color: #b7c2d8;
+  }
+  .nd-tabbar svg {
+    box-sizing: content-box;
+    width: 22px;
+    height: 22px;
+    padding: 4px 13px;
+    border-radius: 999px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: background 0.18s ease, transform 0.12s ease;
+  }
+  .nd-tabbar a:active svg {
+    transform: scale(0.94);
+  }
+  .nd-tabbar .on {
+    color: #0052b4;
+    font-weight: 800;
+  }
+  .nd-tabbar .on svg {
+    background: #e3eeff;
+    stroke-width: 2;
+  }
+  :root[data-theme="dark"] .nd-tabbar .on {
+    color: var(--sky-400);
+  }
+  :root[data-theme="dark"] .nd-tabbar .on svg {
+    background: rgb(56 189 248 / 0.16);
+  }
+  /* Celular: 5 abas. Tablet em pé: a barra vai até a margem do site (1rem) e mostra também Rádio, Notícias, Liturgia e Missas. */
+  .nd-tabbar .so-tablet {
+    display: none;
+  }
+}
+@media (48rem <= width < 64rem) and (orientation: portrait) {
+  .nd-tabbar {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+  .nd-tabbar .so-tablet {
+    display: flex;
+  }
+  .nd-tabbar svg {
+    padding: 4px 16px;
+  }
+  .nd-player {
+    bottom: calc(var(--tab-h) + var(--safe-b) + 8px);
+    width: calc(100% - 16px);
+    height: 64px;
+    border-radius: 18px;
+  }
+  .nd-pl-btn {
+    width: 46px;
+    height: 46px;
+  }
+  /* a faixa do podcast também fica acima das abas */
+  .player-bar {
+    bottom: calc(var(--tab-h) + var(--safe-b) + 6px);
+  }
+}
+
+/* ----- Folha "Mais" ----- */
+.nd-sheet {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 10px 20px calc(24px + var(--safe-b));
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 -20px 50px rgb(0 0 0 / 0.3);
+}
+.nd-sheet[open] {
+  animation: nd-sobe 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+@keyframes nd-sobe {
+  from {
+    transform: translateY(100%);
+  }
+}
+.nd-sheet::backdrop {
+  background: rgb(3 13 42 / 0.5);
+}
+.nd-grip {
+  width: 44px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--linha);
+  margin: 4px auto 14px;
+}
+.nd-sheet-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.nd-sheet-topo img {
+  height: 40px;
+  width: auto;
+}
+.nd-sheet-topo button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--nevoa);
+}
+.nd-sheet-topo svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.nd-sheet-menu > div {
+  border-bottom: 1px solid var(--linha);
+  padding: 4px 0;
+}
+.nd-sheet-menu > div > a {
+  display: block;
+  padding: 11px 4px;
+  font: 800 1.05rem var(--font-nunito), Nunito, sans-serif;
+  color: var(--navy-ink);
+}
+.nd-sheet-menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 0 10px;
+}
+.nd-sheet-menu ul a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--nevoa);
+  border: 1px solid var(--linha);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.nd-sheet-redes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.nd-sheet-redes a {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--navy-900);
+  color: #fff;
+}
+.nd-sheet-redes svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ----- Cartão "App Conexão Católica" (celular e tablet na vertical) ----- */
+.nd-appbar {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  top: calc(var(--topo-h) + 10px + env(safe-area-inset-top));
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px;
+  border-radius: 20px;
+  background: rgb(3 13 42 / 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+  border: 1px solid rgb(255 198 26 / 0.45);
+  box-shadow:
+    0 24px 50px -12px rgb(0 0 0 / 0.6),
+    0 0 0 6px rgb(255 198 26 / 0.06);
+  animation: nd-ab-entra 0.55s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+@keyframes nd-ab-entra {
+  from {
+    transform: translateY(-130%);
+    opacity: 0;
+  }
+}
+.nd-ab-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nd-ab-row img {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  flex: none;
+  box-shadow: 0 6px 16px -4px rgb(43 127 230 / 0.7);
+}
+.nd-ab-txt {
+  flex: 1;
+  min-width: 0;
+}
+.nd-ab-txt b {
+  display: block;
+  font: 900 0.95rem var(--font-nunito), Nunito, sans-serif;
+}
+.nd-ab-txt small {
+  display: block;
+  font-size: 0.76rem;
+  color: rgb(255 255 255 / 0.72);
+}
+.nd-ab-x {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.nd-ab-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.nd-ab-btns.um {
+  grid-template-columns: 1fr;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nd-appbar,
+  .nd-sheet[open],
+  .nd-player.is-playing .nd-pl-state b {
+    animation: none;
+  }
+}
+
+/* Player em bolinha no celular (26/11): cápsula mais alta, com respiro nas bordas e entre o texto e os botões */
+@media (width < 48rem) {
+  .nd-bolha-btn {
+    width: 56px;
+    height: 56px;
+  }
+  .nd-bolha-painel {
+    top: -6px;
+    height: 68px;
+    width: calc(100vw - 24px);
+    padding: 0 72px 0 20px;
+    gap: 12px;
+    border-radius: 24px;
+  }
+  .nd-bolha .nd-pl-info {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    line-height: 1.2;
+  }
+  .nd-bolha .nd-pl-info strong {
+    font-size: 0.98rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nd-bolha .nd-pl-info small {
+    font-size: 0.76rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nd-bolha .nd-pl-btn {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+}
+
+/* Tablet em pé: as abas de baixo aparecem, então a bolha do player sobe acima delas */
+@media (48rem <= width < 64rem) and (orientation: portrait) {
+  .nd-bolha {
+    bottom: calc(var(--tab-h) + var(--safe-b) + 12px);
+  }
+}
