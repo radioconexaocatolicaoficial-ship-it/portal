@@ -97,10 +97,11 @@ const quando = (d: string | null) => (d ? DATA.format(new Date(d.length === 10 ?
 const ROTULO: Record<CartaoLocal["tipo"], string> = { noticia: "Notícia", evento: "Evento", paroquia: "Paróquia" };
 
 /** Mesmo card das outras seções (n-card), com o tipo (Notícia, Evento, Paróquia) sobre a foto. */
-export function Cartao({ c, grande }: { c: CartaoLocal; grande?: boolean }) {
+/** `modal`: só a imagem (4:5) e o título; o resto abre na janela ao tocar (ModalCartoes). */
+export function Cartao({ c, grande, modal }: { c: CartaoLocal; grande?: boolean; modal?: boolean }) {
   const linha = [c.fonte, c.km !== undefined ? `${c.km.toLocaleString("pt-BR")} km` : quando(c.data)].filter(Boolean).join(" · ");
   return (
-    <a className={`n-card sd-${c.tipo}${grande ? " destaque" : ""}`} href={c.href} {...(c.externo ? { target: "_blank", rel: "noopener" } : {})}>
+    <a className={`n-card sd-${c.tipo}${grande ? " destaque" : ""}${modal ? " cartao-modal" : ""}`} href={c.href} {...(c.externo ? { target: "_blank", rel: "noopener" } : {})}>
       <div className={`n-cover smp sd-cover${c.foto ? " foto" : ""}`}>
         {c.foto ? (
           <ImagemCard src={c.foto} loading={grande ? "eager" : "lazy"} />
@@ -111,7 +112,7 @@ export function Cartao({ c, grande }: { c: CartaoLocal; grande?: boolean }) {
         )}
         <em className="sd-tipo">{ROTULO[c.tipo]}</em>
       </div>
-      <div className="n-body">
+      <div className={`n-body${modal ? " cm-texto" : ""}`}>
         <h3>{c.titulo}</h3>
         {c.resumo && <p>{c.resumo}</p>}
         {linha && <time>{linha}</time>}

@@ -5,7 +5,7 @@ const DATA = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", y
 
 /**
  * Os 4 últimos vídeos do canal da rádio no YouTube, em todas as páginas, logo abaixo dos banners do rodapé.
- * Cada card mostra só a capa; ao tocar, o vídeo abre numa janela com o título e a data.
+ * Cada card mostra a capa e o título; ao tocar, o vídeo abre numa janela com o título e a data.
  */
 export async function VideosDaRadio() {
   const videos = await getLatestVideos(4);
@@ -28,16 +28,21 @@ export async function VideosDaRadio() {
         {videos.map((v) => (
           <li key={v.id}>
             <a className="yt-card cartao-modal" href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener">
-              <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt={`Capa do vídeo: ${v.title}`} loading="lazy" decoding="async" />
-              <span className="yt-card-play" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.04-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
-                </svg>
+              <span className="yt-capa">
+                <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt={`Capa do vídeo: ${v.title}`} loading="lazy" decoding="async" />
+                <span className="yt-card-play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.04-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
+                  </svg>
+                </span>
               </span>
-              <span className="cm-texto">
-                <h3>{v.title}</h3>
-                {v.date && <time dateTime={v.date}>{DATA.format(new Date(v.date))}</time>}
-              </span>
+              {/* título à vista embaixo da capa; a data fica para a janela que abre ao tocar */}
+              <h3 className="yt-titulo">{v.title}</h3>
+              {v.date && (
+                <span className="cm-texto">
+                  <time dateTime={v.date}>{DATA.format(new Date(v.date))}</time>
+                </span>
+              )}
             </a>
           </li>
         ))}

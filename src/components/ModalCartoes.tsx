@@ -73,6 +73,22 @@ export function ModalCartoes() {
     if (aberto && !ref.current?.open) ref.current?.showModal();
   }, [aberto]);
 
+  // Foto horizontal num card em pé (4:5) ficaria cortada e ampliada: marca o card com "paisagem"
+  // e o CSS mostra a foto inteira sobre o fundo desfocado dela mesma. Fotos em pé continuam preenchendo o card.
+  useEffect(() => {
+    const marcar = (img: HTMLImageElement) => {
+      if (!img.classList.contains("img-card-foto") || !img.naturalWidth) return;
+      img.parentElement?.classList.toggle("paisagem", img.naturalWidth / img.naturalHeight > 1.05);
+    };
+    const aoCarregar = (e: Event) => {
+      if (e.target instanceof HTMLImageElement) marcar(e.target);
+    };
+    document.querySelectorAll<HTMLImageElement>("img.img-card-foto").forEach((i) => i.complete && marcar(i));
+    // "load" não sobe pela árvore, mas passa pela captura no documento: pega também os cards que chegam depois
+    document.addEventListener("load", aoCarregar, true);
+    return () => document.removeEventListener("load", aoCarregar, true);
+  }, []);
+
   const fechar = () => {
     ref.current?.close();
     setAberto(null);

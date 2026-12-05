@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { LitoralDados } from "@/lib/conexao-litoral";
+import type { CartaoLocal } from "@/lib/sua-diocese";
 import { Cartao, type Local, lerSalvo } from "./SuaDiocese";
 import "./sua-diocese.css";
 
@@ -15,6 +16,17 @@ const REGIOES = [
 ] as const;
 type Regiao = (typeof REGIOES)[number]["id"];
 
+/** Uma linha só de cards (pedido de 05/12/2026), sorteados a cada visita entre as notícias da região. */
+const NA_LINHA = 5;
+function sortear(lista: CartaoLocal[]) {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia.slice(0, NA_LINHA);
+}
+
 /**
  * Conexão Litoral, além de Santos: notícias e eventos das dioceses do litoral brasileiro.
  * Abre com as mais perto de quem acessa (pela localização do aparelho) e troca de região pelos botões.
@@ -23,6 +35,7 @@ export function LitoralBrasil() {
   const [local, setLocal] = useState<Local | null>(null);
   const [regiao, setRegiao] = useState<Regiao>("perto");
   const [dados, setDados] = useState<LitoralDados | null>(null);
+  const [linha, setLinha] = useState<CartaoLocal[]>([]);
   const [estado, setEstado] = useState<"carregando" | "pronto" | "vazio">("carregando");
 
   useEffect(() => {
@@ -44,6 +57,7 @@ export function LitoralBrasil() {
       .then((d: LitoralDados) => {
         if (!vivo) return;
         setDados(d);
+        setLinha(sortear([...(d.destaque ? [d.destaque] : []), ...d.cartoes]));
         setEstado(d.destaque || d.cartoes.length ? "pronto" : "vazio");
       })
       .catch(() => vivo && setEstado("vazio"));
@@ -70,31 +84,23 @@ export function LitoralBrasil() {
       </div>
 
       {estado === "carregando" ? (
-        <div className="news-mundo" aria-hidden="true">
-          <div className="mundo-destaque">
-            <span className="sd-esq grande" />
-          </div>
-          <ul className="mundo-lado">
-            {Array.from({ length: 6 }, (_, i) => (
-              <li key={i}>
-                <span className="sd-esq" />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="news4 linha-cards" aria-hidden="true">
+          {Array.from({ length: NA_LINHA }, (_, i) => (
+            <li key={i}>
+              <span className="sd-esq linha-esq" />
+            </li>
+          ))}
+        </ul>
       ) : estado === "vazio" || !dados ? (
         <p className="sd-aviso">As dioceses desta região não publicaram notícias recentes. Escolha outra região acima.</p>
       ) : (
-        <div className="news-mundo">
-          <div className="mundo-destaque">{dados.destaque && <Cartao c={dados.destaque} grande />}</div>
-          <ul className="mundo-lado">
-            {dados.cartoes.map((c) => (
-              <li key={c.id}>
-                <Cartao c={c} />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="news4 linha-cards">
+          {linha.map((c) => (
+            <li key={c.id}>
+              <Cartao c={c} modal />
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

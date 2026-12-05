@@ -2324,3 +2324,12 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
   .nd-home .sl2 .mp-col-esq{height:auto!important;min-height:0!important}
   .nd-home .sl2 .sl2-texto,.nd-home .sl2 .sl2-numeros{flex:none!important}
 }
+/* Seções de notícias depois do Conexão Litoral (litoral brasileiro, Conexão Brasil e Conexão Mundo):
+   uma linha só de cards 4:5 sorteados, do mesmo tamanho dos cards de cima */
+.nd-home .news4.linha-cards{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:none!important;gap:16px!important}
+.nd-home .linha-cards>li{display:flex;min-width:0}
+.nd-home .linha-cards .n-card{width:100%}
+.nd-home .linha-cards .sd-esq.linha-esq{display:block;width:100%;aspect-ratio:4/6.2;border-radius:var(--radius,18px)}
+@media (max-width:1100px){.nd-home .news4.linha-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}.nd-home .linha-cards>li:nth-child(n+5){display:none}}
+@media (max-width:620px){.nd-home .news4.linha-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}}
+@media (max-width:620px){.nd-home .linha-cards .n-card.cartao-modal:has(img) .cm-texto :is(h2,h3){font-size:.85rem!important}}

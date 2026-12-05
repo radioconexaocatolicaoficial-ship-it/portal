@@ -10456,3 +10456,13 @@ a.mi-novena:hover {
 @media (max-width:760px){
   .cm-modal-midia img{max-height:44dvh}
 }
+
+/* ===== Vídeos da rádio: capa e título do vídeo embaixo (05/12/2026) ===== */
+.yt-card{background:var(--papel,#fff);border:1px solid var(--linha,#dbe3f0);color:var(--tinta,#0b1530);text-decoration:none}
+.yt-capa{position:relative;display:block;overflow:hidden;background:#000}
+.yt-titulo{margin:0;padding:10px 12px 12px;font:800 .92rem/1.3 var(--font-nunito),Nunito,sans-serif;color:var(--tinta,#0b1530);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(2.6em + 22px);box-sizing:border-box}
+.yt-card:hover .yt-titulo{color:var(--acento,#2b7fe6)}
+
+/* Foto horizontal num card em pé: inteira, sem zoom, sobre o fundo desfocado dela (classe posta pelo ModalCartoes) */
+:is(.n-card,.cartao-natural).cartao-modal:has(img) .img-card.paisagem>.img-card-fundo{display:block!important}
+:is(.n-card,.cartao-natural).cartao-modal:has(img) .img-card.paisagem>.img-card-foto{object-fit:contain!important;object-position:center!important}
