@@ -971,10 +971,26 @@ function ListaCards({ cards, mudar, abrirBiblioteca }: { cards: Card[]; mudar: (
               <div className="wp-rep-corpo">
                 <span className="wp-campo-rotulo">Imagem</span>
                 <CampoMidia tipo="imagem" valor={c.imagem} mudar={(v) => muda(c.id, { imagem: v })} abrirBiblioteca={abrirBiblioteca} />
+                <span className="wp-campo-rotulo wp-mais-imagens">Mais imagens (carrossel)</span>
+                {(c.imagens ?? []).map((img, k) => (
+                  <div key={k} className="wp-imagem-extra">
+                    <CampoMidia
+                      tipo="imagem"
+                      valor={img}
+                      mudar={(v) => muda(c.id, { imagens: v ? (c.imagens ?? []).map((x, n) => (n === k ? v : x)) : (c.imagens ?? []).filter((_, n) => n !== k) })}
+                      abrirBiblioteca={abrirBiblioteca}
+                    />
+                  </div>
+                ))}
+                <button type="button" className="wp-btn-texto" onClick={() => abrirBiblioteca("imagem", (url) => muda(c.id, { imagens: [...(c.imagens ?? []), url] }))}>
+                  + Adicionar imagem ao carrossel
+                </button>
+                <label htmlFor={`card-r-${c.id}`}>Fonte e data (opcional)</label>
+                <input id={`card-r-${c.id}`} className="wp-input" placeholder="Ex.: Paróquia São Judas · 12 de dezembro, 19h" value={c.rotulo ?? ""} onChange={(e) => muda(c.id, { rotulo: e.target.value })} />
                 <label htmlFor={`card-t-${c.id}`}>Título</label>
                 <input id={`card-t-${c.id}`} className="wp-input" value={c.titulo} onChange={(e) => muda(c.id, { titulo: e.target.value })} />
                 <label htmlFor={`card-x-${c.id}`}>Texto</label>
-                <textarea id={`card-x-${c.id}`} className="wp-input" rows={3} value={c.texto} onChange={(e) => muda(c.id, { texto: e.target.value })} />
+                <textarea id={`card-x-${c.id}`} className="wp-input" rows={6} value={c.texto} onChange={(e) => muda(c.id, { texto: e.target.value })} />
                 <label htmlFor={`card-l-${c.id}`}>Link (opcional)</label>
                 <input id={`card-l-${c.id}`} className="wp-input" inputMode="url" placeholder="/pagina ou https://…" value={c.link} onChange={(e) => muda(c.id, { link: e.target.value })} />
               </div>

@@ -10370,7 +10370,7 @@ a.mi-novena:hover {
 .cm-modal-txt{padding:18px 22px 22px;min-width:0;overflow-wrap:anywhere}
 .cm-modal-meta{margin:0 0 6px;font-size:.8rem;font-weight:700;color:var(--tinta-3,#5b6680)}
 .cm-modal-txt h2{margin:0 0 10px;font:800 1.35rem/1.2 var(--font-archivo),system-ui,sans-serif;color:var(--tinta,#0b1530)}
-.cm-modal-txt p{margin:0 0 10px;line-height:1.6;color:var(--tinta-2,#2c3550)}
+.cm-modal-txt p{margin:0 0 10px;line-height:1.6;white-space:pre-line;color:var(--tinta-2,#2c3550)}
 .cm-modal-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;padding:0 20px;border-radius:999px;background:var(--ouro,#f5a400);color:#0b2668;font-weight:800;text-decoration:none}
 .cm-modal-btn:hover{filter:brightness(1.05)}
 @media (max-width:600px){
@@ -10394,3 +10394,16 @@ a.mi-novena:hover {
 .yt-card-play svg{width:58px;height:40px;padding:8px 16px;border-radius:12px;background:#ff0033;fill:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 @media (max-width:900px){.yt-radio-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.yt-radio-grade{gap:10px}.yt-card-play svg{width:46px;height:32px;padding:6px 12px}}
+
+/* Card com carrossel (Conexão Litoral e cards do painel) e imagem vertical da coluna da direita */
+.cd-carrossel{position:absolute;inset:0}
+.cd-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+.cd-slide.ativo{opacity:1}
+.cd-slide>.img-card{position:absolute;inset:0}
+.cd-pontos{position:absolute;left:0;right:0;bottom:8px;z-index:2;display:flex;justify-content:center;gap:6px}
+.cd-pontos button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer}
+.cd-pontos button.ativo{background:#fff;width:20px;border-radius:5px}
+.cd-pontos button:focus-visible{outline:2px solid var(--ouro,#f5a400);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cd-slide{transition:none}}
+.conexao-lateral{cursor:pointer}
+.conexao-lateral img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:var(--radius,18px);background:#1b0b33;box-shadow:var(--shadow,0 10px 30px rgba(0,0,0,.2))}

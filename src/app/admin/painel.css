@@ -166,6 +166,11 @@ textarea.wp-input{resize:vertical;line-height:1.5}
 .wp-rep-corpo{padding:10px 12px 12px;border-top:1px solid #f0f0f1}
 .wp-rep-corpo label{display:block;font-size:13px;margin:10px 0 4px;font-weight:600}
 
+/* carrossel do card */
+.wp-mais-imagens{margin-top:12px}
+.wp-imagem-extra{padding:8px;margin-bottom:8px;border:1px dashed #dcdcde;border-radius:4px}
+.wp-imagem-extra .wp-midia-ver{aspect-ratio:16/9;max-height:120px}
+
 /* prévia */
 .wp-previa{display:flex;flex-direction:column;min-width:0;min-height:0;background:#e5e5e5}
 .wp-previa-barra{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;background:#fff;border-bottom:1px solid var(--wp-borda)}

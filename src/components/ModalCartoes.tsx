@@ -16,12 +16,19 @@ function lerCartao(el: HTMLElement): Conteudo {
   const link = (el.closest("a") ?? el.querySelector("a")) as HTMLAnchorElement | null;
   const href = link?.getAttribute("href") ?? el.dataset.href ?? "";
   const img =
+    (el.querySelector(".ativo .img-card-foto") as HTMLImageElement | null) ??
     (el.querySelector(".img-card-foto") as HTMLImageElement | null) ??
     ([...el.querySelectorAll("img")].find((i) => i.getAttribute("aria-hidden") !== "true") as HTMLImageElement | undefined) ??
     null;
   const titulo = (el.querySelector("h2, h3, .ev-titulo, [data-cm-titulo]") as HTMLElement | null)?.innerText.trim() ?? "";
+  // textContent (o texto do card está escondido da vista) com as quebras de linha (<br>) preservadas
+  const comQuebras = (n: HTMLElement) => {
+    const c = n.cloneNode(true) as HTMLElement;
+    c.querySelectorAll("br").forEach((b) => b.replaceWith("\n"));
+    return (c.textContent ?? "").replace(/[ \t]+/g, " ").trim();
+  };
   const textos = [...el.querySelectorAll<HTMLElement>(".cm-texto p, .cm-texto .ev-quando, [data-cm-texto]")]
-    .map((p) => p.innerText.trim())
+    .map(comQuebras)
     .filter((t) => t && t !== titulo);
   const meta = [...el.querySelectorAll<HTMLElement>(".cm-texto time, .cm-texto .ev-fonte, [data-cm-meta]")]
     .map((t) => t.innerText.trim())
@@ -47,7 +54,8 @@ export function ModalCartoes() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const alvo = e.target as HTMLElement | null;
       const cartao = alvo?.closest<HTMLElement>(".cartao-modal");
-      if (!cartao || alvo?.closest("dialog")) return;
+      // Botões dentro do card (bolinhas do carrossel, por exemplo) fazem só o que é deles
+      if (!cartao || alvo?.closest("dialog") || alvo?.closest("button")) return;
       // Card sem imagem continua com os textos à vista e abre direto
       if (!cartao.querySelector("img")) return;
       e.preventDefault();

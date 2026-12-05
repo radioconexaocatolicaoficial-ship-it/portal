@@ -34,6 +34,7 @@ import { JsonLd, radioStationLd } from "@/lib/seo";
 import { STATIONS } from "@/lib/site";
 import { TercoDigital } from "@/components/terco/TercoDigital";
 import { SecaoExtra } from "@/components/home/SecoesExtras";
+import { CardsDestaque, ImagemLateral } from "@/components/home/CardsDestaque";
 import type { Secao, Site } from "@/lib/editor/tipos";
 import "@/app/home.css";
 
@@ -182,17 +183,18 @@ export async function PaginaInicial({ site }: { site: Site }) {
         return <SuaDiocese />;
       case "conexao-litoral":
         // Conexão Litoral: Diocese de Santos (2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita) e as dioceses do litoral brasileiro
-        if (!gradeSantos.length) return null;
+        // Cards do painel (eventos com imagem e carrossel); sem eles, as notícias automáticas da diocese
+        if (!s.cards?.length && !gradeSantos.length) return null;
         return (
           <section className="sec sec-conexao" id="conexao-santos" aria-labelledby="conexao-santos-titulo">
             <div className="max-w-site">
               <div className="sec-head">{cab(s, "conexao-santos-titulo")}</div>
               <div className="conexao-grid">
                 <div className="conexao-esq">
-                  <NoticiasSP cartoes={gradeSantos} />
+                  {s.cards?.length ? <CardsDestaque cards={s.cards} /> : <NoticiasSP cartoes={gradeSantos} />}
                   <EventosSP eventos={eventosSantos} limite={3} />
                 </div>
-                <ColunaBiblia />
+                {s.imagem ? <ImagemLateral imagem={s.imagem} titulo={s.titulo2} texto={s.texto} /> : <ColunaBiblia />}
               </div>
               <LitoralBrasil />
             </div>

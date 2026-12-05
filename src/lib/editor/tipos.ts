@@ -7,7 +7,8 @@ import { EVENTOS_SMP } from "../conexao-sp";
 import { SITE } from "../site";
 
 export type Botao = { texto: string; link: string };
-export type Card = { id: string; imagem: string; titulo: string; texto: string; link: string };
+/** Card: com mais de uma imagem (`imagens`), vira um carrossel. */
+export type Card = { id: string; imagem: string; imagens?: string[]; titulo: string; texto: string; link: string; rotulo?: string };
 export type Evento = { id: string; d: string; hora: string; titulo: string; local: string; u: string };
 export type ItemMenu = { id: string; label: string; href: string; filhos?: ItemMenu[] };
 
@@ -125,7 +126,13 @@ export const TIPOS: Record<TipoSecao, { nome: string; icone: string; desc: strin
     icone: "M2 16c3 0 3-2 6-2s3 2 6 2 3-2 6-2M2 20c3 0 3-2 6-2s3 2 6 2 3-2 6-2",
     desc: "Diocese de Santos, eventos, a Bíblia e as dioceses do litoral.",
     ancora: "conexao-santos",
-    campos: [...CABECALHO],
+    campos: [
+      ...CABECALHO,
+      { chave: "cards", tipo: "cards", rotulo: "Cards de notícias e eventos", ajuda: "Sem cards, a seção mostra as notícias automáticas da Diocese de Santos. Um card com mais imagens vira carrossel." },
+      { chave: "imagem", tipo: "imagem", rotulo: "Imagem da coluna da direita", ajuda: "Vazio: volta a Bíblia." },
+      { chave: "titulo2", tipo: "texto", rotulo: "Título da imagem da direita (aparece ao tocar)" },
+      { chave: "texto", tipo: "area", rotulo: "Texto da imagem da direita (aparece ao tocar)" },
+    ],
   },
   "conexao-brasil": { nome: "Conexão Brasil", icone: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", desc: "CNBB, Aparecida, Canção Nova e RCC.", ancora: "conexao-brasil", campos: [...CABECALHO] },
   "conexao-mundo": { nome: "Conexão Mundo", icone: "M12 3a9 9 0 1 0 0 18M3 12h18M12 3c3 3 3 15 0 18", desc: "Notícias do Vatican News.", ancora: "conexao-mundo", campos: [...CABECALHO] },
@@ -218,7 +225,61 @@ export const SECOES_PADRAO: Secao[] = [
     eventos: EVENTOS_SMP.map((e, i) => ({ id: `ev${i}`, d: e.d, hora: e.hora, titulo: e.titulo, local: e.local, u: e.u })),
   },
   { id: "sua-diocese", tipo: "sua-diocese", visivel: true },
-  { id: "conexao-litoral", tipo: "conexao-litoral", visivel: true, rotulo: "Notícias e eventos", titulo: "Conexão Litoral" },
+  {
+    id: "conexao-litoral",
+    tipo: "conexao-litoral",
+    visivel: true,
+    rotulo: "Notícias e eventos",
+    titulo: "Conexão Litoral",
+    cards: [
+      {
+        id: "lit-novena-itanhaem",
+        imagem: "/conexao-santos/destaques/novena-itanhaem-4-dia.webp",
+        rotulo: "Paróquia N. Sra. da Conceição · Itanhaém",
+        titulo: "Festa da Padroeira 2026: 4º dia da Novena de Nossa Senhora da Conceição",
+        texto:
+          "Neste dia 2 de dezembro, a comunidade se reúne na Matriz Paroquial para a quarta noite da novena em honra à Padroeira, Nossa Senhora da Conceição.\n\n18h – Novena com o Diácono Luizinho\n19h – Santa Missa presidida pelo Pe. Claudenil Moraes\nGesto concreto: doação de macarrão.\n\nDe geração em geração, 465 anos alargando a tenda da missão. Nossa Senhora da Conceição, rogai por nós!",
+        link: "https://www.instagram.com/p/Dgals5iI9Fu/",
+      },
+      {
+        id: "lit-pe-gleyson",
+        imagem: "/conexao-santos/destaques/6-anos-ordenacao-pe-gleyson-quirino.webp",
+        rotulo: "Itanhaém · 5 de dezembro, 19h",
+        titulo: "6 anos de Ordenação Presbiteral do Pe. Gleyson Quirino",
+        texto:
+          "Com alegria e gratidão a Deus, a comunidade é convidada para a Santa Missa em ação de graças pelos 6 anos de ordenação presbiteral do pároco, Padre Gleyson Quirino.\n\nSerá um momento especial para agradecer a Deus pelo dom de sua vocação, por sua entrega ao sacerdócio e por sua missão junto ao povo de Deus.\n\n05 de dezembro, sábado, às 19h, na Matriz Paroquial Nossa Senhora da Conceição – Itanhaém/SP.\n\nQue Nossa Senhora da Conceição continue intercedendo por sua vida e vocação. Venha celebrar e rezar pelo nosso pároco!\n\n“Completo em minha carne o que falta à paixão de Cristo.” (Cl 1,24)",
+        link: "",
+      },
+      {
+        id: "lit-acao-de-gracas",
+        imagem: "/conexao-santos/destaques/acao-de-gracas-padre-toninho-diacono-felix.webp",
+        rotulo: "Santuário São Judas Tadeu · Santos · 12 de dezembro, 19h",
+        titulo: "Missa em Ação de Graças: 45 anos de sacerdócio do Pe. Toninho e 17 anos de diaconato do Diác. Félix",
+        texto:
+          "O Santuário convida toda a comunidade para celebrar duas datas muito especiais: o 45º aniversário de Ordenação Presbiteral do Padre Toninho e o 17º aniversário de Ordenação Diaconal do Diácono Félix.\n\n12 de dezembro, às 19h, na Rua Saturnino de Brito, 112 – Marapé, Santos.\n\nA celebração será presidida por Dom Joaquim Mol, Bispo, em ação de graças por essas vocações e por tantos anos de dedicação ao serviço da Igreja.\n\nÀs 20h30, apresentação especial da Orquestra Sinfônica e do Coral da Universidade Católica de Santos. E, para completar, o tradicional Parabéns e bolo! Você é nosso convidado.",
+        link: "",
+      },
+      {
+        id: "lit-natal-santos",
+        imagem: "/conexao-santos/destaques/exposicao-presepios-valongo.webp",
+        imagens: [
+          "/conexao-santos/destaques/fim-de-ano-sao-judas-tadeu.webp",
+          "/conexao-santos/destaques/fim-de-ano-basilica-embare.webp",
+          "/conexao-santos/destaques/gesto-concreto-natal-basilica-embare.webp",
+          "/conexao-santos/destaques/missas-natal-ano-novo-catedral-santos.webp",
+        ],
+        rotulo: "Diocese de Santos · Natal 2026",
+        titulo: "Natal e fim de ano nas igrejas de Santos",
+        texto:
+          "Exposição de Presépios do Santuário Santo Antônio do Valongo (tema: “Entre os pequenos, Deus fez sua morada”): abertura oficial em 8 de dezembro, com a Santa Missa às 19h e a bênção dos presépios.\n\nSantuário São Judas Tadeu (Rua Saturnino de Brito, 112): bazar de Natal, novena, Missa de Ação de Graças em 12/12, Vigília de Natal em 23/12, Missa da Noite de Natal em 24/12 às 19h30 e as missas de fim de ano.\n\nBasílica de Santo Antônio do Embaré: corais em 11/12 e 18/12 às 19h, missas da véspera de Natal, do Natal, de fim de ano e de Santa Maria, Mãe de Deus.\n\nGesto Concreto de Natal da Basílica: doe itens novos de higiene pessoal e toalhas na secretaria paroquial até 23/12.\n\nCatedral de Santos: Missa do Galo com Dom Joaquim Mol em 24/12 às 19h e as missas do Natal do Senhor e do Ano-Novo.",
+        link: "",
+      },
+    ],
+    imagem: "/conexao-santos/destaques/confissoes-advento-2026.webp",
+    titulo2: "Confissões de Advento 2026, sempre às 18h30",
+    texto:
+      "03/12 – S. Gaspar Bertoni (Tupi)\n04/12 – N. S. Aparecida (Samambaia)\n10/12 – N. S. Graças (Ocian)\n11/12 – S. João Batista (Solemar)\n15/12 – N. S. Aparecida (Mongaguá)\n16/12 – S. Pedro Apóstolo (Caiçara)\n18/12 – S. Antônio (Boqueirão)",
+  },
   { id: "conexao-brasil", tipo: "conexao-brasil", visivel: true, rotulo: "Notícias", titulo: "Conexão Brasil" },
   { id: "conexao-mundo", tipo: "conexao-mundo", visivel: true, rotulo: "Notícias", titulo: "Conexão Mundo" },
   { id: "loja", tipo: "loja", visivel: true },
@@ -327,7 +388,15 @@ export function limparSite(bruto: unknown): Site {
       altura: s.altura === "baixa" || s.altura === "alta" || s.altura === "media" ? (s.altura as Secao["altura"]) : undefined,
       alinhar: s.alinhar === "centro" ? ("centro" as const) : s.alinhar === "esquerda" ? ("esquerda" as const) : undefined,
       cards: Array.isArray(s.cards)
-        ? s.cards.slice(0, 48).map((c) => ({ id: txt(c?.id, 40) || novoId(), imagem: txt(c?.imagem, 500) ?? "", titulo: txt(c?.titulo, 200) ?? "", texto: txt(c?.texto, 1000) ?? "", link: txt(c?.link, 500) ?? "" }))
+        ? s.cards.slice(0, 48).map((c) => ({
+            id: txt(c?.id, 40) || novoId(),
+            imagem: txt(c?.imagem, 500) ?? "",
+            imagens: Array.isArray(c?.imagens) ? c.imagens.slice(0, 12).map((i) => txt(i, 500) ?? "").filter(Boolean) : undefined,
+            rotulo: txt(c?.rotulo, 160),
+            titulo: txt(c?.titulo, 200) ?? "",
+            texto: txt(c?.texto, 3000) ?? "",
+            link: txt(c?.link, 500) ?? "",
+          }))
         : undefined,
       eventos: Array.isArray(s.eventos)
         ? s.eventos
@@ -362,6 +431,15 @@ export function limparSite(bruto: unknown): Site {
 export function comPadrao(salvo: Site | null): Site {
   const rodape = salvo?.rodape && (salvo.rodape.texto || salvo.rodape.colunas.length) ? salvo.rodape : RODAPE_PADRAO;
   if (!salvo || !salvo.secoes.length) return { ...SITE_PADRAO, menu: salvo?.menu?.length ? salvo.menu : MENU_PADRAO, rodape, atualizado: salvo?.atualizado };
+  // Seção do portal salva antes de um campo existir: o campo entra com o conteúdo padrão
+  const completar = (s: Secao): Secao => {
+    const padrao = TIPOS[s.tipo].criavel ? undefined : SECOES_PADRAO.find((p) => p.tipo === s.tipo);
+    if (!padrao) return s;
+    const c = { ...s } as Record<string, unknown>;
+    for (const [k, v] of Object.entries(padrao)) if (c[k] === undefined) c[k] = v;
+    return c as Secao;
+  };
+  salvo = { ...salvo, secoes: salvo.secoes.map(completar) };
   const tipos = new Set(salvo.secoes.map((s) => s.tipo));
   const faltam = SECOES_PADRAO.filter((s) => !TIPOS[s.tipo].criavel && !tipos.has(s.tipo)).map((s) => ({ ...s, visivel: false }));
   return { secoes: [...salvo.secoes, ...faltam], menu: salvo.menu.length ? salvo.menu : MENU_PADRAO, rodape, atualizado: salvo.atualizado };
