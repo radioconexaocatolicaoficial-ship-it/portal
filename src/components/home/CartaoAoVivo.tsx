@@ -19,17 +19,13 @@ export function CartaoAoVivo() {
   if (mostrarVideo) {
     return (
       <article className="onair onair-aniversario" aria-label="Vídeo: 13 anos da Rádio Conexão Católica">
-        <span className="badge-live onair-aniversario-selo">
-          <b />
-          13 anos
-        </span>
         <video
           className="onair-aniversario-video"
           src={VIDEO_ANIVERSARIO}
           poster={POSTER_ANIVERSARIO}
           controls
           playsInline
-          preload="metadata"
+          preload="none"
           aria-label="Vídeo de aniversário de 13 anos da Rádio Conexão Católica"
         />
       </article>

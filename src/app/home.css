@@ -26,6 +26,10 @@
   .dot{width:8px;height:8px;border-radius:50%;background:var(--red-500);box-shadow:0 0 0 4px rgba(226,70,59,.25);animation:nd-blink 1.6s infinite}
   .hero h1{font-size:clamp(2.4rem,5.6vw,4.3rem);font-weight:900;margin:22px 0 18px}
   .hero h1 em{font-style:normal;background:linear-gradient(180deg,var(--gold-300),var(--gold-400) 50%,var(--gold-500));-webkit-background-clip:text;background-clip:text;color:transparent}
+  #inicio .hero h1{display:flex;flex-direction:column;align-items:flex-start;gap:.08em;line-height:1.02}
+  #inicio .hero-titulo-anos{font-size:clamp(1.05rem,2.1vw,1.55rem);font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.88)}
+  #inicio .hero-titulo-sintonia{font-size:clamp(2.55rem,6.2vw,4.6rem);font-weight:900}
+  #inicio .hero-titulo-vida{font-size:clamp(1.55rem,3.4vw,2.55rem);font-weight:800}
   .hero p{font-size:1.15rem;color:rgba(255,255,255,.82);max-width:560px}
   .hero p strong{color:#fff}
   .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
@@ -46,10 +50,10 @@
   .big-play .pulse{position:absolute;inset:0;border-radius:50%;border:3px solid var(--gold-400);animation:nd-ring 2.2s ease-out infinite}
   .onair-next{display:flex;justify-content:center;gap:8px;font-size:.88rem;color:rgba(255,255,255,.7)}
   .onair-next b{color:#fff}
-  .onair-aniversario{padding:14px;text-align:left;overflow:hidden}
-  .onair-aniversario-selo{position:absolute;z-index:2;top:22px;left:22px;background:var(--gold-500);color:var(--navy-900)}
+  .onair-aniversario{padding:0;overflow:hidden;min-height:320px;aspect-ratio:1/1.05;display:flex;align-items:stretch}
+  .onair-aniversario-selo{position:absolute;z-index:2;top:18px;left:18px;background:var(--gold-500);color:var(--navy-900)}
   .onair-aniversario-selo b{background:var(--navy-900)}
-  .onair-aniversario-video{display:block;width:100%;aspect-ratio:16/9;border-radius:18px;background:#000;object-fit:cover}
+  .onair-aniversario-video{display:block;width:100%;height:100%;border-radius:28px;background:#000;object-fit:cover}
   .i-pause{display:none}
   .playing .i-play{display:none}.playing .i-pause{display:block}
   .spin{display:none;position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:var(--navy-900);animation:nd-rot .8s linear infinite}
@@ -1973,9 +1977,13 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
   .nd-home .hero-ctas{margin-top:16px;gap:8px}
   .nd-home .hero-ctas .btn{min-height:46px;font-size:.92rem}
   .nd-home .onair{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-areas:"play top" "play nome" "play desc" "barra barra" "prox prox";column-gap:14px;row-gap:2px;align-items:center;padding:14px 16px;border-radius:22px;text-align:left}
-  .nd-home .onair-aniversario{display:block;padding:10px;text-align:left}
-  .nd-home .onair-aniversario-selo{top:18px;left:18px}
-  .nd-home .onair-aniversario-video{border-radius:14px}
+  .nd-home .onair-aniversario{display:flex;min-height:0;aspect-ratio:16/10;padding:0;text-align:left}
+  .nd-home .onair-aniversario-selo{top:14px;left:14px}
+  .nd-home .onair-aniversario-video{border-radius:22px}
+  .nd-home #inicio .hero h1{gap:.06em;margin:12px 0 8px}
+  .nd-home #inicio .hero-titulo-anos{font-size:.92rem}
+  .nd-home #inicio .hero-titulo-sintonia{font-size:clamp(1.85rem,8.5vw,2.45rem)}
+  .nd-home #inicio .hero-titulo-vida{font-size:clamp(1.15rem,4.8vw,1.55rem)}
   .nd-home .onair-top{grid-area:top;justify-content:flex-start;gap:8px}
   .nd-home .onair h2{grid-area:nome;font-size:1.2rem;margin:2px 0 0;line-height:1.15}
   .nd-home .onair p{grid-area:desc;font-size:.82rem;margin:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
