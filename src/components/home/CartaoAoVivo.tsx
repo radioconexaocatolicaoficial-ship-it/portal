@@ -4,10 +4,38 @@ import { noAr } from "@/lib/programacao";
 import { usePlayer } from "../player/PlayerProvider";
 import { useRelogio } from "./useRelogio";
 
+const VIDEO_ANIVERSARIO = "/videos/aniversario-13-anos-radio-conexao-catolica.mp4";
+const POSTER_ANIVERSARIO = "/videos/aniversario-13-anos-radio-conexao-catolica.webp";
+/** Até 6/12/2026 00:00 (Brasília) o cartão de play cede lugar ao vídeo dos 13 anos. */
+const FIM_VIDEO_ISO = "2026-12-06T00:00:00-03:00";
+const FIM_VIDEO = new Date(FIM_VIDEO_ISO).getTime();
+
 /** Cartão "Ao vivo agora / A seguir" do modelo: programa no ar pela programação real (horário de Brasília) e o play grande. */
 export function CartaoAoVivo() {
   const { toggle, isPlaying, isCurrent, status, live } = usePlayer();
   const agora = useRelogio(30_000);
+  const mostrarVideo = !agora || agora.getTime() < FIM_VIDEO;
+
+  if (mostrarVideo) {
+    return (
+      <article className="onair onair-aniversario" aria-label="Vídeo: 13 anos da Rádio Conexão Católica">
+        <span className="badge-live onair-aniversario-selo">
+          <b />
+          13 anos
+        </span>
+        <video
+          className="onair-aniversario-video"
+          src={VIDEO_ANIVERSARIO}
+          poster={POSTER_ANIVERSARIO}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label="Vídeo de aniversário de 13 anos da Rádio Conexão Católica"
+        />
+      </article>
+    );
+  }
+
   const oa = agora ? noAr(agora) : null;
   const tocando = isPlaying(live);
   const carregando = isCurrent(live) && status === "loading";
