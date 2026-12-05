@@ -70,7 +70,7 @@ export type Site = { secoes: Secao[]; menu: ItemMenu[]; rodape: Rodape; atualiza
 
 /** Tipos de campo do formulário do painel. */
 export type Campo =
-  | { chave: keyof Secao; tipo: "texto" | "area" | "imagem" | "video" | "data" | "link"; rotulo: string; ajuda?: string }
+  | { chave: keyof Secao; tipo: "texto" | "area" | "imagem" | "video" | "data" | "datahora" | "link"; rotulo: string; ajuda?: string }
   | { chave: "botao"; tipo: "botao"; rotulo: string; ajuda?: string }
   | { chave: "cards"; tipo: "cards"; rotulo: string; ajuda?: string }
   | { chave: "eventos"; tipo: "eventos"; rotulo: string; ajuda?: string }
@@ -129,7 +129,7 @@ export const TIPOS: Record<TipoSecao, { nome: string; icone: string; desc: strin
       { chave: "video", tipo: "link", rotulo: "Transmissão ao vivo (link do YouTube, Facebook ou Instagram)", ajuda: "Aparece no lugar da notícia grande da esquerda. Vazio: sem transmissão." },
       { chave: "rotulo", tipo: "texto", rotulo: "Diocese da transmissão", ajuda: "Ex.: Diocese de Bragança Paulista. Quem está em outra diocese vê a transmissão com este nome." },
       { chave: "titulo", tipo: "texto", rotulo: "Título da transmissão" },
-      { chave: "ate", tipo: "data", rotulo: "Mostrar até o dia", ajuda: "Depois deste dia a transmissão sai sozinha. Vazio: fica até você apagar o link." },
+      { chave: "ate", tipo: "datahora", rotulo: "Termina em (dia e hora)", ajuda: "Na hora marcada a transmissão sai sozinha e volta o destaque da diocese de quem acessa. Vazio: fica até você apagar o link." },
     ],
   },
   "conexao-litoral": {
@@ -239,10 +239,6 @@ export const SECOES_PADRAO: Secao[] = [
     id: "sua-diocese",
     tipo: "sua-diocese",
     visivel: true,
-    video: "https://www.facebook.com/100080004257282/videos/1941637850336114",
-    rotulo: "Diocese de Bragança Paulista",
-    titulo: "Ordenação Diaconal: Santa Missa ao vivo, presidida por Dom Sérgio",
-    ate: "2026-12-05",
   },
   {
     id: "conexao-litoral",
@@ -402,7 +398,7 @@ export function limparSite(bruto: unknown): Site {
       imagem: txt(s.imagem, 500),
       video: txt(s.video, 500),
       capa: txt(s.capa, 500),
-      ate: txt(s.ate, 10),
+      ate: txt(s.ate, 16),
       colunas: typeof s.colunas === "number" ? Math.min(4, Math.max(1, Math.round(s.colunas))) : undefined,
       altura: s.altura === "baixa" || s.altura === "alta" || s.altura === "media" ? (s.altura as Secao["altura"]) : undefined,
       alinhar: s.alinhar === "centro" ? ("centro" as const) : s.alinhar === "esquerda" ? ("esquerda" as const) : undefined,

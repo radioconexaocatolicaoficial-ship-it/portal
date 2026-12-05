@@ -9,7 +9,17 @@ import { ConteudoExterno } from "@/components/privacidade/ConteudoExterno";
 /** Transmissão ao vivo de uma diocese (link do YouTube, do Facebook ou do Instagram), cadastrada no painel. */
 export type AoVivo = { url: string; diocese?: string; titulo?: string; ate?: string };
 
-const hojeSP = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+/** Agora em São Paulo no formato do campo do painel: AAAA-MM-DDTHH:MM. */
+const agoraSP = () => {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date())
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+};
+/** Só a data (AAAA-MM-DD) vale até o fim daquele dia; com hora, até a hora marcada. */
+const aindaNoAr = (ate: string | undefined, agora: string) => !ate || (ate.length <= 10 ? agora.slice(0, 10) <= ate : agora < ate);
 const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/^arqui/, "");
 
 /** Vídeo da transmissão: YouTube e Facebook tocam aqui; o Instagram não deixa pôr a live em outro site e vira um botão. */
@@ -164,10 +174,10 @@ export function SuaDiocese({ aoVivo }: { aoVivo?: AoVivo | null } = {}) {
   }
 
   const d = dados?.diocese;
-  // Transmissão: some sozinha depois do dia marcado. Vale para todos; quem está em outra diocese vê com o nome da diocese da live.
+  // Transmissão: some sozinha na hora marcada (sem ela, volta o destaque da diocese do aparelho). Vale para todos; quem está em outra diocese vê com o nome da diocese da live.
   // a transmissão só aparece depois que as notícias chegam (no navegador), então a data daqui não muda o HTML do servidor
-  const [hoje] = useState(() => (typeof window === "undefined" ? "" : hojeSP()));
-  const live = aoVivo?.url && hoje && (!aoVivo.ate || hoje <= aoVivo.ate) ? aoVivo : null;
+  const [agora] = useState(() => (typeof window === "undefined" ? "" : agoraSP()));
+  const live = aoVivo?.url && agora && aindaNoAr(aoVivo.ate, agora) ? aoVivo : null;
   const daqui = !!(live && d && live.diocese && semAcento(d.nome).includes(semAcento(live.diocese).replace(/^diocese de /, "")));
   const ladoEsquerdo = live ? <TransmissaoAoVivo v={{ ...live, diocese: daqui ? undefined : live.diocese }} /> : null;
   return (

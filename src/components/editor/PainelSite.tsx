@@ -768,13 +768,14 @@ function CampoForm({
     case "texto":
     case "link":
     case "data":
+    case "datahora":
       return (
         <div className="wp-campo">
           <label htmlFor={id}>{campo.rotulo}</label>
           <input
             id={id}
             className="wp-input"
-            type={campo.tipo === "data" ? "date" : "text"}
+            type={campo.tipo === "data" ? "date" : campo.tipo === "datahora" ? "datetime-local" : "text"}
             inputMode={campo.tipo === "link" ? "url" : undefined}
             value={(s[campo.chave] as string | undefined) ?? ""}
             onChange={(e) => mudar({ [campo.chave]: e.target.value })}

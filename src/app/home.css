@@ -2333,3 +2333,8 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
 @media (max-width:1100px){.nd-home .news4.linha-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}.nd-home .linha-cards>li:nth-child(n+5){display:none}}
 @media (max-width:620px){.nd-home .news4.linha-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}}
 @media (max-width:620px){.nd-home .linha-cards .n-card.cartao-modal:has(img) .cm-texto :is(h2,h3){font-size:.85rem!important}}
+/* Conexão São Paulo: próximos eventos numa linha de 3 cards, só data e título (o resto abre na janela) */
+.nd-home .ev-so-titulo .ev-sp-lista strong{-webkit-line-clamp:3!important}
+/* Minha diocese: cards da direita só com título e 2 linhas de descrição (sem a linha de fonte e data) */
+.nd-home #minha-diocese .mundo-lado .n-body time{display:none}
+.nd-home #minha-diocese .mundo-lado .n-body p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

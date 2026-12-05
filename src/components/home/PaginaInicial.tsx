@@ -182,7 +182,7 @@ export async function PaginaInicial({ site }: { site: Site }) {
               <div className={`conexao-grid${s.video ? "" : " sem-video"}`}>
                 <div className="conexao-esq">
                   <NoticiasSP cartoes={gradeSP} />
-                  <EventosSP eventos={comDetalhes(s.eventos ?? EVENTOS_SMP)} limite={6} />
+                  <EventosSP eventos={comDetalhes(s.eventos ?? EVENTOS_SMP)} limite={3} soTitulo />
                 </div>
                 {s.video && (
                   <figure className="conexao-video">
