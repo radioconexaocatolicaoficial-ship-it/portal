@@ -10,6 +10,7 @@ import { usePlayer } from "./player/PlayerProvider";
 import { pedirInstalacao, useAppInstalado } from "./app/instalar";
 import { REDES } from "./redes";
 import { editoriaHref } from "@/lib/rotas";
+import type { ItemMenu } from "@/lib/editor/tipos";
 
 type Pagina = { href: string; label: string; d: string; filhos?: Pagina[] };
 
@@ -34,6 +35,20 @@ export const MENU: Pagina[] = [
   },
   { href: "https://loja.conexaocatolica.com", label: "Loja", d: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" },
 ];
+
+const ICONE_LINK = "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1";
+
+/** Menu editado no painel (/admin): os ícones vêm do menu padrão pelo endereço; links novos ganham o ícone de link. */
+function doPainel(menu: ItemMenu[] | undefined): Pagina[] {
+  if (!menu?.length) return MENU;
+  const icone = (href: string) => MENU.find((m) => m.href === href)?.d ?? MENU.flatMap((m) => m.filhos ?? []).find((f) => f.href === href)?.d ?? ICONE_LINK;
+  return menu.map((m) => ({
+    href: m.href,
+    label: m.label,
+    d: icone(m.href),
+    filhos: m.filhos?.length ? m.filhos.map((f) => ({ href: f.href, label: f.label, d: icone(f.href) })) : undefined,
+  }));
+}
 
 export type NavEditoria = { slug: string; name: string; color: string };
 
@@ -115,7 +130,7 @@ function BotaoApp({ noMenu = false }: { noMenu?: boolean }) {
  * Menu lateral (celular e tablet), minimalista: as seções em lista, e as que têm páginas internas
  * abrem e fecham numa seta (todas começam fechadas).
  */
-function Menu({ editorias }: { editorias: NavEditoria[] }) {
+function Menu({ editorias, MENU }: { editorias: NavEditoria[]; MENU: Pagina[] }) {
   const ref = useRef<HTMLDialogElement>(null);
   const path = usePathname();
   const fechar = () => ref.current?.close();
@@ -171,7 +186,7 @@ function Menu({ editorias }: { editorias: NavEditoria[] }) {
                       </summary>
                       <ul className="nd-menu-sub">
                         {m.filhos.map((f) => (
-                          <li key={f.href}>
+                          <li key={f.href + f.label}>
                             <Link href={f.href} aria-current={ativoEm(path, f.href) ? "page" : undefined}>
                               {f.label}
                             </Link>
@@ -235,8 +250,9 @@ function Menu({ editorias }: { editorias: NavEditoria[] }) {
 }
 
 /** Topo azul-marinho com desfoque (modelo MKTCenter): marca, 6 seções, busca e "Ouvir ao vivo". */
-export function Header({ editorias }: { editorias: NavEditoria[]; liturgyLabel?: string }) {
+export function Header({ editorias, menu }: { editorias: NavEditoria[]; liturgyLabel?: string; menu?: ItemMenu[] }) {
   const path = usePathname();
+  const MENU = doPainel(menu);
   // Uma seção acesa por vez: primeiro a que é a própria página; senão, a primeira que tem a página no submenu.
   const secaoAtual = MENU.find((m) => ativoEm(path, m.href) && (m.href !== "/" || path === "/")) ?? MENU.find((m) => m.filhos?.some((f) => ativoEm(path, f.href)));
 
@@ -250,7 +266,7 @@ export function Header({ editorias }: { editorias: NavEditoria[]; liturgyLabel?:
         <nav className="nd-nav" aria-label="Principal">
           <ul>
             {MENU.map((m) => (
-              <li key={m.href} className={m.filhos ? "nd-tem-sub" : undefined}>
+              <li key={m.href + m.label} className={m.filhos ? "nd-tem-sub" : undefined}>
                 <Link href={m.href} aria-current={m === secaoAtual ? "page" : undefined}>
                   {m.label}
                 </Link>
@@ -258,7 +274,7 @@ export function Header({ editorias }: { editorias: NavEditoria[]; liturgyLabel?:
                   <div className="nd-sub">
                     <ul>
                       {m.filhos.map((f) => (
-                        <li key={f.href}>
+                        <li key={f.href + f.label}>
                           <Link href={f.href} aria-current={ativoEm(path, f.href) ? "page" : undefined}>
                             <span className="nd-sub-ic">
                               <Icone d={f.d} />
@@ -287,7 +303,7 @@ export function Header({ editorias }: { editorias: NavEditoria[]; liturgyLabel?:
           </span>
           <BotaoApp />
           <OuvirAoVivo />
-          <Menu editorias={editorias} />
+          <Menu editorias={editorias} MENU={MENU} />
         </div>
       </div>
     </header>

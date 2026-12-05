@@ -13,12 +13,15 @@ const FIM_VIDEO_ISO = "2026-12-06T00:00:00-03:00";
 const FIM_VIDEO = new Date(FIM_VIDEO_ISO).getTime();
 
 /** Cartão "Ao vivo agora / A seguir" do modelo: programa no ar pela programação real (horário de Brasília) e o play grande. */
-export function CartaoAoVivo() {
+export function CartaoAoVivo({ video }: { video?: { src: string; capa: string; ate: string } } = {}) {
   const { toggle, isPlaying, isCurrent, status, live } = usePlayer();
   const agora = useRelogio(30_000);
-  const mostrarVideo = !agora || agora.getTime() < FIM_VIDEO;
+  // Do painel: o vídeo (vazio = play da rádio) e a data até quando ele fica (vazio = sempre). Sem painel: o vídeo dos 13 anos.
+  const src = video ? video.src.trim() : VIDEO_ANIVERSARIO;
+  const fim = video ? (/^\d{4}-\d\d-\d\d$/.test(video.ate) ? new Date(`${video.ate}T23:59:59.999-03:00`).getTime() : Infinity) : FIM_VIDEO;
+  const mostrarVideo = !!src && (!agora || agora.getTime() < fim);
 
-  if (mostrarVideo) return <VideoAniversario />;
+  if (mostrarVideo) return <VideoAniversario src={src} capa={video ? video.capa : POSTER_ANIVERSARIO} />;
 
   const oa = agora ? noAr(agora) : null;
   const tocando = isPlaying(live);
@@ -58,7 +61,7 @@ export function CartaoAoVivo() {
 }
 
 /** Vídeo dos 13 anos no quadro do play: a capa aparece inteira, com o play dourado e o anel de luz; ao tocar, o vídeo começa com os controles. */
-function VideoAniversario() {
+function VideoAniversario({ src, capa }: { src: string; capa: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [tocando, setTocando] = useState(false);
   const tocar = () => {
@@ -73,8 +76,8 @@ function VideoAniversario() {
         <video
           ref={ref}
           className="onair-aniversario-video"
-          src={VIDEO_ANIVERSARIO}
-          poster={POSTER_ANIVERSARIO}
+          src={src}
+          poster={capa || undefined}
           controls={tocando}
           playsInline
           preload="none"

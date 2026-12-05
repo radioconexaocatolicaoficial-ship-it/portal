@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { preload } from "react-dom";
 import { CatalogoFilmes } from "@/components/filmes/CatalogoFilmes";
 import { FormacaoCapa } from "@/components/formacao/FormacaoCapa";
@@ -33,6 +34,9 @@ import { JsonLd, radioStationLd } from "@/lib/seo";
 import { STATIONS } from "@/lib/site";
 import { metaDe } from "@/lib/seo-paginas";
 import { TercoDigital } from "@/components/terco/TercoDigital";
+import { SecaoExtra } from "@/components/home/SecoesExtras";
+import { lerSite } from "@/lib/editor/site-dados";
+import type { Secao } from "@/lib/editor/tipos";
 import "./home.css";
 
 export const metadata = metaDe("/");
@@ -64,8 +68,9 @@ function paraCapa(a: Article, f: NoticiaCapa["f"]): NoticiaCapa {
 
 export default async function Home() {
   // A foto do estúdio é o fundo do topo (maior elemento da primeira tela): baixa primeiro.
+  // (Trocada no painel, a foto nova vem no próprio estilo do banner.)
   preload("/modelo/estudio.webp", { as: "image", fetchPriority: "high" });
-  const [news, lit, igrejaNaMidia, igRadio, igDiocese, siteSantosVivo, agendaSantos, poolMundo, episodios, poolBrasil, agendaLitoral] = await Promise.all([
+  const [news, lit, igrejaNaMidia, igRadio, igDiocese, siteSantosVivo, agendaSantos, poolMundo, episodios, poolBrasil, agendaLitoral, site] = await Promise.all([
     getAllNews(),
     getLiturgia(),
     getIgrejaNaMidia(),
@@ -77,6 +82,7 @@ export default async function Home() {
     getLatestEpisodes(),
     gradeConexaoBrasil(),
     eventosLitoralPaulista().catch(() => []),
+    lerSite(),
   ]);
   // Conexão Litoral: os próximos eventos da Diocese de Santos e, faltando, das outras dioceses do litoral paulista.
   const eventosSantos = [
@@ -131,145 +137,141 @@ export default async function Home() {
   const gradeSantos = [postsSantos[0] ? dePost(postsSantos[0], "Instagram da diocese", "santos") : null, postsSantos[1] ? dePost(postsSantos[1], "Instagram da diocese", "santos") : null, siteSantos[0] ?? null, siteSantos[1] ?? null].filter((n): n is CartaoSP => n !== null);
 
   const cor = liturgicalColor(lit?.cor);
+  const cab = (s: Secao, idTitulo: string) => (
+    <div>
+      {s.rotulo && <span className="eyebrow">{s.rotulo}</span>}
+      <h2 id={idTitulo}>{s.titulo}</h2>
+    </div>
+  );
+
+  /** Cada seção da página inicial, na ordem e com os textos do painel (/admin). */
+  const render = (s: Secao): React.ReactNode => {
+    switch (s.tipo) {
+      case "hero":
+        return <HeroRadio conteudo={s} />;
+      case "atalhos":
+        return <AtalhosCelular />;
+      case "hoje":
+        return <HojeFaixa liturgia={lit?.liturgia ?? null} cor={cor.label} hex={cor.hex} />;
+      case "infobar":
+        // Barra de informações em tempo real (tempo, liturgia, câmbio, trânsito, metrô, aeroporto, rodoviárias): cada item abre uma janela
+        return (
+          <div className="nd-infobar">
+            <InfoBar pedirLocalizacao liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
+          </div>
+        );
+      case "conexao-sp":
+        // Conexão São Paulo: 1 Instagram da rádio, 1 do Instagram da diocese e 2 do site da diocese, os eventos e o vídeo vertical
+        if (!gradeSP.length) return null;
+        return (
+          <section className="sec sec-conexao" id="conexao-sao-paulo" aria-labelledby="conexao-sp-titulo">
+            <div className="max-w-site">
+              <div className="sec-head">{cab(s, "conexao-sp-titulo")}</div>
+              <div className={`conexao-grid${s.video ? "" : " sem-video"}`}>
+                <div className="conexao-esq">
+                  <NoticiasSP cartoes={gradeSP} />
+                  <EventosSP eventos={s.eventos ?? EVENTOS_SMP} />
+                </div>
+                {s.video && (
+                  <figure className="conexao-video">
+                    <video src={s.video} poster={s.capa || undefined} controls playsInline preload="metadata" aria-label={s.texto || "Vídeo da Conexão São Paulo"} />
+                  </figure>
+                )}
+              </div>
+            </div>
+          </section>
+        );
+      case "sua-diocese":
+        // Minha diocese: a diocese de quem acessa, pela localização do aparelho
+        return <SuaDiocese />;
+      case "conexao-litoral":
+        // Conexão Litoral: Diocese de Santos (2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita) e as dioceses do litoral brasileiro
+        if (!gradeSantos.length) return null;
+        return (
+          <section className="sec sec-conexao" id="conexao-santos" aria-labelledby="conexao-santos-titulo">
+            <div className="max-w-site">
+              <div className="sec-head">{cab(s, "conexao-santos-titulo")}</div>
+              <div className="conexao-grid">
+                <div className="conexao-esq">
+                  <NoticiasSP cartoes={gradeSantos} />
+                  <EventosSP eventos={eventosSantos} limite={3} />
+                </div>
+                <ColunaBiblia />
+              </div>
+              <LitoralBrasil />
+            </div>
+          </section>
+        );
+      case "conexao-brasil":
+      case "conexao-mundo": {
+        // Conexão Brasil (CNBB, Aparecida, Canção Nova e RCC) e Conexão Mundo (Vatican News): manchete e duas linhas de 3 cards
+        const pool = s.tipo === "conexao-brasil" ? poolBrasil : poolMundo;
+        if (!pool.destaque && !pool.cartoes.length) return null;
+        return (
+          <section className="sec sec-mundo" id={s.tipo} aria-labelledby={`${s.tipo}-titulo`}>
+            <div className="max-w-site">
+              <div className="sec-head">{cab(s, `${s.tipo}-titulo`)}</div>
+              <NoticiasMundo destaque={pool.destaque} cartoes={pool.cartoes} />
+            </div>
+          </section>
+        );
+      }
+      case "loja":
+        return <LojaCapa />;
+      case "programacao":
+        return <ProgramacaoHoje />;
+      case "terco":
+        return (
+          <section className="sec" id="terco" aria-labelledby="terco-titulo">
+            <div className="max-w-site">
+              <div className="sec-head">
+                <div>
+                  {s.rotulo && <span className="eyebrow">{s.rotulo}</span>}
+                  <h2 id="terco-titulo">{s.titulo}</h2>
+                  {s.texto && <p className="lead">{s.texto}</p>}
+                </div>
+                {s.botao?.texto && s.botao.link && (
+                  <a className="more" href={s.botao.link}>
+                    {s.botao.texto}
+                  </a>
+                )}
+              </div>
+              <TercoDigital id="terco-capa" />
+            </div>
+          </section>
+        );
+      case "formacao":
+        return (
+          <section className="sec sec-alt" id="formacao" aria-labelledby="formacao-titulo">
+            <div className="max-w-site">
+              <div className="sec-head">{cab(s, "formacao-titulo")}</div>
+              <FormacaoCapa episodios={episodios} programas={programas} />
+            </div>
+          </section>
+        );
+      case "filmes":
+        // Filmes da fé: mantido como estava (decisão do cliente)
+        return FILMES_CARDS.length > 0 ? <CatalogoFilmes filmes={FILMES_CARDS} /> : null;
+      case "pregadores":
+        return (
+          <div className="max-w-site">
+            <PregadoresSection videos={igrejaNaMidia} />
+          </div>
+        );
+      default:
+        return <SecaoExtra s={s} />;
+    }
+  };
 
   return (
     <main className="nd-home pt-0">
       <JsonLd data={radioStationLd(STATIONS["sao-paulo"])} />
       <NewsUpdates knownIds={news.slice(0, 30).map((a) => a.id)} since={news[0]?.date} />
-
-      <HeroRadio />
-      <AtalhosCelular />
-      <HojeFaixa liturgia={lit?.liturgia ?? null} cor={cor.label} hex={cor.hex} />
-      {/* Barra de informações em tempo real (tempo, liturgia, câmbio, trânsito, metrô, aeroporto, rodoviárias): cada item abre uma janela */}
-      <div className="nd-infobar">
-        <InfoBar pedirLocalizacao liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
-      </div>
-
-      {/* Conexão São Paulo: 1 Instagram da rádio, 1 do Instagram da diocese e 2 do site da diocese */}
-      {gradeSP.length > 0 && (
-        <section className="sec sec-conexao" id="conexao-sao-paulo" aria-labelledby="conexao-sp-titulo">
-          <div className="max-w-site">
-            <div className="sec-head">
-              <div>
-                <span className="eyebrow">Notícias</span>
-                <h2 id="conexao-sp-titulo">Conexão São Paulo</h2>
-              </div>
-            </div>
-            <div className="conexao-grid">
-              <div className="conexao-esq">
-            <NoticiasSP cartoes={gradeSP} />
-            <EventosSP eventos={EVENTOS_SMP} />
-              </div>
-              {/* Vídeo vertical da rádio: convite para a visita do Núncio Apostólico (05/12, 19h) */}
-              <figure className="conexao-video">
-                <video
-                  src="/videos/convite-padre-radio-conexao-catolica.mp4"
-                  poster="/videos/convite-padre-radio-conexao-catolica.webp"
-                  controls
-                  playsInline
-                  preload="metadata"
-                  aria-label="Vídeo: convite especial do Papa Leão XIV para a visita do Núncio Apostólico, 5 de dezembro, 19h, na Catedral de São Miguel Arcanjo"
-                />
-              </figure>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Minha diocese: a diocese de quem acessa, pela localização do aparelho */}
-      <SuaDiocese />
-
-      {/* Conexão Litoral: Diocese de Santos (2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita) e as dioceses do litoral brasileiro */}
-      {gradeSantos.length > 0 && (
-        <section className="sec sec-conexao" id="conexao-santos" aria-labelledby="conexao-santos-titulo">
-          <div className="max-w-site">
-            <div className="sec-head">
-              <div>
-                <span className="eyebrow">Notícias e eventos</span>
-                <h2 id="conexao-santos-titulo">Conexão Litoral</h2>
-              </div>
-            </div>
-            <div className="conexao-grid">
-              <div className="conexao-esq">
-                <NoticiasSP cartoes={gradeSantos} />
-                <EventosSP eventos={eventosSantos} limite={3} />
-              </div>
-              <ColunaBiblia />
-            </div>
-            <LitoralBrasil />
-          </div>
-        </section>
-      )}
-
-      {/* Conexão Brasil: CNBB, Aparecida, Canção Nova e RCC Brasil, no formato da Conexão Mundo */}
-      {(poolBrasil.destaque || poolBrasil.cartoes.length > 0) && (
-        <section className="sec sec-mundo" id="conexao-brasil" aria-labelledby="conexao-brasil-titulo">
-          <div className="max-w-site">
-            <div className="sec-head">
-              <div>
-                <span className="eyebrow">Notícias</span>
-                <h2 id="conexao-brasil-titulo">Conexão Brasil</h2>
-              </div>
-            </div>
-            <NoticiasMundo destaque={poolBrasil.destaque} cartoes={poolBrasil.cartoes} />
-          </div>
-        </section>
-      )}
-
-      {/* Conexão Mundo: manchete da capa do Vatican News e duas linhas de 3 cards */}
-      {(poolMundo.destaque || poolMundo.cartoes.length > 0) && (
-        <section className="sec sec-mundo" id="conexao-mundo" aria-labelledby="conexao-mundo-titulo">
-          <div className="max-w-site">
-            <div className="sec-head">
-              <div>
-                <span className="eyebrow">Notícias</span>
-                <h2 id="conexao-mundo-titulo">Conexão Mundo</h2>
-              </div>
-            </div>
-            <NoticiasMundo destaque={poolMundo.destaque} cartoes={poolMundo.cartoes} />
-          </div>
-        </section>
-      )}
-
-      <LojaCapa />
-
-      <ProgramacaoHoje />
-
-      <section className="sec" id="terco" aria-labelledby="terco-titulo">
-        <div className="max-w-site">
-          <div className="sec-head">
-            <div>
-              <span className="eyebrow">Terço digital</span>
-              <h2 id="terco-titulo">Reze o terço agora</h2>
-              <p className="lead">Conta por conta, com os mistérios do dia. Deixe a voz guiar, reze em dupla ou entre no modo foco: a tela não apaga até o Amém.</p>
-            </div>
-            <a className="more" href="/terco">
-              Abrir em tela própria
-            </a>
-          </div>
-          <TercoDigital id="terco-capa" />
-        </div>
-      </section>
-
-      <section className="sec sec-alt" id="formacao" aria-labelledby="formacao-titulo">
-        <div className="max-w-site">
-          <div className="sec-head">
-            <div>
-              <span className="eyebrow">Formação</span>
-              <h2 id="formacao-titulo">Para crescer na fé</h2>
-            </div>
-          </div>
-          <FormacaoCapa episodios={episodios} programas={programas} />
-        </div>
-      </section>
-
-      {/* Filmes da fé: mantido como estava (decisão do cliente) */}
-      {FILMES_CARDS.length > 0 && <CatalogoFilmes filmes={FILMES_CARDS} />}
-
-      <div className="max-w-site">
-        <PregadoresSection videos={igrejaNaMidia} />
-      </div>
-
+      {site.secoes
+        .filter((s) => s.visivel)
+        .map((s) => (
+          <Fragment key={s.id}>{render(s)}</Fragment>
+        ))}
     </main>
   );
 }
