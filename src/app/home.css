@@ -361,7 +361,7 @@
 /* Conexão São Paulo: próximos eventos da diocese abaixo das notícias */
 .nd-home .ev-sp{margin-top:28px}
 .nd-home .ev-sp-titulo{font:900 1.25rem var(--font-nunito),Nunito,sans-serif;color:var(--navy-ink);margin-bottom:12px}
-.nd-home .ev-sp-lista{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nd-home .ev-sp-lista{grid-template-columns:repeat(3,minmax(0,1fr))}
 .nd-home .ev-sp-lista a{height:100%}
 .nd-home .ev-sp-lista .who{text-transform:none;letter-spacing:0;font-size:.78rem}
 .nd-home .ev-sp-lista .when{font-size:.78rem}
@@ -375,7 +375,7 @@
 .nd-home .conexao-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
 .nd-home .conexao-esq{min-width:0}
 .nd-home .conexao-esq .news4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.nd-home .conexao-esq .ev-sp-lista{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nd-home .conexao-esq .ev-sp-lista{grid-template-columns:repeat(3,minmax(0,1fr))}
 .nd-home .conexao-video{position:sticky;top:calc(var(--topo-h) + 16px);margin:0}
 .nd-home .conexao-video video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:var(--radius);background:var(--navy-900);box-shadow:var(--shadow)}
 .nd-home .conexao-video figcaption{margin-top:8px;font-size:.74rem;color:var(--muted);text-align:center}
@@ -424,7 +424,7 @@
 
 /* Conexão Santos: a coluna da Bíblia estica para ter a mesma altura da coluna de notícias */
 .nd-home #conexao-santos .conexao-grid{align-items:stretch}
-.nd-home #conexao-santos .ev-sp-lista{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nd-home #conexao-santos .ev-sp-lista{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:1100px){.nd-home #conexao-santos .ev-sp-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.nd-home .conexao-esq .ev-sp-lista,.nd-home #conexao-santos .ev-sp-lista{grid-template-columns:1fr}}
 .nd-home .conexao-biblia{position:static;margin:0;min-width:0;width:100%;display:flex;flex-direction:column;height:100%}

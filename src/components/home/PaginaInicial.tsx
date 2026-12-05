@@ -25,7 +25,7 @@ import { gradeConexaoBrasil, gradeConexaoMundo } from "@/lib/conexao-mundo";
 import { NOTICIAS_INSTAGRAM_SANTOS, noticiasSiteSantos } from "@/lib/conexao-santos";
 import { eventosLitoralPaulista } from "@/lib/conexao-litoral";
 import { proximosEventosSantos } from "@/lib/eventos-sp";
-import { codigoDoPost, EVENTOS_SMP, NOTICIAS_INSTAGRAM_RADIO, NOTICIAS_INSTAGRAM_SMP } from "@/lib/conexao-sp";
+import { codigoDoPost, EVENTOS_SMP, type EventoSP, NOTICIAS_INSTAGRAM_RADIO, NOTICIAS_INSTAGRAM_SMP } from "@/lib/conexao-sp";
 import { postsInstagram, type PostInstagram } from "@/lib/instagram";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -109,7 +109,20 @@ export async function PaginaInicial({ site }: { site: Site }) {
   const siteDiocese = news
     .filter((a) => a.source === "Diocese de São Miguel Paulista")
     .map((a) => ({ ...paraCapa(a, "smp"), externo: false, date: a.date, fonte: "Site da diocese", f: "smp" as const }));
-  const gradeSP = [postsRadio[0] ? dePost(postsRadio[0], "Instagram da rádio", "radio") : null, postsRadio[1] ? dePost(postsRadio[1], "Instagram da rádio", "radio") : null, postsDiocese[0] ? dePost(postsDiocese[0], "Instagram da diocese", "smp") : null, siteDiocese[0] ?? null].filter((n): n is CartaoSP => n !== null);
+  // Pedido de 05/12/2026: 3 do Instagram da rádio (13 anos, Festa do Vinho, Marcha com Maria) e a notícia de Natal da diocese
+  const natalDiocese = postsDiocese.find((p) => /natal/i.test(p.title)) ?? postsDiocese[0];
+  const gradeSP = [
+    ...postsRadio.slice(0, 3).map((p) => dePost(p, "Instagram da rádio", "radio")),
+    natalDiocese ? dePost(natalDiocese, "Instagram da diocese", "smp") : (siteDiocese[0] ?? null),
+  ].filter((n): n is CartaoSP => n !== null);
+  // Eventos: o texto completo e a imagem vêm do post do Instagram de cada um (aparecem na janela ao tocar no card)
+  const postsComTexto = [...NOTICIAS_INSTAGRAM_RADIO, ...NOTICIAS_INSTAGRAM_SMP];
+  const comDetalhes = (lista: EventoSP[]) =>
+    lista.map((e) => {
+      const codigo = codigoDoPost(e.u);
+      const post = codigo ? postsComTexto.find((n) => codigoDoPost(n.u) === codigo) : undefined;
+      return { ...e, texto: e.texto ?? post?.summary, imagem: e.imagem ?? fotoDoPost(e.u) };
+    });
   // Conexão Santos: 2 do Instagram da diocese e 2 do site, no mesmo cartão da Conexão São Paulo.
   const postsSantos = [...NOTICIAS_INSTAGRAM_SANTOS]
     .sort(porData)
@@ -167,7 +180,7 @@ export async function PaginaInicial({ site }: { site: Site }) {
               <div className={`conexao-grid${s.video ? "" : " sem-video"}`}>
                 <div className="conexao-esq">
                   <NoticiasSP cartoes={gradeSP} />
-                  <EventosSP eventos={s.eventos ?? EVENTOS_SMP} />
+                  <EventosSP eventos={comDetalhes(s.eventos ?? EVENTOS_SMP)} limite={6} />
                 </div>
                 {s.video && (
                   <figure className="conexao-video">
@@ -192,7 +205,7 @@ export async function PaginaInicial({ site }: { site: Site }) {
               <div className="conexao-grid">
                 <div className="conexao-esq">
                   {s.cards?.length ? <CardsDestaque cards={s.cards} /> : <NoticiasSP cartoes={gradeSantos} />}
-                  <EventosSP eventos={eventosSantos} limite={3} />
+                  <EventosSP eventos={comDetalhes(eventosSantos)} limite={3} />
                 </div>
                 {s.imagem ? <ImagemLateral imagem={s.imagem} titulo={s.titulo2} texto={s.texto} /> : <ColunaBiblia />}
               </div>

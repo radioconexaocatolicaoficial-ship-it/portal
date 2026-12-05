@@ -5,7 +5,8 @@
  * Para atualizar: acrescente/retire itens aqui (os eventos que já passaram somem sozinhos da página).
  */
 
-export type EventoSP = { d: string; hora: string; titulo: string; local: string; u: string; fonte?: string };
+/** `texto` e `imagem` são preenchidos na página (pelo post do Instagram do evento) para a janela que abre ao tocar no card. */
+export type EventoSP = { d: string; hora: string; titulo: string; local: string; u: string; fonte?: string; texto?: string; imagem?: string | null };
 
 /** Próximos eventos anunciados pela diocese (data no formato AAAA-MM-DD). */
 export const EVENTOS_SMP: EventoSP[] = [
@@ -45,6 +46,13 @@ export const EVENTOS_SMP: EventoSP[] = [
     local: "Concentração na Paróquia Bom Jesus do Cangaíba, saída às 14h e Santa Missa às 16h na Basílica de Nossa Senhora da Penha",
     u: "https://www.instagram.com/reel/DgfRQX_gkvm/",
     fonte: "Rádio Conexão Católica",
+  },
+  {
+    d: "2026-12-19",
+    hora: "10h",
+    titulo: "Ordenação Episcopal de Mons. Sílvio Pereira de Castro",
+    local: "Catedral de São Miguel Arcanjo, Pç. Pe. Aleixo Monteiro Mafra, 11",
+    u: "https://www.instagram.com/p/DgbP2wvBuCx/",
   },
 ];
 
@@ -105,6 +113,14 @@ export const NOTICIAS_INSTAGRAM_RADIO: NoticiaInstagram[] = [
 
 /** Notícias recentes publicadas só no Instagram da diocese (mais novas que as do site). */
 export const NOTICIAS_INSTAGRAM_SMP: NoticiaInstagram[] = [
+  {
+    id: "ig-DgbP2wvBuCx",
+    date: "2026-12-01T12:00:00-03:00",
+    title: "Mons. Sílvio Pereira de Castro será ordenado bispo auxiliar da diocese",
+    summary:
+      "“Eis-me aqui, envia-me!” (Is 6,8). A Diocese de São Miguel Paulista convida toda a comunidade para a Ordenação Episcopal de Monsenhor Sílvio Pereira de Castro, nomeado bispo auxiliar da diocese. A celebração, presidida pelo bispo diocesano Dom Algacir Munhak, será no sábado, 19 de dezembro, às 10h, na Catedral de São Miguel Arcanjo (Praça Padre Aleixo Monteiro Mafra, 11, São Miguel Paulista).",
+    u: "https://www.instagram.com/p/DgbP2wvBuCx/",
+  },
   {
     id: "ig-DgAR9yhBbMK",
     date: "2026-11-21T12:00:00-03:00",

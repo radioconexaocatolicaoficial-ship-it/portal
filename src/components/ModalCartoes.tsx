@@ -20,6 +20,8 @@ function lerCartao(el: HTMLElement): Conteudo {
     (el.querySelector(".img-card-foto") as HTMLImageElement | null) ??
     ([...el.querySelectorAll("img")].find((i) => i.getAttribute("aria-hidden") !== "true") as HTMLImageElement | undefined) ??
     null;
+  // card sem imagem à vista (eventos) pode trazer a imagem da janela em data-cm-imagem
+  const imagemExtra = el.dataset.cmImagem ?? null;
   const titulo = (el.querySelector("h2, h3, .ev-titulo, [data-cm-titulo]") as HTMLElement | null)?.innerText.trim() ?? "";
   // textContent (o texto do card está escondido da vista) com as quebras de linha (<br>) preservadas
   const comQuebras = (n: HTMLElement) => {
@@ -35,7 +37,7 @@ function lerCartao(el: HTMLElement): Conteudo {
     .filter(Boolean)
     .join(" · ");
   return {
-    imagem: img?.currentSrc || img?.src || null,
+    imagem: img?.currentSrc || img?.src || imagemExtra,
     titulo,
     textos: [...new Set(textos)],
     meta,
@@ -56,8 +58,8 @@ export function ModalCartoes() {
       const cartao = alvo?.closest<HTMLElement>(".cartao-modal");
       // Botões dentro do card (bolinhas do carrossel, por exemplo) fazem só o que é deles
       if (!cartao || alvo?.closest("dialog") || alvo?.closest("button")) return;
-      // Card sem imagem continua com os textos à vista e abre direto
-      if (!cartao.querySelector("img")) return;
+      // Card sem imagem continua com os textos à vista e abre direto (menos os marcados com data-cm-sempre, como os eventos)
+      if (!cartao.querySelector("img") && !cartao.hasAttribute("data-cm-sempre")) return;
       e.preventDefault();
       e.stopPropagation();
       setAberto(lerCartao(cartao));
