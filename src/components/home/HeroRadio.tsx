@@ -47,10 +47,10 @@ export function HeroRadio({
           <h1 id="hero-titulo">
             {titulo ?? (
               <>
-                <span className="sr-only">Rádio Conexão Católica ao vivo: </span>
-                A sintonia
+                <span className="sr-only">Rádio Conexão Católica: </span>
+                13 anos
                 <br />
-                de Vida <em>No Ar</em>
+                de sintonia de Vida <em>No Ar</em>
               </>
             )}
           </h1>
