@@ -6,7 +6,8 @@ import { usePlayer } from "../player/PlayerProvider";
 import { useRelogio } from "./useRelogio";
 
 const VIDEO_ANIVERSARIO = "/videos/aniversario-13-anos-radio-conexao-catolica.mp4";
-const POSTER_ANIVERSARIO = "/videos/aniversario-13-anos-radio-conexao-catolica.webp";
+/** Capa: o primeiro quadro do vídeo (a arte dos 13 anos), nítida, sem o clarão das transições. */
+const POSTER_ANIVERSARIO = "/videos/aniversario-13-anos-radio-conexao-catolica-capa.webp";
 /** Até 6/12/2026 00:00 (Brasília) o cartão de play cede lugar ao vídeo dos 13 anos. */
 const FIM_VIDEO_ISO = "2026-12-06T00:00:00-03:00";
 const FIM_VIDEO = new Date(FIM_VIDEO_ISO).getTime();

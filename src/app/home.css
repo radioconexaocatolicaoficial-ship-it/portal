@@ -53,8 +53,6 @@
   .onair-aniversario h2{font-size:1.45rem;margin:14px 0 4px;line-height:1.2}
   .onair-aniversario p{margin:0}
   .onair-aniversario-tela{position:relative;margin-top:16px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 44px -14px rgba(245,164,0,.55)}
-  .onair-aniversario-tela::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(120% 80% at 50% 0%,rgba(255,214,102,.22),transparent 60%)}
-  .onair-aniversario-tela.tocando::after{display:none}
   .onair-aniversario-video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
   .onair-aniversario-tela .big-play{position:absolute;z-index:2;left:50%;top:50%;margin:0;transform:translate(-50%,-50%);width:78px;height:78px;border:0;cursor:pointer}
   .onair-aniversario-tela .big-play:hover{transform:translate(-50%,-50%) scale(1.06)}
