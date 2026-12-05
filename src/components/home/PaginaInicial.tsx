@@ -27,7 +27,7 @@ import { eventosLitoralPaulista } from "@/lib/conexao-litoral";
 import { proximosEventosSantos } from "@/lib/eventos-sp";
 import { codigoDoPost, EVENTOS_SMP, type EventoSP, NOTICIAS_INSTAGRAM_RADIO, NOTICIAS_INSTAGRAM_SMP } from "@/lib/conexao-sp";
 import { postsInstagram, type PostInstagram } from "@/lib/instagram";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { type Article, articleHref, getAllNews } from "@/lib/news";
 import { JsonLd, radioStationLd } from "@/lib/seo";
@@ -43,7 +43,9 @@ function fotoDoPost(u: string, pasta = "conexao-sp"): string | null {
   const codigo = codigoDoPost(u);
   if (!codigo) return null;
   for (const ext of ["webp", "jpg", "jpeg", "png"]) {
-    if (existsSync(path.join(process.cwd(), "public", pasta, `${codigo}.${ext}`))) return `/${pasta}/${codigo}.${ext}`;
+    const arquivo = path.join(process.cwd(), "public", pasta, `${codigo}.${ext}`);
+    // ?v= muda quando a imagem é trocada (tamanho do arquivo): o navegador não fica com a antiga guardada
+    if (existsSync(arquivo)) return `/${pasta}/${codigo}.${ext}?v=${statSync(arquivo).size.toString(36)}`;
   }
   return null;
 }

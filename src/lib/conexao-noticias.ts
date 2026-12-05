@@ -1,5 +1,5 @@
 import "server-only";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { cacheLife } from "next/cache";
 import type { MateriaExterna } from "@/components/news/PaginaConexao";
@@ -15,7 +15,11 @@ const base = { slug: "", body: [], author: null, externo: true as const };
 function fotoDoPost(u: string): string | null {
   const codigo = codigoDoPost(u);
   if (!codigo) return null;
-  for (const ext of ["webp", "jpg", "jpeg", "png"]) if (existsSync(path.join(process.cwd(), "public", "conexao-sp", `${codigo}.${ext}`))) return `/conexao-sp/${codigo}.${ext}`;
+  for (const ext of ["webp", "jpg", "jpeg", "png"]) {
+    const arquivo = path.join(process.cwd(), "public", "conexao-sp", `${codigo}.${ext}`);
+    // ?v= muda quando a imagem é trocada (tamanho do arquivo): o navegador não fica com a antiga guardada
+    if (existsSync(arquivo)) return `/conexao-sp/${codigo}.${ext}?v=${statSync(arquivo).size.toString(36)}`;
+  }
   return null;
 }
 

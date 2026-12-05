@@ -10440,3 +10440,19 @@ a.mi-novena:hover {
 @media (prefers-reduced-motion:reduce){.sd-aovivo-selo i{animation:none}}
 .sd-aovivo-txt h3{margin:0;font:900 1.15rem/1.25 var(--font-nunito),Nunito,sans-serif;color:#fff}
 .sd-aovivo-txt a{align-self:flex-start;padding:8px 14px;border-radius:999px;background:var(--ouro,#f5a400);color:#0b1530;font-weight:800;font-size:.85rem;text-decoration:none}
+
+/* ===== Janela do card sem rolagem (05/12/2026): no computador, imagem inteira à esquerda e textos à direita,
+   tudo dentro da altura da tela; no celular, a imagem fica menor para o texto caber embaixo ===== */
+@media (min-width:761px){
+  .cm-modal{width:fit-content;max-width:min(1080px,calc(100vw - 48px));max-height:calc(100dvh - 48px);overflow:hidden}
+  .cm-modal-caixa:has(.cm-modal-midia img){display:grid;grid-template-columns:auto minmax(320px,400px);max-height:calc(100dvh - 48px)}
+  .cm-modal-caixa:has(.cm-modal-midia img) .cm-modal-midia{align-items:center;min-width:0}
+  .cm-modal-caixa:has(.cm-modal-midia img) .cm-modal-midia img{max-height:calc(100dvh - 48px);max-width:min(620px,calc(100vw - 480px))}
+  .cm-modal-caixa:has(.cm-modal-midia img) .cm-modal-txt{display:flex;flex-direction:column;justify-content:center;padding:56px 26px 26px;overflow:hidden}
+  .cm-modal-caixa:has(.cm-modal-midia img) .cm-modal-txt p{font-size:.95rem;line-height:1.55}
+  .cm-modal-caixa:has(.cm-modal-midia img) .cm-modal-btn{align-self:flex-start}
+  .cm-modal-caixa:not(:has(.cm-modal-midia img)){width:min(720px,calc(100vw - 48px))}
+}
+@media (max-width:760px){
+  .cm-modal-midia img{max-height:44dvh}
+}
