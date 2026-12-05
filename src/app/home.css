@@ -53,6 +53,16 @@
   .onair-aniversario-tela .big-play{position:absolute;z-index:2;left:50%;top:50%;margin:0;transform:translate(-50%,-50%);width:78px;height:78px;border:0;cursor:pointer}
   .onair-aniversario-tela .big-play:hover{transform:translate(-50%,-50%) scale(1.06)}
   .onair-aniversario-tela .big-play svg{width:32px;height:32px}
+  /* No computador e no tablet deitado, o quadro do vídeo vai do topo ao pé da coluna de texto (selo até os botões) */
+  @media (min-width:901px){
+    .hero-in:has(.onair-aniversario){align-items:stretch}
+    .hero-in:has(.onair-aniversario) .hero-txt{align-self:center}
+    .onair-aniversario{display:flex;flex-direction:column}
+    .onair-aniversario-tela{flex:1;aspect-ratio:auto;min-height:260px}
+    /* A capa aparece inteira; a sobra em cima e embaixo é a própria capa desfocada */
+    .onair-aniversario-tela::before{content:"";position:absolute;inset:-24px;background:url(/videos/aniversario-13-anos-radio-conexao-catolica-capa.webp) center/cover;filter:blur(18px) brightness(.75)}
+    .onair-aniversario-video{position:absolute;inset:0;z-index:1;object-fit:contain;background:transparent}
+  }
   .i-pause{display:none}
   .playing .i-play{display:none}.playing .i-pause{display:block}
   .spin{display:none;position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:var(--navy-900);animation:nd-rot .8s linear infinite}
