@@ -5,7 +5,7 @@ import { Janela } from "@/components/InfoModais";
 import type { Filme } from "@/lib/filmes";
 
 /**
- * Filmes da fé: uma fileira de capas que rola de 6 em 6 (no computador), com setas nas laterais.
+ * Filmes da fé: uma fileira de capas que rola de 6 em 6 (no computador), com as setas no canto superior direito.
  * Tocar numa capa abre a janela do filme: os que têm versão completa oficial no YouTube
  * podem ser assistidos ali mesmo, em tela cheia; os outros mostram o trailer.
  */
@@ -90,14 +90,22 @@ export function CatalogoFilmes({
           </h2>
           <p className="text-[0.95rem] text-[var(--tinta-2)]">{subtitulo}</p>
         </div>
+        {/* Setas no canto superior direito: passam para as próximas capas (e as próximas temporadas das séries) */}
+        <div className={`ff-setas-topo${filmes.length <= 6 ? " ff-poucos" : ""}${filmes.length <= 2 ? " ff-pouquissimos" : ""}`}>
+          <button type="button" className="ff-seta-topo" onClick={() => rolar(-1)} aria-label={`${titulo}: anteriores`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button type="button" className="ff-seta-topo" onClick={() => rolar(1)} aria-label={`${titulo}: mais`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <div className={`ff-trilho${filmes.length <= 6 ? " ff-poucos" : ""}${filmes.length <= 2 ? " ff-pouquissimos" : ""}`}>
-        <button type="button" className="ff-seta ff-seta-esq" onClick={() => rolar(-1)} aria-label={`${titulo}: anteriores`}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </button>
         <ul ref={fileira} className="ff-fileira" aria-label={titulo}>
           {filmes.map((f) => (
             <li key={f.id}>
@@ -127,11 +135,6 @@ export function CatalogoFilmes({
             </li>
           ))}
         </ul>
-        <button type="button" className="ff-seta ff-seta-dir" onClick={() => rolar(1)} aria-label={`${titulo}: mais`}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
       </div>
 
       <Janela

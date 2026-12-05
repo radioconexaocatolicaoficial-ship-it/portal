@@ -10466,3 +10466,13 @@ a.mi-novena:hover {
 /* Foto horizontal num card em pé: inteira, sem zoom, sobre o fundo desfocado dela (classe posta pelo ModalCartoes) */
 :is(.n-card,.cartao-natural).cartao-modal:has(img) .img-card.paisagem>.img-card-fundo{display:block!important}
 :is(.n-card,.cartao-natural).cartao-modal:has(img) .img-card.paisagem>.img-card-foto{object-fit:contain!important;object-position:center!important}
+
+/* Filmes da fé: setas no canto superior direito, ao lado do título (05/12/2026) */
+.ff-cab{align-items:end}
+.ff-setas-topo{display:flex;gap:8px;flex:none}
+.ff-seta-topo{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:999px;border:1px solid var(--linha,#dbe3f0);color:var(--noite,#0b1530);background:#fff;box-shadow:0 4px 12px rgb(11 38 104 / .18);cursor:pointer}
+.ff-seta-topo svg{width:1.15rem;height:1.15rem}
+.ff-seta-topo:hover{background:var(--ouro,#f5a400)}
+.ff-seta-topo:focus-visible{outline:3px solid var(--ouro,#f5a400);outline-offset:2px}
+.ff-setas-topo.ff-pouquissimos{display:none}
+@media (width >= 64rem){.ff-setas-topo.ff-poucos{display:none}}
