@@ -113,7 +113,7 @@ const cartao = (a: Article): CartaoSP => {
 function Card({ n, destaque }: { n: CartaoSP; destaque?: boolean }) {
   return (
     <Link
-      className={`n-card${destaque ? " destaque" : ""}`}
+      className={`n-card cartao-modal${destaque ? " destaque" : ""}`}
       href={n.href}
       {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}
     >
@@ -126,7 +126,7 @@ function Card({ n, destaque }: { n: CartaoSP; destaque?: boolean }) {
           </svg>
         )}
       </div>
-      <div className="n-body">
+      <div className="n-body cm-texto">
         <h3>{n.title}</h3>
         {n.summary && <p>{n.summary}</p>}
         <time>

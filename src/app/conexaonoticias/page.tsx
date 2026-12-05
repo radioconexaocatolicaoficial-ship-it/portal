@@ -11,7 +11,9 @@ const SECOES: SecaoConexao[] = [
     id: "conexao-sao-paulo",
     eyebrow: "Notícias e eventos",
     titulo: "Conexão São Paulo",
-    fontes: ["Arquidiocese de São Paulo", "Canção Nova São Paulo", "Agenda de São Paulo"],
+    // As notícias e os eventos mais novos do Instagram da rádio abrem a seção
+    fontes: ["Rádio Conexão Católica", "Agenda da Conexão Católica", "Arquidiocese de São Paulo", "Canção Nova São Paulo", "Agenda de São Paulo"],
+    primeiro: ["Rádio Conexão Católica"],
     site: "/conexaosaopaulo",
     rotuloSite: "Mais da Conexão São Paulo",
     destaque: true,

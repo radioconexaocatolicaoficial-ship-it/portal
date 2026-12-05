@@ -12,6 +12,7 @@ import { comPadrao, limparSite, type Site } from "./tipos";
  */
 export const TAG_SITE = "site-editor";
 const arquivo = () => path.join(pastaDados(), "site.json");
+const arquivoRascunho = () => path.join(pastaDados(), "site-rascunho.json");
 
 async function lerArquivo(): Promise<Site | null> {
   try {
@@ -40,4 +41,19 @@ export async function salvarSite(bruto: unknown): Promise<Site> {
   await rename(tmp, arquivo());
   revalidateTag(TAG_SITE, { expire: 0 });
   return comPadrao(site);
+}
+
+/** Rascunho do painel (o que está sendo editado e ainda não foi publicado), só para a prévia /admin/previa. */
+export async function lerRascunho(): Promise<Site | null> {
+  try {
+    return comPadrao(limparSite(JSON.parse(await readFile(arquivoRascunho(), "utf-8"))));
+  } catch {
+    return null;
+  }
+}
+
+export async function salvarRascunho(bruto: unknown): Promise<void> {
+  const tmp = `${arquivoRascunho()}.${process.pid}.tmp`;
+  await writeFile(tmp, JSON.stringify(limparSite(bruto)));
+  await rename(tmp, arquivoRascunho());
 }

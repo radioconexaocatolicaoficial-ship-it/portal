@@ -31,10 +31,10 @@ function Meta({ article, light = false }: { article: Article; light?: boolean })
 /** Manchete principal: imagem grande com título sobreposto. */
 export function LeadCard({ article }: { article: Article }) {
   return (
-    <Link href={articleHref(article)} className="card-link group relative block overflow-hidden bg-[var(--noite)] max-sm:-mx-4 sm:rounded-lg lg:min-h-[540px] 2xl:min-h-[600px]">
+    <Link href={articleHref(article)} className="card-link cartao-modal group relative block overflow-hidden bg-[var(--noite)] max-sm:-mx-4 sm:rounded-lg lg:min-h-[540px] 2xl:min-h-[600px]">
       <Img src={article.image} alt={fotoAlt(article)} className="aspect-[4/5] w-full sm:aspect-[16/10] transition-transform duration-500 group-hover:scale-[1.02] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full" />
-      <div className="lead-shade absolute inset-0" />
-      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+      <div className="lead-shade cm-oculto absolute inset-0" />
+      <div className="cm-texto absolute inset-x-0 bottom-0 p-5 sm:p-7">
         <Kicker article={article} />
         <h2 className="headline mt-2 text-[1.75rem] font-extrabold leading-[1.02] text-white text-balance sm:text-[2.6rem]">
           {article.title}
@@ -49,9 +49,9 @@ export function LeadCard({ article }: { article: Article }) {
 /** Card de destaque com imagem em cima. */
 export function TopCard({ article, size = "md", rotulo }: { article: Article; size?: "md" | "lg"; rotulo?: { nome: string; cor: string } }) {
   return (
-    <Link href={articleHref(article)} className="card-link group block">
+    <Link href={articleHref(article)} className="card-link cartao-modal group block">
       <Img src={article.image} alt={fotoAlt(article)} className="aspect-[16/9] w-full rounded-lg" />
-      <div className="pt-3">
+      <div className="cm-texto pt-3">
         <Kicker article={article} rotulo={rotulo} />
         <h3
           className={`headline mt-1.5 font-bold leading-[1.1] text-[var(--tinta)] text-balance group-hover:text-[var(--acento)] ${

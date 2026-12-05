@@ -41,10 +41,10 @@ function Cartao({ e, destaque = false, onAbrir }: { e: EventoCartao; destaque?: 
         ev.preventDefault();
         onAbrir(e);
       }}
-      className={`card-link group flex flex-col overflow-hidden rounded-xl border border-[var(--linha)] bg-[var(--papel)] ${destaque ? "evp-destaque" : ""}`}
+      className={`card-link cartao-imagem group flex flex-col overflow-hidden rounded-xl border border-[var(--linha)] bg-[var(--papel)] ${destaque ? "evp-destaque" : ""}`}
     >
       <Capa e={e} className="evp-capa aspect-[16/9] w-full" />
-      <div className="flex flex-1 flex-col p-4">
+      <div className="cm-texto flex flex-1 flex-col p-4">
         <p className="evp-quando">{quando(e)}</p>
         <h3 className={`headline mt-1.5 font-bold leading-tight text-[var(--tinta)] ${destaque ? "text-[1.4rem]" : "text-[1.05rem]"}`}>{e.titulo}</h3>
         {e.local && <p className="mt-1 line-clamp-2 text-sm text-[var(--tinta-2)]">{e.local}</p>}

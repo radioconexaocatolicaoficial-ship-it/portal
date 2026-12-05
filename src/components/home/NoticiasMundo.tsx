@@ -24,7 +24,7 @@ function mesmaLista(a: CartaoMundo[], b: CartaoMundo[]) {
 
 function Card({ n, destaque, eager }: { n: CartaoMundo; destaque?: boolean; eager?: boolean }) {
   return (
-    <Link className={`n-card${destaque ? " destaque" : ""}`} href={n.href} {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}>
+    <Link className={`n-card cartao-modal${destaque ? " destaque" : ""}`} href={n.href} {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}>
       <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>
         {n.image ? (
           <ImagemCard src={n.image} />
@@ -34,7 +34,7 @@ function Card({ n, destaque, eager }: { n: CartaoMundo; destaque?: boolean; eage
           </svg>
         )}
       </div>
-      <div className="n-body">
+      <div className="n-body cm-texto">
         <h3>{n.title}</h3>
         {n.summary && <p>{n.summary}</p>}
         {n.when && (

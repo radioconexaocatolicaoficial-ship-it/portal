@@ -20,7 +20,7 @@ export function NoticiasSP({ cartoes }: { cartoes: CartaoSP[] }) {
     <ul className="news4">
       {cartoes.map((n, i) => (
         <li key={n.id}>
-          <Link className="n-card" href={n.href} {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}>
+          <Link className="n-card cartao-modal" href={n.href} {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}>
             <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>
               {n.image ? (
                 <ImagemCard src={n.image} />
@@ -30,7 +30,7 @@ export function NoticiasSP({ cartoes }: { cartoes: CartaoSP[] }) {
                 </svg>
               )}
             </div>
-            <div className="n-body">
+            <div className="n-body cm-texto">
               <h3>{n.title}</h3>
               {n.summary && <p>{n.summary}</p>}
               <time>

@@ -10341,3 +10341,56 @@ a.mi-novena:hover {
 .cc-externo p { margin: 0; max-width: 36ch; }
 .cc-externo-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .cc-encher { width: 100%; height: 100%; }
+
+/* ===== Cards só com a imagem (pedido de 05/12/2026): os textos abrem numa janela ao tocar (ModalCartoes) ===== */
+:is(.cartao-modal,.cartao-imagem):has(img) .cm-texto{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+:is(.cartao-modal,.cartao-imagem):has(img) .cm-oculto{display:none!important}
+.cartao-modal{cursor:pointer}
+/* notícias (.n-card): a capa ocupa o card inteiro, também no celular (onde o card era uma linha com miniatura) */
+.n-card.cartao-modal:has(img){flex-direction:column!important;align-items:stretch!important}
+.n-card.cartao-modal:has(img) .n-cover{flex:1 1 auto!important;width:auto!important;margin:0!important;border-radius:0!important;aspect-ratio:4/3!important;min-height:0!important}
+.n-card.cartao-modal.destaque:has(img) .n-cover{aspect-ratio:auto!important;min-height:280px!important}
+@media (max-width:620px){.n-card.cartao-modal.destaque:has(img) .n-cover{aspect-ratio:4/3!important;min-height:0!important}}
+/* eventos com foto (.ev-card) */
+.ev-card.cartao-modal:has(img){padding:0;overflow:hidden;display:block}
+.ev-card.cartao-modal:has(img) .ev-foto{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:0}
+/* manchete grande e cards de destaque */
+.card-link.cartao-modal:has(img) .lead-shade{display:none}
+
+/* janela do card */
+.cm-modal{position:fixed;inset:0;margin:auto;height:fit-content;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;background:var(--papel,#fff);color:var(--tinta,#0b1530);box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain}
+.cm-modal::backdrop{background:rgba(4,12,34,.78);backdrop-filter:blur(3px)}
+.cm-modal-caixa{position:relative}
+.cm-modal-fechar{position:absolute;top:10px;right:10px;z-index:2;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.cm-modal-fechar svg{width:20px;height:20px}
+.cm-modal-fechar:focus-visible{outline:3px solid var(--ouro,#f5a400);outline-offset:2px}
+.cm-modal-midia{background:#061a4a;display:flex;justify-content:center}
+.cm-modal-midia img{display:block;max-width:100%;max-height:62dvh;width:auto;height:auto;object-fit:contain}
+.cm-modal-midia iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.cm-modal-txt{padding:18px 22px 22px;min-width:0;overflow-wrap:anywhere}
+.cm-modal-meta{margin:0 0 6px;font-size:.8rem;font-weight:700;color:var(--tinta-3,#5b6680)}
+.cm-modal-txt h2{margin:0 0 10px;font:800 1.35rem/1.2 var(--font-archivo),system-ui,sans-serif;color:var(--tinta,#0b1530)}
+.cm-modal-txt p{margin:0 0 10px;line-height:1.6;color:var(--tinta-2,#2c3550)}
+.cm-modal-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;padding:0 20px;border-radius:999px;background:var(--ouro,#f5a400);color:#0b2668;font-weight:800;text-decoration:none}
+.cm-modal-btn:hover{filter:brightness(1.05)}
+@media (max-width:600px){
+  .cm-modal{width:100vw;max-width:100vw;max-height:92dvh;margin:auto 0 0;top:auto;border-radius:18px 18px 0 0}
+  .cm-modal-txt{padding:16px 16px 22px}
+  .cm-modal-btn{width:100%}
+}
+
+/* vídeos da rádio no YouTube, abaixo dos banners do rodapé */
+.yt-radio{padding-top:8px;padding-bottom:36px}
+.yt-radio-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.yt-radio-cab h2{display:flex;align-items:center;gap:10px;margin:0;font:800 1.4rem/1.2 var(--font-archivo),system-ui,sans-serif;color:var(--tinta)}
+.yt-radio-cab h2 svg{width:34px;height:34px;flex:none}
+.yt-radio-canal{font-weight:700;font-size:.9rem;color:var(--acento,#2b7fe6);text-decoration:none}
+.yt-radio-canal:hover{text-decoration:underline}
+.yt-radio-grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.yt-card{position:relative;display:block;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 6px 18px rgba(11,38,104,.12)}
+.yt-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .4s}
+.yt-card:hover img{transform:scale(1.04)}
+.yt-card-play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.yt-card-play svg{width:58px;height:40px;padding:8px 16px;border-radius:12px;background:#ff0033;fill:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+@media (max-width:900px){.yt-radio-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.yt-radio-grade{gap:10px}.yt-card-play svg{width:46px;height:32px;padding:6px 12px}}

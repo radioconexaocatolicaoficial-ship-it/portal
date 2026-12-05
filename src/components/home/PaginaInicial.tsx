@@ -1,0 +1,273 @@
+import { Fragment } from "react";
+import { preload } from "react-dom";
+import { CatalogoFilmes } from "@/components/filmes/CatalogoFilmes";
+import { FormacaoCapa } from "@/components/formacao/FormacaoCapa";
+import { HeroRadio } from "@/components/home/HeroRadio";
+import { AtalhosCelular } from "@/components/home/AtalhosCelular";
+import { HojeFaixa } from "@/components/home/HojeFaixa";
+import { LojaCapa } from "@/components/home/LojaCapa";
+import { EventosSP } from "@/components/home/EventosSP";
+import { ColunaBiblia } from "@/components/home/ColunaBiblia";
+import { NoticiasMundo } from "@/components/home/NoticiasMundo";
+import { type CartaoSP, NoticiasSP } from "@/components/home/NoticiasSP";
+import type { NoticiaCapa } from "@/components/home/NoticiasAbas";
+import { ProgramacaoHoje } from "@/components/home/ProgramacaoHoje";
+import { InfoBar } from "@/components/InfoBar";
+import { NewsUpdates } from "@/components/news/NewsUpdates";
+import { SuaDiocese } from "@/components/news/SuaDiocese";
+import { LitoralBrasil } from "@/components/news/LitoralBrasil";
+import { PregadoresSection } from "@/components/PregadoresSection";
+import { FILMES_CARDS } from "@/lib/filmes";
+import { getIgrejaNaMidia } from "@/lib/igreja-na-midia";
+import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
+import { getLatestEpisodes, PODCASTS } from "@/lib/podcasts";
+import { gradeConexaoBrasil, gradeConexaoMundo } from "@/lib/conexao-mundo";
+import { NOTICIAS_INSTAGRAM_SANTOS, noticiasSiteSantos } from "@/lib/conexao-santos";
+import { eventosLitoralPaulista } from "@/lib/conexao-litoral";
+import { proximosEventosSantos } from "@/lib/eventos-sp";
+import { codigoDoPost, EVENTOS_SMP, NOTICIAS_INSTAGRAM_RADIO, NOTICIAS_INSTAGRAM_SMP } from "@/lib/conexao-sp";
+import { postsInstagram, type PostInstagram } from "@/lib/instagram";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { type Article, articleHref, getAllNews } from "@/lib/news";
+import { JsonLd, radioStationLd } from "@/lib/seo";
+import { STATIONS } from "@/lib/site";
+import { TercoDigital } from "@/components/terco/TercoDigital";
+import { SecaoExtra } from "@/components/home/SecoesExtras";
+import type { Secao, Site } from "@/lib/editor/tipos";
+import "@/app/home.css";
+
+/** Foto salva do post do Instagram (public/conexao-sp/<código>.jpg/.webp/.png), se existir. */
+function fotoDoPost(u: string, pasta = "conexao-sp"): string | null {
+  const codigo = codigoDoPost(u);
+  if (!codigo) return null;
+  for (const ext of ["webp", "jpg", "jpeg", "png"]) {
+    if (existsSync(path.join(process.cwd(), "public", pasta, `${codigo}.${ext}`))) return `/${pasta}/${codigo}.${ext}`;
+  }
+  return null;
+}
+
+const DATA_CURTA = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", timeZone: "America/Sao_Paulo" });
+
+function paraCapa(a: Article, f: NoticiaCapa["f"]): NoticiaCapa {
+  return {
+    id: a.id,
+    href: articleHref(a),
+    title: a.title,
+    summary: a.summary,
+    image: a.image,
+    src: /S[aã]o Miguel/.test(a.source) ? "Diocese de São Miguel" : a.source,
+    when: DATA_CURTA.format(new Date(a.date)).replace(".", ""),
+    f,
+  };
+}
+
+/** Página inicial montada pelas seções do painel (/admin). Usada por "/" (publicado) e pela prévia do rascunho (/admin/previa). */
+export async function PaginaInicial({ site }: { site: Site }) {
+  // A foto do estúdio é o fundo do topo (maior elemento da primeira tela): baixa primeiro.
+  // (Trocada no painel, a foto nova vem no próprio estilo do banner.)
+  preload("/modelo/estudio.webp", { as: "image", fetchPriority: "high" });
+  const [news, lit, igrejaNaMidia, igRadio, igDiocese, siteSantosVivo, agendaSantos, poolMundo, episodios, poolBrasil, agendaLitoral] = await Promise.all([
+    getAllNews(),
+    getLiturgia(),
+    getIgrejaNaMidia(),
+    postsInstagram("radio"),
+    postsInstagram("diocese"),
+    noticiasSiteSantos(),
+    proximosEventosSantos().catch(() => []),
+    gradeConexaoMundo(),
+    getLatestEpisodes(),
+    gradeConexaoBrasil(),
+    eventosLitoralPaulista().catch(() => []),
+  ]);
+  // Conexão Litoral: os próximos eventos da Diocese de Santos e, faltando, das outras dioceses do litoral paulista.
+  const eventosSantos = [
+    ...agendaSantos.map((e) => ({ d: e.d, hora: e.hora, titulo: e.titulo, local: e.local, u: e.u, fonte: e.fonte })),
+    ...agendaLitoral,
+  ];
+  const programas = PODCASTS.map(({ slug, name, author, artwork }) => ({ slug, name, author, artwork }));
+
+  // Conexão São Paulo: sempre as últimas, sem sorteio — 2 do Instagram da rádio, 1 do Instagram da diocese e 1 do site da diocese.
+  const porData = (a: { date: string }, b: { date: string }) => b.date.localeCompare(a.date);
+  const dePost = (p: PostInstagram, fonte: string, f: CartaoSP["f"]): CartaoSP => ({
+    id: p.id,
+    href: p.u,
+    externo: true,
+    title: p.title,
+    summary: p.summary,
+    image: p.image ?? fotoDoPost(p.u),
+    when: DATA_CURTA.format(new Date(p.date)).replace(".", ""),
+    date: p.date,
+    fonte,
+    f,
+  });
+  const comoPost = (lista: { id: string; title: string; summary: string; u: string; date: string }[]) =>
+    [...lista].sort(porData).map((n) => ({ id: n.id, title: n.title, summary: n.summary, image: fotoDoPost(n.u), u: n.u, date: new Date(n.date).toISOString() }));
+  const postsRadio = igRadio.length > 0 ? [...igRadio].sort(porData) : comoPost(NOTICIAS_INSTAGRAM_RADIO);
+  const postsDiocese = igDiocese.length > 0 ? [...igDiocese].sort(porData) : comoPost(NOTICIAS_INSTAGRAM_SMP);
+  const siteDiocese = news
+    .filter((a) => a.source === "Diocese de São Miguel Paulista")
+    .map((a) => ({ ...paraCapa(a, "smp"), externo: false, date: a.date, fonte: "Site da diocese", f: "smp" as const }));
+  const gradeSP = [postsRadio[0] ? dePost(postsRadio[0], "Instagram da rádio", "radio") : null, postsRadio[1] ? dePost(postsRadio[1], "Instagram da rádio", "radio") : null, postsDiocese[0] ? dePost(postsDiocese[0], "Instagram da diocese", "smp") : null, siteDiocese[0] ?? null].filter((n): n is CartaoSP => n !== null);
+  // Conexão Santos: 2 do Instagram da diocese e 2 do site, no mesmo cartão da Conexão São Paulo.
+  const postsSantos = [...NOTICIAS_INSTAGRAM_SANTOS]
+    .sort(porData)
+    .map((n) => ({ id: n.id, title: n.title, summary: n.summary, image: fotoDoPost(n.u, "conexao-santos"), u: n.u, date: new Date(n.date).toISOString() }));
+  const siteSantos: CartaoSP[] = siteSantosVivo.length > 0
+    ? siteSantosVivo.map((a) => ({
+        id: a.id,
+        href: a.href,
+        externo: true,
+        title: a.title,
+        summary: a.summary,
+        image: a.image,
+        when: DATA_CURTA.format(new Date(a.date)).replace(".", ""),
+        date: a.date,
+        fonte: "Site da diocese",
+        f: "santos" as const,
+      }))
+    : news
+        .filter((a) => a.source === "Diocese de Santos")
+        .sort(porData)
+        .map((a) => ({ ...paraCapa(a, "santos"), externo: false, date: a.date, fonte: "Site da diocese", f: "santos" as const }));
+  const gradeSantos = [postsSantos[0] ? dePost(postsSantos[0], "Instagram da diocese", "santos") : null, postsSantos[1] ? dePost(postsSantos[1], "Instagram da diocese", "santos") : null, siteSantos[0] ?? null, siteSantos[1] ?? null].filter((n): n is CartaoSP => n !== null);
+
+  const cor = liturgicalColor(lit?.cor);
+  const cab = (s: Secao, idTitulo: string) => (
+    <div>
+      {s.rotulo && <span className="eyebrow">{s.rotulo}</span>}
+      <h2 id={idTitulo}>{s.titulo}</h2>
+    </div>
+  );
+
+  /** Cada seção da página inicial, na ordem e com os textos do painel (/admin). */
+  const render = (s: Secao): React.ReactNode => {
+    switch (s.tipo) {
+      case "hero":
+        return <HeroRadio conteudo={s} />;
+      case "atalhos":
+        return <AtalhosCelular />;
+      case "hoje":
+        return <HojeFaixa liturgia={lit?.liturgia ?? null} cor={cor.label} hex={cor.hex} />;
+      case "infobar":
+        // Barra de informações em tempo real (tempo, liturgia, câmbio, trânsito, metrô, aeroporto, rodoviárias): cada item abre uma janela
+        return (
+          <div className="nd-infobar">
+            <InfoBar pedirLocalizacao liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
+          </div>
+        );
+      case "conexao-sp":
+        // Conexão São Paulo: 1 Instagram da rádio, 1 do Instagram da diocese e 2 do site da diocese, os eventos e o vídeo vertical
+        if (!gradeSP.length) return null;
+        return (
+          <section className="sec sec-conexao" id="conexao-sao-paulo" aria-labelledby="conexao-sp-titulo">
+            <div className="max-w-site">
+              <div className="sec-head">{cab(s, "conexao-sp-titulo")}</div>
+              <div className={`conexao-grid${s.video ? "" : " sem-video"}`}>
+                <div className="conexao-esq">
+                  <NoticiasSP cartoes={gradeSP} />
+                  <EventosSP eventos={s.eventos ?? EVENTOS_SMP} />
+                </div>
+                {s.video && (
+                  <figure className="conexao-video">
+                    <video src={s.video} poster={s.capa || undefined} controls playsInline preload="metadata" aria-label={s.texto || "Vídeo da Conexão São Paulo"} />
+                  </figure>
+                )}
+              </div>
+            </div>
+          </section>
+        );
+      case "sua-diocese":
+        // Minha diocese: a diocese de quem acessa, pela localização do aparelho
+        return <SuaDiocese />;
+      case "conexao-litoral":
+        // Conexão Litoral: Diocese de Santos (2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita) e as dioceses do litoral brasileiro
+        if (!gradeSantos.length) return null;
+        return (
+          <section className="sec sec-conexao" id="conexao-santos" aria-labelledby="conexao-santos-titulo">
+            <div className="max-w-site">
+              <div className="sec-head">{cab(s, "conexao-santos-titulo")}</div>
+              <div className="conexao-grid">
+                <div className="conexao-esq">
+                  <NoticiasSP cartoes={gradeSantos} />
+                  <EventosSP eventos={eventosSantos} limite={3} />
+                </div>
+                <ColunaBiblia />
+              </div>
+              <LitoralBrasil />
+            </div>
+          </section>
+        );
+      case "conexao-brasil":
+      case "conexao-mundo": {
+        // Conexão Brasil (CNBB, Aparecida, Canção Nova e RCC) e Conexão Mundo (Vatican News): manchete e duas linhas de 3 cards
+        const pool = s.tipo === "conexao-brasil" ? poolBrasil : poolMundo;
+        if (!pool.destaque && !pool.cartoes.length) return null;
+        return (
+          <section className="sec sec-mundo" id={s.tipo} aria-labelledby={`${s.tipo}-titulo`}>
+            <div className="max-w-site">
+              <div className="sec-head">{cab(s, `${s.tipo}-titulo`)}</div>
+              <NoticiasMundo destaque={pool.destaque} cartoes={pool.cartoes} />
+            </div>
+          </section>
+        );
+      }
+      case "loja":
+        return <LojaCapa />;
+      case "programacao":
+        return <ProgramacaoHoje />;
+      case "terco":
+        return (
+          <section className="sec" id="terco" aria-labelledby="terco-titulo">
+            <div className="max-w-site">
+              <div className="sec-head">
+                <div>
+                  {s.rotulo && <span className="eyebrow">{s.rotulo}</span>}
+                  <h2 id="terco-titulo">{s.titulo}</h2>
+                  {s.texto && <p className="lead">{s.texto}</p>}
+                </div>
+                {s.botao?.texto && s.botao.link && (
+                  <a className="more" href={s.botao.link}>
+                    {s.botao.texto}
+                  </a>
+                )}
+              </div>
+              <TercoDigital id="terco-capa" />
+            </div>
+          </section>
+        );
+      case "formacao":
+        return (
+          <section className="sec sec-alt" id="formacao" aria-labelledby="formacao-titulo">
+            <div className="max-w-site">
+              <div className="sec-head">{cab(s, "formacao-titulo")}</div>
+              <FormacaoCapa episodios={episodios} programas={programas} />
+            </div>
+          </section>
+        );
+      case "filmes":
+        // Filmes da fé: mantido como estava (decisão do cliente)
+        return FILMES_CARDS.length > 0 ? <CatalogoFilmes filmes={FILMES_CARDS} /> : null;
+      case "pregadores":
+        return (
+          <div className="max-w-site">
+            <PregadoresSection videos={igrejaNaMidia} />
+          </div>
+        );
+      default:
+        return <SecaoExtra s={s} />;
+    }
+  };
+
+  return (
+    <main className="nd-home pt-0">
+      <JsonLd data={radioStationLd(STATIONS["sao-paulo"])} />
+      <NewsUpdates knownIds={news.slice(0, 30).map((a) => a.id)} since={news[0]?.date} />
+      {site.secoes
+        .filter((s) => s.visivel)
+        .map((s) => (
+          <Fragment key={s.id}>{render(s)}</Fragment>
+        ))}
+    </main>
+  );
+}

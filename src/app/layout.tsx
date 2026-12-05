@@ -12,6 +12,7 @@ import { BannerNasPaginas } from "@/components/home/BannerNasPaginas";
 import { RegistrarSW } from "@/components/app/RegistrarSW";
 import { ProgramacaoInicial } from "@/components/ProgramacaoInicial";
 import { lerSite } from "@/lib/editor/site-dados";
+import { ModalCartoes } from "@/components/ModalCartoes";
 import { lerProgramacao } from "@/lib/programacao-dados";
 import { A11Y_BOOT } from "@/components/a11y/prefs";
 import { SecoesAcessiveis } from "@/components/a11y/SecoesAcessiveis";
@@ -93,6 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <RegistrarSW />
             <SecoesAcessiveis />
             <AvisoPrivacidade />
+            <ModalCartoes />
           </ForaDoPainel>
         </PlayerProvider>
       </body>

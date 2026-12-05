@@ -25,13 +25,13 @@ export function DioceseHighlight({ article, diocese, href, color }: { article: A
   }
 
   return (
-    <Link href={articleHref(article)} className="diocese-card card-link group relative block bg-[var(--noite)] text-white">
+    <Link href={articleHref(article)} className="diocese-card card-link cartao-modal group relative block bg-[var(--noite)] text-white">
       {article.image && (
         <ImagemCard src={article.image} alt={fotoAlt(article)} className="absolute inset-0 h-full w-full" />
       )}
       {tag}
-      <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[var(--noite)] via-[var(--noite)]/70 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 p-4">
+      <div className="cm-oculto absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[var(--noite)] via-[var(--noite)]/70 to-transparent" />
+      <div className="cm-texto absolute inset-x-0 bottom-0 p-4">
         <h3 className="headline line-clamp-2 text-[1.12rem] font-extrabold leading-[1.1] text-balance">{article.title}</h3>
         <p className="mt-1 text-xs text-white/80">
           <TimeAgo iso={article.date} />

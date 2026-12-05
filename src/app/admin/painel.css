@@ -190,6 +190,10 @@ textarea.wp-input{resize:vertical;line-height:1.5}
 .wp-submenu{list-style:none;margin:10px 0 0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:8px}
 .wp-sub-seta{align-self:center;color:#8c8f94}
 
+/* rodapé */
+.wp-rodape-texto{max-width:860px;margin-bottom:14px}
+.wp-rodape-texto .wp-rotulo{display:block;margin-bottom:5px}
+
 /* mídia */
 .wp-midia-grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .wp-midia-grade button{width:100%;display:flex;flex-direction:column;gap:6px;padding:0;background:#fff;border:1px solid #dcdcde;cursor:pointer;font:inherit;color:inherit;text-align:left}

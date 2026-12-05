@@ -81,7 +81,7 @@ export function SecaoExtra({ s }: { s: Secao }) {
               const dentro = (
                 <>
                   {c.imagem && <img src={c.imagem} alt="" loading="lazy" decoding="async" />}
-                  <div className="ed-card-txt">
+                  <div className="ed-card-txt cm-texto">
                     {c.titulo && <h3>{c.titulo}</h3>}
                     {c.texto && <p>{c.texto}</p>}
                   </div>
@@ -90,11 +90,13 @@ export function SecaoExtra({ s }: { s: Secao }) {
               return (
                 <li key={c.id} className="ed-card">
                   {c.link ? (
-                    <a href={c.link} {...alvo(c.link)}>
+                    <a href={c.link} className="cartao-modal" {...alvo(c.link)}>
                       {dentro}
                     </a>
                   ) : (
-                    <div>{dentro}</div>
+                    <div className="cartao-modal">
+                      {dentro}
+                    </div>
                   )}
                 </li>
               );

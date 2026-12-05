@@ -32,9 +32,9 @@ export function CardEvento({ ev }: { ev: EventoCapa }) {
   }
   const { a } = ev;
   return (
-    <Link href={articleHref(a)} className="ev-card">
+    <Link href={articleHref(a)} className="ev-card cartao-modal">
       {a.image ? <ImagemCard src={a.image} className="ev-foto" /> : <span className="ev-data ev-data-vazia" aria-hidden="true">✝</span>}
-      <span className="ev-corpo">
+      <span className="ev-corpo cm-texto">
         <span className="ev-fonte">{fonteCurta(a.source)}</span>
         <span className="ev-titulo">{a.title}</span>
         <span className="ev-quando">{new Date(a.date).toLocaleDateString("pt-BR", { day: "numeric", month: "long", timeZone: "America/Sao_Paulo" })}</span>

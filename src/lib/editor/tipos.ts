@@ -4,6 +4,7 @@
  * (o que o portal mostrava antes do painel). O que for salvo no painel fica em site.json, na pasta de dados.
  */
 import { EVENTOS_SMP } from "../conexao-sp";
+import { SITE } from "../site";
 
 export type Botao = { texto: string; link: string };
 export type Card = { id: string; imagem: string; titulo: string; texto: string; link: string };
@@ -60,7 +61,11 @@ export type Secao = {
   alinhar?: "esquerda" | "centro";
 };
 
-export type Site = { secoes: Secao[]; menu: ItemMenu[]; atualizado?: string };
+export type LinkRodape = { id: string; nome: string; href: string };
+export type ColunaRodape = { id: string; titulo: string; links: LinkRodape[] };
+export type Rodape = { texto: string; colunas: ColunaRodape[] };
+
+export type Site = { secoes: Secao[]; menu: ItemMenu[]; rodape: Rodape; atualizado?: string };
 
 /** Tipos de campo do formulário do painel. */
 export type Campo =
@@ -242,7 +247,53 @@ export const MENU_PADRAO: ItemMenu[] = [
   { id: "m-loja", label: "Loja", href: "https://loja.conexaocatolica.com" },
 ];
 
-export const SITE_PADRAO: Site = { secoes: SECOES_PADRAO, menu: MENU_PADRAO };
+const RADIO = "https://radio.conexaocatolica.com";
+const lnk = (nome: string, href: string, i: number, c: string): LinkRodape => ({ id: `${c}${i}`, nome, href });
+
+/** Rodapé como estava antes do painel. O link "/app#instalar" instala o app (ou abre o guia do aparelho). */
+export const RODAPE_PADRAO: Rodape = {
+  texto: "Web rádio católica 24 horas, desde 5 de dezembro de 2013. Fruto da Caminhada da Ressurreição.",
+  colunas: [
+    {
+      id: "r1",
+      titulo: "Ouça e reze",
+      links: [
+        ["Rádio ao vivo", "/radio"],
+        ["Programação", `${RADIO}/#programacao`],
+        ["Liturgia do dia", "/liturgia"],
+        ["Reze o terço", "/terco/app"],
+        ["Bíblia Sagrada", "/biblia/app"],
+        ["Missas", "/missas"],
+        ["Formação", "/formacao"],
+      ].map(([n, h], i) => lnk(n, h, i, "r1-")),
+    },
+    {
+      id: "r2",
+      titulo: "Notícias",
+      links: [
+        ["Últimas notícias", "/noticias"],
+        ["São Miguel Paulista", "/dioceses"],
+        ["Santos", "/baixada-santista"],
+        ["Eventos", "/eventos"],
+        ["Podcasts", "/podcasts"],
+      ].map(([n, h], i) => lnk(n, h, i, "r2-")),
+    },
+    {
+      id: "r3",
+      titulo: "A rádio",
+      links: [
+        ["Sobre a Conexão Católica", "/sobre"],
+        ["Contato", "/contato"],
+        [`WhatsApp ${SITE.whatsappLabel}`, SITE.whatsapp],
+        ["Caminhada da Ressurreição", `${RADIO}/caminhada`],
+        ["Loja", "https://loja.conexaocatolica.com"],
+        ["Instalar o app", "/app#instalar"],
+      ].map(([n, h], i) => lnk(n, h, i, "r3-")),
+    },
+  ],
+};
+
+export const SITE_PADRAO: Site = { secoes: SECOES_PADRAO, menu: MENU_PADRAO, rodape: RODAPE_PADRAO };
 
 const txt = (v: unknown, max = 2000) => (typeof v === "string" ? v.slice(0, max) : undefined);
 const botao = (v: unknown): Botao | undefined => {
@@ -292,13 +343,26 @@ export function limparSite(bruto: unknown): Site {
     ...(nivel === 0 && Array.isArray(m?.filhos) && m.filhos.length ? { filhos: m.filhos.slice(0, 20).map((f) => item(f, 1)).filter((f) => f.label) } : {}),
   });
   const menu = (Array.isArray(d.menu) ? d.menu : []).slice(0, 12).map((m) => item(m, 0)).filter((m) => m.label);
-  return { secoes, menu };
+  const r = d.rodape as Partial<Rodape> | undefined;
+  const rodape: Rodape = {
+    texto: txt(r?.texto, 600) ?? "",
+    colunas: (Array.isArray(r?.colunas) ? r.colunas : []).slice(0, 6).map((c) => ({
+      id: txt(c?.id, 40) || novoId(),
+      titulo: txt(c?.titulo, 60) ?? "",
+      links: (Array.isArray(c?.links) ? c.links : [])
+        .slice(0, 20)
+        .map((l) => ({ id: txt(l?.id, 40) || novoId(), nome: txt(l?.nome, 80) ?? "", href: txt(l?.href, 500) ?? "" }))
+        .filter((l) => l.nome && l.href),
+    })),
+  };
+  return { secoes, menu, rodape };
 }
 
 /** Junta o que foi salvo com o padrão: seções novas do portal (que ainda não estavam salvas) entram no fim, ocultas. */
 export function comPadrao(salvo: Site | null): Site {
-  if (!salvo || !salvo.secoes.length) return { ...SITE_PADRAO, menu: salvo?.menu?.length ? salvo.menu : MENU_PADRAO, atualizado: salvo?.atualizado };
+  const rodape = salvo?.rodape && (salvo.rodape.texto || salvo.rodape.colunas.length) ? salvo.rodape : RODAPE_PADRAO;
+  if (!salvo || !salvo.secoes.length) return { ...SITE_PADRAO, menu: salvo?.menu?.length ? salvo.menu : MENU_PADRAO, rodape, atualizado: salvo?.atualizado };
   const tipos = new Set(salvo.secoes.map((s) => s.tipo));
   const faltam = SECOES_PADRAO.filter((s) => !TIPOS[s.tipo].criavel && !tipos.has(s.tipo)).map((s) => ({ ...s, visivel: false }));
-  return { secoes: [...salvo.secoes, ...faltam], menu: salvo.menu.length ? salvo.menu : MENU_PADRAO, atualizado: salvo.atualizado };
+  return { secoes: [...salvo.secoes, ...faltam], menu: salvo.menu.length ? salvo.menu : MENU_PADRAO, rodape, atualizado: salvo.atualizado };
 }

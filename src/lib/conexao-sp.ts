@@ -30,6 +30,22 @@ export const EVENTOS_SMP: EventoSP[] = [
     local: "Catedral de São Miguel Arcanjo",
     u: "https://www.instagram.com/p/Df2D45JMmK_/",
   },
+  {
+    d: "2026-12-13",
+    hora: "9h às 18h",
+    titulo: "1ª Festa do Vinho de Santo Agostinho (Santa Missa às 9h)",
+    local: "Praça Ronil Spilla, Conjunto José Bonifácio",
+    u: "https://www.instagram.com/reel/DgfWuqshnOf/",
+    fonte: "Rádio Conexão Católica",
+  },
+  {
+    d: "2026-12-06",
+    hora: "12h",
+    titulo: "5ª Marcha com Maria",
+    local: "Concentração na Paróquia Bom Jesus do Cangaíba, saída às 14h e Santa Missa às 16h na Basílica de Nossa Senhora da Penha",
+    u: "https://www.instagram.com/reel/DgfRQX_gkvm/",
+    fonte: "Rádio Conexão Católica",
+  },
 ];
 
 /** Próximos eventos anunciados no Instagram do Padre PH (@padreph_oficial), lidos em 25/11/2026. */
@@ -41,14 +57,6 @@ export const EVENTOS_PADRE_PH: EventoSP[] = [
     local: "R. Olho d'Água do Borges, 448, Vila Sílvia",
     u: "https://www.instagram.com/reel/DgIO5MyRZLI/",
     fonte: "Padre PH",
-  },
-  {
-    d: "2026-12-06",
-    hora: "12h",
-    titulo: "5ª Marcha com Maria",
-    local: "Concentração na Paróquia Bom Jesus do Cangaíba e saída às 14h para a Basílica de Nossa Senhora da Penha",
-    u: "https://www.instagram.com/p/DfBPz8QN8ef/",
-    fonte: "Padre PH · Paróquia Santa Rita de Cássia",
   },
 ];
 
@@ -62,6 +70,30 @@ export const codigoDoPost = (u: string) => u.match(/\/(?:p|reel)\/([^/]+)/)?.[1]
 
 /** Último post do Instagram da rádio (@radioconexaocatolicaoficial), usado quando a API ainda não tem chave. */
 export const NOTICIAS_INSTAGRAM_RADIO: NoticiaInstagram[] = [
+  {
+    id: "ig-DgkQQzogZfz",
+    date: "2026-12-05T12:16:49.000Z",
+    title: "13 anos de uma missão que nasceu da fé",
+    summary:
+      "Hoje, 5 de dezembro de 2026, a Rádio Conexão Católica celebra 13 anos de história, evangelização e compromisso com a Palavra de Deus. Uma caminhada que começou como um sonho em 2000, ganhou vida na internet em 2013 e hoje alcança novos horizontes. Em 2026 a rádio também é o Portal Conexão Católica, com novo aplicativo, Bíblia Digital e Terço Digital, levando a missão de São Paulo para o Litoral Paulista, o Brasil e o mundo. Gratidão a ouvintes, comunicadores, sacerdotes, colaboradores e parceiros, e um agradecimento especial a Roberto Pires, Margarete Pires e família, à Canção Nova de São Paulo e à TV Canção Nova, parceiras há 8 anos.",
+    u: "https://www.instagram.com/reel/DgkQQzogZfz/",
+  },
+  {
+    id: "ig-DgfWuqshnOf",
+    date: "2026-12-03T14:36:20.000Z",
+    title: "1ª Festa do Vinho de Santo Agostinho celebra fé, tradição e solidariedade",
+    summary:
+      "A Paróquia Santo Agostinho, no Conjunto José Bonifácio, faz no dia 13 de dezembro a 1ª Festa do Vinho de Santo Agostinho: vinhos artesanais da própria comunidade, fogassa, comidas típicas, música e atrações. Começa às 9h com a Santa Missa e segue até as 18h, na Praça Ronil Spilla. A renda vai para a paróquia e para a Associação Filhos de Santo Agostinho e Santa Milena. A Rádio Conexão Católica, apoiadora da festa, acompanhou os preparativos.",
+    u: "https://www.instagram.com/reel/DgfWuqshnOf/",
+  },
+  {
+    id: "ig-DgfRQX_gkvm",
+    date: "2026-12-03T13:46:57.000Z",
+    title: "5ª Marcha com Maria: com Maria, somos escolhidos para transformar",
+    summary:
+      "No dia 6 de dezembro, a partir das 12h, a 5ª Marcha com Maria reúne famílias e comunidades: concentração às 12h na Paróquia Bom Jesus do Cangaíba, saída da marcha às 14h (Rua Jacira Artacho, 47) e Santa Missa às 16h na Basílica de Nossa Senhora da Penha (Rua Santo Afonso, 199).",
+    u: "https://www.instagram.com/reel/DgfRQX_gkvm/",
+  },
   {
     id: "ig-Df0UbOoRBOq",
     date: "2026-11-16T21:29:35.000Z",

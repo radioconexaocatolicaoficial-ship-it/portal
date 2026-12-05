@@ -7,8 +7,10 @@ import {
   type Campo,
   type Card,
   type Evento,
+  type ColunaRodape,
   type ItemMenu,
   novoId,
+  type Rodape,
   type Secao,
   SECOES_PADRAO,
   type Site,
@@ -19,7 +21,7 @@ import {
 const LOGIN = "/api/baixada/admin/login";
 const API = "/api/painel/site";
 
-type Aba = "painel" | "pagina" | "menu" | "midia";
+type Aba = "painel" | "pagina" | "menu" | "rodape" | "midia";
 type Midia = { url: string; nome: string; tipo: "imagem" | "video"; tamanho: number };
 type Aviso = { tipo: "ok" | "erro"; texto: string } | null;
 
@@ -74,6 +76,7 @@ const IC = {
   painel: "M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 9h8V3h-8z",
   pagina: "M6 3h9l4 4v14H6zM14 3v5h5",
   menu: "M4 6h16M4 12h16M4 18h10",
+  rodape: "M4 4h16v16H4zM4 15h16M8 18h3M14 18h2",
   midia: "M4 5h16v14H4zM8 14l3-3 3 3 2-2 4 4M9 9h.01",
   relogio: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
   diocese: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z",
@@ -114,8 +117,9 @@ export function PainelSite() {
   const [versao, setVersao] = useState(0);
   const [biblioteca, setBiblioteca] = useState<{ tipo: "imagem" | "video"; escolher: (url: string) => void } | null>(null);
   const iframe = useRef<HTMLIFrameElement>(null);
+  const rolagem = useRef<number | null>(null);
 
-  const comparavel = (s: Site | null) => (s ? JSON.stringify({ secoes: s.secoes, menu: s.menu }) : "");
+  const comparavel = (s: Site | null) => (s ? JSON.stringify({ secoes: s.secoes, menu: s.menu, rodape: s.rodape }) : "");
   const mudou = !!site && comparavel(site) !== publicado;
 
   const carregar = useCallback(async () => {
@@ -136,6 +140,25 @@ export function PainelSite() {
       })
       .catch(() => setEstado("login"));
   }, [carregar]);
+
+  // Rascunho: a cada alteração (com uma pausa), guarda no servidor e recarrega a prévia no mesmo ponto da página
+  useEffect(() => {
+    if (!site) return;
+    const t = setTimeout(() => {
+      void fetch(`${API}?rascunho=1`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secoes: site.secoes, menu: site.menu, rodape: site.rodape }) })
+        .then((r) => {
+          if (!r.ok) return;
+          try {
+            rolagem.current = iframe.current?.contentWindow?.scrollY ?? null;
+          } catch {
+            rolagem.current = null;
+          }
+          setVersao((v) => v + 1);
+        })
+        .catch(() => {});
+    }, 900);
+    return () => clearTimeout(t);
+  }, [site]);
 
   useEffect(() => {
     if (!mudou) return;
@@ -165,7 +188,7 @@ export function PainelSite() {
     setPublicando(true);
     setAviso(null);
     try {
-      const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secoes: site.secoes, menu: site.menu }) });
+      const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secoes: site.secoes, menu: site.menu, rodape: site.rodape }) });
       const d = await r.json().catch(() => ({}));
       if (r.status === 401) {
         setEstado("login");
@@ -174,7 +197,6 @@ export function PainelSite() {
       if (!r.ok) throw new Error(d.erro ?? "Não foi possível publicar.");
       setSite(d.site);
       setPublicado(comparavel(d.site));
-      setVersao((v) => v + 1);
       setAviso({ tipo: "ok", texto: "Publicado! O portal já mostra as alterações." });
     } catch (e) {
       setAviso({ tipo: "erro", texto: e instanceof Error ? e.message : "Não foi possível publicar." });
@@ -204,7 +226,7 @@ export function PainelSite() {
       if (!s) return;
       try {
         const doc = iframe.current?.contentDocument;
-        doc?.getElementById(ancoraDe(s))?.scrollIntoView({ behavior: "smooth", block: "start" });
+        doc?.getElementById(ancoraDe(s))?.scrollIntoView({ block: "start" });
       } catch {
         /* prévia ainda carregando */
       }
@@ -213,6 +235,7 @@ export function PainelSite() {
   );
 
   const selecionar = (s: Secao) => {
+    rolagem.current = null;
     setSel(s.id);
     setAdicionando(false);
     irPara(s);
@@ -286,6 +309,7 @@ export function PainelSite() {
     { id: "painel", nome: "Painel", d: IC.painel },
     { id: "pagina", nome: "Página inicial", d: IC.pagina },
     { id: "menu", nome: "Menu do topo", d: IC.menu },
+    { id: "rodape", nome: "Rodapé", d: IC.rodape },
     { id: "midia", nome: "Mídia", d: IC.midia },
   ];
 
@@ -340,6 +364,19 @@ export function PainelSite() {
             menu={site.menu}
             mudar={(menu) => {
               setSite({ ...site, menu });
+              setAviso(null);
+            }}
+            mudou={mudou}
+            publicando={publicando}
+            publicar={publicar}
+          />
+        )}
+
+        {aba === "rodape" && (
+          <TelaRodape
+            rodape={site.rodape}
+            mudar={(rodape) => {
+              setSite({ ...site, rodape });
               setAviso(null);
             }}
             mudou={mudou}
@@ -429,7 +466,7 @@ export function PainelSite() {
                     </button>
                   ))}
                 </div>
-                <span className="wp-previa-nota">{mudou ? "A prévia mostra o que está publicado. Publique para ver as alterações." : "Prévia do portal publicado"}</span>
+                <span className="wp-previa-nota">{mudou ? "Prévia com as suas alterações (ainda não publicadas)" : "Prévia do portal"}</span>
                 <button type="button" className="wp-btn-icone" title="Recarregar a prévia" onClick={() => setVersao((v) => v + 1)}>
                   <Icone d={IC.recarregar} />
                   <span className="sr-only">Recarregar a prévia</span>
@@ -439,10 +476,19 @@ export function PainelSite() {
                 <iframe
                   key={versao}
                   ref={iframe}
-                  src={`/?previa=${versao}`}
+                  src={`/admin/previa?v=${versao}`}
                   title="Prévia da página inicial"
                   className={`wp-previa-${aparelho}`}
-                  onLoad={() => setTimeout(() => irPara(atual), 600)}
+                  onLoad={() => {
+                    // A página chega aos poucos: volta ao ponto (ou à seção aberta) algumas vezes enquanto cresce
+                    const y = rolagem.current;
+                    for (const ms of [200, 700, 1500, 2600]) {
+                      setTimeout(() => {
+                        if (y) iframe.current?.contentWindow?.scrollTo(0, y);
+                        else irPara(atual);
+                      }, ms);
+                    }
+                  }}
                 />
               </div>
             </section>
@@ -490,6 +536,11 @@ function TelaPainel({ site, mudou, ir }: { site: Site; mudou: boolean; ir: (a: A
                 </button>
               </li>
               <li>
+                <button type="button" onClick={() => ir("rodape")}>
+                  Mudar o rodapé
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => ir("midia")}>
                   Enviar fotos e vídeos
                 </button>
@@ -520,7 +571,7 @@ function TelaPainel({ site, mudou, ir }: { site: Site; mudou: boolean; ir: (a: A
             <li>Em Página inicial, toque numa seção para editar os textos, imagens e botões dela.</li>
             <li>Arraste as seções (ou use as setas) para mudar a ordem; o olho esconde ou mostra.</li>
             <li>Em + Adicionar seção, crie banners, textos, grades de cards e vídeos.</li>
-            <li>Toque em Publicar: o portal muda na hora.</li>
+            <li>A prévia ao lado já mostra as alterações. Toque em Publicar para o portal mudar.</li>
           </ol>
         </div>
       </div>
@@ -1105,6 +1156,94 @@ function TelaMenu({ menu, mudar, mudou, publicando, publicar }: { menu: ItemMenu
       </ol>
       <button type="button" className="wp-btn" onClick={() => mudar([...menu, { id: novoId(), label: "Novo item", href: "/" }])} disabled={menu.length >= 12}>
         + Adicionar item ao menu
+      </button>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function TelaRodape({ rodape, mudar, mudou, publicando, publicar }: { rodape: Rodape; mudar: (r: Rodape) => void; mudou: boolean; publicando: boolean; publicar: () => void }) {
+  const mudaColuna = (id: string, patch: Partial<ColunaRodape>) => mudar({ ...rodape, colunas: rodape.colunas.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
+  return (
+    <div className="wp-tela">
+      <div className="wp-titulo-linha">
+        <h1 className="wp-titulo">Rodapé</h1>
+        <button type="button" className="wp-btn wp-btn-pri" onClick={publicar} disabled={!mudou || publicando}>
+          {publicando ? "Publicando…" : mudou ? "Publicar" : "Publicado"}
+        </button>
+      </div>
+      <p className="wp-ajuda">O rodapé aparece no fim de todas as páginas: o texto ao lado do logo e as colunas de links. O link /app#instalar instala o app.</p>
+      <div className="wp-caixa wp-rodape-texto">
+        <label className="wp-rotulo" htmlFor="rodape-texto">
+          Texto ao lado do logo
+        </label>
+        <textarea id="rodape-texto" className="wp-input" rows={3} value={rodape.texto} onChange={(e) => mudar({ ...rodape, texto: e.target.value })} />
+      </div>
+      <ol className="wp-menu-lista">
+        {rodape.colunas.map((c, i) => (
+          <li key={c.id} className="wp-caixa wp-menu-item">
+            <div className="wp-menu-linha">
+              <label>
+                <span>Título da coluna</span>
+                <input className="wp-input" value={c.titulo} onChange={(e) => mudaColuna(c.id, { titulo: e.target.value })} />
+              </label>
+              <span className="wp-nav-acoes">
+                <button type="button" onClick={() => mudar({ ...rodape, colunas: mover(rodape.colunas, i, i - 1) })} disabled={i === 0} title="Mover para a esquerda">
+                  <Icone d={IC.cima} />
+                  <span className="sr-only">Mover para a esquerda</span>
+                </button>
+                <button type="button" onClick={() => mudar({ ...rodape, colunas: mover(rodape.colunas, i, i + 1) })} disabled={i === rodape.colunas.length - 1} title="Mover para a direita">
+                  <Icone d={IC.baixo} />
+                  <span className="sr-only">Mover para a direita</span>
+                </button>
+                <button
+                  type="button"
+                  className="wp-perigo"
+                  onClick={() => confirm(`Remover a coluna "${c.titulo}"?`) && mudar({ ...rodape, colunas: rodape.colunas.filter((x) => x.id !== c.id) })}
+                  title="Remover coluna"
+                >
+                  <Icone d={IC.lixo} />
+                  <span className="sr-only">Remover coluna</span>
+                </button>
+              </span>
+            </div>
+            <ul className="wp-submenu">
+              {c.links.map((l, j) => (
+                <li key={l.id} className="wp-menu-linha">
+                  <label>
+                    <span>Nome</span>
+                    <input className="wp-input" value={l.nome} onChange={(e) => mudaColuna(c.id, { links: c.links.map((x) => (x.id === l.id ? { ...x, nome: e.target.value } : x)) })} />
+                  </label>
+                  <label>
+                    <span>Link</span>
+                    <input className="wp-input" inputMode="url" value={l.href} onChange={(e) => mudaColuna(c.id, { links: c.links.map((x) => (x.id === l.id ? { ...x, href: e.target.value } : x)) })} />
+                  </label>
+                  <span className="wp-nav-acoes">
+                    <button type="button" onClick={() => mudaColuna(c.id, { links: mover(c.links, j, j - 1) })} disabled={j === 0} title="Subir">
+                      <Icone d={IC.cima} />
+                      <span className="sr-only">Subir</span>
+                    </button>
+                    <button type="button" onClick={() => mudaColuna(c.id, { links: mover(c.links, j, j + 1) })} disabled={j === c.links.length - 1} title="Descer">
+                      <Icone d={IC.baixo} />
+                      <span className="sr-only">Descer</span>
+                    </button>
+                    <button type="button" className="wp-perigo" onClick={() => mudaColuna(c.id, { links: c.links.filter((x) => x.id !== l.id) })} title="Remover link">
+                      <Icone d={IC.lixo} />
+                      <span className="sr-only">Remover link</span>
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="wp-btn-texto" onClick={() => mudaColuna(c.id, { links: [...c.links, { id: novoId(), nome: "Novo link", href: "/" }] })}>
+              + Adicionar link
+            </button>
+          </li>
+        ))}
+      </ol>
+      <button type="button" className="wp-btn" onClick={() => mudar({ ...rodape, colunas: [...rodape.colunas, { id: novoId(), titulo: "Nova coluna", links: [] }] })} disabled={rodape.colunas.length >= 6}>
+        + Adicionar coluna
       </button>
     </div>
   );
