@@ -10407,3 +10407,22 @@ a.mi-novena:hover {
 @media (prefers-reduced-motion:reduce){.cd-slide{transition:none}}
 .conexao-lateral{cursor:pointer}
 .conexao-lateral img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:var(--radius,18px);background:#1b0b33;box-shadow:var(--shadow,0 10px 30px rgba(0,0,0,.2))}
+
+/* ===== Cards de notícia (05/12/2026, 2ª versão): o card tem o tamanho da imagem original, inteira e sem quadro,
+   e o título fica à vista embaixo dela. O resumo, a fonte e a data continuam na janela que abre ao tocar. ===== */
+:is(.n-card,.cartao-natural).cartao-modal:has(img) .n-cover{aspect-ratio:auto!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important}
+:is(.n-card,.cartao-natural).cartao-modal:has(img) .img-card{position:static!important;inset:auto!important;aspect-ratio:auto!important;height:auto!important;background:none!important}
+:is(.n-card,.cartao-natural).cartao-modal:has(img) .img-card>.img-card-fundo{display:none!important}
+:is(.n-card,.cartao-natural).cartao-modal:has(img) .img-card>.img-card-foto{position:static!important;inset:auto!important;width:100%!important;height:auto!important;object-fit:fill!important}
+:is(.n-card,.cartao-natural).cartao-modal:has(img) .cm-texto{position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip:auto!important;white-space:normal!important;border:0!important}
+.n-card.cartao-modal:has(img) .cm-texto{padding:12px 14px 14px!important}
+.cartao-natural.cartao-modal:has(img) .cm-texto{padding:10px 0 0!important}
+:is(.n-card,.cartao-natural).cartao-modal:has(img) .cm-texto>:not(h2,h3){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+:is(.n-card,.cartao-natural).cartao-modal:has(img) .cm-texto :is(h2,h3){margin:0!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* cada card com a sua altura: a linha não estica os mais baixos */
+.news4:has(.n-card.cartao-modal){align-items:start}
+.news4>li:has(>.n-card.cartao-modal){align-self:start}
+.n-card.cartao-modal:has(img){height:auto!important;justify-content:flex-start!important}
+/* carrossel dentro do card: as imagens ficam sobrepostas e o card toma a altura da maior */
+.n-card .cd-carrossel{position:relative;display:grid}
+.n-card .cd-slide{position:relative;inset:auto;grid-area:1/1;align-self:center}

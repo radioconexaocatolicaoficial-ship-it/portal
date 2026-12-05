@@ -49,7 +49,7 @@ export function LeadCard({ article }: { article: Article }) {
 /** Card de destaque com imagem em cima. */
 export function TopCard({ article, size = "md", rotulo }: { article: Article; size?: "md" | "lg"; rotulo?: { nome: string; cor: string } }) {
   return (
-    <Link href={articleHref(article)} className="card-link cartao-modal group block">
+    <Link href={articleHref(article)} className="card-link cartao-modal cartao-natural group block">
       <Img src={article.image} alt={fotoAlt(article)} className="aspect-[16/9] w-full rounded-lg" />
       <div className="cm-texto pt-3">
         <Kicker article={article} rotulo={rotulo} />
