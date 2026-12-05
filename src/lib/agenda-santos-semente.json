@@ -1,0 +1,202 @@
+{
+ "em": "2026-12-05T13:57:31.650Z",
+ "meses": {
+  "2026-10": [
+   {
+    "d": "2026-10-01",
+    "hora": "o dia todo",
+    "titulo": "Missa de abertura do mês missionário - Responsável: Comissão para a ação missionária",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-10-01",
+    "hora": "9h",
+    "titulo": "Conselho de Presbíteros",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-10-12",
+    "hora": "o dia todo",
+    "titulo": "Festa de N. S. Aparecida, padroeira de Mongaguá",
+    "local": "Mongaguá",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-10-15",
+    "hora": "9h",
+    "titulo": "Reunião do Clero",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-10-16",
+    "hora": "o dia todo",
+    "titulo": "Retiro dos Diáconos",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-10-17",
+    "hora": "9h",
+    "titulo": "CPD (Conselho de Pastoral Diocesano)",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-10-22",
+    "hora": "o dia todo",
+    "titulo": "Jornada Missionária Diocesana e DNJ | Responsáveis: Comissão para a ação missionária e CODIJUV;",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-10-27",
+    "hora": "15h",
+    "titulo": "CDP (Coordenação Diocesana de Pastoral)",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   }
+  ],
+  "2026-11": [
+   {
+    "d": "2026-11-05",
+    "hora": "9h",
+    "titulo": "Conselho de Presbíteros",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-11-07",
+    "hora": "8h",
+    "titulo": "Assembleia Diocesana",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-11-14",
+    "hora": "8h",
+    "titulo": "Encontro Diocesano da PASCOM",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-11-14",
+    "hora": "9h",
+    "titulo": "CPD (Conselho de Pastoral Diocesano)",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-11-14",
+    "hora": "10h",
+    "titulo": "Missa dos Amigos e Benfeitores do Seminário",
+    "local": "Seminário São José",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-11-15",
+    "hora": "o dia todo",
+    "titulo": "Dia Mundial dos Pobres - Programação nas Paróquias e Regiões Pastorais",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-11-15",
+    "hora": "o dia todo",
+    "titulo": "Semana da Caridade Sociotransformadora - Responsáveis: Vicariato para a dimensão social e CODIAS",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-11-17",
+    "hora": "15h",
+    "titulo": "Coordenação Diocesana de Pastoral",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-11-21",
+    "hora": "14h30",
+    "titulo": "Retiro de Advento para Jovens",
+    "local": "Seminário São José",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-11-22",
+    "hora": "o dia todo",
+    "titulo": "Festa de Cristo Rei",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   }
+  ],
+  "2026-12": [
+   {
+    "d": "2026-12-03",
+    "hora": "9h",
+    "titulo": "Conselho de Presbíteros",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-12-05",
+    "hora": "9h",
+    "titulo": "Confraternização do CPD",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-12-05",
+    "hora": "10h",
+    "titulo": "Missa dos Amigos e Benfeitores do Seminário",
+    "local": "Seminário São José",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-12-07",
+    "hora": "o dia todo",
+    "titulo": "Aniversário de Mongaguá",
+    "local": "Mongaguá",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-12-08",
+    "hora": "o dia todo",
+    "titulo": "Padroeira Municipal de Itanhaém",
+    "local": "Itanhaém",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-12-09",
+    "hora": "o dia todo",
+    "titulo": "Confraternização do Clero",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-12-16",
+    "hora": "15h",
+    "titulo": "Coordenação Diocesana Pastoral",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-12-24",
+    "hora": "o dia todo",
+    "titulo": "Véspera de Natal",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   },
+   {
+    "d": "2026-12-25",
+    "hora": "o dia todo",
+    "titulo": "Natal",
+    "local": "Santos",
+    "u": "https://diocesedesantos.org.br/eventos"
+   }
+  ],
+  "2027-01": [],
+  "2027-02": []
+ }
+}

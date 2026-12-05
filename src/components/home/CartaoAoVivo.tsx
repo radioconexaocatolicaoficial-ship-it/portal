@@ -69,14 +69,6 @@ function VideoAniversario() {
   };
   return (
     <article className="onair onair-aniversario" aria-label="Vídeo: 13 anos da Rádio Conexão Católica">
-      <div className="onair-top">
-        <span className="badge-live">
-          <b />
-          13 anos
-        </span>
-      </div>
-      <h2>Uma história de fé no ar</h2>
-      <p>Assista ao vídeo dos 13 anos da Rádio Conexão Católica.</p>
       <div className={`onair-aniversario-tela${tocando ? " tocando" : ""}`}>
         <video
           ref={ref}

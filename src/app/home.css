@@ -47,12 +47,8 @@
   .onair-next{display:flex;justify-content:center;gap:8px;font-size:.88rem;color:rgba(255,255,255,.7)}
   .onair-next b{color:#fff}
   /* Vídeo dos 13 anos no lugar do play: mesmo quadro de vidro, capa inteira (16:9) e o play dourado com o anel de luz */
-  .onair-aniversario{text-align:left}
-  .onair-aniversario .badge-live{background:var(--gold-500);color:var(--navy-900)}
-  .onair-aniversario .badge-live b{background:var(--navy-900)}
-  .onair-aniversario h2{font-size:1.45rem;margin:14px 0 4px;line-height:1.2}
-  .onair-aniversario p{margin:0}
-  .onair-aniversario-tela{position:relative;margin-top:16px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 44px -14px rgba(245,164,0,.55)}
+  .onair-aniversario{padding:16px}
+  .onair-aniversario-tela{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 44px -14px rgba(245,164,0,.55)}
   .onair-aniversario-video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
   .onair-aniversario-tela .big-play{position:absolute;z-index:2;left:50%;top:50%;margin:0;transform:translate(-50%,-50%);width:78px;height:78px;border:0;cursor:pointer}
   .onair-aniversario-tela .big-play:hover{transform:translate(-50%,-50%) scale(1.06)}
@@ -1980,10 +1976,8 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
   .nd-home .hero-ctas{margin-top:16px;gap:8px}
   .nd-home .hero-ctas .btn{min-height:46px;font-size:.92rem}
   .nd-home .onair{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-areas:"play top" "play nome" "play desc" "barra barra" "prox prox";column-gap:14px;row-gap:2px;align-items:center;padding:14px 16px;border-radius:22px;text-align:left}
-  .nd-home .onair-aniversario{display:block;padding:14px 16px 16px}
-  .nd-home .onair-aniversario h2{font-size:1.1rem;margin:8px 0 2px}
-  .nd-home .onair-aniversario p{display:block;-webkit-line-clamp:unset;overflow:visible}
-  .nd-home .onair-aniversario-tela{margin-top:12px;border-radius:14px}
+  .nd-home .onair-aniversario{display:block;padding:10px}
+  .nd-home .onair-aniversario-tela{border-radius:14px}
   .nd-home .onair-aniversario-tela .big-play{width:60px;height:60px}
   .nd-home .onair-aniversario-tela .big-play svg{width:24px;height:24px}
   .nd-home .onair-top{grid-area:top;justify-content:flex-start;gap:8px}

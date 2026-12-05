@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import type { EventoSP, NoticiaInstagram } from "@/lib/conexao-sp";
+import { agendaReservada, guardarAgenda } from "./agenda-santos-reserva";
 
 const SITE = "https://diocesedesantos.org.br";
 
@@ -176,12 +177,22 @@ function horaCurta(texto: string) {
 
 /** Eventos de um mês da agenda do site da diocese (/eventos?mes=AAAA-MM). */
 async function agendaDoMes(ano: number, mes: number): Promise<EventoSP[]> {
+  const chave = `${ano}-${String(mes).padStart(2, "0")}`;
+  const lidos = await lerAgendaDoMes(chave);
+  // Site fora do ar ou barrando o servidor: a última leitura boa desse mês (ou a semente do código)
+  if (lidos === null) return agendaReservada(chave);
+  guardarAgenda(chave, lidos);
+  return lidos;
+}
+
+/** Lê a agenda de um mês no site da diocese; null quando o site não entregou a página. */
+async function lerAgendaDoMes(chave: string): Promise<EventoSP[] | null> {
   try {
-    const r = await fetch(`${SITE}/eventos?mes=${ano}-${String(mes).padStart(2, "0")}`, { signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
-    if (!r.ok) return [];
+    const r = await fetch(`${SITE}/eventos?mes=${chave}`, { signal: AbortSignal.timeout(8000), headers: { Accept: "text/html" } });
+    if (!r.ok) return null;
     const html = await r.text();
     const inicio = html.indexOf("Eventos de");
-    if (inicio < 0) return [];
+    if (inicio < 0) return null;
     const fim = html.indexOf("</ul>", inicio);
     const trecho = html.slice(inicio, fim > inicio ? fim : inicio + 20000);
     const itens: EventoSP[] = [];
@@ -201,7 +212,7 @@ async function agendaDoMes(ano: number, mes: number): Promise<EventoSP[]> {
     }
     return itens;
   } catch {
-    return [];
+    return null;
   }
 }
 
