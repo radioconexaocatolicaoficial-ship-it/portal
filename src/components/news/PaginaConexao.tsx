@@ -8,6 +8,8 @@ import { PaginaHero } from "@/components/PaginaHero";
 import { HojeFaixa } from "@/components/home/HojeFaixa";
 import { InfoBar } from "@/components/InfoBar";
 import { SuaDiocese } from "@/components/news/SuaDiocese";
+import { DestaqueAoVivo } from "@/components/news/DestaqueAoVivo";
+import { liveDoPainel } from "@/lib/aovivo-canais";
 import { getLiturgia, liturgicalColor } from "@/lib/liturgia";
 import { cacheLife } from "next/cache";
 import { datasDoEvento, diaSP } from "@/lib/data-evento";
@@ -49,6 +51,8 @@ export type SecaoConexao = {
   candidatas?: number;
   /** Uma matéria grande e 6 cards ao lado, como os destaques. */
   destaque?: boolean;
+  /** Diocese de Santos: destaque maior, 3 cards em pé (4:5, só o título) em cima e 3 cards 16:9 com título e 2 linhas embaixo. */
+  santos?: boolean;
 };
 
 /** Matérias que não estão na lista geral do portal (ex.: lidas direto do site da diocese): abrem no site de origem. */
@@ -110,10 +114,11 @@ const cartao = (a: Article): CartaoSP => {
   };
 };
 
-function Card({ n, destaque }: { n: CartaoSP; destaque?: boolean }) {
+/** Card de notícia. `modal`: só a imagem (4:5) e o título, o resto abre na janela; sem ele, título e descrição à vista (como na página inicial). */
+function Card({ n, destaque, modal = true }: { n: CartaoSP; destaque?: boolean; modal?: boolean }) {
   return (
     <Link
-      className={`n-card cartao-modal${destaque ? " destaque" : ""}`}
+      className={`n-card${modal ? " cartao-modal" : ""}${destaque ? " destaque" : ""}`}
       href={n.href}
       {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}
     >
@@ -126,7 +131,7 @@ function Card({ n, destaque }: { n: CartaoSP; destaque?: boolean }) {
           </svg>
         )}
       </div>
-      <div className="n-body cm-texto">
+      <div className={`n-body${modal ? " cm-texto" : ""}`}>
         <h3>{n.title}</h3>
         {n.summary && <p>{n.summary}</p>}
         <time>
@@ -159,6 +164,7 @@ export async function PaginaConexao({
   extras = [],
   ajustar,
   destaques = true,
+  aoVivo = false,
 }: {
   selo: string;
   intro: string;
@@ -173,8 +179,10 @@ export async function PaginaConexao({
   ajustar?: (id: string, lista: Article[]) => Article[];
   /** Bloco "Destaques de hoje" antes das seções. */
   destaques?: boolean;
+  /** Missa ao vivo da diocese no lugar do destaque de cada seção, enquanto houver transmissão. */
+  aoVivo?: boolean;
 }) {
-  const [news, hoje, lit] = await Promise.all([getAllNews(), hojeEmSP(), getLiturgia().catch(() => null)]);
+  const [news, hoje, lit, livePainel] = await Promise.all([getAllNews(), hojeEmSP(), getLiturgia().catch(() => null), aoVivo ? liveDoPainel() : null]);
   const cor = liturgicalColor(lit?.cor);
   const FONTES = SECOES.flatMap((s) => s.fontes);
 
@@ -255,7 +263,7 @@ export async function PaginaConexao({
         <InfoBar pedirLocalizacao liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
       </div>
 
-      <SuaDiocese />
+      <SuaDiocese aoVivo={livePainel} />
 
       {manchete && (
         <section
@@ -307,17 +315,43 @@ export async function PaginaConexao({
                       </a>
                     )}
                   </div>
-                  <div className="news-mundo">
+                  {/* Como na página inicial: destaque à esquerda (ou a missa ao vivo da diocese, enquanto houver) e cards com título e 2 linhas à direita */}
+                  <div className={`news-mundo${s.santos ? " santos-layout" : ""}`}>
                     <div className="mundo-destaque">
-                      <Card n={s.cartoes[0]} destaque />
+                      {aoVivo ? (
+                        <DestaqueAoVivo secao={s.id}>
+                          <Card n={s.cartoes[0]} destaque modal={false} />
+                        </DestaqueAoVivo>
+                      ) : (
+                        <Card n={s.cartoes[0]} destaque modal={false} />
+                      )}
                     </div>
-                    <ul className="mundo-lado">
-                      {s.cartoes.slice(1).map((n) => (
-                        <li key={n.id}>
-                          <Card n={n} />
-                        </li>
-                      ))}
-                    </ul>
+                    {s.santos ? (
+                      <div className="santos-lado">
+                        <ul className="santos-topo">
+                          {s.cartoes.slice(1, 4).map((n) => (
+                            <li key={n.id}>
+                              <Card n={n} />
+                            </li>
+                          ))}
+                        </ul>
+                        <ul className="santos-baixo">
+                          {s.cartoes.slice(4, 7).map((n) => (
+                            <li key={n.id}>
+                              <Card n={n} modal={false} />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      <ul className="mundo-lado">
+                        {s.cartoes.slice(1).map((n) => (
+                          <li key={n.id}>
+                            <Card n={n} modal={false} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </>
               ) : s.carrossel ? (

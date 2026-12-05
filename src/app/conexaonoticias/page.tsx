@@ -35,6 +35,7 @@ const SECOES: SecaoConexao[] = [
     titulo: "Conexão Litoral",
     fontes: ["Diocese de Santos", "RCC na Diocese de Santos", "Agenda da Diocese de Santos"],
     destaque: true,
+    santos: true,
     candidatas: 24,
   },
   {
@@ -67,6 +68,7 @@ export default async function ConexaoNoticias() {
       intro="A sua diocese pela localização, e as notícias e eventos de São Paulo, da Rádio Conexão Católica, do litoral, do Brasil e do mundo."
       secoes={SECOES}
       destaques={false}
+      aoVivo
       lojaDepoisDe="conexao-litoral"
       ajustar={(_, lista) => misturar(lista, hoje)}
       extras={extras}

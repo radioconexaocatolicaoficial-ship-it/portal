@@ -2342,3 +2342,22 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
    destaque grande à esquerda, 6 cards à direita na mesma altura, só título e 2 linhas de descrição */
 .nd-home .sec-mundo .mundo-lado .n-body time{display:none}
 .nd-home .sec-mundo .mundo-lado .n-body p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Conexão Notícias › Diocese de Santos: destaque maior à esquerda; à direita, 3 cards em pé (4:5, título) e embaixo 3 cards 16:9 com título e 2 linhas */
+.nd-home .sec-mundo .news-mundo.santos-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1.45fr)}
+.nd-home .santos-lado{display:flex;flex-direction:column;gap:12px;min-width:0}
+.nd-home .santos-lado ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.nd-home .santos-lado li{display:flex;min-width:0}
+.nd-home .santos-lado .n-card{width:100%}
+.nd-home .santos-baixo .n-cover{aspect-ratio:16/9;flex:none}
+.nd-home .santos-baixo .n-body{padding:10px 12px 12px;gap:4px;flex:1}
+.nd-home .santos-baixo h3{font-size:.92rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nd-home .santos-baixo p{font-size:.78rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nd-home .santos-baixo .n-body time{display:none}
+.nd-home .sec-mundo .mundo-destaque .sd-aovivo{height:100%}
+@media (max-width:980px){
+  .nd-home .sec-mundo .news-mundo.santos-layout{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .nd-home .santos-lado ul{grid-template-columns:1fr}
+}

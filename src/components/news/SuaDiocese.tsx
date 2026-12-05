@@ -5,25 +5,11 @@ import type { CartaoLocal, SuaDioceseDados } from "@/lib/sua-diocese";
 import "./sua-diocese.css";
 import { ImagemCard } from "@/components/ImagemCard";
 import { ConteudoExterno } from "@/components/privacidade/ConteudoExterno";
-
-/** Transmissão ao vivo de uma diocese (link do YouTube, do Facebook ou do Instagram), cadastrada no painel. */
-export type AoVivo = { url: string; diocese?: string; titulo?: string; ate?: string };
-
-/** Agora em São Paulo no formato do campo do painel: AAAA-MM-DDTHH:MM. */
-const agoraSP = () => {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-      .formatToParts(new Date())
-      .map((x) => [x.type, x.value]),
-  );
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
-};
-/** Só a data (AAAA-MM-DD) vale até o fim daquele dia; com hora, até a hora marcada. */
-const aindaNoAr = (ate: string | undefined, agora: string) => !ate || (ate.length <= 10 ? agora.slice(0, 10) <= ate : agora < ate);
-const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/^arqui/, "");
+import { type AoVivo, agoraSP, aindaNoAr, semAcento } from "@/lib/aovivo";
+export type { AoVivo };
 
 /** Vídeo da transmissão: YouTube e Facebook tocam aqui; o Instagram não deixa pôr a live em outro site e vira um botão. */
-function TransmissaoAoVivo({ v }: { v: AoVivo }) {
+export function TransmissaoAoVivo({ v }: { v: AoVivo }) {
   const yt = v.url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)?.[1];
   const fb = /facebook\.com|fb\.watch/.test(v.url);
   const src = yt
