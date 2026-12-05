@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { noAr } from "@/lib/programacao";
 import { usePlayer } from "../player/PlayerProvider";
 import { useRelogio } from "./useRelogio";
@@ -16,21 +17,7 @@ export function CartaoAoVivo() {
   const agora = useRelogio(30_000);
   const mostrarVideo = !agora || agora.getTime() < FIM_VIDEO;
 
-  if (mostrarVideo) {
-    return (
-      <article className="onair onair-aniversario" aria-label="Vídeo: 13 anos da Rádio Conexão Católica">
-        <video
-          className="onair-aniversario-video"
-          src={VIDEO_ANIVERSARIO}
-          poster={POSTER_ANIVERSARIO}
-          controls
-          playsInline
-          preload="none"
-          aria-label="Vídeo de aniversário de 13 anos da Rádio Conexão Católica"
-        />
-      </article>
-    );
-  }
+  if (mostrarVideo) return <VideoAniversario />;
 
   const oa = agora ? noAr(agora) : null;
   const tocando = isPlaying(live);
@@ -64,6 +51,51 @@ export function CartaoAoVivo() {
       <div className="onair-next">
         <small>A seguir</small>
         <b>{oa?.prox ? `${oa.prox.hora} · ${oa.prox.nome}` : "—"}</b>
+      </div>
+    </article>
+  );
+}
+
+/** Vídeo dos 13 anos no quadro do play: a capa aparece inteira, com o play dourado e o anel de luz; ao tocar, o vídeo começa com os controles. */
+function VideoAniversario() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [tocando, setTocando] = useState(false);
+  const tocar = () => {
+    const v = ref.current;
+    if (!v) return;
+    setTocando(true);
+    void v.play().catch(() => setTocando(false));
+  };
+  return (
+    <article className="onair onair-aniversario" aria-label="Vídeo: 13 anos da Rádio Conexão Católica">
+      <div className="onair-top">
+        <span className="badge-live">
+          <b />
+          13 anos
+        </span>
+      </div>
+      <h2>Uma história de fé no ar</h2>
+      <p>Assista ao vídeo dos 13 anos da Rádio Conexão Católica.</p>
+      <div className={`onair-aniversario-tela${tocando ? " tocando" : ""}`}>
+        <video
+          ref={ref}
+          className="onair-aniversario-video"
+          src={VIDEO_ANIVERSARIO}
+          poster={POSTER_ANIVERSARIO}
+          controls={tocando}
+          playsInline
+          preload="none"
+          onPlay={() => setTocando(true)}
+          aria-label="Vídeo de aniversário de 13 anos da Rádio Conexão Católica"
+        />
+        {!tocando && (
+          <button type="button" className="big-play" onClick={tocar} aria-label="Assistir ao vídeo dos 13 anos">
+            <span className="pulse" aria-hidden="true" />
+            <svg className="i-play" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </button>
+        )}
       </div>
     </article>
   );

@@ -52,3 +52,6 @@ next-env.d.ts
 
 # relatório local do rastreador de SEO (scripts/seo-crawl.mjs)
 seo-crawl.json
+
+# Ã­ndice do Understand-Anything (local)
+/.ua/
