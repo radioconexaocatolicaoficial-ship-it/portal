@@ -2338,3 +2338,7 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
 /* Minha diocese: cards da direita só com título e 2 linhas de descrição (sem a linha de fonte e data) */
 .nd-home #minha-diocese .mundo-lado .n-body time{display:none}
 .nd-home #minha-diocese .mundo-lado .n-body p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Dioceses do litoral brasileiro, Conexão Brasil e Conexão Mundo no estilo da Minha diocese:
+   destaque grande à esquerda, 6 cards à direita na mesma altura, só título e 2 linhas de descrição */
+.nd-home .sec-mundo .mundo-lado .n-body time{display:none}
+.nd-home .sec-mundo .mundo-lado .n-body p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

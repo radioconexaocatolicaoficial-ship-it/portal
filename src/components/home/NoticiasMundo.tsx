@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import type { CartaoMundo } from "@/lib/conexao-mundo";
 import { ImagemCard } from "@/components/ImagemCard";
 
-/** Uma linha só de cards (pedido de 05/12/2026), sorteados a cada visita entre as notícias da seção. */
-const LADO = 5;
+const LADO = 6;
 const INTERVALO = 90_000;
 
 function sortear(lista: CartaoMundo[], n: number) {
@@ -23,19 +22,19 @@ function mesmaLista(a: CartaoMundo[], b: CartaoMundo[]) {
   return a.every((item, i) => item.id === b[i].id);
 }
 
-function Card({ n }: { n: CartaoMundo }) {
+function Card({ n, destaque, eager }: { n: CartaoMundo; destaque?: boolean; eager?: boolean }) {
   return (
-    <Link className="n-card cartao-modal" href={n.href} {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}>
+    <Link className={`n-card${destaque ? " destaque" : ""}`} href={n.href} {...(n.externo ? { target: "_blank", rel: "noopener" } : {})}>
       <div className={`n-cover ${n.f}${n.image ? " foto" : ""}`}>
         {n.image ? (
-          <ImagemCard src={n.image} />
+          <ImagemCard src={n.image} loading={eager ? "eager" : "lazy"} />
         ) : (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 2v6M9 5h6M5 22V12l7-4 7 4v10M10 22v-5h4v5" />
           </svg>
         )}
       </div>
-      <div className="n-body cm-texto">
+      <div className="n-body">
         <h3>{n.title}</h3>
         {n.summary && <p>{n.summary}</p>}
         {n.when && (
@@ -48,15 +47,15 @@ function Card({ n }: { n: CartaoMundo }) {
   );
 }
 
-/** Conexão Brasil e Conexão Mundo: uma linha de cards no formato 4:5, sorteados entre as notícias (a manchete entra no sorteio). */
+/** Conexão Brasil e Mundo, no estilo da Minha diocese: manchete grande à esquerda e 6 cards sorteados à direita (2 linhas de 3, mesma altura), com título e 2 linhas de descrição. */
 export function NoticiasMundo({ destaque, cartoes }: { destaque: CartaoMundo | null; cartoes: CartaoMundo[] }) {
-  const comManchete = (d: CartaoMundo | null, c: CartaoMundo[]) => (d ? [d, ...c.filter((n) => n.id !== d.id)] : c);
-  const [lado, setLado] = useState(() => comManchete(destaque, cartoes).slice(0, LADO));
+  const [principal, setPrincipal] = useState(destaque);
+  const [lado, setLado] = useState(() => cartoes.slice(0, LADO));
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => setLado(sortear(comManchete(destaque, cartoes), LADO)));
+    const id = requestAnimationFrame(() => setLado(sortear(cartoes, LADO)));
     return () => cancelAnimationFrame(id);
-  }, [cartoes, destaque]);
+  }, [cartoes]);
 
   useEffect(() => {
     let pool = cartoes;
@@ -68,11 +67,13 @@ export function NoticiasMundo({ destaque, cartoes }: { destaque: CartaoMundo | n
         if (!r.ok) return;
         const grade = (await r.json()) as { destaque?: CartaoMundo | null; cartoes?: CartaoMundo[] };
         const novos = grade.cartoes ?? [];
-        const mudouManchete = !!grade.destaque && grade.destaque.id !== atual?.id;
-        if (!mudouManchete && (!novos.length || mesmaLista(pool, novos))) return;
-        atual = grade.destaque ?? atual;
-        pool = novos.length ? novos : pool;
-        setLado(sortear(comManchete(atual, pool), LADO));
+        if (grade.destaque && grade.destaque.id !== atual?.id) {
+          atual = grade.destaque;
+          setPrincipal(grade.destaque);
+        }
+        if (!novos.length || mesmaLista(pool, novos)) return;
+        pool = novos;
+        setLado(sortear(novos, LADO));
       } catch {
         /* sem rede: tenta de novo na próxima rodada */
       }
@@ -85,15 +86,22 @@ export function NoticiasMundo({ destaque, cartoes }: { destaque: CartaoMundo | n
     };
   }, [cartoes, destaque]);
 
-  if (lado.length === 0) return null;
+  if (!principal && lado.length === 0) return null;
 
   return (
-    <ul className="news4 linha-cards">
-      {lado.map((n) => (
-        <li key={n.id}>
-          <Card n={n} />
-        </li>
-      ))}
-    </ul>
+    <div className="news-mundo">
+      {principal && (
+        <div className="mundo-destaque">
+          <Card n={principal} destaque eager />
+        </div>
+      )}
+      <ul className="mundo-lado">
+        {lado.map((n) => (
+          <li key={n.id}>
+            <Card n={n} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
