@@ -12,6 +12,9 @@ import { REDES } from "./redes";
 import { editoriaHref } from "@/lib/rotas";
 import type { ItemMenu } from "@/lib/editor/tipos";
 
+/** Link para fora do portal (ex.: a loja) abre em outra aba. */
+const novaAba = (h: string) => (/^https?:\/\//.test(h) ? { target: "_blank", rel: "noopener" } : {});
+
 type Pagina = { href: string; label: string; d: string; filhos?: Pagina[] };
 
 /**
@@ -187,7 +190,7 @@ function Menu({ editorias, MENU }: { editorias: NavEditoria[]; MENU: Pagina[] })
                       <ul className="nd-menu-sub">
                         {m.filhos.map((f) => (
                           <li key={f.href + f.label}>
-                            <Link href={f.href} aria-current={ativoEm(path, f.href) ? "page" : undefined}>
+                            <Link href={f.href} {...novaAba(f.href)} aria-current={ativoEm(path, f.href) ? "page" : undefined}>
                               {f.label}
                             </Link>
                           </li>
@@ -195,7 +198,7 @@ function Menu({ editorias, MENU }: { editorias: NavEditoria[]; MENU: Pagina[] })
                       </ul>
                     </details>
                   ) : (
-                    <Link href={m.href} className="nd-menu-link" aria-current={ativoEm(path, m.href) ? "page" : undefined}>
+                    <Link href={m.href} {...novaAba(m.href)} className="nd-menu-link" aria-current={ativoEm(path, m.href) ? "page" : undefined}>
                       <span className="nd-menu-ic">
                         <Icone d={m.d} />
                       </span>
@@ -267,7 +270,7 @@ export function Header({ editorias, menu }: { editorias: NavEditoria[]; liturgyL
           <ul>
             {MENU.map((m) => (
               <li key={m.href + m.label} className={m.filhos ? "nd-tem-sub" : undefined}>
-                <Link href={m.href} aria-current={m === secaoAtual ? "page" : undefined}>
+                <Link href={m.href} {...novaAba(m.href)} aria-current={m === secaoAtual ? "page" : undefined}>
                   {m.label}
                 </Link>
                 {m.filhos && (
@@ -275,7 +278,7 @@ export function Header({ editorias, menu }: { editorias: NavEditoria[]; liturgyL
                     <ul>
                       {m.filhos.map((f) => (
                         <li key={f.href + f.label}>
-                          <Link href={f.href} aria-current={ativoEm(path, f.href) ? "page" : undefined}>
+                          <Link href={f.href} {...novaAba(f.href)} aria-current={ativoEm(path, f.href) ? "page" : undefined}>
                             <span className="nd-sub-ic">
                               <Icone d={f.d} />
                             </span>

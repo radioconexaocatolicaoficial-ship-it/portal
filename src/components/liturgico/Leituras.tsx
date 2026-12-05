@@ -56,6 +56,44 @@ function BotaoBiblia({ referencia }: { referencia: string }) {
   );
 }
 
+/**
+ * As partes da missa na ordem em que acontecem, em pares lado a lado (antífona de entrada e oração do dia,
+ * 1ª leitura e salmo, 2ª leitura e Evangelho...): lê-se da esquerda para a direita, de cima para baixo.
+ * Os dois cards de cada linha têm a mesma altura; o que fica sozinho na linha (ou o aviso de "sem 2ª leitura") ocupa a largura toda.
+ */
+function MissaEmOrdem({ antes, blocos }: { antes: Bloco[]; blocos: Bloco[] }) {
+  const largos = new Set<string>();
+  let lado = 0;
+  let anterior: string | null = null;
+  for (const b of blocos) {
+    if (b.chave === "segunda-vazia") {
+      if (lado === 1 && anterior) largos.add(anterior);
+      largos.add(b.chave);
+      lado = 0;
+    } else lado ^= 1;
+    anterior = b.chave;
+  }
+  if (lado === 1 && anterior) largos.add(anterior);
+  return (
+    <div className="el-org">
+      <div className="el-org-topo">
+        {antes.map((b) => (
+          <div key={b.chave} className="el-org-item">
+            {b.conteudo}
+          </div>
+        ))}
+      </div>
+      <div className="el-org-pares">
+        {blocos.map((b) => (
+          <div key={b.chave} className={`el-org-item${largos.has(b.chave) ? " largo" : ""}`}>
+            {b.conteudo}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** As leituras de um dia para o leitor: antífonas, 1ª leitura, salmo, 2ª leitura, Evangelho e comentários da paróquia. */
 export function Leituras({
   iso,
@@ -103,8 +141,9 @@ export function Leituras({
   const ant = dados.antifonas;
 
   const blocos: Bloco[] = [];
+  const fim: Bloco[] = [];
   if (comentarios.length > 0)
-    blocos.push({
+    fim.push({
       chave: "comentarios",
       conteudo: (
         <section
@@ -208,7 +247,7 @@ export function Leituras({
     });
   }
   blocos.push({
-    chave: "segunda",
+    chave: dados.segunda ? "segunda" : "segunda-vazia",
     conteudo: dados.segunda ? (
       <BlocoLeitura
         id="segunda"
@@ -273,9 +312,11 @@ export function Leituras({
       ),
     });
 
+  blocos.push(...fim);
+
   return (
     <LerNaBiblia.Provider value={(ref) => setBiblia(naBiblia(ref))}>
-      <DuasColunas blocos={[...antes, ...blocos]} />
+      <MissaEmOrdem antes={antes} blocos={blocos} />
       {biblia && (
         <BibliaModal
           livroInicial={biblia.slug}

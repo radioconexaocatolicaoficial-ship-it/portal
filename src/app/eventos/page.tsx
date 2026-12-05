@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
 import { metaDe } from "@/lib/seo-paginas";
 import Link from "next/link";
-import { Kicker } from "@/components/news/Cards";
 import { TimeAgo } from "@/components/TimeAgo";
 import { ContagemCaminhada } from "@/components/caminhada/Caminhada2027";
 import { type Article, articleHref, getEvents, fotoAlt } from "@/lib/news";
 import { eventosSantosPagina, proximosEventosSP } from "@/lib/eventos-sp";
 import { GradeEventos } from "@/components/eventos/GradeEventos";
-import { GradeRotativa } from "@/components/eventos/GradeRotativa";
 import { SITE } from "@/lib/site";
 import { PaginaHero } from "@/components/PaginaHero";
-import { OuvirSecao } from "@/components/a11y/Acessibilidade";
 import { BuscaEventos } from "@/components/eventos/BuscaEventos";
 import "../home.css";
 import { ImagemCard } from "@/components/ImagemCard";
@@ -51,28 +48,25 @@ function Convite() {
   );
 }
 
+/** Card no formato da página inicial (Conexão Brasil e Mundo): foto, título e 2 linhas de descrição. */
 function EventCard({ a, destaque = false }: { a: Article; destaque?: boolean }) {
   return (
-    <Link
-      href={articleHref(a)}
-      className={`card-link group flex flex-col overflow-hidden rounded-xl border border-[var(--linha)] bg-[var(--papel)] ${destaque ? "evp-destaque" : ""}`}
-    >
-      {a.image ? (
-        <ImagemCard src={a.image} alt={fotoAlt(a)} className="evp-capa aspect-[16/9] w-full" />
-      ) : (
-        /* Sem foto: faixa com a data, em vez de um bloco vazio */
-        <div className="event-date evp-capa" aria-hidden="true">
-          <span className="headline text-4xl font-extrabold leading-none">{new Date(a.date).toLocaleDateString("pt-BR", { day: "2-digit", timeZone: "America/Sao_Paulo" })}</span>
-          <span className="text-sm font-semibold">{new Date(a.date).toLocaleDateString("pt-BR", { month: "long", timeZone: "America/Sao_Paulo" })}</span>
-        </div>
-      )}
-      <div className="flex flex-1 flex-col p-4">
-        <Kicker article={a} />
-        <h3 className={`headline mt-1.5 font-bold leading-tight text-[var(--tinta)] ${destaque ? "text-[1.4rem]" : "text-[1.05rem]"}`}>{a.title}</h3>
-        {a.summary && <p className={`mt-1 text-sm text-[var(--tinta-2)] ${destaque ? "line-clamp-3" : "line-clamp-2"}`}>{a.summary}</p>}
-        <p className="mt-auto pt-3 text-xs text-[var(--tinta-3)]">
-          Divulgado <TimeAgo iso={a.date} />, por {a.source}
-        </p>
+    <Link href={articleHref(a)} className={`n-card${destaque ? " destaque" : ""}`}>
+      <div className={`n-cover${a.image ? " foto" : ""}`}>
+        {a.image ? (
+          <ImagemCard src={a.image} alt={fotoAlt(a)} loading={destaque ? "eager" : "lazy"} />
+        ) : (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" />
+          </svg>
+        )}
+      </div>
+      <div className="n-body">
+        <h3>{a.title}</h3>
+        {a.summary && <p>{a.summary}</p>}
+        <time>
+          {a.source} · <TimeAgo iso={a.date} />
+        </time>
       </div>
     </Link>
   );
@@ -118,77 +112,58 @@ export default async function EventosPage() {
         </div>
       </section>
 
-      <section id="conexao-sao-paulo" className="sec sec-alt scroll-mt-28" aria-labelledby="conexao-sao-paulo-t">
+      <section id="conexao-sao-paulo" className="sec sec-conexao scroll-mt-28" aria-labelledby="conexao-sao-paulo-t">
         <GradeEventos
           eventos={eventosSP}
-          esquerda={
+          limite={6}
+          cabecalho={
             <>
-              <span className="eyebrow">Diocese de São Miguel Paulista</span>
-              <div className="section-title evp-titulo">
-                <h2 id="conexao-sao-paulo-t">Eventos em São Paulo</h2>
-                <OuvirSecao />
+              <div>
+                <span className="eyebrow">Diocese de São Miguel Paulista</span>
+                <h2 id="conexao-sao-paulo-t">Conexão São Paulo</h2>
               </div>
-              <p className="evp-subtitulo">Conexão São Paulo</p>
-              <p className="lead">
-                Os próximos encontros, missas e celebrações divulgados pela Diocese de São Miguel Paulista, pela Rádio Conexão Católica e pelo
-                Padre PH.
-              </p>
-              <article className="rd-contagem rd-contagem-card evp-caminhada" aria-labelledby="evp-caminhada-t">
-                <span className="evp-caminhada-tag">Evento em destaque</span>
-                <img src="/banners/caminhada-logo.webp" alt="" width={160} height={160} />
-                <p className="rd-contagem-edicao">43ª edição</p>
-                <h3 id="evp-caminhada-t" className="rd-contagem-titulo">Caminhada da Ressurreição</h3>
-                <p className="rd-contagem-data">Sábado de Aleluia, 27 de março de 2027, às 23h</p>
-                <p className="evp-caminhada-txt">
-                  Da Basílica de Nossa Senhora da Penha à Capela de São Miguel Arcanjo, a Capela dos Índios: 13 km de caminhada na madrugada,
-                  com bandas católicas, até a Missa do amanhecer.
-                </p>
-                <p className="rd-contagem-faltam">Faltam</p>
-                <ContagemCaminhada />
-                <div className="rd-contagem-ctas">
-                  <a className="btn btn-gold" href="https://www.caminhadadaressurreicao.com/" target="_blank" rel="noopener">Site da Caminhada</a>
-                  <a className="btn btn-glass" href="https://www.instagram.com/caminhadadaressurreicao/" target="_blank" rel="noopener">Instagram</a>
-                </div>
-              </article>
+              <a className="more" href="#divulgue">Divulgue seu evento</a>
             </>
           }
+          lateral={
+            <article className="rd-contagem rd-contagem-card evp-caminhada" aria-labelledby="evp-caminhada-t">
+              <span className="evp-caminhada-tag">Evento em destaque</span>
+              <img src="/banners/caminhada-logo.webp" alt="" width={160} height={160} />
+              <p className="rd-contagem-edicao">43ª edição</p>
+              <h3 id="evp-caminhada-t" className="rd-contagem-titulo">Caminhada da Ressurreição</h3>
+              <p className="rd-contagem-data">Sábado de Aleluia, 27 de março de 2027, às 23h</p>
+              <p className="rd-contagem-faltam">Faltam</p>
+              <ContagemCaminhada />
+              <div className="rd-contagem-ctas">
+                <a className="btn btn-gold" href="https://www.caminhadadaressurreicao.com/" target="_blank" rel="noopener">Site da Caminhada</a>
+                <a className="btn btn-glass" href="https://www.instagram.com/caminhadadaressurreicao/" target="_blank" rel="noopener">Instagram</a>
+              </div>
+            </article>
+          }
         >
-          <Convite />
+          {eventosSP.length === 0 && <Convite />}
         </GradeEventos>
       </section>
 
-      <section id="conexao-santos" className="sec scroll-mt-28" aria-labelledby="conexao-santos-t">
+      <section id="conexao-santos" className="sec sec-conexao scroll-mt-28" aria-labelledby="conexao-santos-t">
         <GradeEventos
           eventos={eventosSantos}
-          destaque
-          esquerda={
+          limite={4}
+          cabecalho={
             <>
-              <span className="eyebrow">Diocese de Santos · Baixada Santista</span>
-              <div className="section-title evp-titulo">
-                <h2 id="conexao-santos-t">Conexão Santos</h2>
-                <OuvirSecao />
+              <div>
+                <span className="eyebrow">Diocese de Santos · Baixada Santista</span>
+                <h2 id="conexao-santos-t">Conexão Litoral</h2>
               </div>
-              <p className="lead">
-                Os próximos eventos da Igreja na Baixada Santista: missas, festas de padroeiros e celebrações da agenda da Diocese de Santos e
-                do Instagram oficial da diocese.
-              </p>
-              <p className="evp-meta">
-                <b>{santos.proximos.length}</b> {santos.proximos.length === 1 ? "próximo evento" : "próximos eventos"}
-                <a href="https://diocesedesantos.org.br/eventos" target="_blank" rel="noopener">Agenda da diocese</a>
-                <a href="https://www.instagram.com/diocesedesantossp/" target="_blank" rel="noopener">@diocesedesantossp</a>
-              </p>
-              {santos.proximos.length < 5 && santos.recentes.length > 0 && (
-                <p className="evp-subtitulo">{santos.proximos.length === 0 ? "Sem eventos futuros divulgados agora: veja os mais recentes da diocese." : "E os mais recentes da diocese."}</p>
-              )}
-              {eventosSantos.length === 0 && (
-                <div className="evp-vazio evp-destaque">
-                  <p>Nenhum evento na agenda da Diocese de Santos agora. Assim que a diocese divulgar os próximos, eles aparecem aqui.</p>
-                </div>
-              )}
+              <a className="more" href="https://diocesedesantos.org.br/eventos" target="_blank" rel="noopener">Agenda da diocese</a>
             </>
           }
         >
-          <Convite />
+          {eventosSantos.length === 0 && (
+            <div className="evp-vazio">
+              <p>Nenhum evento na agenda da Diocese de Santos agora. Assim que a diocese divulgar os próximos, eles aparecem aqui.</p>
+            </div>
+          )}
         </GradeEventos>
       </section>
 
@@ -196,26 +171,31 @@ export default async function EventosPage() {
         const list = events.filter((a) => regionOf(a) === r.tag);
         const [principal, ...demais] = list;
         return (
-          <section key={r.id} id={r.id} className="sec sec-alt scroll-mt-28" aria-labelledby={`${r.id}-t`}>
-            <div className="max-w-site rd-duas evp-duas">
-              <div className="rd-col-txt">
-                <span className="eyebrow">{r.eyebrow}</span>
-                <div className="section-title evp-titulo">
+          <section key={r.id} id={r.id} className="sec sec-mundo scroll-mt-28" aria-labelledby={`${r.id}-t`}>
+            <div className="max-w-site">
+              <div className="sec-head">
+                <div>
+                  <span className="eyebrow">{r.eyebrow}</span>
                   <h2 id={`${r.id}-t`}>{r.label}</h2>
-                  <OuvirSecao />
                 </div>
-                <p className="lead">{r.texto}</p>
-                <p className="evp-meta">
-                  <b>{list.length}</b> {list.length === 1 ? "evento divulgado" : "eventos divulgados"} agora
-                  <Link href={r.link.href}>{r.link.label}</Link>
-                </p>
-                {principal && <EventCard a={principal} destaque />}
+                <Link className="more" href={r.link.href}>{r.link.label}</Link>
               </div>
-              {demais.length > 0 ? (
-                <GradeRotativa itens={demais.map((a) => <EventCard key={a.id} a={a} />)} completar={<Convite />} />
+              {principal ? (
+                <div className="news-mundo">
+                  <div className="mundo-destaque">
+                    <EventCard a={principal} destaque />
+                  </div>
+                  <ul className="mundo-lado">
+                    {demais.slice(0, 6).map((a) => (
+                      <li key={a.id}>
+                        <EventCard a={a} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : (
                 <div className="evp-vazio">
-                  <p>{list.length === 0 ? "Nenhum evento divulgado nesta região agora." : "Por enquanto, este é o único evento divulgado nesta região."}</p>
+                  <p>Nenhum evento divulgado nesta região agora.</p>
                   <a href="#divulgue" className="btn btn-soft">Divulgue o evento da sua paróquia</a>
                 </div>
               )}

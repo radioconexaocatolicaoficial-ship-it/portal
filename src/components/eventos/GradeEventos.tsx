@@ -30,7 +30,7 @@ function Capa({ e, className, janela = false }: { e: EventoCartao; className: st
   );
 }
 
-function Cartao({ e, destaque = false, onAbrir }: { e: EventoCartao; destaque?: boolean; onAbrir: (e: EventoCartao) => void }) {
+function Cartao({ e, onAbrir }: { e: EventoCartao; onAbrir: (e: EventoCartao) => void }) {
   return (
     <a
       href={e.u}
@@ -41,50 +41,57 @@ function Cartao({ e, destaque = false, onAbrir }: { e: EventoCartao; destaque?: 
         ev.preventDefault();
         onAbrir(e);
       }}
-      className={`card-link cartao-imagem group flex flex-col overflow-hidden rounded-xl border border-[var(--linha)] bg-[var(--papel)] ${destaque ? "evp-destaque" : ""}`}
+      className="n-card evp-card"
     >
-      <Capa e={e} className="evp-capa aspect-[16/9] w-full" />
-      <div className="cm-texto flex flex-1 flex-col p-4">
+      <div className={`n-cover${e.foto ? " foto" : ""}`}>
+        <Capa e={e} className="evp-capa" />
+      </div>
+      <div className="n-body">
         <p className="evp-quando">{quando(e)}</p>
-        <h3 className={`headline mt-1.5 font-bold leading-tight text-[var(--tinta)] ${destaque ? "text-[1.4rem]" : "text-[1.05rem]"}`}>{e.titulo}</h3>
-        {e.local && <p className="mt-1 line-clamp-2 text-sm text-[var(--tinta-2)]">{e.local}</p>}
-        <p className="mt-auto pt-3 text-xs text-[var(--tinta-3)]">{e.fonte} · ver detalhes</p>
+        <h3>{e.titulo}</h3>
       </div>
     </a>
   );
 }
 
 /**
- * Seção de eventos em duas colunas: textos (e, com `destaque`, o próximo evento em card grande) à esquerda
- * e a grade 2×2 à direita. Cada card abre os detalhes numa janela, sem sair da página.
+ * Seção de eventos no formato da página inicial: título em cima, cards em pé (4:5) com a data e o título,
+ * 4 por linha, e uma coluna à direita opcional (como o vídeo da Conexão São Paulo). Cada card abre os detalhes numa janela.
  */
 export function GradeEventos({
   eventos,
-  esquerda,
-  destaque = false,
+  cabecalho,
+  lateral,
+  limite = 8,
   children,
 }: {
   eventos: EventoCartao[];
-  esquerda: React.ReactNode;
-  destaque?: boolean;
+  cabecalho: React.ReactNode;
+  lateral?: React.ReactNode;
+  limite?: number;
   children?: React.ReactNode;
 }) {
   const [aberto, setAberto] = useState<EventoCartao | null>(null);
-  const [principal, ...demais] = eventos;
-  const grade = (destaque ? demais : eventos).slice(0, 4);
+  const grade = eventos.slice(0, limite);
   const noInstagram = aberto?.u.includes("instagram.com");
 
   return (
-    <div className="max-w-site rd-duas evp-duas">
-      <div className="rd-col-txt">
-        {esquerda}
-        {destaque && principal && <Cartao e={principal} destaque onAbrir={setAberto} />}
-      </div>
-      <div className="evp-sp-grade">
-        {grade.map((e) => (
-          <Cartao key={chave(e)} e={e} onAbrir={setAberto} />
-        ))}
-        {grade.length < 4 && children}
+    <div className="max-w-site">
+      <div className="sec-head">{cabecalho}</div>
+      <div className={`conexao-grid evp-home${lateral ? "" : " sem-video"}`}>
+        <div className="conexao-esq">
+          {grade.length > 0 ? (
+            <ul className="news4 evp-cards">
+              {grade.map((e) => (
+                <li key={chave(e)}>
+                  <Cartao e={e} onAbrir={setAberto} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {children}
+        </div>
+        {lateral && <div className="evp-lateral">{lateral}</div>}
       </div>
 
       <Janela aberta={aberto !== null} onFechar={() => setAberto(null)} titulo={aberto?.titulo ?? "Evento"} subtitulo={aberto?.fonte} className="evp-janela">

@@ -2361,3 +2361,39 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
 @media (max-width:620px){
   .nd-home .santos-lado ul{grid-template-columns:1fr}
 }
+
+/* Página Eventos no formato da página inicial: cards em pé (4:5, como 1080x1350) com a data e o título em 2 linhas */
+.nd-home .evp-cards .n-cover{position:relative;aspect-ratio:4/5;overflow:hidden}
+.nd-home .evp-cards .n-cover .evp-capa,.nd-home .evp-cards .n-cover .img-card{position:absolute;inset:0;width:100%;height:100%}
+.nd-home .evp-cards .n-cover .img-card-fundo{display:none}
+.nd-home .evp-cards .n-cover .img-card.paisagem .img-card-fundo{display:block}
+.nd-home .evp-cards .n-cover .img-card-foto{object-fit:cover;object-position:center top}
+.nd-home .evp-cards .n-cover .img-card.paisagem .img-card-foto{object-fit:contain;object-position:center}
+.nd-home .evp-cards .n-body{padding:10px 12px 12px;gap:4px}
+.nd-home .evp-cards .evp-quando{margin:0;font-size:.72rem;font-weight:800;color:var(--azul,#1a56c4);text-transform:capitalize}
+.nd-home .evp-cards .n-body h3{font-size:.95rem;line-height:1.3;-webkit-line-clamp:2;min-height:2.6em}
+.nd-home .evp-home .conexao-esq .news4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nd-home .evp-home{grid-template-columns:minmax(0,1fr) 320px}
+.nd-home .evp-home.sem-video{grid-template-columns:minmax(0,1fr)}
+.nd-home .evp-lateral .evp-caminhada{margin:0;height:100%}
+@media (max-width:1100px){.nd-home .evp-home .conexao-esq .news4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:980px){.nd-home .evp-home{grid-template-columns:1fr}.nd-home .evp-home .conexao-esq .news4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.nd-home .evp-home .conexao-esq .news4{grid-template-columns:1fr}}
+
+/* Leituras da missa (Formação › Liturgia diária): as partes na ordem da missa, em pares da mesma altura */
+.nd-home .el-org{display:flex;flex-direction:column;gap:20px}
+.nd-home .el-org-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.nd-home .el-org-pares{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;align-items:stretch}
+.nd-home .el-org-item{min-width:0;display:flex;flex-direction:column}
+.nd-home .el-org-item > *{margin-top:0;margin-bottom:0}
+.nd-home .el-org-pares .el-org-item > *{flex:1}
+.nd-home .el-org-pares .el-org-item.largo{grid-column:1/-1}
+.nd-home .el-org-pares .el-org-item.largo > .el-bloco-vazio{flex:none}
+.nd-home .el-org h2{font-size:1.2rem;margin-top:0;line-height:1.25}
+.nd-home .el-org .mp-cab h2{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.1}
+.nd-home .el-org .el-card-lado{margin-top:0}
+@media (max-width:980px){.nd-home .el-org-topo,.nd-home .el-org-pares{grid-template-columns:minmax(0,1fr)}}
+.nd-home .el-org .el-dia-bloco .el-dia{margin-top:6px}
+/* com a coluna da Caminhada ao lado: 3 por linha (6 eventos = 2 linhas) */
+@media (min-width:1101px){.nd-home .evp-home:not(.sem-video) .conexao-esq .news4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.nd-home .evp-cards .evp-quando{text-transform:none;align-self:flex-start}.nd-home .evp-cards .evp-quando::first-letter{text-transform:uppercase}
