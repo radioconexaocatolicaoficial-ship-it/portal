@@ -2306,3 +2306,21 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
   .nd-home .ed-alt-baixa{min-height:220px}.nd-home .ed-alt-media{min-height:320px}.nd-home .ed-alt-alta{min-height:440px}
   .nd-home .ed-banner::after{background:rgba(6,26,74,.72)}
 }
+
+/* ===== Pedido de 05/12/2026 ===== */
+/* Conexão Litoral: os próximos eventos em 4 cards numa linha só */
+.nd-home #conexao-santos .ev-sp-lista{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.nd-home #conexao-santos .ev-sp-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.nd-home #conexao-santos .ev-sp-lista{grid-template-columns:1fr}}
+/* Colunas da esquerda e da direita com a mesma altura: a imagem da direita acompanha a altura dos cards e eventos da esquerda */
+@media (min-width:761px){
+  .nd-home #conexao-santos .conexao-grid{align-items:stretch}
+  .nd-home #conexao-santos .conexao-lateral{position:relative;top:auto;margin:0;min-height:100%}
+  .nd-home #conexao-santos .conexao-lateral img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center top}
+}
+/* Sem rolagem vertical dentro das seções: as caixas crescem com o conteúdo */
+.nd-home .mp-busca.mp-duas .mp-resultados,.nd-home .sl2-texto,.nd-home .sl2-numeros{max-height:none!important;overflow:visible!important}
+@media (min-width:981px){
+  .nd-home .sl2 .mp-col-esq{height:auto!important;min-height:0!important}
+  .nd-home .sl2 .sl2-texto,.nd-home .sl2 .sl2-numeros{flex:none!important}
+}

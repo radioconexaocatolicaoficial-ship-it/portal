@@ -14,7 +14,7 @@ export function ConteudoExterno({
   className,
   children,
 }: {
-  servico: "YouTube" | "Google Maps";
+  servico: "YouTube" | "Google Maps" | "Facebook" | "Instagram";
   tipo: "vídeo" | "mapa";
   abrirEm?: string;
   className?: string;

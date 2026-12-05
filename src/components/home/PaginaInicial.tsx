@@ -193,7 +193,7 @@ export async function PaginaInicial({ site }: { site: Site }) {
         );
       case "sua-diocese":
         // Minha diocese: a diocese de quem acessa, pela localização do aparelho
-        return <SuaDiocese />;
+        return <SuaDiocese aoVivo={s.video ? { url: s.video, diocese: s.rotulo, titulo: s.titulo, ate: s.ate } : null} />;
       case "conexao-litoral":
         // Conexão Litoral: Diocese de Santos (2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita) e as dioceses do litoral brasileiro
         // Cards do painel (eventos com imagem e carrossel); sem eles, as notícias automáticas da diocese
@@ -205,7 +205,7 @@ export async function PaginaInicial({ site }: { site: Site }) {
               <div className="conexao-grid">
                 <div className="conexao-esq">
                   {s.cards?.length ? <CardsDestaque cards={s.cards} /> : <NoticiasSP cartoes={gradeSantos} />}
-                  <EventosSP eventos={comDetalhes(eventosSantos)} limite={3} />
+                  <EventosSP eventos={comDetalhes(eventosSantos)} limite={4} />
                 </div>
                 {s.imagem ? <ImagemLateral imagem={s.imagem} titulo={s.titulo2} texto={s.texto} /> : <ColunaBiblia />}
               </div>

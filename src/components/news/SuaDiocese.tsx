@@ -4,6 +4,49 @@ import { useCallback, useEffect, useState } from "react";
 import type { CartaoLocal, SuaDioceseDados } from "@/lib/sua-diocese";
 import "./sua-diocese.css";
 import { ImagemCard } from "@/components/ImagemCard";
+import { ConteudoExterno } from "@/components/privacidade/ConteudoExterno";
+
+/** Transmissão ao vivo de uma diocese (link do YouTube, do Facebook ou do Instagram), cadastrada no painel. */
+export type AoVivo = { url: string; diocese?: string; titulo?: string; ate?: string };
+
+const hojeSP = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/^arqui/, "");
+
+/** Vídeo da transmissão: YouTube e Facebook tocam aqui; o Instagram não deixa pôr a live em outro site e vira um botão. */
+function TransmissaoAoVivo({ v }: { v: AoVivo }) {
+  const yt = v.url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)?.[1];
+  const fb = /facebook\.com|fb\.watch/.test(v.url);
+  const src = yt
+    ? `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&rel=0`
+    : fb
+      ? `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.url)}&show_text=false&autoplay=true&mute=true`
+      : null;
+  const servico = yt ? "YouTube" : fb ? "Facebook" : "Instagram";
+  return (
+    <div className="sd-aovivo">
+      <div className="sd-aovivo-video">
+        {src ? (
+          <ConteudoExterno servico={servico} tipo="vídeo" abrirEm={v.url} className="cc-encher">
+            <iframe src={src} title={v.titulo || "Transmissão ao vivo"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
+          </ConteudoExterno>
+        ) : (
+          <a className="sd-aovivo-abrir" href={v.url} target="_blank" rel="noopener">
+            Assistir ao vivo no Instagram
+          </a>
+        )}
+      </div>
+      <div className="sd-aovivo-txt">
+        <span className="sd-aovivo-selo">
+          <i aria-hidden="true" /> Ao vivo agora{v.diocese ? ` · ${v.diocese}` : ""}
+        </span>
+        {v.titulo && <h3>{v.titulo}</h3>}
+        <a href={v.url} target="_blank" rel="noopener">
+          Assistir no {servico}
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export type Local = { cidade: string; uf?: string; lat: number; lon: number; origem: "gps" | "rede" | "padrao" };
 const CHAVE = "cc-local";
@@ -78,7 +121,7 @@ export function Cartao({ c, grande }: { c: CartaoLocal; grande?: boolean }) {
 }
 
 /** Primeira seção das páginas Conexão: a diocese de quem acessa, pela localização (rede ou GPS), em qualquer país. */
-export function SuaDiocese() {
+export function SuaDiocese({ aoVivo }: { aoVivo?: AoVivo | null } = {}) {
   const [local, setLocal] = useState<Local | null>(null);
   const [dados, setDados] = useState<SuaDioceseDados | null>(null);
   const [estado, setEstado] = useState<"carregando" | "pronto" | "vazio">("carregando");
@@ -120,6 +163,12 @@ export function SuaDiocese() {
   }
 
   const d = dados?.diocese;
+  // Transmissão: some sozinha depois do dia marcado. Vale para todos; quem está em outra diocese vê com o nome da diocese da live.
+  // a transmissão só aparece depois que as notícias chegam (no navegador), então a data daqui não muda o HTML do servidor
+  const [hoje] = useState(() => (typeof window === "undefined" ? "" : hojeSP()));
+  const live = aoVivo?.url && hoje && (!aoVivo.ate || hoje <= aoVivo.ate) ? aoVivo : null;
+  const daqui = !!(live && d && live.diocese && semAcento(d.nome).includes(semAcento(live.diocese).replace(/^diocese de /, "")));
+  const ladoEsquerdo = live ? <TransmissaoAoVivo v={{ ...live, diocese: daqui ? undefined : live.diocese }} /> : null;
   return (
     <section className="sec sec-mundo sd" id="minha-diocese" aria-labelledby="sd-titulo" aria-busy={estado === "carregando"}>
       <div className="max-w-site">
@@ -174,7 +223,7 @@ export function SuaDiocese() {
           <p className="sd-aviso">Ainda não encontramos notícias recentes desta diocese. As notícias abaixo continuam atualizadas.</p>
         ) : (
           <div className="news-mundo">
-            <div className="mundo-destaque">{dados.destaque && <Cartao c={dados.destaque} grande />}</div>
+            <div className="mundo-destaque">{ladoEsquerdo ?? (dados.destaque && <Cartao c={dados.destaque} grande />)}</div>
             <ul className="mundo-lado">
               {dados.cartoes.map((c) => (
                 <li key={c.id}>

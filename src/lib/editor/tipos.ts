@@ -120,7 +120,18 @@ export const TIPOS: Record<TipoSecao, { nome: string; icone: string; desc: strin
       { chave: "texto", tipo: "texto", rotulo: "Descrição do vídeo (para leitores de tela)" },
     ],
   },
-  "sua-diocese": { nome: "Minha diocese", icone: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z", desc: "Notícias da diocese de quem acessa, pela localização.", campos: [] },
+  "sua-diocese": {
+    nome: "Minha diocese",
+    icone: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z",
+    desc: "Notícias da diocese de quem acessa, pela localização, e a transmissão ao vivo à esquerda quando houver.",
+    ancora: "minha-diocese",
+    campos: [
+      { chave: "video", tipo: "link", rotulo: "Transmissão ao vivo (link do YouTube, Facebook ou Instagram)", ajuda: "Aparece no lugar da notícia grande da esquerda. Vazio: sem transmissão." },
+      { chave: "rotulo", tipo: "texto", rotulo: "Diocese da transmissão", ajuda: "Ex.: Diocese de Bragança Paulista. Quem está em outra diocese vê a transmissão com este nome." },
+      { chave: "titulo", tipo: "texto", rotulo: "Título da transmissão" },
+      { chave: "ate", tipo: "data", rotulo: "Mostrar até o dia", ajuda: "Depois deste dia a transmissão sai sozinha. Vazio: fica até você apagar o link." },
+    ],
+  },
   "conexao-litoral": {
     nome: "Conexão Litoral",
     icone: "M2 16c3 0 3-2 6-2s3 2 6 2 3-2 6-2M2 20c3 0 3-2 6-2s3 2 6 2 3-2 6-2",
@@ -224,7 +235,15 @@ export const SECOES_PADRAO: Secao[] = [
     texto: "Vídeo: convite especial do Papa Leão XIV para a visita do Núncio Apostólico, 5 de dezembro, 19h, na Catedral de São Miguel Arcanjo",
     eventos: EVENTOS_SMP.map((e, i) => ({ id: `ev${i}`, d: e.d, hora: e.hora, titulo: e.titulo, local: e.local, u: e.u })),
   },
-  { id: "sua-diocese", tipo: "sua-diocese", visivel: true },
+  {
+    id: "sua-diocese",
+    tipo: "sua-diocese",
+    visivel: true,
+    video: "https://www.facebook.com/100080004257282/videos/1941637850336114",
+    rotulo: "Diocese de Bragança Paulista",
+    titulo: "Ordenação Diaconal: Santa Missa ao vivo, presidida por Dom Sérgio",
+    ate: "2026-12-05",
+  },
   {
     id: "conexao-litoral",
     tipo: "conexao-litoral",
