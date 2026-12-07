@@ -9,6 +9,8 @@ import { GradeEventos } from "@/components/eventos/GradeEventos";
 import { SITE } from "@/lib/site";
 import { PaginaHero } from "@/components/PaginaHero";
 import { BuscaEventos } from "@/components/eventos/BuscaEventos";
+import { ColunaBiblia } from "@/components/home/ColunaBiblia";
+import { CardTerco } from "@/components/home/CardTerco";
 import "../home.css";
 import { ImagemCard } from "@/components/ImagemCard";
 
@@ -116,6 +118,7 @@ export default async function EventosPage() {
         <GradeEventos
           eventos={eventosSP}
           limite={6}
+          extras={[<ColunaBiblia key="biblia" />, <CardTerco key="terco" />]}
           cabecalho={
             <>
               <div>

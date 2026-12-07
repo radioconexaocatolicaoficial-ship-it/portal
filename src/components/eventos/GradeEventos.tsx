@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Janela } from "@/components/InfoModais";
 import type { EventoCartao } from "@/lib/eventos-sp";
 import { ImagemCard } from "@/components/ImagemCard";
@@ -44,7 +44,12 @@ function Cartao({ e, onAbrir }: { e: EventoCartao; onAbrir: (e: EventoCartao) =>
       className="n-card evp-card"
     >
       <div className={`n-cover${e.foto ? " foto" : ""}`}>
-        <Capa e={e} className="evp-capa" />
+        {e.foto ? (
+          // A foto no tamanho dela: o card tem a altura da imagem, sem margens em volta
+          <img src={e.foto} alt={e.fotoAlt ?? `Cartaz do evento: ${e.titulo}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="evp-foto" />
+        ) : (
+          <Capa e={e} className="evp-capa" />
+        )}
       </div>
       <div className="n-body">
         <p className="evp-quando">{quando(e)}</p>
@@ -63,12 +68,15 @@ export function GradeEventos({
   cabecalho,
   lateral,
   limite = 8,
+  extras = [],
   children,
 }: {
   eventos: EventoCartao[];
   cabecalho: React.ReactNode;
   lateral?: React.ReactNode;
   limite?: number;
+  /** Cards da coluna da direita, abaixo da lateral: entram só os que cabem na altura dos eventos da esquerda. */
+  extras?: React.ReactNode[];
   children?: React.ReactNode;
 }) {
   const [aberto, setAberto] = useState<EventoCartao | null>(null);
@@ -91,7 +99,7 @@ export function GradeEventos({
           ) : null}
           {children}
         </div>
-        {lateral && <div className="evp-lateral">{lateral}</div>}
+        {lateral && <ColunaQueCompleta extras={extras}>{lateral}</ColunaQueCompleta>}
       </div>
 
       <Janela aberta={aberto !== null} onFechar={() => setAberto(null)} titulo={aberto?.titulo ?? "Evento"} subtitulo={aberto?.fonte} className="evp-janela">
@@ -127,6 +135,51 @@ export function GradeEventos({
           </div>
         )}
       </Janela>
+    </div>
+  );
+}
+
+/**
+ * Coluna da direita: a lateral (contagem regressiva) e, embaixo, os cards extras (Bíblia, Terço...) que cabem
+ * até a base dos eventos da esquerda. Com mais linhas de eventos, entram mais cards. No celular (uma coluna), entram todos.
+ */
+function ColunaQueCompleta({ children, extras }: { children: React.ReactNode; extras: React.ReactNode[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const col = ref.current;
+    const esq = col?.parentElement?.querySelector<HTMLElement>(".conexao-esq");
+    if (!col || !esq) return;
+    const itens = [...col.querySelectorAll<HTMLElement>(".evp-extra")];
+    const ajustar = () => {
+      itens.forEach((i) => (i.hidden = false));
+      // Uma coluna só (celular): todos aparecem
+      if (col.getBoundingClientRect().left <= esq.getBoundingClientRect().left + 1) return;
+      // Um por vez: o card que não cabe sai e o próximo (menor) ainda pode entrar
+      const fim = esq.getBoundingClientRect().bottom;
+      itens.forEach((i) => (i.hidden = true));
+      for (const i of itens) {
+        i.hidden = false;
+        if (i.getBoundingClientRect().bottom > fim + 1) i.hidden = true;
+      }
+    };
+    ajustar();
+    const ro = new ResizeObserver(ajustar);
+    ro.observe(esq);
+    // As fotos dos eventos mudam a altura da esquerda quando carregam
+    esq.addEventListener("load", ajustar, true);
+    return () => {
+      ro.disconnect();
+      esq.removeEventListener("load", ajustar, true);
+    };
+  }, [extras.length]);
+  return (
+    <div ref={ref} className="evp-lateral">
+      {children}
+      {extras.map((x, i) => (
+        <div key={i} className="evp-extra">
+          {x}
+        </div>
+      ))}
     </div>
   );
 }
