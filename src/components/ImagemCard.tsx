@@ -1,7 +1,9 @@
+import { focoDe } from "@/lib/foco-imagens";
+
 /**
- * Imagem de card, a mesma em todo o portal: preenche o quadro de ponta a ponta (cover), presa no topo.
- * Quando a proporção não bate com a do quadro, o que sobra sai embaixo (ou nas laterais), nunca em cima:
- * cabeças e as informações do alto dos cartazes ficam à vista. O tamanho do quadro vem de `className` ou do pai.
+ * Imagem de card, a mesma em todo o portal: preenche o quadro de ponta a ponta (cover), sem mudar o tamanho do card.
+ * A parte que aparece é escolhida imagem por imagem em lib/foco-imagens.ts (rostos e títulos à vista);
+ * sem escolha, a imagem fica presa perto do topo. O tamanho do quadro vem de `className` ou do pai.
  */
 export function ImagemCard({
   src,
@@ -14,9 +16,10 @@ export function ImagemCard({
   className?: string;
   loading?: "lazy" | "eager";
 }) {
+  const foco = focoDe(src);
   return (
     <span className={`img-card ${className}`}>
-      <img className="img-card-foto" src={src} alt={alt} loading={loading} decoding="async" referrerPolicy="no-referrer" />
+      <img className="img-card-foto" style={foco ? ({ "--foco": foco } as React.CSSProperties) : undefined} src={src} alt={alt} loading={loading} decoding="async" referrerPolicy="no-referrer" />
     </span>
   );
 }
