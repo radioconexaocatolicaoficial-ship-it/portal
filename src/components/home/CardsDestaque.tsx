@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ImagemCard } from "@/components/ImagemCard";
+import { focoDe } from "@/lib/foco-imagens";
 import type { Card } from "@/lib/editor/tipos";
 
 /** Texto do painel: linha em branco separa parágrafos; quebra simples vira quebra de linha. */
@@ -108,6 +109,26 @@ export function ImagemLateral({ imagem, titulo, texto }: { imagem: string; titul
       <figcaption className="cm-texto">
         {titulo && <h3>{titulo}</h3>}
         {texto && <Paragrafos texto={texto} />}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Notícia na coluna da direita (no lugar da Bíblia), do tamanho da coluna: a foto com o título por cima; ao tocar, o texto abre na janela. */
+export function NoticiaLateral({ card }: { card: Card }) {
+  const foco = focoDe(card.imagem);
+  return (
+    <figure className="conexao-video conexao-lateral noticia-lateral cartao-modal">
+      {card.imagem && <img src={card.imagem} alt={card.titulo} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={foco ? { objectPosition: foco } : undefined} />}
+      <div className="nl-faixa" aria-hidden="true">
+        <span className="nl-tag">Notícia</span>
+        <strong>{card.titulo}</strong>
+        {card.rotulo && <small>{card.rotulo}</small>}
+      </div>
+      <figcaption className="cm-texto">
+        <h3>{card.titulo}</h3>
+        <Paragrafos texto={card.texto} />
+        {card.rotulo && <time>{card.rotulo}</time>}
       </figcaption>
     </figure>
   );

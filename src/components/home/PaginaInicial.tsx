@@ -35,7 +35,7 @@ import { JsonLd, radioStationLd } from "@/lib/seo";
 import { STATIONS } from "@/lib/site";
 import { TercoDigital } from "@/components/terco/TercoDigital";
 import { SecaoExtra } from "@/components/home/SecoesExtras";
-import { CardsDestaque, ImagemLateral } from "@/components/home/CardsDestaque";
+import { CardsDestaque, ImagemLateral, NoticiaLateral } from "@/components/home/CardsDestaque";
 import type { Card, Secao, Site } from "@/lib/editor/tipos";
 import { hojeSP, vencido } from "@/lib/validade";
 import "@/app/home.css";
@@ -236,6 +236,8 @@ export async function PaginaInicial({ site }: { site: Site }) {
         // Cards do painel (eventos com imagem e carrossel); sem eles, as notícias automáticas da diocese
         const grade = cardsLitoral(s);
         const lateralValida = s.imagem && !vencido([s.titulo2, s.texto].filter(Boolean).join("\n"), hoje);
+        // Pedido de 24/12/2026: sem imagem do painel, a coluna da direita mostra uma notícia (não a Bíblia)
+        const noticiaDireita = novidadesLitoral.find((n) => !grade.some((g) => g.link === n.link));
         if (!grade.length) return null;
         return (
           <section className="sec sec-conexao" id="conexao-santos" aria-labelledby="conexao-santos-titulo">
@@ -246,7 +248,7 @@ export async function PaginaInicial({ site }: { site: Site }) {
                   <CardsDestaque cards={grade} />
                   <EventosSP eventos={comDetalhes(eventosSantos)} limite={4} />
                 </div>
-                {lateralValida && s.imagem ? <ImagemLateral imagem={s.imagem} titulo={s.titulo2} texto={s.texto} /> : <ColunaBiblia />}
+                {lateralValida && s.imagem ? <ImagemLateral imagem={s.imagem} titulo={s.titulo2} texto={s.texto} /> : noticiaDireita ? <NoticiaLateral card={noticiaDireita} /> : <ColunaBiblia />}
               </div>
               <LitoralBrasil />
             </div>

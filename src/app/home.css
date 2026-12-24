@@ -2438,3 +2438,14 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
 @media (max-width:620px){
   .nd-home .sec-mundo .mundo-destaque .n-card > .n-cover{aspect-ratio:1/1!important}
 }
+
+/* 24/12/2026: notícia na coluna da direita da Conexão Litoral (no lugar da Bíblia) */
+.nd-home .noticia-lateral{position:relative;overflow:hidden;border-radius:var(--radius,18px);background:#0b1f4d;min-height:420px}
+.nd-home .noticia-lateral img{border-radius:0;box-shadow:none}
+.nd-home .noticia-lateral .nl-faixa{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:6px;padding:56px 18px 18px;color:#fff;background:linear-gradient(to top,rgba(6,18,48,.98) 72%,rgba(6,18,48,0))}
+.nd-home .noticia-lateral .nl-tag{align-self:flex-start;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.16);padding:3px 9px;border-radius:999px}
+.nd-home .noticia-lateral .nl-faixa strong{font-size:1.1rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nd-home .noticia-lateral .nl-faixa small{font-size:.78rem;opacity:.8}
+@media (max-width:1100px){
+  .nd-home .noticia-lateral img{aspect-ratio:4/5}
+}
