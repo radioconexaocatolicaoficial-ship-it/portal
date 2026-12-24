@@ -5,11 +5,11 @@
  */
 const FOCO: Record<string, string> = {
   // Instagram da rádio
-  DgkQQzogZfz: "center 30%", // 13 anos: os três rostos e o "13 Anos"
+  DgkQQzogZfz: "center 6%", // 13 anos: os três rostos e o "13 Anos"
   DgfWuqshnOf: "center 15%", // Festa do Vinho: o título e o santo
   DgfRQX_gkvm: "center 4%", // 5ª Marcha com Maria: o título e o rosto de Maria
   DfBPz8QN8ef: "center 20%",
-  DhJW8G5HW31: "center 25%", // ordenação de Dom Sílvio: as cabeças
+  DhJW8G5HW31: "center 22%", // ordenação de Dom Sílvio: as cabeças
   DhT2HkVsxOP: "center 40%",
   DhVPoLdK__0: "center 40%",
   DgIO5MyRZLI: "center 25%", // Cerco de Jericó: o título
