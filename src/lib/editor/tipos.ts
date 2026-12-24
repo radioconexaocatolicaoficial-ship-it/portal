@@ -139,8 +139,8 @@ export const TIPOS: Record<TipoSecao, { nome: string; icone: string; desc: strin
     ancora: "conexao-santos",
     campos: [
       ...CABECALHO,
-      { chave: "cards", tipo: "cards", rotulo: "Cards de notícias e eventos", ajuda: "Sem cards, a seção mostra as notícias automáticas da Diocese de Santos. Um card com mais imagens vira carrossel." },
-      { chave: "imagem", tipo: "imagem", rotulo: "Imagem da coluna da direita", ajuda: "Vazio: volta a Bíblia." },
+      { chave: "cards", tipo: "cards", rotulo: "Cards de notícias e eventos", ajuda: "Card com data no texto sai sozinho depois do último dia citado. Os lugares vagos (até 4) são completados com as novidades do Instagram e do site da Diocese de Santos. Um card com mais imagens vira carrossel." },
+      { chave: "imagem", tipo: "imagem", rotulo: "Imagem da coluna da direita", ajuda: "Vazio, ou depois do último dia citado no texto: volta a Bíblia." },
       { chave: "titulo2", tipo: "texto", rotulo: "Título da imagem da direita (aparece ao tocar)" },
       { chave: "texto", tipo: "area", rotulo: "Texto da imagem da direita (aparece ao tocar)" },
     ],

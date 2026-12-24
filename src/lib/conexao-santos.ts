@@ -12,6 +12,46 @@ const SITE = "https://diocesedesantos.org.br";
  */
 export const NOTICIAS_INSTAGRAM_SANTOS: NoticiaInstagram[] = [
   {
+    id: "ig-DhSeMWJPytZ",
+    date: "2026-12-23T11:00:07.000Z",
+    title: "Natal: Deus que se faz homem e vem ao nosso encontro",
+    summary:
+      "O Natal nos convida a contemplar o mistério da encarnação de Jesus. Mais do que recordar uma data, celebramos Deus que se faz homem e vem ao nosso encontro. Em sua homilia para colaboradores da Mitra Diocesana e outros organismos da diocese, Dom Mol recordou o verdadeiro sentido desta celebração: o nascimento de Jesus e a presença de Deus no meio de nós.",
+    u: "https://www.instagram.com/reel/DhSeMWJPytZ/",
+  },
+  {
+    id: "ig-DhQ9-LspeQN",
+    date: "2026-12-22T21:00:06.000Z",
+    title: "Diocese de Santos prepara novo projeto de comunicação integrada",
+    summary:
+      "Nos dias 18 e 21 de dezembro, reuniões na Cúria Diocesana e no CEFAS apresentaram uma proposta de integração dos veículos de comunicação e dos organismos diocesanos, com Dom Joaquim Mol, o Pe. Thomas Puzhakkara, da Rádio Boa Nova FM, e o Pe. Cláudio Scherer, da TV Serra do Mar.",
+    u: "https://www.instagram.com/p/DhQ9-LspeQN/",
+  },
+  {
+    id: "ig-DhQU6BjyJde",
+    date: "2026-12-22T15:01:27.000Z",
+    title: "Saudação ao novo Arcebispo de São Paulo, Cardeal Dom Sérgio da Rocha",
+    summary:
+      "Em comunhão com a Igreja de São Paulo, Dom Joaquim Mol, o clero, os religiosos e todo o povo de Deus da Diocese de Santos manifestam alegria pela nomeação do Cardeal Dom Sérgio da Rocha pelo Papa Leão XIV como novo Arcebispo Metropolitano de São Paulo, e gratidão ao Cardeal Dom Odilo Pedro Scherer.",
+    u: "https://www.instagram.com/p/DhQU6BjyJde/",
+  },
+  {
+    id: "ig-DhP5YFoEuHz",
+    date: "2026-12-22T11:00:07.000Z",
+    title: "Diáconos elegem nova coordenação para o triênio 2027-2029",
+    summary:
+      "Em 19 de dezembro, no CEFAS, a Assembleia dos Diáconos Permanentes, com Dom Joaquim Mol e o Pe. Thiago Miranda, elegeu a nova Comissão Diocesana: coordenador Diácono Luizinho, vice Diácono Genivaldo, secretário Diácono Anderson, tesoureiro Diácono Isaque e conselheiro Diácono Humberto.",
+    u: "https://www.instagram.com/p/DhP5YFoEuHz/",
+  },
+  {
+    id: "ig-DhOKgy2kVy1",
+    date: "2026-12-21T18:51:58.000Z",
+    title: "Missa em ação de graças encerra o ano de 2026 da Diocese",
+    summary:
+      "Em 18 de dezembro, a Diocese de Santos e a Rede Educacional Sociedade Visconde de São Leopoldo, mantenedora da UniSantos e do Liceu Santista, celebraram a Santa Missa em Ação de Graças pelo encerramento do ano, na Basílica Menor Nossa Senhora do Rosário de Pompéia, presidida por Dom Joaquim Mol.",
+    u: "https://www.instagram.com/p/DhOKgy2kVy1/",
+  },
+  {
     id: "ig-DgSGyn-B4-W",
     date: "2026-11-28T11:05:34.000Z",
     title: "Preparação para o Natal: a Novena de Natal",

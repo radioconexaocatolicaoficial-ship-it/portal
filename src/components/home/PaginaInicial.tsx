@@ -9,7 +9,7 @@ import { LojaCapa } from "@/components/home/LojaCapa";
 import { EventosSP } from "@/components/home/EventosSP";
 import { ColunaBiblia } from "@/components/home/ColunaBiblia";
 import { NoticiasMundo } from "@/components/home/NoticiasMundo";
-import { type CartaoSP, NoticiasSP } from "@/components/home/NoticiasSP";
+import type { CartaoSP } from "@/components/home/NoticiasSP";
 import type { NoticiaCapa } from "@/components/home/NoticiasAbas";
 import { ProgramacaoHoje } from "@/components/home/ProgramacaoHoje";
 import { InfoBar } from "@/components/InfoBar";
@@ -36,7 +36,8 @@ import { STATIONS } from "@/lib/site";
 import { TercoDigital } from "@/components/terco/TercoDigital";
 import { SecaoExtra } from "@/components/home/SecoesExtras";
 import { CardsDestaque, ImagemLateral } from "@/components/home/CardsDestaque";
-import type { Secao, Site } from "@/lib/editor/tipos";
+import type { Card, Secao, Site } from "@/lib/editor/tipos";
+import { hojeSP, vencido } from "@/lib/validade";
 import "@/app/home.css";
 
 /** Foto salva do post do Instagram (public/conexao-sp/<código>.jpg/.webp/.png), se existir. */
@@ -71,7 +72,7 @@ export async function PaginaInicial({ site }: { site: Site }) {
   // A foto do estúdio é o fundo do topo (maior elemento da primeira tela): baixa primeiro.
   // (Trocada no painel, a foto nova vem no próprio estilo do banner.)
   preload("/modelo/estudio.webp", { as: "image", fetchPriority: "high" });
-  const [news, lit, igrejaNaMidia, igRadio, igDiocese, siteSantosVivo, agendaSantos, poolMundo, episodios, poolBrasil, agendaLitoral] = await Promise.all([
+  const [news, lit, igrejaNaMidia, igRadio, igDiocese, siteSantosVivo, agendaSantos, poolMundo, episodios, poolBrasil, agendaLitoral, igSantos, igLitoral, hoje] = await Promise.all([
     getAllNews(),
     getLiturgia(),
     getIgrejaNaMidia(),
@@ -83,6 +84,9 @@ export async function PaginaInicial({ site }: { site: Site }) {
     getLatestEpisodes(),
     gradeConexaoBrasil(),
     eventosLitoralPaulista().catch(() => []),
+    postsInstagram("santos"),
+    postsInstagram("litoral"),
+    hojeSP(),
   ]);
   // Conexão Litoral: os próximos eventos da Diocese de Santos e, faltando, das outras dioceses do litoral paulista.
   const eventosSantos = [
@@ -126,9 +130,12 @@ export async function PaginaInicial({ site }: { site: Site }) {
       return { ...e, texto: e.texto ?? post?.summary, imagem: e.imagem ?? fotoDoPost(e.u) };
     });
   // Conexão Santos: 2 do Instagram da diocese e 2 do site, no mesmo cartão da Conexão São Paulo.
-  const postsSantos = [...NOTICIAS_INSTAGRAM_SANTOS]
-    .sort(porData)
-    .map((n) => ({ id: n.id, title: n.title, summary: n.summary, image: fotoDoPost(n.u, "conexao-santos"), u: n.u, date: new Date(n.date).toISOString() }));
+  // Com a chave da API (IG_TOKEN_SANTOS), os posts entram sozinhos; sem ela, a lista de src/lib/conexao-santos.ts
+  const postsSantos = igSantos.length > 0
+    ? [...igSantos].sort(porData)
+    : [...NOTICIAS_INSTAGRAM_SANTOS]
+        .sort(porData)
+        .map((n) => ({ id: n.id, title: n.title, summary: n.summary, image: fotoDoPost(n.u, "conexao-santos"), u: n.u, date: new Date(n.date).toISOString() }));
   const siteSantos: CartaoSP[] = siteSantosVivo.length > 0
     ? siteSantosVivo.map((a) => ({
         id: a.id,
@@ -146,7 +153,21 @@ export async function PaginaInicial({ site }: { site: Site }) {
         .filter((a) => a.source === "Diocese de Santos")
         .sort(porData)
         .map((a) => ({ ...paraCapa(a, "santos"), externo: false, date: a.date, fonte: "Site da diocese", f: "santos" as const }));
-  const gradeSantos = [postsSantos[0] ? dePost(postsSantos[0], "Instagram da diocese", "santos") : null, postsSantos[1] ? dePost(postsSantos[1], "Instagram da diocese", "santos") : null, siteSantos[0] ?? null, siteSantos[1] ?? null].filter((n): n is CartaoSP => n !== null);
+  // Conexão Litoral: as novidades mais recentes (Instagram da rádio Litoral, Instagram e site da Diocese de Santos), sem repetir
+  const novidadesLitoral: Card[] = [
+    ...igLitoral.map((p) => dePost(p, "Instagram da Rádio Litoral", "santos")),
+    ...postsSantos.slice(0, 6).map((p) => dePost(p, "Instagram da diocese", "santos")),
+    ...siteSantos.slice(0, 4),
+  ]
+    .sort(porData)
+    .filter((c, i, todos) => todos.findIndex((o) => o.href === c.href || o.title === c.title) === i)
+    .map((c) => ({ id: c.id, imagem: c.image ?? "", titulo: c.title, texto: c.summary, link: c.href, rotulo: `${c.fonte} · ${c.when}` }));
+  // Card do painel com data que já passou sai sozinho; o espaço é completado com as novidades
+  const textoDoCard = (c: Card) => [c.rotulo, c.titulo, c.texto].filter(Boolean).join("\n");
+  const cardsLitoral = (s: Secao) => {
+    const validos = (s.cards ?? []).filter((c) => !vencido(textoDoCard(c), hoje));
+    return [...validos, ...novidadesLitoral].slice(0, 4);
+  };
 
   const cor = liturgicalColor(lit?.cor);
   const cab = (s: Secao, idTitulo: string) => (
@@ -213,17 +234,19 @@ export async function PaginaInicial({ site }: { site: Site }) {
       case "conexao-litoral":
         // Conexão Litoral: Diocese de Santos (2 Instagram da diocese, 2 do site e a Bíblia na coluna da direita) e as dioceses do litoral brasileiro
         // Cards do painel (eventos com imagem e carrossel); sem eles, as notícias automáticas da diocese
-        if (!s.cards?.length && !gradeSantos.length) return null;
+        const grade = cardsLitoral(s);
+        const lateralValida = s.imagem && !vencido([s.titulo2, s.texto].filter(Boolean).join("\n"), hoje);
+        if (!grade.length) return null;
         return (
           <section className="sec sec-conexao" id="conexao-santos" aria-labelledby="conexao-santos-titulo">
             <div className="max-w-site">
               <div className="sec-head">{cab(s, "conexao-santos-titulo")}</div>
               <div className="conexao-grid">
                 <div className="conexao-esq">
-                  {s.cards?.length ? <CardsDestaque cards={s.cards} /> : <NoticiasSP cartoes={gradeSantos} />}
+                  <CardsDestaque cards={grade} />
                   <EventosSP eventos={comDetalhes(eventosSantos)} limite={4} />
                 </div>
-                {s.imagem ? <ImagemLateral imagem={s.imagem} titulo={s.titulo2} texto={s.texto} /> : <ColunaBiblia />}
+                {lateralValida && s.imagem ? <ImagemLateral imagem={s.imagem} titulo={s.titulo2} texto={s.texto} /> : <ColunaBiblia />}
               </div>
               <LitoralBrasil />
             </div>

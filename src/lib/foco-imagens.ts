@@ -4,6 +4,8 @@
  * Chave: o nome do arquivo sem a extensão (ex.: o código do post do Instagram). Sem entrada, vale o padrão do CSS (perto do topo).
  */
 const FOCO: Record<string, string> = {
+  DhSeMWJPytZ: "center 12%", // Natal, Dom Mol: o rosto
+  DhQU6BjyJde: "center 10%", // Cardeal Dom Sérgio: o rosto e o título
   // Instagram da rádio
   DgkQQzogZfz: "center 6%", // 13 anos: os três rostos e o "13 Anos"
   DgfWuqshnOf: "center 15%", // Festa do Vinho: o título e o santo

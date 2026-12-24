@@ -7,6 +7,7 @@ import { cacheLife } from "next/cache";
  *   IG_TOKEN_DIOCESE → @diocesesaomiguel
  *   IG_TOKEN_PADREPH → @padreph_oficial
  *   IG_TOKEN_SANTOS  → @diocesedesantossp
+ *   IG_TOKEN_LITORAL → @radioconexaocatolicalitoral
  * Sem a chave, devolve lista vazia e o portal usa as notícias e os eventos cadastrados em src/lib/conexao-sp.ts.
  * Relido a cada 2 minutos, no mesmo ritmo das notícias do site: post novo entra sozinho.
  */
@@ -36,13 +37,14 @@ function separarLegenda(caption: string) {
   return { title, summary: resto };
 }
 
-export type ContaInstagram = "radio" | "diocese" | "padreph" | "santos";
+export type ContaInstagram = "radio" | "diocese" | "padreph" | "santos" | "litoral";
 
 const TOKENS: Record<ContaInstagram, string | undefined> = {
   radio: process.env.IG_TOKEN_RADIO,
   diocese: process.env.IG_TOKEN_DIOCESE,
   padreph: process.env.IG_TOKEN_PADREPH,
   santos: process.env.IG_TOKEN_SANTOS,
+  litoral: process.env.IG_TOKEN_LITORAL,
 };
 
 export async function postsInstagram(conta: ContaInstagram): Promise<PostInstagram[]> {
