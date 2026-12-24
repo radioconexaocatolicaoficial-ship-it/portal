@@ -10311,10 +10311,13 @@ a.mi-novena:hover {
   transform: scale(1.2) !important;
   transition: none !important;
 }
+/* Pedido de 24/12/2026: a foto preenche o quadro todo (sem faixas desfocadas); o corte, quando precisa, fica embaixo e nas laterais,
+   nunca no topo: cabeças e as informações do alto dos cartazes ficam à vista */
+.img-card > .img-card-fundo { display: none !important; }
 .img-card > .img-card-foto {
   z-index: 1;
-  object-fit: contain !important;
-  object-position: center !important;
+  object-fit: cover !important;
+  object-position: center top !important;
   transform: none !important;
 }
 
@@ -10464,8 +10467,6 @@ a.mi-novena:hover {
 .yt-card:hover .yt-titulo{color:var(--acento,#2b7fe6)}
 
 /* Foto horizontal num card em pé: inteira, sem zoom, sobre o fundo desfocado dela (classe posta pelo ModalCartoes) */
-:is(.n-card,.cartao-natural).cartao-modal:has(img) .img-card.paisagem>.img-card-fundo{display:block!important}
-:is(.n-card,.cartao-natural).cartao-modal:has(img) .img-card.paisagem>.img-card-foto{object-fit:contain!important;object-position:center!important}
 
 /* Filmes da fé: setas no canto superior direito, ao lado do título (05/12/2026) */
 .ff-cab{align-items:end}

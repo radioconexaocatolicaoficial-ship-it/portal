@@ -2366,9 +2366,7 @@ main.max-w-site.pt-8,main.max-w-site.pt-6{padding-top:0}
 .nd-home .evp-cards .n-cover{position:relative;aspect-ratio:4/5;overflow:hidden}
 .nd-home .evp-cards .n-cover .evp-capa,.nd-home .evp-cards .n-cover .img-card{position:absolute;inset:0;width:100%;height:100%}
 .nd-home .evp-cards .n-cover .img-card-fundo{display:none}
-.nd-home .evp-cards .n-cover .img-card.paisagem .img-card-fundo{display:block}
 .nd-home .evp-cards .n-cover .img-card-foto{object-fit:cover;object-position:center top}
-.nd-home .evp-cards .n-cover .img-card.paisagem .img-card-foto{object-fit:contain;object-position:center}
 .nd-home .evp-cards .n-body{padding:10px 12px 12px;gap:4px}
 .nd-home .evp-cards .evp-quando{margin:0;font-size:.72rem;font-weight:800;color:var(--azul,#1a56c4);text-transform:capitalize}
 .nd-home .evp-cards .n-body h3{font-size:.95rem;line-height:1.3;-webkit-line-clamp:2;min-height:2.6em}
