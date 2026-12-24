@@ -14,7 +14,8 @@ import type { NoticiaCapa } from "@/components/home/NoticiasAbas";
 import { ProgramacaoHoje } from "@/components/home/ProgramacaoHoje";
 import { InfoBar } from "@/components/InfoBar";
 import { NewsUpdates } from "@/components/news/NewsUpdates";
-import { SuaDiocese } from "@/components/news/SuaDiocese";
+import { Cartao, SuaDiocese } from "@/components/news/SuaDiocese";
+import type { CartaoLocal } from "@/lib/sua-diocese";
 import { LitoralBrasil } from "@/components/news/LitoralBrasil";
 import { PregadoresSection } from "@/components/PregadoresSection";
 import { FILMES_CARDS } from "@/lib/filmes";
@@ -113,8 +114,8 @@ export async function PaginaInicial({ site }: { site: Site }) {
     .map((a) => ({ ...paraCapa(a, "smp"), externo: false, date: a.date, fonte: "Site da diocese", f: "smp" as const }));
   // Card em destaque à direita: o post mais recente do Instagram da diocese
   const postDiocese = postsDiocese[0];
-  // Pedido de 24/12/2026: à esquerda só as 3 últimas postagens do Instagram da rádio; à direita, um card em destaque
-  const gradeSP = postsRadio.slice(0, 3).map((p) => dePost(p, "Instagram da rádio", "radio"));
+  // Pedido de 24/12/2026: as 6 últimas postagens do Instagram da rádio e um card em destaque
+  const gradeSP = postsRadio.slice(0, 6).map((p) => dePost(p, "Instagram da rádio", "radio"));
   const destaqueSP = postDiocese ? dePost(postDiocese, "Instagram da diocese", "smp") : (siteDiocese[0] ?? null);
   // Eventos: o texto completo e a imagem vêm do post do Instagram de cada um (aparecem na janela ao tocar no card)
   const postsComTexto = [...NOTICIAS_INSTAGRAM_RADIO, ...NOTICIAS_INSTAGRAM_SMP];
@@ -171,28 +172,44 @@ export async function PaginaInicial({ site }: { site: Site }) {
             <InfoBar pedirLocalizacao liturgyLabel={lit ? `${lit.liturgia}, cor litúrgica ${cor.label}` : "Tempo litúrgico"} />
           </div>
         );
-      case "conexao-sp":
-        // Conexão São Paulo: 1 Instagram da rádio, 1 do Instagram da diocese e 2 do site da diocese, os eventos e o vídeo vertical
+      case "conexao-sp": {
+        // Conexão São Paulo no estilo da Minha diocese: destaque grande à esquerda (o do painel ou o post mais recente da diocese)
+        // e as 6 últimas postagens do Instagram da rádio à direita, com título e 2 linhas; embaixo, os próximos eventos
         if (!gradeSP.length) return null;
+        const local = (c: CartaoSP): CartaoLocal => ({ id: c.id, tipo: "noticia", titulo: c.title, resumo: c.summary, href: c.href, externo: c.externo, foto: c.image, fonte: c.fonte, data: c.date });
+        const grande: CartaoLocal | null = s.imagem
+          ? { id: "destaque-painel", tipo: "noticia", titulo: s.titulo2 || "Destaque", resumo: s.texto ?? "", href: "#conexao-sao-paulo", externo: false, foto: s.imagem, fonte: "Rádio Conexão Católica", data: null }
+          : destaqueSP
+            ? local(destaqueSP)
+            : null;
         return (
-          <section className="sec sec-conexao" id="conexao-sao-paulo" aria-labelledby="conexao-sp-titulo">
+          <section className="sec sec-mundo" id="conexao-sao-paulo" aria-labelledby="conexao-sp-titulo">
             <div className="max-w-site">
-              <div className="sec-head">{cab(s, "conexao-sp-titulo")}</div>
-              <div className={`conexao-grid conexao-sp-grid${s.imagem || destaqueSP?.image ? "" : " sem-video"}`}>
-                <div className="conexao-esq">
-                  <NoticiasSP cartoes={gradeSP} />
-                  <EventosSP eventos={comDetalhes(s.eventos ?? EVENTOS_SMP)} limite={3} soTitulo />
-                </div>
-                {/* Card em destaque: o do painel; sem ele, o post de destaque da diocese */}
-                {s.imagem ? (
-                  <ImagemLateral imagem={s.imagem} titulo={s.titulo2} texto={s.texto} />
-                ) : (
-                  destaqueSP?.image && <ImagemLateral imagem={destaqueSP.image} titulo={destaqueSP.title} texto={destaqueSP.summary} />
-                )}
+              <div className="sec-head">
+                {cab(s, "conexao-sp-titulo")}
+                <a className="more" href="https://www.instagram.com/radioconexaocatolicaoficial/" target="_blank" rel="noopener">
+                  Instagram da rádio
+                </a>
               </div>
+              <div className="news-mundo">
+                {grande && (
+                  <div className="mundo-destaque">
+                    <Cartao c={grande} grande />
+                  </div>
+                )}
+                <ul className="mundo-lado">
+                  {gradeSP.map((c) => (
+                    <li key={c.id}>
+                      <Cartao c={local(c)} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <EventosSP eventos={comDetalhes(s.eventos ?? EVENTOS_SMP)} limite={3} soTitulo />
             </div>
           </section>
         );
+      }
       case "sua-diocese":
         // Minha diocese: a diocese de quem acessa, pela localização do aparelho
         return <SuaDiocese aoVivo={s.video ? { url: s.video, diocese: s.rotulo, titulo: s.titulo, ate: s.ate } : null} />;
