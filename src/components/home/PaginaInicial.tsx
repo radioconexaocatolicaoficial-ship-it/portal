@@ -111,12 +111,11 @@ export async function PaginaInicial({ site }: { site: Site }) {
   const siteDiocese = news
     .filter((a) => a.source === "Diocese de São Miguel Paulista")
     .map((a) => ({ ...paraCapa(a, "smp"), externo: false, date: a.date, fonte: "Site da diocese", f: "smp" as const }));
-  // Pedido de 05/12/2026: 3 do Instagram da rádio (13 anos, Festa do Vinho, Marcha com Maria) e a notícia de Natal da diocese
-  const natalDiocese = postsDiocese.find((p) => /natal/i.test(p.title)) ?? postsDiocese[0];
-  const gradeSP = [
-    ...postsRadio.slice(0, 3).map((p) => dePost(p, "Instagram da rádio", "radio")),
-    natalDiocese ? dePost(natalDiocese, "Instagram da diocese", "smp") : (siteDiocese[0] ?? null),
-  ].filter((n): n is CartaoSP => n !== null);
+  // Card em destaque à direita: o post mais recente do Instagram da diocese
+  const postDiocese = postsDiocese[0];
+  // Pedido de 24/12/2026: à esquerda só as 3 últimas postagens do Instagram da rádio; à direita, um card em destaque
+  const gradeSP = postsRadio.slice(0, 3).map((p) => dePost(p, "Instagram da rádio", "radio"));
+  const destaqueSP = postDiocese ? dePost(postDiocese, "Instagram da diocese", "smp") : (siteDiocese[0] ?? null);
   // Eventos: o texto completo e a imagem vêm do post do Instagram de cada um (aparecem na janela ao tocar no card)
   const postsComTexto = [...NOTICIAS_INSTAGRAM_RADIO, ...NOTICIAS_INSTAGRAM_SMP];
   const comDetalhes = (lista: EventoSP[]) =>
@@ -179,15 +178,16 @@ export async function PaginaInicial({ site }: { site: Site }) {
           <section className="sec sec-conexao" id="conexao-sao-paulo" aria-labelledby="conexao-sp-titulo">
             <div className="max-w-site">
               <div className="sec-head">{cab(s, "conexao-sp-titulo")}</div>
-              <div className={`conexao-grid${s.video ? "" : " sem-video"}`}>
+              <div className={`conexao-grid conexao-sp-grid${s.imagem || destaqueSP?.image ? "" : " sem-video"}`}>
                 <div className="conexao-esq">
                   <NoticiasSP cartoes={gradeSP} />
                   <EventosSP eventos={comDetalhes(s.eventos ?? EVENTOS_SMP)} limite={3} soTitulo />
                 </div>
-                {s.video && (
-                  <figure className="conexao-video">
-                    <video src={s.video} poster={s.capa || undefined} controls playsInline preload="metadata" aria-label={s.texto || "Vídeo da Conexão São Paulo"} />
-                  </figure>
+                {/* Card em destaque: o do painel; sem ele, o post de destaque da diocese */}
+                {s.imagem ? (
+                  <ImagemLateral imagem={s.imagem} titulo={s.titulo2} texto={s.texto} />
+                ) : (
+                  destaqueSP?.image && <ImagemLateral imagem={destaqueSP.image} titulo={destaqueSP.title} texto={destaqueSP.summary} />
                 )}
               </div>
             </div>

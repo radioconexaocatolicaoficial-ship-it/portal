@@ -79,6 +79,30 @@ export const codigoDoPost = (u: string) => u.match(/\/(?:p|reel)\/([^/]+)/)?.[1]
 /** Último post do Instagram da rádio (@radioconexaocatolicaoficial), usado quando a API ainda não tem chave. */
 export const NOTICIAS_INSTAGRAM_RADIO: NoticiaInstagram[] = [
   {
+    id: "ig-DhVPoLdK__0",
+    date: "2026-12-24T12:51:10.000Z",
+    title: "Uma trajetória de dedicação, entrega e serviço à Igreja",
+    summary:
+      "Em entrevista à Rádio Conexão Católica, o vereador Ricardo Teixeira relembrou momentos da trajetória de Dom Sílvio e destacou sua dedicação à missão evangelizadora. Presente na celebração de ordenação episcopal, compartilhou a alegria de testemunhar esse novo capítulo na vida do religioso e deixou uma mensagem especial de Natal aos nossos ouvintes. Que o nascimento de Jesus renove em todos nós a esperança e o compromisso de servir!",
+    u: "https://www.instagram.com/reel/DhVPoLdK__0/",
+  },
+  {
+    id: "ig-DhT2HkVsxOP",
+    date: "2026-12-24T04:11:39.000Z",
+    title: "Prefeito Ricardo Nunes fala à rádio após a ordenação de Dom Sílvio",
+    summary:
+      "Após a ordenação episcopal de Dom Sílvio Pereira de Castro, a Rádio Conexão Católica conversou com o prefeito de São Paulo, Ricardo Nunes. Em uma breve conversa, o prefeito destacou a humildade e a dedicação do novo bispo auxiliar de São Miguel Paulista e deixou uma mensagem especial de Natal para nossos ouvintes e suas famílias.",
+    u: "https://www.instagram.com/reel/DhT2HkVsxOP/",
+  },
+  {
+    id: "ig-DhJW8G5HW31",
+    date: "2026-12-19T22:04:21.000Z",
+    title: "Ordenação Episcopal de Dom Sílvio Pereira de Castro",
+    summary:
+      "Fotos da ordenação episcopal de Dom Sílvio Pereira de Castro, novo bispo auxiliar da Diocese de São Miguel Paulista, celebrada em 19 de dezembro na Catedral de São Miguel Arcanjo. Publicação em parceria com Gabi Del Varge.",
+    u: "https://www.instagram.com/p/DhJW8G5HW31/",
+  },
+  {
     id: "ig-DgkQQzogZfz",
     date: "2026-12-05T12:16:49.000Z",
     title: "13 anos de uma missão que nasceu da fé",
@@ -113,6 +137,14 @@ export const NOTICIAS_INSTAGRAM_RADIO: NoticiaInstagram[] = [
 
 /** Notícias recentes publicadas só no Instagram da diocese (mais novas que as do site). */
 export const NOTICIAS_INSTAGRAM_SMP: NoticiaInstagram[] = [
+  {
+    id: "ig-DhJKMWDm-7_",
+    date: "2026-12-19T21:06:28.000Z",
+    title: "Dom Sílvio Pereira de Castro é ordenado bispo",
+    summary:
+      "O dia 19 de dezembro ficará marcado na história da nossa Igreja Particular de São Miguel Paulista como um dia de grande júbilo. Na manhã deste sábado, foi ordenado bispo Dom Sílvio Pereira de Castro, presbítero de nossa Diocese, Bispo Titular de Mauriana e nomeado Bispo Auxiliar de São Miguel Paulista. Uma alegria para toda a nossa Igreja Diocesana! Rezemos por sua vida e pelo Ministério Episcopal confiado a ele.",
+    u: "https://www.instagram.com/p/DhJKMWDm-7_/",
+  },
   {
     id: "ig-DgbP2wvBuCx",
     date: "2026-12-01T12:00:00-03:00",

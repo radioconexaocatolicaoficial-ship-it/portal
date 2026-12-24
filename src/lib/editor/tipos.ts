@@ -110,14 +110,14 @@ export const TIPOS: Record<TipoSecao, { nome: string; icone: string; desc: strin
   "conexao-sp": {
     nome: "Conexão São Paulo",
     icone: "M4 5h13v14H6a2 2 0 0 1-2-2zM8 9h5M8 13h5",
-    desc: "Notícias da Diocese de São Miguel, próximos eventos e o vídeo vertical.",
+    desc: "As 3 últimas postagens do Instagram da rádio, os próximos eventos e o card em destaque à direita.",
     ancora: "conexao-sao-paulo",
     campos: [
       ...CABECALHO,
       { chave: "eventos", tipo: "eventos", rotulo: "Próximos eventos", ajuda: "Os que já passaram somem sozinhos do site." },
-      { chave: "video", tipo: "video", rotulo: "Vídeo vertical à direita", ajuda: "Vazio: a coluna do vídeo some." },
-      { chave: "capa", tipo: "imagem", rotulo: "Capa do vídeo" },
-      { chave: "texto", tipo: "texto", rotulo: "Descrição do vídeo (para leitores de tela)" },
+      { chave: "imagem", tipo: "imagem", rotulo: "Card em destaque à direita", ajuda: "Vazio: entra o post mais recente do Instagram da Diocese de São Miguel." },
+      { chave: "titulo2", tipo: "texto", rotulo: "Título do card em destaque" },
+      { chave: "texto", tipo: "area", rotulo: "Texto do card em destaque (abre ao tocar)" },
     ],
   },
   "sua-diocese": {
