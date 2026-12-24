@@ -187,9 +187,6 @@ export async function PaginaInicial({ site }: { site: Site }) {
             <div className="max-w-site">
               <div className="sec-head">
                 {cab(s, "conexao-sp-titulo")}
-                <a className="more" href="https://www.instagram.com/radioconexaocatolicaoficial/" target="_blank" rel="noopener">
-                  Instagram da rádio
-                </a>
               </div>
               <div className="news-mundo">
                 {grande && (

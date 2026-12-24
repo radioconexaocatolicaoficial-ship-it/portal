@@ -194,11 +194,6 @@ export function SuaDiocese({ aoVivo }: { aoVivo?: AoVivo | null } = {}) {
                 {gps === "pedindo" ? "Localizando…" : "Usar minha localização"}
               </button>
             )}
-            {d?.site && (
-              <a className="more" href={d.site} target="_blank" rel="noopener">
-                Site da diocese
-              </a>
-            )}
           </div>
         </div>
         {gps === "negado" && <p className="sd-aviso">Não foi possível usar o GPS. Seguimos com o local aproximado pela sua conexão.</p>}
